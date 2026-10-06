@@ -82,7 +82,7 @@ export function SideNav({ header, footer, children, collapsible, collapsed: coll
       <div className="side-nav__header">
         <div className="side-nav__header-content">{header}</div>
         {collapsible && (
-          <Button size="sm" variant="ghost" icon={collapsed ? "chevronsRight" : "chevronsLeft"} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} className="side-nav__toggle" onClick={() => setCollapsed(!collapsed)} />
+          <Button size="sm" variant="ghost" icon={collapsed ? "panelLeftOpen" : "panelLeftClose"} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} className="side-nav__toggle" onClick={() => setCollapsed(!collapsed)} />
         )}
       </div>
       <div className="side-nav__body">{children}</div>
