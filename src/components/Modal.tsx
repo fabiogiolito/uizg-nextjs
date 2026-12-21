@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { TextPair } from "./TextPair";
@@ -27,7 +27,11 @@ export type ModalProps = {
   children?: ReactNode;
 };
 
-/** Built on the native dialog element, so focus trapping, Escape and top-layer stacking come for free. */
+/**
+ * Built on the native dialog element, so focus trapping, Escape, returning focus to the opener and
+ * top-layer stacking come for free. The title names the dialog, the description describes it, and
+ * the page behind does not scroll while it is open.
+ */
 export function Modal({
   open,
   onClose,
@@ -41,6 +45,7 @@ export function Modal({
   children,
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -52,6 +57,8 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      aria-describedby={title && description ? `${id}-description` : undefined}
       className={cx("modal", size !== "md" && `modal--${size}`, className)}
       onClose={onClose}
       onClick={(e) => {
@@ -61,7 +68,7 @@ export function Modal({
       <div className="modal__panel">
         {(title || !hideClose) && (
           <div className="modal__header">
-            {title && <TextPair size="lg" titleAs="h2" title={title} description={description} className="modal__title" />}
+            {title && <TextPair size="lg" titleAs="h2" title={title} description={description} titleId={`${id}-title`} descriptionId={`${id}-description`} className="modal__title" />}
             {!hideClose && <Button variant="ghost" size="sm" icon="x" aria-label="Close" onClick={onClose} className="modal__close" />}
           </div>
         )}

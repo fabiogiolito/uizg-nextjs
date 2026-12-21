@@ -80,7 +80,15 @@ export function Button({
     const { ref: _ref, disabled, type: _type, ...anchorRest } = rest as ButtonProps & { type?: string };
     void _ref; void _type;
     return (
-      <Link href={href} className={classes} aria-current={active ? "page" : undefined} aria-disabled={disabled || undefined} {...(anchorRest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
+      <Link
+        href={href}
+        className={classes}
+        aria-current={active ? "page" : undefined}
+        aria-disabled={disabled || undefined}
+        {...(anchorRest as AnchorHTMLAttributes<HTMLAnchorElement>)}
+        // A link cannot be disabled natively: it stays focusable (so it is announced) but does not navigate.
+        onClick={disabled ? (e) => e.preventDefault() : (anchorRest.onClick as AnchorHTMLAttributes<HTMLAnchorElement>["onClick"])}
+      >
         {content}
       </Link>
     );

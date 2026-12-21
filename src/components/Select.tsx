@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cx } from "./cx";
 import { Icon, iconSvg, type IconName } from "./Icon";
+import { useFieldControl } from "./Input";
 
 export type SelectOption = { value: string; label: string; icon?: IconName; description?: string; disabled?: boolean };
 
@@ -40,6 +41,8 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> 
  * menu opens and options fall back to their text.
  */
 export function Select({ options, placeholder, size = "md", icon, prepend, look = "input", block, className, children, ...rest }: SelectProps) {
+  const field = useFieldControl();
+  const id = useId();
   const rich = useRichOptions();
   const ref = useRef<HTMLSelectElement>(null);
   const prependRef = useRef<HTMLSpanElement>(null);
@@ -62,7 +65,7 @@ export function Select({ options, placeholder, size = "md", icon, prepend, look 
     <span className={cx("select", `select--${look}`, size !== "md" && `select--${size}`, block && "select--block", className)}>
       {icon && <Icon name={icon} className="select__icon" />}
       {prepend && <span ref={prependRef} className="select__prepend">{prepend}</span>}
-      <select ref={ref} className="select__control" style={prependWidth ? ({ "--select-prepend": `${prependWidth}px` } as CSSProperties) : undefined} {...rest}>
+      <select ref={ref} id={id} {...field.aria} className="select__control" style={prependWidth ? ({ "--select-prepend": `${prependWidth}px` } as CSSProperties) : undefined} {...rest}>
         {placeholder && (
           <option value="" disabled hidden={rest.value !== undefined && rest.value !== ""}>
             {placeholder}

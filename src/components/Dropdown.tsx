@@ -1,11 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import { Button, type ButtonProps } from "./Button";
 import { Icon } from "./Icon";
 import { List } from "./List";
+import { navItems, navTarget } from "./keyboard";
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 
@@ -18,6 +19,37 @@ const insideChain = (target: EventTarget | null, id: string) => {
   return !!el && el.dataset.dropdownChain!.split(" ").includes(id);
 };
 
+const MENU_ITEM = '[role="menuitem"]';
+
+/**
+ * Keyboard handling inside an open menu, shared with ContextMenu: arrows, Home/End and typeahead move
+ * focus between items, Escape closes and returns focus, Tab closes and lets focus move on from the
+ * trigger. `onBack` handles ArrowLeft in a submenu.
+ */
+export function menuKeyDown(e: KeyboardEvent<HTMLElement>, close: () => void, onBack?: () => void) {
+  if (e.key === "Escape" || (onBack && e.key === "ArrowLeft")) {
+    e.preventDefault(); // also keeps a surrounding dialog open
+    e.stopPropagation();
+    if (e.key === "Escape") close();
+    else onBack!();
+    return;
+  }
+  // Not stopped: every menu of a nested chain closes, and the root returns focus to its trigger
+  // before the browser moves focus on from it.
+  if (e.key === "Tab") return close();
+  const target = navTarget(e, navItems(e.currentTarget, MENU_ITEM), "vertical", true);
+  if (!target) return;
+  e.preventDefault();
+  e.stopPropagation();
+  target.focus();
+}
+
+/** Moving the pointer over an item focuses it, so pointer and keyboard share one highlight. */
+export function focusHoveredItem(e: { target: EventTarget }) {
+  const item = e.target instanceof Element ? e.target.closest<HTMLElement>(MENU_ITEM) : null;
+  if (item && item !== document.activeElement && !item.matches(":disabled")) item.focus({ preventScroll: true });
+}
+
 /** Renders a custom trigger; a component so the trigger props (including the ref) arrive as props. */
 function TriggerSlot({ render, props, open }: { render: NonNullable<DropdownProps["trigger"]>; props: DropdownTriggerProps; open: boolean }) {
   return <>{render(props, open)}</>;
@@ -25,11 +57,13 @@ function TriggerSlot({ render, props, open }: { render: NonNullable<DropdownProp
 
 export type DropdownTriggerProps = {
   ref: Ref<HTMLButtonElement>;
+  id: string;
   style: CSSProperties;
   onClick: (e: MouseEvent) => void;
+  onKeyDown: (e: KeyboardEvent) => void;
   "aria-haspopup": "menu";
   "aria-expanded": boolean;
-  "aria-controls": string;
+  "aria-controls": string | undefined;
 };
 
 export type DropdownProps = {
@@ -85,12 +119,17 @@ export function Dropdown({
   const [pos, setPos] = useState<CSSProperties>();
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  // What gets focus once the menu renders: the first or last item when opened from the keyboard,
+  // the menu itself when opened with the pointer, so arrow keys work right away either way.
+  const initialFocus = useRef<"first" | "last" | "menu" | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   // Nested menus are always placed by measurement: anchor positioning inside another fixed,
   // animated menu is not reliable across browsers.
   const measured = !supportsAnchor || side === "right";
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuId = useId();
+  const triggerId = `${menuId}-trigger`;
   const anchorName = `--dropdown-${menuId.replace(/[^a-zA-Z0-9]/g, "")}`;
   const parents = useContext(ChainContext);
   const chain = [...parents, menuId];
@@ -116,6 +155,25 @@ export function Dropdown({
     }
   }, [open, align, side, measured]);
 
+  const openWith = (focus: "first" | "last" | "menu") => {
+    initialFocus.current = focus;
+    setOpen(true);
+  };
+  /** Closes; focus returns to the trigger when it was inside the menu, so it is never lost. */
+  const close = () => {
+    const el = document.activeElement;
+    if (!el || el === document.body || menuRef.current?.contains(el) || insideChain(el, menuId)) triggerRef.current?.focus({ preventScroll: true });
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (!open || !initialFocus.current) return;
+    const items = listRef.current ? navItems(listRef.current, MENU_ITEM) : [];
+    const target = initialFocus.current === "first" ? items[0] : initialFocus.current === "last" ? items[items.length - 1] : listRef.current;
+    initialFocus.current = null;
+    (target ?? listRef.current)?.focus({ preventScroll: true });
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     // Hover cards listen for this and close, so a menu never opens under one.
@@ -123,10 +181,11 @@ export function Dropdown({
     const onPointerDown = (e: PointerEvent) => {
       if (!inside(e.target)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
+    // Escape while focus is outside the menu (e.g. opened on hover). Inside, the menu handles it.
+    const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      e.preventDefault();
       setOpen(false);
-      triggerRef.current?.focus();
     };
     const onScroll = (e: Event) => {
       // Scrolling inside a menu of this chain is fine, anything else moves the trigger away.
@@ -148,20 +207,30 @@ export function Dropdown({
   const hover = (next: boolean) => {
     if (!openOnHover) return;
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    hoverTimer.current = setTimeout(() => setOpen(next), next ? 120 : 200);
+    hoverTimer.current = setTimeout(() => (next ? setOpen(true) : close()), next ? 120 : 200);
   };
 
   const triggerProps: DropdownTriggerProps = {
     ref: triggerRef,
+    id: triggerId,
     style: { anchorName } as CSSProperties,
     onClick: (e) => {
       // A nested trigger lives inside the parent menu; toggling it must not close the parent.
       e.stopPropagation();
-      setOpen((o) => !o);
+      if (open) return setOpen(false);
+      // detail is 0 for clicks from Enter or Space.
+      openWith(e.detail === 0 ? "first" : "menu");
+    },
+    onKeyDown: (e) => {
+      const openKeys = side === "right" ? ["ArrowRight"] : ["ArrowDown", "ArrowUp"];
+      if (!openKeys.includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openWith(e.key === "ArrowUp" ? "last" : "first");
     },
     "aria-haspopup": "menu",
     "aria-expanded": open,
-    "aria-controls": menuId,
+    "aria-controls": open ? menuId : undefined,
   };
 
   // The menu lives in the portal but stays in this React subtree, so clicks still bubble to the
@@ -169,18 +238,21 @@ export function Dropdown({
   const menu = open && (
     <ChainContext.Provider value={chain}>
       <div
-        id={menuId}
         ref={menuRef}
         data-dropdown-chain={chain.join(" ")}
         className={cx("dropdown__menu", align === "right" && "dropdown__menu--right", side === "right" && "dropdown__menu--side", side === "top" && "dropdown__menu--top", measured && "dropdown__menu--measured", menuClassName)}
         style={{ ...pos, ...(measured ? {} : { positionAnchor: anchorName }) } as CSSProperties}
         onPointerEnter={() => hover(true)}
         onPointerLeave={() => hover(false)}
+        onPointerMove={focusHoveredItem}
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest(".list__item")) setOpen(false);
+          if ((e.target as HTMLElement).closest(".list__item")) close();
         }}
+        onKeyDown={(e) => menuKeyDown(e, close, side === "right" ? close : undefined)}
       >
-        <List role="menu">{children}</List>
+        <List role="menu" id={menuId} ref={listRef} tabIndex={-1} aria-labelledby={triggerId} className="dropdown__list">
+          {children}
+        </List>
       </div>
     </ChainContext.Provider>
   );

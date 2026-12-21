@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { cloneElement, Fragment, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import { getPortalRoot } from "./portal";
@@ -8,6 +8,11 @@ import { getPortalRoot } from "./portal";
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 const noop = () => () => {};
 const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
+
+const OPEN_DELAY = 600;
+/** Moving from one tooltip to the next within this window opens the next one at once. */
+const WARM_WINDOW = 400;
+let lastHidden = 0;
 
 export type TooltipProps = {
   content: ReactNode;
@@ -18,16 +23,45 @@ export type TooltipProps = {
 };
 
 /**
- * Tooltip shown on hover and keyboard focus. The bubble is portaled to the end of body and anchored
- * to the trigger, so no container can clip or cover it, and it flips when near a viewport edge.
+ * Tooltip shown after a short hover or on keyboard focus. The bubble is portaled to the end of body
+ * and anchored to the trigger, so no container can clip or cover it, and it flips when near a
+ * viewport edge. The text describes the trigger for screen readers, stays open while the pointer
+ * is over it, and closes on Escape or a click. Touch never opens it, so keep essential information
+ * out of tooltips.
  */
 export function Tooltip({ content, side = "top", className, children }: TooltipProps) {
   const id = useId();
   const anchorName = `--tooltip-${id.replace(/[^a-zA-Z0-9]/g, "")}`;
   const wrapRef = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShownState] = useState(false);
   const [pos, setPos] = useState<CSSProperties>();
   const mounted = useMounted();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const setShown = (next: boolean) => {
+    clearTimeout(timer.current);
+    if (!next && shown) lastHidden = Date.now();
+    setShownState(next);
+  };
+  const enter = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
+    clearTimeout(timer.current);
+    if (Date.now() - lastHidden < WARM_WINDOW) setShown(true);
+    else timer.current = setTimeout(() => setShownState(true), OPEN_DELAY);
+  };
+  // A short grace period lets the pointer cross the gap onto the bubble.
+  const leave = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setShown(false), 100);
+  };
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!shown) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShown(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
 
   // Without anchor positioning, place the bubble from the trigger's rect.
   useLayoutEffect(() => {
@@ -50,23 +84,35 @@ export function Tooltip({ content, side = "top", className, children }: TooltipP
       id={id}
       className={cx("tooltip__content", `tooltip__content--${side}`, shown && "tooltip__content--visible")}
       style={(supportsAnchor ? { positionAnchor: anchorName } : pos) as CSSProperties}
+      onPointerEnter={() => clearTimeout(timer.current)}
+      onPointerLeave={leave}
     >
       {content}
     </span>
   );
 
+  // The description belongs on the focusable trigger itself; a wrapper span is not announced.
+  const single = isValidElement<{ "aria-describedby"?: string }>(children) && children.type !== Fragment;
+  const trigger = single
+    ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": cx(children.props["aria-describedby"], id) })
+    : children;
+
   return (
     <span
       ref={wrapRef}
       className={cx("tooltip", className)}
-      aria-describedby={id}
+      aria-describedby={single ? undefined : id}
       style={{ anchorName } as CSSProperties}
-      onPointerEnter={() => setShown(true)}
-      onPointerLeave={() => setShown(false)}
-      onFocus={() => setShown(true)}
+      onPointerEnter={enter}
+      onPointerLeave={leave}
+      onPointerDown={() => setShown(false)}
+      onFocus={(e) => {
+        // Keyboard focus only; a click focusing the trigger should not pop the tooltip.
+        if ((e.target as HTMLElement).matches(":focus-visible")) setShown(true);
+      }}
       onBlur={() => setShown(false)}
     >
-      {children}
+      {trigger}
       {mounted && createPortal(bubble, getPortalRoot())}
     </span>
   );

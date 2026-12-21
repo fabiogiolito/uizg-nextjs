@@ -8,7 +8,7 @@ import { Checkbox } from "./Checkbox";
 import { CodeBlock } from "./CodeBlock";
 import { Field, Input } from "./Input";
 import { Select } from "./Select";
-import { Tabs } from "./Tabs";
+import { TabPanel, Tabs } from "./Tabs";
 import { Text } from "./Text";
 import { jsxFor, formatHtml } from "@/docs/code";
 import { bySlug } from "@/docs/registry";
@@ -72,6 +72,8 @@ function PlaygroundInner({ entry }: { entry: DocEntry }) {
           </div>
         )}
         <Tabs
+          id="playground-code"
+          aria-label="Code"
           value={tab}
           onChange={setTab}
           items={[
@@ -79,7 +81,9 @@ function PlaygroundInner({ entry }: { entry: DocEntry }) {
             { value: "html", label: "HTML" },
           ]}
         />
-        {tab === "react" ? <CodeBlock code={code} language="tsx" /> : <CodeBlock code={html} language="html" />}
+        <TabPanel tabsId="playground-code" value={tab}>
+          {tab === "react" ? <CodeBlock code={code} language="tsx" /> : <CodeBlock code={html} language="html" />}
+        </TabPanel>
       </div>
       <aside className="playground__controls">
         <Text size="label" tone="subtle">Props</Text>

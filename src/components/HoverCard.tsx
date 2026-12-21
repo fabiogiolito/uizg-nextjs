@@ -33,6 +33,7 @@ export type HoverCardProps = {
  * A floating panel that opens after a short hover on its trigger and stays open while the pointer
  * is over the panel. The panel is portaled to the end of body so no cell, sticky column or panel can
  * clip or cover it, and anchored to the trigger (or to `anchor`) with CSS anchor positioning.
+ * It is a visual preview that focus never moves into, so never put anything only here.
  */
 export function HoverCard({ content, side = "top", align = "center", anchor, open, width, className, panelClassName, children }: HoverCardProps) {
   const id = useId();
@@ -56,12 +57,17 @@ export function HoverCard({ content, side = "top", align = "center", anchor, ope
     leaveTimer.current = setTimeout(() => setHover(false), 150);
   };
 
-  // An opening Dropdown closes hover cards, so a menu never sits under one.
+  // An opening Dropdown closes hover cards, so a menu never sits under one. Escape closes too.
   useEffect(() => {
     if (!hover) return;
     const close = () => setHover(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("uizg:dropdown-open", close);
-    return () => document.removeEventListener("uizg:dropdown-open", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("uizg:dropdown-open", close);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [hover]);
 
   // Without anchor positioning, place the panel from the trigger's rect.
@@ -74,8 +80,9 @@ export function HoverCard({ content, side = "top", align = "center", anchor, ope
   }, [shown, side, align]);
 
   const panel = (
+    // A visual preview for pointer and keyboard users, like Base UI's Preview Card: it takes no
+    // focus and has no role, so the trigger must carry the essential information.
     <span
-      role="dialog"
       id={id}
       className={cx("hover-card__panel", `hover-card__panel--${side}`, `hover-card__panel--${align}`, shown && (controlled ? "hover-card__panel--open" : "hover-card__panel--hover"), panelClassName)}
       style={{ ...(supportsAnchor ? { positionAnchor: anchorName } : pos), ...(width !== undefined ? { "--hover-card-width": typeof width === "number" ? `${width}px` : width } : {}) } as CSSProperties}

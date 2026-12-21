@@ -11,10 +11,13 @@ export type CollapsibleTriggerProps = {
   "aria-controls": string;
 };
 
-/** Animated show/hide of block content using the grid-row trick. Shared by Collapsible and tree lists. */
+/**
+ * Animated show/hide of block content using the grid-row trick. Shared by Collapsible and tree lists.
+ * Closed content is inert: hidden from screen readers and out of the Tab order.
+ */
 export function Reveal({ open, id, className, children }: { open: boolean; id?: string; className?: string; children: ReactNode }) {
   return (
-    <div id={id} className={cx("reveal", open && "reveal--open", className)} aria-hidden={!open}>
+    <div id={id} className={cx("reveal", open && "reveal--open", className)} inert={!open}>
       <div className="reveal__inner">{children}</div>
     </div>
   );

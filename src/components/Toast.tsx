@@ -94,6 +94,10 @@ export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-le
 
 const defaultIcon: Record<ToastColor, IconName> = { default: "info", primary: "info", success: "checkCircle", warning: "alertTriangle", danger: "xCircle" };
 
+const isUrgent = (t: ToastData) => t.mode === "urgent" || t.color === "danger";
+/** Toasts with a title or description are read out by the Toaster's announcer; others announce themselves. */
+const announcedByToaster = (t: ToastData) => !!(t.title || t.description);
+
 function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; style?: CSSProperties; itemRef?: (el: HTMLDivElement | null) => void }) {
   const close = () => dismiss(t.id);
   const color = t.color ?? "default";
@@ -101,7 +105,7 @@ function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; 
   return (
     <div
       ref={itemRef}
-      role={t.mode === "urgent" || color === "danger" ? "alert" : "status"}
+      role={announcedByToaster(t) ? undefined : isUrgent(t) ? "alert" : "status"}
       className={cx("toast", `toast--${color}`, `toast--${t.mode}`, t.leaving && "toast--leaving", index > 0 && "toast--behind")}
       style={{ "--i": index, ...style } as CSSProperties}
     >
@@ -121,14 +125,62 @@ function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; 
   );
 }
 
+function Announcement({ t }: { t: ToastData }) {
+  return (
+    <span>
+      {t.title}
+      {t.title && t.description ? ". " : null}
+      {t.description}
+    </span>
+  );
+}
+
 const GAP = 8;
 const PEEK = 8;
 const MAX_PEEK = 2;
 
-/** Mount once. Renders the toasts in the chosen corner: a stack that spreads into a list on hover. */
+/**
+ * Mount once. Renders the toasts in the chosen corner: a stack that spreads into a list on hover or
+ * focus. The stack is a "Notifications" landmark: F6 moves focus into it and F6 again returns focus
+ * to where it was. New toasts are announced politely, urgent and danger ones assertively, through
+ * live regions that exist before the toast arrives so every screen reader picks them up.
+ */
 export function Toaster({ position = "bottom-right", className }: { position?: ToastPosition; className?: string }) {
   const all = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [expanded, setExpanded] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const [announcement, setAnnouncement] = useState<ToastData | null>(null);
+  const lastAnnounced = useRef(seq);
+
+  // Announce each new toast once; leaving toasts never re-announce older ones.
+  useEffect(() => {
+    const fresh = all.filter((t) => Number(t.id.slice(6)) > lastAnnounced.current && announcedByToaster(t));
+    if (!fresh.length) return;
+    lastAnnounced.current = Math.max(...all.map((t) => Number(t.id.slice(6))));
+    setAnnouncement(fresh[fresh.length - 1]);
+    const clear = setTimeout(() => setAnnouncement(null), 5000);
+    return () => clearTimeout(clear);
+  }, [all]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "F6") return;
+      const root = rootRef.current;
+      if (!root) return;
+      if (root.contains(document.activeElement)) {
+        e.preventDefault();
+        returnFocus.current?.focus();
+        returnFocus.current = null;
+      } else if (toasts.length) {
+        e.preventDefault();
+        returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        root.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
   const [layout, setLayout] = useState<{ offsets: Record<string, number>; heights: Record<string, number>; height: number }>({ offsets: {}, heights: {}, height: 0 });
   const itemRefs = useRef(new Map<string, HTMLDivElement>());
   useEffect(() => () => { paused = false; }, []);
@@ -180,7 +232,23 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
   );
 
   return (
-    <div className={cx("toaster", `toaster--${position}`, expanded && "toaster--expanded", className)} onPointerEnter={open} onPointerLeave={close} onFocus={open} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(); }}>
+    <div
+      ref={rootRef}
+      role="region"
+      aria-label="Notifications"
+      tabIndex={-1}
+      className={cx("toaster", `toaster--${position}`, expanded && "toaster--expanded", className)}
+      onPointerEnter={open}
+      onPointerLeave={close}
+      onFocus={open}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(); }}
+    >
+      <div className="toaster__announcer" aria-live="polite" aria-atomic>
+        {announcement && !isUrgent(announcement) && <Announcement key={announcement.id} t={announcement} />}
+      </div>
+      <div className="toaster__announcer" aria-live="assertive" aria-atomic>
+        {announcement && isUrgent(announcement) && <Announcement key={announcement.id} t={announcement} />}
+      </div>
       {top && urgent.map((t) => <ToastItem key={t.id} t={t} index={0} />)}
       {stack.length > 0 && (
         <>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
-import { SuggestionMenu } from "./Autocomplete";
+import { comboboxProps, SuggestionMenu } from "./Autocomplete";
 import { Input, type InputProps } from "./Input";
 import { Token, type TokenProps } from "./Token";
 import { useAnchoredMenu, useSuggestions, type Option, type SuggestionSource } from "./useSuggestions";
@@ -68,6 +68,7 @@ export function TokenInput({
   const s = useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery });
   const anchorRef = useRef<HTMLLabelElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
   const { menuRef, anchorStyle, menuStyle } = useAnchoredMenu(s.shouldShow, anchorRef);
   const [drag, setDrag] = useState<{ from: number; over: number | null } | null>(null);
 
@@ -176,9 +177,7 @@ export function TokenInput({
         containerRef={anchorRef}
         containerStyle={anchorStyle}
         leading={tokens.length ? <span className="token-input__tokens">{tokens}</span> : undefined}
-        role="combobox"
-        aria-expanded={s.shouldShow}
-        aria-autocomplete="list"
+        {...comboboxProps(listId, s.shouldShow, s.active, s.count)}
         autoComplete="off"
         value={s.query}
         onChange={(e) => {
@@ -192,6 +191,7 @@ export function TokenInput({
       {s.shouldShow && (
         <div ref={menuRef} popover="manual" className="dropdown__menu autocomplete__menu" style={menuStyle}>
           <SuggestionMenu
+            id={listId}
             results={s.results}
             active={s.active}
             loading={s.loading}
