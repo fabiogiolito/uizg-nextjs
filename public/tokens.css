@@ -119,7 +119,10 @@
   --segmented-padding: calc(var(--space-unit) * 0.5);
 
   /* ---- Sizing ---- */
-  --icon-size: 14px;
+  /* Icons follow the font size of the text around them (em resolves where the icon sits),
+     so they match the label in small, default and large buttons, inputs and lists. */
+  --icon-scale: 1;
+  --icon-size: calc(1em * var(--icon-scale));
   --checkbox-size: 16px;
   --switch-height: 20px;
   --switch-width: 36px;

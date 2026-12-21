@@ -35,6 +35,7 @@ function range(name: string, original: number, unit: string) {
   if (unit === "em") return { min: -0.1, max: 0.3, step: 0.005 };
   if (unit === "%") return { min: 0, max: 100, step: 1 };
   if (name.includes("weight")) return { min: 100, max: 900, step: 100 };
+  if (name.includes("scale")) return { min: 0.5, max: 2, step: 0.05 };
   if (name.includes("line-height")) return { min: 0.8, max: 2.4, step: 0.05 };
   if (!unit) return original <= 1 ? { min: 0, max: 1, step: 0.05 } : { min: 0.8, max: Math.max(3, original * 2), step: 0.05 };
   if (original < 4) return { min: 0, max: 6, step: 0.5 };

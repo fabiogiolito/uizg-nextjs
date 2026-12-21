@@ -25,7 +25,7 @@ Found while building the theme editor (`src/docs/ThemePanel.tsx`). Each one is a
 - **Radius scale ratio**: the 0.67 and 1.67 multipliers are fixed. Add `--radius-scale`.
 
 ## Density and motion
-- **Density**: `--space-unit` scales gaps and padding, but `--control-height` is `space-8` while icon and checkbox sizes are fixed px. A single `--density` (or deriving `--icon-size` and `--checkbox-size` from the font size) would let "Compact" shrink everything together.
+- **Density**: `--space-unit` scales gaps and padding, but `--control-height` is `space-8` while checkbox and switch sizes are fixed px. A single `--density` (or deriving `--checkbox-size` from the font size, as `--icon-size` now is) would let "Compact" shrink everything together.
 - **Motion character**: only one easing. Add `--easing-enter` and `--easing-exit` (or a spring) for "Snappy" vs. "Smooth".
 - **Scale-in amount** for checkbox and radio marks (`scale(0.6)`, `scale(0.5)`) is fixed. Fine for now; only matters for very expressive themes.
 

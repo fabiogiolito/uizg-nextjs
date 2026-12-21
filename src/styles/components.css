@@ -322,7 +322,9 @@ body {
 .select--button .select__control:hover { background: var(--color-surface-hover); }
 .select--button .select__control:focus-visible { border-color: var(--color-border); box-shadow: var(--focus-ring); }
 .select--button .select__chevron { color: currentColor; }
-.select--sm .select__control { height: var(--control-height-sm); font-size: var(--font-size-sm); }
+/* Font size on the wrapper so the icon and chevron (sized in em) shrink with the text. */
+.select--sm { font-size: var(--font-size-sm); }
+.select--sm .select__control { height: var(--control-height-sm); }
 .select--lg .select__control { height: var(--control-height-lg); padding-inline: calc(var(--input-h-padding) * 1.15) calc(var(--input-h-padding) * 1.15 + var(--icon-size) + var(--space-2)); }
 .select--lg .select__chevron { right: calc(var(--input-h-padding) * 1.15); }
 
