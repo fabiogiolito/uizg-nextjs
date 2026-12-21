@@ -101,6 +101,8 @@
 .bento__preview { flex: 1; display: flex; align-items: safe center; justify-content: safe center; min-height: 0; padding: var(--card-padding) var(--card-padding) var(--space-6); overflow: hidden; }
 .bento__preview--surface { background: var(--color-surface); }
 .bento__preview--flush { padding: 0; align-items: stretch; }
+/* The board scrolls sideways: let it run under the preview padding so columns are cut by the tile edge, not short of it. */
+.bento__preview .board { margin-inline: calc(var(--card-padding) * -1); padding-inline: var(--card-padding); }
 /* Centers inline components (buttons, selects, checkboxes); block ones like cards and tables still fill the width. */
 .bento__stage { width: 100%; min-width: 0; text-align: center; }
 .bento__stage > * { text-align: start; }
