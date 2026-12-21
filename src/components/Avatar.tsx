@@ -52,13 +52,14 @@ export function Avatar({ name, src, size = "md", shape = "circle", presence, bad
           // eslint-disable-next-line @next/next/no-img-element
           <img className="avatar__image" src={src} alt={name} onError={() => setFailed(true)} />
         ) : (
-          <span className="avatar__initials" aria-label={name}>
+          // aria-label is ignored on a plain span; role="img" makes the initials stand for the name.
+          <span className="avatar__initials" role="img" aria-label={name}>
             {/* The smallest size only fits one letter. */}
             {initials(name, size === "xs" ? 1 : 2)}
           </span>
         )}
       </span>
-      {presence && <span className={cx("avatar__presence", `avatar__presence--${presence}`)} aria-label={presence} />}
+      {presence && <span className={cx("avatar__presence", `avatar__presence--${presence}`)} role="img" aria-label={presence} />}
       {badge && <span className="avatar__badge">{badge}</span>}
     </span>
   );
@@ -84,7 +85,7 @@ export function AvatarGroup({ size = "md", max, className, children }: AvatarGro
       {rest > 0 && (
         <span className={cx("avatar", "avatar--counter", size !== "md" && `avatar--${size}`)} title={`${rest} more`}>
           <span className="avatar__body">
-            <span className="avatar__initials">+{rest}</span>
+            <span className="avatar__initials" role="img" aria-label={`${rest} more`}>+{rest}</span>
           </span>
         </span>
       )}

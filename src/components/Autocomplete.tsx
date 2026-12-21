@@ -1,13 +1,29 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Input, type InputProps } from "./Input";
 import { List, ListItem } from "./List";
 import { Text } from "./Text";
 import { useAnchoredMenu, useSuggestions, type Option, type SuggestionSource } from "./useSuggestions";
 
+/** Id of the option at `index` in the suggestion list `listId`; the create row comes after the results. */
+export const suggestionId = (listId: string, index: number) => `${listId}-option-${index}`;
+
+/** Combobox attributes for the input that drives a SuggestionMenu. */
+export function comboboxProps(listId: string, open: boolean, active: number, count: number) {
+  return {
+    role: "combobox",
+    "aria-expanded": open,
+    "aria-autocomplete": "list" as const,
+    "aria-controls": open ? listId : undefined,
+    "aria-activedescendant": open && count ? suggestionId(listId, active) : undefined,
+  };
+}
+
 export type SuggestionMenuProps = {
+  /** Id of the listbox, referenced by the input's aria-controls. */
+  id: string;
   results: Option[];
   active: number;
   loading: boolean;
@@ -23,9 +39,13 @@ export type SuggestionMenuProps = {
 };
 
 /** The suggestion list shared by Autocomplete and TokenInput. */
-export function SuggestionMenu({ results, active, loading, canCreate, query, createLabel, isSelected, onPick, onCreate, onHover, emptyText = "No results" }: SuggestionMenuProps) {
+export function SuggestionMenu({ id, results, active, loading, canCreate, query, createLabel, isSelected, onPick, onCreate, onHover, emptyText = "No results" }: SuggestionMenuProps) {
+  // Focus stays in the input, so the active option is scrolled into view by hand.
+  useEffect(() => {
+    document.getElementById(suggestionId(id, active))?.scrollIntoView({ block: "nearest" });
+  }, [id, active]);
   return (
-    <List role="listbox" className="autocomplete__list">
+    <List role="listbox" id={id} aria-busy={loading || undefined} className="autocomplete__list">
       {loading && results.length === 0 && (
         <Text size="sm" tone="subtle" className="autocomplete__status">Loading…</Text>
       )}
@@ -37,6 +57,7 @@ export function SuggestionMenu({ results, active, loading, canCreate, query, cre
         return (
           <ListItem
             key={o.value}
+            id={suggestionId(id, i)}
             role="option"
             aria-selected={selected}
             icon={o.icon}
@@ -54,7 +75,9 @@ export function SuggestionMenu({ results, active, loading, canCreate, query, cre
       })}
       {canCreate && (
         <ListItem
+          id={suggestionId(id, results.length)}
           role="option"
+          aria-selected={false}
           icon="plus"
           label={createLabel ? createLabel(query) : `Create “${query}”`}
           className={cx("autocomplete__option", "autocomplete__option--create", results.length === active && "autocomplete__option--active")}
@@ -103,6 +126,7 @@ export function Autocomplete({
     onChange?.(o);
   };
   const anchorRef = useRef<HTMLLabelElement>(null);
+  const listId = useId();
   const { menuRef, anchorStyle, menuStyle } = useAnchoredMenu(s.shouldShow, anchorRef);
   // The visible text and the filter query are separate: focusing shows the current label but an
   // unfiltered list, so other options stay reachable. Typing filters.
@@ -142,9 +166,7 @@ export function Autocomplete({
         {...inputProps}
         containerRef={anchorRef}
         containerStyle={anchorStyle}
-        role="combobox"
-        aria-expanded={s.shouldShow}
-        aria-autocomplete="list"
+        {...comboboxProps(listId, s.shouldShow, s.active, s.count)}
         autoComplete="off"
         value={text}
         onChange={(e) => {
@@ -166,6 +188,7 @@ export function Autocomplete({
       {s.shouldShow && (
         <div ref={menuRef} popover="manual" className="dropdown__menu autocomplete__menu" style={menuStyle}>
           <SuggestionMenu
+            id={listId}
             results={s.results}
             active={s.active}
             loading={s.loading}

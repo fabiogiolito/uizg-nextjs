@@ -1,26 +1,32 @@
 "use client";
 
-import { Children, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { Children, createContext, useContext, useId, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { Reveal } from "./Collapsible";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon, type IconName } from "./Icon";
 import { TextPair } from "./TextPair";
 
-export type ListProps = {
+/** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
+const ListRoleContext = createContext<ListProps["role"]>(undefined);
+
+export type ListProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
   /** Draw a border and raised background around the list. */
   bordered?: boolean;
-  role?: "menu" | "listbox" | "list";
-  className?: string;
+  /** menu and listbox make the items menuitems or options, reached with arrow keys instead of Tab. */
+  role?: "menu" | "listbox";
+  ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 };
 
 /** Vertical list of ghost-button items. Used standalone or inside a Dropdown. */
-export function List({ bordered, role = "list", className, children }: ListProps) {
+export function List({ bordered, role, className, children, ...rest }: ListProps) {
   return (
-    <div role={role} className={cx("list", bordered && "list--bordered", className)}>
-      {children}
-    </div>
+    <ListRoleContext.Provider value={role}>
+      <div role={role} className={cx("list", bordered && "list--bordered", className)} {...rest}>
+        {children}
+      </div>
+    </ListRoleContext.Provider>
   );
 }
 
@@ -50,6 +56,7 @@ export type ListItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "child
 
 export function ListItem({ icon, leading, label, description, trailing, trailingIcon, selected, color, danger, children, collapsible, defaultExpanded = true, href, className, onClick, ...rest }: ListItemProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
+  const listRole = useContext(ListRoleContext);
   const hasChildren = children !== undefined && children !== null && children !== false;
   const item = (
     <Button
@@ -68,7 +75,9 @@ export function ListItem({ icon, leading, label, description, trailing, trailing
           trailing
         )
       }
-      role={href ? undefined : "menuitem"}
+      role={listRole === "menu" ? "menuitem" : listRole === "listbox" ? "option" : undefined}
+      // Items of a menu or listbox are reached with arrow keys, not Tab.
+      tabIndex={listRole ? -1 : undefined}
       href={href}
       active={selected}
       aria-expanded={collapsible && hasChildren ? expanded : undefined}
@@ -116,11 +125,12 @@ export type ListSectionProps = {
 
 /** Groups items under a heading. Consecutive sections are separated by a divider automatically. */
 export function ListSection({ title, trailing, className, children }: ListSectionProps) {
+  const headingId = useId();
   return (
-    <div role="group" className={cx("list__section", className)}>
+    <div role="group" aria-labelledby={title ? headingId : undefined} className={cx("list__section", className)}>
       {(title || trailing) && (
         <div className="list__heading">
-          <span className="list__heading-text">{title}</span>
+          <span id={headingId} className="list__heading-text">{title}</span>
           {trailing && <span className="list__heading-trailing">{trailing}</span>}
         </div>
       )}

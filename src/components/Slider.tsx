@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "./cx";
+import { useFieldControl } from "./Input";
 
 type Single = number;
 type Range = [number, number];
@@ -61,6 +62,9 @@ export function Slider<V extends Single | Range = Single>({
   className,
   ...rest
 }: SliderProps<V>) {
+  const field = useFieldControl();
+  // A surrounding Field's label names the handles when no aria-label is given.
+  const name = rest["aria-label"] ?? field.label;
   const isRange = Array.isArray(value ?? defaultValue);
   const [internal, setInternal] = useState<V>(() => (value ?? defaultValue ?? (isRange ? ([min, max] as Range) : min)) as V);
   const current = (value ?? internal) as V;
@@ -159,11 +163,13 @@ export function Slider<V extends Single | Range = Single>({
       return;
     }
     const big = step * 10;
+    // Shift+Arrow takes the large step, like Page Up and Page Down.
+    const delta = e.shiftKey ? big : step;
     const map: Record<string, number | undefined> = {
-      ArrowRight: values[index] + step,
-      ArrowUp: values[index] + step,
-      ArrowLeft: values[index] - step,
-      ArrowDown: values[index] - step,
+      ArrowRight: values[index] + delta,
+      ArrowUp: values[index] + delta,
+      ArrowLeft: values[index] - delta,
+      ArrowDown: values[index] - delta,
       PageUp: values[index] + big,
       PageDown: values[index] - big,
       Home: min,
@@ -215,7 +221,9 @@ export function Slider<V extends Single | Range = Single>({
             aria-valuemax={max}
             aria-valuenow={v}
             aria-valuetext={formatValue(v)}
-            aria-label={rest["aria-label"] ? (isRange ? `${rest["aria-label"]} ${i === 0 ? "minimum" : "maximum"}` : rest["aria-label"]) : undefined}
+            aria-label={name ? (isRange ? `${name} ${i === 0 ? "minimum" : "maximum"}` : name) : undefined}
+            aria-describedby={field.aria["aria-describedby"]}
+            aria-orientation="horizontal"
             aria-disabled={disabled || undefined}
             className={cx("slider__handle", active === i && "slider__handle--active")}
             style={pos(v)}

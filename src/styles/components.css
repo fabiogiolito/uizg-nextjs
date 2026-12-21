@@ -902,6 +902,8 @@ body {
 /* ---- Tabs ----
    .tabs__tab wraps a ghost button and owns the underline, so plain buttons in the row keep their look. */
 .tabs { display: flex; align-items: center; gap: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
+.tabs__list { display: flex; align-self: stretch; gap: var(--space-2); }
+.tabs--block .tabs__list { flex: 1; }
 .tabs--block .tabs__tab { flex: 1; }
 .tabs__tab { position: relative; display: flex; align-self: stretch; }
 .tabs__tab > .button { flex: 1; justify-content: center; padding: var(--tab-padding); min-height: 0; border-radius: var(--radius) var(--radius) 0 0; color: var(--color-text-muted); }
@@ -1074,6 +1076,10 @@ body {
   overflow: hidden;
 }
 .modal::backdrop { background: hsl(0 0% 0% / 0.4); }
+/* The page behind an open modal does not scroll. */
+html:has(.modal[open]) { overflow: hidden; }
+/* Menus and lists take focus as a whole when opened with the pointer; items show the focus ring. */
+.dropdown__list:focus { outline: none; }
 /* showModal() already makes the rest of the page inert; this stops it scrolling behind the modal. */
 body:has(.modal[open]) { overflow: hidden; }
 .modal--sm { width: min(var(--modal-width-sm), calc(100vw - var(--page-padding) * 2)); }
@@ -1121,7 +1127,7 @@ body:has(.modal[open]) { overflow: hidden; }
   transition: opacity var(--duration) var(--easing);
   position-try-fallbacks: flip-block, flip-inline;
 }
-.tooltip__content--visible { opacity: 1; }
+.tooltip__content--visible { opacity: 1; pointer-events: auto; }
 .tooltip__content--top { position-area: block-start; margin-bottom: var(--space-1); }
 .tooltip__content--bottom { position-area: block-end; margin-top: var(--space-1); }
 .tooltip__content--left { position-area: inline-start; margin-right: var(--space-1); }
@@ -1376,6 +1382,9 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    transition, so the stack slides open. Urgent toasts render outside the rail, always visible. */
 .toaster { position: fixed; z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-2); width: min(calc(var(--toast-width) + var(--toast-offset) * 2), 100vw); padding: var(--toast-offset); pointer-events: none; }
 .toaster > * { pointer-events: auto; }
+.toaster:focus { outline: none; }
+/* Live regions for screen readers: present before any toast arrives, never visible. */
+.toaster__announcer { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .toaster--bottom-right { right: 0; bottom: 0; }
 .toaster--bottom-left { left: 0; bottom: 0; }
 .toaster--bottom-center { left: 50%; bottom: 0; transform: translateX(-50%); }

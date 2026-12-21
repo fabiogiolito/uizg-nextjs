@@ -47,7 +47,7 @@ export { SubMenu } from "./SubMenu";
 export { Swatch } from "./Swatch";
 export { Switch } from "./Switch";
 export { Table, type Column } from "./Table";
-export { Tabs } from "./Tabs";
+export { TabPanel, Tabs } from "./Tabs";
 export { TaskList, type Task, type TaskStatus } from "./TaskList";
 export { Text } from "./Text";
 export { Toaster, toast, dismiss as dismissToast, type ToastOptions, type ToastPosition } from "./Toast";
