@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { DocsNav, type NavGroup } from "@/docs/DocsNav";
-import { groups, registry } from "@/docs/registry";
+import Link from "next/link";
+import { ThemePanel } from "@/docs/ThemePanel";
+import { getTokens } from "@/docs/css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ibm-plex-mono" });
 
 export const metadata: Metadata = { title: "uizg", description: "Design system documentation" };
 
-const navGroups: NavGroup[] = [
-  { title: "Foundations", items: [{ href: "/", label: "Overview" }, { href: "/tokens", label: "Design tokens" }, { href: "/colors", label: "Colors" }, { href: "/kitchen-sink", label: "Kitchen sink" }] },
-  ...groups.map((g) => ({ title: g, items: registry.filter((e) => e.group === g).map((e) => ({ href: `/components/${e.slug}`, label: e.name })) })),
-];
+// Components are reached from the bento grid on the home page; the bar holds the rest.
+const pages = [{ href: "/tokens", label: "Design tokens" }, { href: "/colors", label: "Colors" }, { href: "/kitchen-sink", label: "Kitchen sink" }];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -24,9 +23,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         <div className="docs">
-          <DocsNav groups={navGroups} title="uizg" />
+          <nav className="docs__bar" aria-label="Documentation">
+            <Link href="/" className="docs__brand">uizg</Link>
+            {pages.map((p) => <Link key={p.href} href={p.href} className="docs__bar-link">{p.label}</Link>)}
+          </nav>
           <main className="docs__main">{children}</main>
         </div>
+        <ThemePanel tokens={getTokens()} />
       </body>
     </html>
   );

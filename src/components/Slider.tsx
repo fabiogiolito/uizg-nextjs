@@ -103,12 +103,13 @@ export function Slider<V extends Single | Range = Single>({
     [sortedSteps, step, min, max, detents],
   );
 
-  /** The handle center travels from handleSize/2 to width - handleSize/2, so the pointer maps onto that inner range. */
+  /** The handle center travels between insets of max(handle width, track height) / 2 (see the CSS), so the pointer maps onto that inner range. */
   const valueFromPointer = (clientX: number) => {
     const track = trackRef.current!;
     const rect = track.getBoundingClientRect();
-    const handle = parseFloat(getComputedStyle(track).getPropertyValue("--slider-handle-size")) || 0;
-    const ratio = clamp((clientX - rect.left - handle / 2) / (rect.width - handle), 0, 1);
+    const handleWidth = track.querySelector<HTMLElement>(".slider__handle")?.offsetWidth ?? 0;
+    const inset = Math.max(handleWidth, track.offsetHeight) / 2;
+    const ratio = clamp((clientX - rect.left - inset) / (rect.width - inset * 2), 0, 1);
     return snap(min + ratio * (max - min));
   };
 

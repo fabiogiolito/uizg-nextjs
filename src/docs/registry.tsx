@@ -51,7 +51,7 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Text pair (title + description, tighter than stack spacing)"], related: ["text"],
   },
   {
-    slug: "icon", name: "Icon", group: "Typography", description: "Lucide icons, sized by --icon-size and colored by currentColor. Any name from lucide.dev works, written in camelCase.",
+    slug: "icon", name: "Icon", group: "Typography", description: "Lucide icons, sized by --icon-size (the surrounding font size times --icon-scale) and colored by currentColor. Any name from lucide.dev works, written in camelCase.",
     controls: { name: { type: "select", options: ICONS, default: "settings" }, label: { type: "text", doc: "Accessible label; omit for decorative icons." } },
     extraProps: [{"name": "name", "type": "IconName", "description": "Any Lucide icon in camelCase, e.g. circlePlus. The picker shows a curated subset."}, {"name": "className", "type": "string", "description": "The icon inherits currentColor and --icon-size; size it with a class if needed."}],
     render: (p) => <div className="row">{ICONS.map((n) => <Tooltip key={n} content={n}><span style={{ padding: 6, color: n === p.name ? "var(--color-primary)" : undefined }}><Icon name={n as never} /></span></Tooltip>)}</div>,

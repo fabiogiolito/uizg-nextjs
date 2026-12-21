@@ -322,7 +322,9 @@ body {
 .select--button .select__control:hover { background: var(--color-surface-hover); }
 .select--button .select__control:focus-visible { border-color: var(--color-border); box-shadow: var(--focus-ring); }
 .select--button .select__chevron { color: currentColor; }
-.select--sm .select__control { height: var(--control-height-sm); font-size: var(--font-size-sm); }
+/* Font size on the wrapper so the icon and chevron (sized in em) shrink with the text. */
+.select--sm { font-size: var(--font-size-sm); }
+.select--sm .select__control { height: var(--control-height-sm); }
 .select--lg .select__control { height: var(--control-height-lg); padding-inline: calc(var(--input-h-padding) * 1.15) calc(var(--input-h-padding) * 1.15 + var(--icon-size) + var(--space-2)); }
 .select--lg .select__chevron { right: calc(var(--input-h-padding) * 1.15); }
 
@@ -619,21 +621,23 @@ body {
 
 /* ---- Slider ----
    Positions are fractions (0 to 1) in --pos, --slider-lo and --slider-hi. A handle's center travels
-   from half its size to the track width minus half its size, so it always stays inside the track.
+   between two insets: half the track height (so it is concentric with the rounded track ends) or half
+   the handle width when the handle is wider, so it always stays inside the track.
+   The fill ends one inset past the handle center, so its rounded end is concentric with the handle too.
    Dots, ticks and the fill use the same mapping so they line up with the handle center.
    No text can be selected while dragging. */
-.slider { --slider-fill: var(--color-primary); --slider-track-bg: var(--color-border); --slider-inner: calc(100% - var(--slider-handle-size)); position: relative; padding-block: max(0px, calc(var(--slider-handle-size) / 2 - var(--slider-track-height) / 2)); user-select: none; -webkit-user-select: none; }
+.slider { --slider-fill: var(--color-primary); --slider-track-bg: var(--color-border); --slider-handle-width: calc(var(--slider-handle-size) * var(--slider-handle-aspect)); --slider-inset: calc(max(var(--slider-handle-width), var(--slider-track-height)) / 2); --slider-inner: calc(100% - var(--slider-inset) * 2); position: relative; padding-block: max(0px, calc(var(--slider-handle-size) / 2 - var(--slider-track-height) / 2)); user-select: none; -webkit-user-select: none; }
 .slider--sm { --slider-track-height: var(--slider-track-height-sm); --slider-handle-size: var(--slider-handle-size-sm); }
 .slider__track { position: relative; height: var(--slider-track-height); border-radius: var(--radius-full); background: var(--slider-track-bg); cursor: pointer; touch-action: none; }
-.slider__fill { position: absolute; top: 0; bottom: 0; left: calc(var(--slider-lo) * var(--slider-inner)); width: calc((var(--slider-hi) - var(--slider-lo)) * var(--slider-inner) + var(--slider-handle-size)); border-radius: inherit; background: var(--slider-fill); pointer-events: none; }
-.slider__dot { position: absolute; top: 50%; left: calc(var(--pos) * var(--slider-inner) + var(--slider-handle-size) / 2); width: 4px; height: 4px; border-radius: var(--radius-full); background: var(--color-text-subtle); transform: translate(-50%, -50%); pointer-events: none; }
+.slider__fill { position: absolute; top: 0; bottom: 0; left: calc(var(--slider-lo) * var(--slider-inner)); width: calc((var(--slider-hi) - var(--slider-lo)) * var(--slider-inner) + var(--slider-inset) * 2); border-radius: inherit; background: var(--slider-fill); pointer-events: none; }
+.slider__dot { position: absolute; top: 50%; left: calc(var(--pos) * var(--slider-inner) + var(--slider-inset)); width: 4px; height: 4px; border-radius: var(--radius-full); background: var(--color-text-subtle); transform: translate(-50%, -50%); pointer-events: none; }
 .slider--sm .slider__dot { background: var(--color-bg); }
 .slider__dot--filled { background: color-mix(in srgb, var(--color-primary-contrast) 70%, transparent); }
 .slider__handle {
   position: absolute;
   top: 50%;
-  left: calc(var(--pos) * var(--slider-inner) + var(--slider-handle-size) / 2);
-  width: var(--slider-handle-size);
+  left: calc(var(--pos) * var(--slider-inner) + var(--slider-inset));
+  width: var(--slider-handle-width);
   height: var(--slider-handle-size);
   border-radius: var(--radius-full);
   background: var(--color-raised);
@@ -669,7 +673,7 @@ body {
 .slider--ticks { padding-bottom: calc(var(--space-2) + var(--space-1)); }
 .slider--labels { padding-bottom: calc(var(--space-2) + var(--font-size-xs) * var(--line-height) + var(--space-2)); }
 .slider__ticks { position: absolute; left: 0; right: 0; top: calc(max(var(--slider-handle-size), var(--slider-track-height)) + var(--space-1)); height: var(--space-2); pointer-events: none; }
-.slider__tick { position: absolute; top: 0; left: calc(var(--pos) * var(--slider-inner) + var(--slider-handle-size) / 2); width: var(--border-width); height: var(--space-1); background: var(--color-border-strong); transform: translateX(-50%); }
+.slider__tick { position: absolute; top: 0; left: calc(var(--pos) * var(--slider-inner) + var(--slider-inset)); width: var(--border-width); height: var(--space-1); background: var(--color-border-strong); transform: translateX(-50%); }
 .slider__tick-label { position: absolute; top: calc(var(--space-1) + var(--space-1)); left: 50%; transform: translateX(-50%); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; color: var(--color-text-subtle); white-space: nowrap; }
 .slider--disabled { opacity: var(--opacity-disabled); pointer-events: none; }
 

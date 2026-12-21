@@ -119,7 +119,10 @@
   --segmented-padding: calc(var(--space-unit) * 0.5);
 
   /* ---- Sizing ---- */
-  --icon-size: 14px;
+  /* Icons follow the font size of the text around them (em resolves where the icon sits),
+     so they match the label in small, default and large buttons, inputs and lists. */
+  --icon-scale: 1;
+  --icon-size: calc(1em * var(--icon-scale));
   --checkbox-size: 16px;
   --switch-height: 20px;
   --switch-width: 36px;
@@ -128,6 +131,8 @@
   --slider-handle-size: 20px;
   --slider-track-height-sm: 8px;
   --slider-handle-size-sm: 16px;
+  /* Handle width over height: 1 is round, above 1 makes a horizontal pill. */
+  --slider-handle-aspect: 1;
   --control-height: var(--space-8);
   --control-height-sm: round(calc(var(--control-height) * 0.86), 1px);
   --control-height-lg: round(calc(var(--control-height) * 1.15), 1px);

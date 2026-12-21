@@ -43,6 +43,14 @@ export function resetAllTokens() {
   render();
   bump();
 }
+/** Swaps every override at once (one render, one change event), used to switch themes. */
+export function replaceTokens(map: Record<string, string>) {
+  overrides.clear();
+  for (const [k, v] of Object.entries(map)) overrides.set(k, v);
+  render();
+  bump();
+}
+export const getOverrides = (): Record<string, string> => Object.fromEntries(overrides);
 export function getOverride(name: string): string | null {
   return overrides.get(name) ?? null;
 }
