@@ -13,12 +13,12 @@ import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setThem
 */
 
 const SECTIONS: { id: string; title: string; icon: IconName; groups: string[] }[] = [
-  { id: "colors", title: "Colors", icon: "palette", groups: ["Color: base"] },
+  { id: "colors", title: "Colors", icon: "palette", groups: ["Color: base", "Color: neutrals derived from --color-bg", "Color: derived accents"] },
   { id: "typography", title: "Typography", icon: "type", groups: ["Typography"] },
   { id: "spacing", title: "Spacing & padding", icon: "moveHorizontal", groups: ["Spacing", "Padding"] },
   { id: "sizing", title: "Sizing", icon: "ruler", groups: ["Sizing"] },
   { id: "borders", title: "Corners & borders", icon: "squareRoundCorner", groups: ["Borders"] },
-  { id: "effects", title: "Shadows & effects", icon: "layers", groups: ["Effects"] },
+  { id: "effects", title: "Shadows & effects", icon: "layers", groups: ["Effects", "Layers"] },
   { id: "motion", title: "Motion", icon: "spline", groups: ["Motion"] },
 ];
 const ESSENTIALS = ["--color-primary", "--color-bg-light-mode", "--color-bg-dark-mode", "--font-primary", "--font-size-base", "--space-unit", "--radius", "--border-width"];
@@ -27,6 +27,25 @@ const CHOICES: Record<string, string[]> = {
   "--font-secondary": ["var(--font-ibm-plex-mono), ui-monospace, monospace", "ui-monospace, monospace", "var(--font-inter), system-ui, sans-serif"],
   "--easing": ["cubic-bezier(0.2, 0, 0, 1)", "cubic-bezier(0.4, 0, 0.2, 1)", "cubic-bezier(0.34, 1.56, 0.64, 1)", "ease", "ease-out", "linear"],
 };
+/** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
+const SUBHEADS: [RegExp, string][] = [
+  [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--color-/, "Neutrals"],
+  [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
+  [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
+  [/^--(icon|checkbox|switch|slider|control)/, "Controls"], [/^--(avatar|presence|attachment)/, "Avatars"], [/^--(dropdown|modal|tooltip|hover-card|toast)/, "Overlays"],
+  [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
+];
+const subhead = (name: string) => SUBHEADS.find(([re]) => re.test(name))?.[1] ?? "Other";
+
+/** Lists tokens, under small headings when the list is long enough to need them. */
+function TokenList({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
+  const groups = new Map<string, TokenInfo[]>();
+  for (const t of tokens) groups.set(subhead(t.name), [...(groups.get(subhead(t.name)) ?? []), t]);
+  const control = (t: TokenInfo) => <TokenControl key={t.name} token={t} dark={dark.includes(t.name)} />;
+  if (tokens.length <= 8 || groups.size < 2) return <>{tokens.map(control)}</>;
+  return <>{[...groups].map(([h, ts]) => <section key={h} className="tp__group"><h4 className="tp__subheading">{h}</h4>{ts.map(control)}</section>)}</>;
+}
+
 const choiceLabel = (v: string) => v.replace(/var\(--font-([\w-]+)\)/, "$1").split(",")[0].replace(/"/g, "");
 
 /** Slider bounds come from the token's original value so they stay put while dragging. */
@@ -44,7 +63,7 @@ function range(name: string, original: number, unit: string) {
   return { min: 0, max: Math.max(32, original * 3), step: 1 };
 }
 
-function TokenControl({ token }: { token: TokenInfo }) {
+function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   useTokenVersion();
   const mounted = useMounted();
   const value = (mounted && getOverride(token.name)) || token.value;
@@ -53,7 +72,7 @@ function TokenControl({ token }: { token: TokenInfo }) {
   const label = token.name.slice(2);
   let control;
   const num = token.value.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
-  if (/^(hsl|rgb|#|oklch)/.test(token.value)) {
+  if (/^(hsl|rgb|#|oklch)/.test(token.value) || token.name.startsWith("--color-")) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
     control = (
       <div className="tp__inline">
@@ -89,6 +108,7 @@ function TokenControl({ token }: { token: TokenInfo }) {
         {changed && <button type="button" className="tp__reset" onClick={() => resetToken(token.name)} title="Reset to tokens.css"><Icon name="rotateCcw" /></button>}
       </div>
       {control}
+      {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
     </div>
   );
 }
@@ -101,10 +121,12 @@ const setPanelOpen = (open: boolean) => {
 };
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
-export function ThemePanel({ tokens }: { tokens: TokenInfo[] }) {
+export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
   const themes = useThemes();
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
-  const [section, setSection] = useState<string | null>(null);
+  const [section, setSectionState] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const setSection = (id: string | null) => (setSectionState(id), setShowAll(false));
   const [copied, setCopied] = useState(false);
   useTokenVersion();
   const mounted = useMounted();
@@ -126,6 +148,10 @@ export function ThemePanel({ tokens }: { tokens: TokenInfo[] }) {
   }
 
   const current = SECTIONS.find((s) => s.id === section);
+  const inSection = current ? tokens.filter((t) => current.groups.includes(t.group)) : [];
+  // Collapsed: base tokens plus any derived one already edited, so a change never hides.
+  const shown = showAll ? inSection : inSection.filter((t) => base.includes(t) || (mounted && getOverride(t.name) !== null));
+  const hidden = inSection.length - inSection.filter((t) => base.includes(t)).length;
   const download = async () => {
     const url = URL.createObjectURL(new Blob([await exportCss(theme)], { type: "text/css" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `tokens-${theme.name.toLowerCase().replace(/\W+/g, "-")}.css` });
@@ -153,7 +179,14 @@ export function ThemePanel({ tokens }: { tokens: TokenInfo[] }) {
 
       <div className="tp__body">
         {current ? (
-          base.filter((t) => current.groups.includes(t.group)).map((t) => <TokenControl key={t.name} token={t} />)
+          <>
+            <TokenList tokens={shown} dark={dark} />
+            {hidden > 0 && (
+              <button type="button" className="tp__more" onClick={() => setShowAll(!showAll)}>
+                <Icon name={showAll ? "chevronUp" : "chevronDown"} /> {showAll ? "Show basic tokens only" : `Show ${hidden} derived tokens`}
+              </button>
+            )}
+          </>
         ) : (
           <>
             <div className="tp__card">
@@ -176,14 +209,14 @@ export function ThemePanel({ tokens }: { tokens: TokenInfo[] }) {
             </div>
 
             <h3 className="tp__heading">Essentials</h3>
-            {ESSENTIALS.map((n) => base.find((t) => t.name === n)).filter((t): t is TokenInfo => !!t).map((t) => <TokenControl key={t.name} token={t} />)}
+            {ESSENTIALS.map((n) => base.find((t) => t.name === n)).filter((t): t is TokenInfo => !!t).map((t) => <TokenControl key={t.name} token={t} dark={dark.includes(t.name)} />)}
 
             <h3 className="tp__heading">All tokens</h3>
             <nav className="tp__sections">
               {SECTIONS.map((s) => (
                 <button key={s.id} type="button" className="tp__section" onClick={() => setSection(s.id)}>
                   <Icon name={s.icon} /> <span>{s.title}</span>
-                  <span className="tp__count">{base.filter((t) => s.groups.includes(t.group) && theme.tokens[t.name] !== undefined).length || ""}</span>
+                  <span className="tp__count">{tokens.filter((t) => s.groups.includes(t.group) && theme.tokens[t.name] !== undefined).length || ""}</span>
                   <Icon name="chevronRight" />
                 </button>
               ))}
