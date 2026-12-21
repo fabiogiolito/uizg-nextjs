@@ -108,7 +108,9 @@
   --badge-h-padding: var(--space-2);
   /* Pull a badge that ends a button or input closer to the edge. */
   --badge-end-inset: calc(var(--space-unit) * -2);
-  --card-padding: var(--space-4);
+  /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
+  --card-padding-scale: 1;
+  --card-padding: calc(var(--space-4) * var(--card-padding-scale));
   --frame-padding: var(--space-1);
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
