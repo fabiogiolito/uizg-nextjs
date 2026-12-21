@@ -12,7 +12,8 @@ import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setThem
   usable while you set the font size to 30px or the radius to 0.
 */
 
-const SECTIONS: { id: string; title: string; icon: IconName; groups: string[] }[] = [
+type Section = { id: string; title: string; icon: IconName; groups: string[]; match?: RegExp };
+const SECTIONS: Section[] = [
   { id: "colors", title: "Colors", icon: "palette", groups: ["Color: base", "Color: neutrals derived from --color-bg", "Color: derived accents"] },
   { id: "typography", title: "Typography", icon: "type", groups: ["Typography"] },
   { id: "spacing", title: "Spacing & padding", icon: "moveHorizontal", groups: ["Spacing", "Padding"] },
@@ -21,6 +22,24 @@ const SECTIONS: { id: string; title: string; icon: IconName; groups: string[] }[
   { id: "effects", title: "Shadows & effects", icon: "layers", groups: ["Effects", "Layers"] },
   { id: "motion", title: "Motion", icon: "spline", groups: ["Motion"] },
 ];
+/** Component sections take their component's tokens out of the general Sizing section. */
+const COMPONENTS: Section[] = [
+  { id: "avatar", title: "Avatar", icon: "circleUser", groups: ["Sizing"], match: /^--(avatar|presence)/ },
+  { id: "attachment", title: "Attachment", icon: "paperclip", groups: ["Sizing"], match: /^--attachment/ },
+  { id: "chat", title: "Chat", icon: "messagesSquare", groups: ["Sizing"], match: /^--chat/ },
+  { id: "checkbox", title: "Checkbox", icon: "squareCheck", groups: ["Sizing"], match: /^--checkbox/ },
+  { id: "data-label", title: "Data label", icon: "tag", groups: ["Sizing"], match: /^--data-label/ },
+  { id: "dropdown", title: "Dropdown", icon: "list", groups: ["Sizing"], match: /^--dropdown/ },
+  { id: "hover-card", title: "Hover card", icon: "panelTop", groups: ["Sizing"], match: /^--hover-card/ },
+  { id: "modal", title: "Modal", icon: "appWindow", groups: ["Sizing"], match: /^--modal/ },
+  { id: "slider", title: "Slider", icon: "slidersHorizontal", groups: ["Sizing"], match: /^--slider/ },
+  { id: "switch", title: "Switch", icon: "toggleLeft", groups: ["Sizing"], match: /^--switch/ },
+  { id: "table", title: "Table", icon: "table", groups: ["Sizing"], match: /^--table/ },
+  { id: "toast", title: "Toast", icon: "bell", groups: ["Sizing"], match: /^--toast/ },
+  { id: "tooltip", title: "Tooltip", icon: "messageSquare", groups: ["Sizing"], match: /^--tooltip/ },
+];
+const sectionOf = (t: TokenInfo) =>
+  COMPONENTS.find((s) => s.groups.includes(t.group) && s.match!.test(t.name)) ?? SECTIONS.find((s) => s.groups.includes(t.group));
 const ESSENTIALS = ["--color-primary", "--color-bg-light-mode", "--color-bg-dark-mode", "--font-primary", "--font-size-base", "--space-unit", "--radius", "--border-width"];
 const CHOICES: Record<string, string[]> = {
   "--font-primary": ["var(--font-inter), system-ui, sans-serif", "system-ui, sans-serif", "ui-rounded, system-ui, sans-serif", '"Helvetica Neue", Helvetica, Arial, sans-serif', "Georgia, ui-serif, serif", "var(--font-ibm-plex-mono), ui-monospace, monospace"],
@@ -32,7 +51,6 @@ const SUBHEADS: [RegExp, string][] = [
   [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--color-/, "Neutrals"],
   [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
   [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
-  [/^--(icon|checkbox|switch|slider|control)/, "Controls"], [/^--(avatar|presence|attachment)/, "Avatars"], [/^--(dropdown|modal|tooltip|hover-card|toast)/, "Overlays"],
   [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
 ];
 const subhead = (name: string) => SUBHEADS.find(([re]) => re.test(name))?.[1] ?? "Other";
@@ -147,11 +165,22 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
     );
   }
 
-  const current = SECTIONS.find((s) => s.id === section);
-  const inSection = current ? tokens.filter((t) => current.groups.includes(t.group)) : [];
+  const current = [...SECTIONS, ...COMPONENTS].find((s) => s.id === section);
+  const inSection = current ? tokens.filter((t) => sectionOf(t) === current) : [];
   // Collapsed: base tokens plus any derived one already edited, so a change never hides.
   const shown = showAll ? inSection : inSection.filter((t) => base.includes(t) || (mounted && getOverride(t.name) !== null));
   const hidden = inSection.length - inSection.filter((t) => base.includes(t)).length;
+  const nav = (list: Section[]) => (
+    <nav className="tp__sections">
+      {list.map((s) => (
+        <button key={s.id} type="button" className="tp__section" onClick={() => setSection(s.id)}>
+          <Icon name={s.icon} /> <span>{s.title}</span>
+          <span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>
+          <Icon name="chevronRight" />
+        </button>
+      ))}
+    </nav>
+  );
   const download = async () => {
     const url = URL.createObjectURL(new Blob([await exportCss(theme)], { type: "text/css" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `tokens-${theme.name.toLowerCase().replace(/\W+/g, "-")}.css` });
@@ -212,15 +241,10 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
             {ESSENTIALS.map((n) => base.find((t) => t.name === n)).filter((t): t is TokenInfo => !!t).map((t) => <TokenControl key={t.name} token={t} dark={dark.includes(t.name)} />)}
 
             <h3 className="tp__heading">All tokens</h3>
-            <nav className="tp__sections">
-              {SECTIONS.map((s) => (
-                <button key={s.id} type="button" className="tp__section" onClick={() => setSection(s.id)}>
-                  <Icon name={s.icon} /> <span>{s.title}</span>
-                  <span className="tp__count">{tokens.filter((t) => s.groups.includes(t.group) && theme.tokens[t.name] !== undefined).length || ""}</span>
-                  <Icon name="chevronRight" />
-                </button>
-              ))}
-            </nav>
+            {nav(SECTIONS)}
+
+            <h3 className="tp__heading">Components</h3>
+            {nav(COMPONENTS)}
           </>
         )}
       </div>
