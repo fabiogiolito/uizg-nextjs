@@ -127,6 +127,11 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
       </div>
       {control}
       {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
+      {mounted && pinned(token.name).map((n) => (
+        <p key={n} className="tp__hint tp__hint--warn">
+          No effect while {n.slice(2)} is set to a fixed value. <button type="button" className="tp__link" onClick={() => resetToken(n)}>Reset {n.slice(2)}</button>
+        </p>
+      ))}
     </div>
   );
 }
@@ -139,7 +144,17 @@ const setPanelOpen = (open: boolean) => {
 };
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
+// ponytail: module-level copy of the static token list so every TokenControl can look up dependents without prop drilling.
+let allTokens: TokenInfo[] = [];
+/** Tokens built from `name` whose override no longer references it, so editing `name` changes nothing. */
+const pinned = (name: string) =>
+  allTokens.filter((t) => t.refs.includes(name)).map((t) => t.name).filter((n) => {
+    const o = getOverride(n);
+    return o !== null && !o.includes(`var(${name})`);
+  });
+
 export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
+  allTokens = tokens;
   const themes = useThemes();
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
   const [section, setSectionState] = useState<string | null>(null);
