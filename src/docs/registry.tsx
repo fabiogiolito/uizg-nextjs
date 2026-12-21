@@ -221,12 +221,12 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "action-bar", name: "ActionBar", group: "Actions", description: "Buttons in a row; the ones that do not fit move into a \"more\" menu.",
-    usage: ["Pass actions as data so each one can render as a button or a menu item.", "Order matters: trailing actions are the first to overflow.", "The bar takes its container's width; narrow the preview to see the menu appear."],
+    usage: ["Pass actions as data so each one can render as a button or a menu item.", "Order matters: trailing actions are the first to overflow.", "The bar takes its container's width; drag the dashed box's corner to see actions fold into the menu."],
     controls: { width: { type: "number", default: 520, min: 120, max: 720, step: 10, doc: "Container width in px, to try the overflow." }, size: { type: "select", options: SIZES, default: "md" }, justify: { type: "select", options: ["start", "end"], default: "start", doc: "Alignment inside the bar, which grows to fill its row." }, icons: { type: "boolean", default: true }, header: { type: "boolean", doc: "Place the bar in a header row next to a title and a Save button." }, pinned: { type: "boolean", doc: "Add two actions with overflow=\"always\" that only ever show in the menu." } },
     states: [{ name: "Default", props: {} }, { name: "In a header row", props: { header: true, justify: "end", width: 720, size: "sm", icons: false }, description: "Next to a title and another button, the bar takes the free space and shows every action that fits." }, { name: "Always in the menu", props: { pinned: true }, description: "Skip and Remove have overflow=\"always\": the menu is always there and they never take inline room." }],
     extraProps: [{ name: "actions", type: "{ key, label, icon?, onClick?, href?, disabled?, danger?, variant?, color?, items?, overflow? }[]", description: "items (ListItems) makes the action a Dropdown inline and a submenu when it overflows. overflow=\"always\" keeps it in the menu even when there is room." }, { name: "moreLabel", type: "string", default: "\"More\"", description: "Accessible label of the overflow trigger." }],
     render: (p) => (
-      <div className={bool(p.header) ? "row" : undefined} style={{ width: Number(p.width), maxWidth: "100%", outline: "1px dashed var(--color-border-strong)", outlineOffset: 4 }}>
+      <div className={bool(p.header) ? "row" : undefined} style={{ width: Number(p.width), minWidth: 80, maxWidth: "100%", padding: 4, outline: "1px dashed var(--color-border-strong)", resize: "horizontal", overflow: "hidden" }} title="Drag the corner to resize">
         {bool(p.header) && <TextPair size="lg" title="Fullstack Engineer" description="ByteLogic · 12 candidates" className="grow" />}
         <ActionBar size={opt(p.size, "md")} justify={opt(p.justify, "start")} actions={[
           { key: "edit", label: "Edit", icon: bool(p.icons) ? "edit" : undefined, variant: "fill", color: "primary" },
