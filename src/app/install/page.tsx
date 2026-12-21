@@ -1,0 +1,116 @@
+import { Text } from "@/components";
+import { CodeBlock } from "@/components/CodeBlock";
+
+const repo = "github:fabiogiolito/uizg-nextjs";
+
+const steps: { title: string; note: string; code: string; language: "bash" | "tsx" | "css" }[] = [
+  {
+    title: "1. Install the package",
+    note: "uizg ships TypeScript source, not a build. Install it from GitHub, or from a local checkout to edit both side by side.",
+    code: `npm install ${repo}\n\n# or, from a local checkout (symlinked, edits show up on reload)\nnpm install ../uizg-nextjs`,
+    language: "bash",
+  },
+  {
+    title: "2. Transpile it in next.config.ts",
+    note: "Next.js compiles the source through transpilePackages. The turbopack root is only needed for a local symlinked install.",
+    code: `import type { NextConfig } from "next";\nimport path from "node:path";\n\nconst config: NextConfig = {\n  transpilePackages: ["uizg"],\n  // Local install only: Turbopack must see the sibling folder.\n  turbopack: { root: path.join(__dirname, "..") },\n};\nexport default config;`,
+    language: "tsx",
+  },
+  {
+    title: "3. Import tokens and styles",
+    note: "In your global CSS, in this order. The components CSS includes the base reset, so no Tailwind or other reset is needed.",
+    code: `@import "uizg/tokens.css";\n@import "uizg/styles.css";`,
+    language: "css",
+  },
+  {
+    title: "4. Load the fonts",
+    note: "Tokens expect the Inter and IBM Plex Mono variables. Set them in your root layout.",
+    code: `import { Inter, IBM_Plex_Mono } from "next/font/google";\n\nconst inter = Inter({ subsets: ["latin"], variable: "--font-inter" });\nconst plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ibm-plex-mono" });\n\n// <html className={\`\${inter.variable} \${plexMono.variable}\`}>`,
+    language: "tsx",
+  },
+  {
+    title: "5. Use components",
+    note: "Every icon prop takes any Lucide icon name in camelCase.",
+    code: `import { Button, Card, Input } from "uizg";\n\n<Card title="Sign in">\n  <Input placeholder="Email" />\n  <Button variant="fill" color="primary" icon="arrowRight">Continue</Button>\n</Card>`,
+    language: "tsx",
+  },
+];
+
+const prompts: { title: string; note: string; prompt: string }[] = [
+  {
+    title: "Set up UIZG",
+    note: "Installs and wires the package into an existing Next.js app.",
+    prompt: `Install the uizg design system in this Next.js project:
+1. Run \`npm install ${repo}\`.
+2. Add \`transpilePackages: ["uizg"]\` to next.config.ts.
+3. At the top of the global CSS, add \`@import "uizg/tokens.css";\` then \`@import "uizg/styles.css";\`.
+4. In the root layout, load Inter (variable --font-inter) and IBM Plex Mono weights 400/500/600 (variable --font-ibm-plex-mono) with next/font/google and put both variable classes on <html>.
+5. Remove any CSS reset or Tailwind preflight that conflicts; uizg includes its own reset.
+Then render a uizg <Button> on the home page and confirm the app builds.`,
+  },
+  {
+    title: "Build with UIZG",
+    note: "Point the agent at the components before it writes any UI.",
+    prompt: `Build this UI with the uizg design system, which is already installed.
+Before writing code, read node_modules/uizg/src/components/index.ts for the list of components, and open each component file you use to check its props.
+Rules:
+- Import components from "uizg". Don't create a new component when a uizg one fits.
+- Style with uizg's CSS variables from node_modules/uizg/public/tokens.css (--space-*, --color-*, --font-size-*, --radius-*). No hardcoded colors, sizes or spacing, and no Tailwind.
+- Icons: pass a Lucide icon name in camelCase to the icon prop (e.g. "circlePlus").
+- Lay out pages with Frame, Card, Split and SideNav before reaching for custom CSS.`,
+  },
+  {
+    title: "Migrate to UIZG",
+    note: "Replace existing hand-rolled or third-party UI with uizg.",
+    prompt: `Migrate this app's UI to the uizg design system (already installed).
+Read node_modules/uizg/src/components/index.ts to see what exists. Then, one screen at a time:
+- Replace buttons, inputs, selects, modals, menus, tabs, tables, toasts and tooltips with their uizg equivalents.
+- Replace hardcoded colors, spacing and font sizes with uizg tokens from node_modules/uizg/public/tokens.css.
+- Delete components and CSS that uizg now covers.
+Keep behavior identical. After each screen, run the build and list anything uizg doesn't cover instead of inventing a workaround.`,
+  },
+  {
+    title: "Add to AGENTS.md",
+    note: "Paste into AGENTS.md or CLAUDE.md so every future session follows it.",
+    prompt: `## UI
+This project uses the uizg design system (package "uizg").
+- Components: import from "uizg". The full list is in node_modules/uizg/src/components/index.ts; read a component's file for its props before using it.
+- Styling: use the CSS variables from node_modules/uizg/public/tokens.css. Never hardcode colors, spacing, radii or font sizes.
+- Icons: any Lucide icon name in camelCase on the icon prop.
+- Prefer composing uizg components over writing new ones. If something is missing, say so rather than building a lookalike.`,
+  },
+];
+
+export default function InstallPage() {
+  return (
+    <>
+      <header className="docs__header">
+        <Text size="display">Install</Text>
+        <Text size="lg" tone="muted" relaxed>
+          Add uizg to a Next.js 16+ app with React 19. Follow the steps yourself, or copy a prompt below and hand it to your coding agent.
+        </Text>
+      </header>
+
+      {steps.map((s) => (
+        <section key={s.title} className="docs__section">
+          <h2 className="docs__section-title">{s.title}</h2>
+          <Text tone="muted" relaxed>{s.note}</Text>
+          <CodeBlock code={s.code} language={s.language} />
+        </section>
+      ))}
+
+      <header className="docs__header">
+        <Text size="title">Prompts for your agent</Text>
+        <Text tone="muted" relaxed>Copy one into Claude Code, Cursor, Codex or any coding agent.</Text>
+      </header>
+
+      {prompts.map((p) => (
+        <section key={p.title} className="docs__section">
+          <h2 className="docs__section-title">{p.title}</h2>
+          <Text tone="muted" relaxed>{p.note}</Text>
+          <CodeBlock code={p.prompt} language="bash" />
+        </section>
+      ))}
+    </>
+  );
+}
