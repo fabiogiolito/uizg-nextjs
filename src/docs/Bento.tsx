@@ -18,7 +18,7 @@ const TALL = new Set(["side-nav", "split", "board", "table", "chat", "questionna
 export function Bento() {
   return (
     <div className="bento">
-      {registry.filter((e) => e.group !== "Docs").map((e) => (
+      {registry.map((e) => (
         <section key={e.slug} className={cx("bento__tile", WIDE.has(e.slug) && "bento__tile--wide", TALL.has(e.slug) && "bento__tile--tall")}>
           <Link href={`/components/${e.slug}`} className="bento__head">
             <span className="bento__name">{e.name}</span>
