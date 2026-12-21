@@ -14,10 +14,9 @@ const defaults = (entry: DocEntry): Props => ({
 const SPAN: Record<string, number> = {
   split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
   blockquote: 2, frame: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2, "vars-table": 2,
-  icon: 3, "props-table": 3,
-  table: 4,
+  icon: 3, "props-table": 3, table: 3,
 };
-const TALL = new Set(["side-nav", "split", "board", "table", "chat", "questionnaire", "icon", "card", "list", "task-list", "collapsible-group", "data-list"]);
+const TALL = new Set(["side-nav", "split", "board", "chat", "questionnaire", "icon", "card", "list", "collapsible-group", "frame"]);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {

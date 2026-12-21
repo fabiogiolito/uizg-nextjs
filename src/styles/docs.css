@@ -87,11 +87,9 @@
 .bento__tile { display: flex; flex-direction: column; min-width: 0; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 .bento__tile--span-2 { grid-column: span 2; }
 .bento__tile--span-3 { grid-column: span 3; }
-.bento__tile--span-4 { grid-column: span 4; }
 /* Never span more columns than fit, or the grid grows extra columns and overflows. Breakpoints are where
-   260px columns plus the default 16px layout gap drop from 4 to 3, 2 and 1 column. */
-@container bento (max-width: 1087px) { .bento__tile--span-4 { grid-column: span 3; } }
-@container bento (max-width: 811px) { .bento__tile--span-3, .bento__tile--span-4 { grid-column: span 2; } }
+   260px columns plus the default 16px layout gap drop from 3 to 2 and 1 column. */
+@container bento (max-width: 811px) { .bento__tile--span-3 { grid-column: span 2; } }
 @container bento (max-width: 535px) { .bento__tile[class*="--span-"] { grid-column: auto; } }
 .bento__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--card-padding); color: var(--color-text); text-decoration: none; }
 .bento__head .icon { color: var(--color-text-subtle); opacity: 0; transition: opacity var(--duration) var(--easing); }
