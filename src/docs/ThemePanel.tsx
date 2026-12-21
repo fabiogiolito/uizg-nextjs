@@ -144,6 +144,8 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
   const [section, setSectionState] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // null: search closed. A string (even empty): the search field replaces the title.
+  const [query, setQuery] = useState<string | null>(null);
   const setSection = (id: string | null) => (setSectionState(id), setShowAll(false));
   const [copied, setCopied] = useState(false);
   useTokenVersion();
@@ -170,6 +172,8 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   // Collapsed: base tokens plus any derived one already edited, so a change never hides.
   const shown = showAll ? inSection : inSection.filter((t) => base.includes(t) || (mounted && getOverride(t.name) !== null));
   const hidden = inSection.length - inSection.filter((t) => base.includes(t)).length;
+  const q = query?.trim().toLowerCase().replace(/^-+/, "");
+  const found = q ? tokens.filter((t) => t.name.slice(2).includes(q)) : [];
   const nav = (list: Section[]) => (
     <nav className="tp__sections">
       {list.map((s) => (
@@ -196,10 +200,21 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   return (
     <aside className="tp" aria-label="Theme editor">
       <header className="tp__header">
-        {current ? (
-          <button type="button" className="tp__icon-btn" onClick={() => setSection(null)} aria-label="Back"><Icon name="arrowLeft" /></button>
-        ) : null}
-        <h2 className="tp__title">{current ? current.title : "Theme"}</h2>
+        {query !== null ? (
+          <>
+            <Icon name="search" />
+            <input className="tp__search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery(null)} placeholder="Filter tokens by name" spellCheck={false} aria-label="Filter tokens by name" />
+            <button type="button" className="tp__icon-btn" onClick={() => setQuery(null)} aria-label="Close search"><Icon name="x" /></button>
+          </>
+        ) : (
+          <>
+            {current ? (
+              <button type="button" className="tp__icon-btn" onClick={() => setSection(null)} aria-label="Back"><Icon name="arrowLeft" /></button>
+            ) : null}
+            <h2 className="tp__title">{current ? current.title : "Theme"}</h2>
+            <button type="button" className="tp__icon-btn" onClick={() => setQuery("")} aria-label="Search tokens"><Icon name="search" /></button>
+          </>
+        )}
         <button type="button" className="tp__icon-btn" onClick={() => setTheme(mode === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "Light mode" : "Dark mode"}>
           <Icon name={mode === "dark" ? "sun" : "moon"} />
         </button>
@@ -207,7 +222,9 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
       </header>
 
       <div className="tp__body">
-        {current ? (
+        {q ? (
+          found.length ? <TokenList tokens={found} dark={dark} /> : <p className="tp__hint">No tokens match “{query}”.</p>
+        ) : current ? (
           <>
             <TokenList tokens={shown} dark={dark} />
             {hidden > 0 && (
