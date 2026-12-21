@@ -22,6 +22,17 @@ export const builtInThemes: Theme[] = [
     tokens: { "--font-primary": "var(--font-ibm-plex-mono), ui-monospace, monospace", "--radius": "0px", "--border-width": "2px", "--color-primary": "hsl(0 0% 8%)", "--color-bg-light-mode": "hsl(48 100% 96%)", "--font-weight-bold": "700", "--shadow-sm": shadow(2), "--shadow": shadow(3), "--shadow-lg": shadow(5), "--duration": "0ms" },
   },
   {
+    id: "roundy", name: "Roundy", builtIn: true,
+    tokens: {
+      "--font-size-base": "16px", "--color-primary": "hsl(0 0% 0%)", "--space-unit": "6px", "--list-gap": "1px", "--radius": "20px",
+      // 18px icons at 16px text, as a scale so icons still follow the text size.
+      "--icon-scale": "1.125",
+      "--switch-height": "25px", "--switch-width": "54px",
+      "--slider-track-height": "37px", "--slider-handle-size": "26px", "--slider-track-height-sm": "17px", "--slider-handle-size-sm": "29px",
+      "--avatar-size-xs": "24px",
+    },
+  },
+  {
     id: "editorial", name: "Editorial", builtIn: true,
     tokens: { "--font-primary": "Georgia, ui-serif, serif", "--font-size-base": "15px", "--radius": "2px", "--color-primary": "hsl(14 78% 50%)", "--color-bg-light-mode": "hsl(40 33% 97%)", "--color-bg-dark-mode": "hsl(30 10% 8%)", "--letter-spacing-tight": "-0.03em", "--line-height": "1.3" },
   },
