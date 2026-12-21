@@ -90,7 +90,10 @@
 
   --inline-gap: var(--space-2);
   --stack-gap: var(--space-4);
-  --section-gap: var(--space-8);
+  /* Page layout, on its own so it can open up without touching component spacing:
+     gaps between grid tiles and board columns, and (doubled) between stacked page sections. */
+  --layout-gap: 16px;
+  --section-gap: calc(var(--layout-gap) * 2);
   --text-pair-gap: calc(var(--space-unit) * 0.5);
   --text-pair-gap-lg: var(--space-1);
   --list-gap: 2px;

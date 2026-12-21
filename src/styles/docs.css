@@ -82,7 +82,7 @@
 /* ---- Bento (home) ---- */
 .docs__main:has(.bento) { max-width: none; }
 /* Fixed row height keeps the grid even; big components span two rows and clip what overflows. */
-.bento { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows: 240px; grid-auto-flow: dense; gap: var(--space-3); }
+.bento { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); grid-auto-rows: 240px; grid-auto-flow: dense; gap: var(--layout-gap); }
 .bento__tile--tall { grid-row: span 2; }
 .bento__tile { display: flex; flex-direction: column; min-width: 0; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 .bento__tile--wide { grid-column: span 2; }
@@ -95,7 +95,9 @@
 .bento__preview { flex: 1; display: flex; align-items: safe center; justify-content: safe center; min-height: 0; padding: var(--card-padding) var(--card-padding) var(--space-6); overflow: hidden; }
 .bento__preview--surface { background: var(--color-surface); }
 .bento__preview--flush { padding: 0; align-items: stretch; }
-.bento__stage { width: 100%; min-width: 0; }
+/* Centers inline components (buttons, selects, checkboxes); block ones like cards and tables still fill the width. */
+.bento__stage { width: 100%; min-width: 0; text-align: center; }
+.bento__stage > * { text-align: start; }
 .bento__stage > * + * { margin-top: var(--space-3); }
 
 /* ---- Theme editor panel ----

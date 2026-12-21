@@ -1459,7 +1459,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    draggable rows; a column being dragged over gets a tint. Collapsed columns are a narrow rail
    with the title rotated, and still accept drops. */
 /* Bottom padding with a matching negative margin: the horizontal scrollbar gets room without moving the columns. */
-.board { display: flex; align-items: stretch; gap: var(--space-4); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--duration-slow) var(--easing); }
+.board { display: flex; align-items: stretch; gap: var(--layout-gap); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--duration-slow) var(--easing); }
 .board__column { flex: 1 0 var(--board-column-min-width, 280px); min-width: var(--board-column-min-width, 280px); transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), flex-basis var(--duration-slow) var(--easing), min-width var(--duration-slow) var(--easing), margin var(--duration-slow) var(--easing), opacity var(--duration) var(--easing); }
 /* Focused board: every other column shrinks to nothing and fades, pulling the focused one into place. */
 .board__column--over { border-color: var(--color-primary); background: var(--color-primary-soft); }
