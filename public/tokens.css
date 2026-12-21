@@ -131,6 +131,8 @@
   --slider-handle-size: 20px;
   --slider-track-height-sm: 8px;
   --slider-handle-size-sm: 16px;
+  /* Handle width over height: 1 is round, above 1 makes a horizontal pill. */
+  --slider-handle-aspect: 1;
   --control-height: var(--space-8);
   --control-height-sm: round(calc(var(--control-height) * 0.86), 1px);
   --control-height-lg: round(calc(var(--control-height) * 1.15), 1px);
