@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { hexToHsl } from "@/components/color";
 import type { TokenInfo } from "./css";
-import { activeTheme, allThemes, builtInThemes, createTheme, deleteTheme, exportCss, renameTheme, selectTheme, useThemes } from "./themes";
+import { activeTheme, builtInThemes, createTheme, deleteTheme, exportCss, renameTheme, selectTheme, useThemes } from "./themes";
 import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setTheme, setToken, useMounted, useTokenVersion } from "./tokens";
 
 /*
@@ -261,12 +261,8 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
                   <button type="button" className="tp__icon-btn" onClick={() => confirm(`Delete “${theme.name}”?`) && deleteTheme(theme.id)} aria-label="Delete theme"><Icon name="trash2" /></button>
                 )}
               </div>
-              {theme.builtIn ? (
-                <p className="tp__hint">Built-in themes are read-only. Edit anything and a copy is saved in this browser.</p>
-              ) : (
-                <input className="tp__text" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />
-              )}
-              <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css · {allThemes(themes).length} themes</p>
+              {!theme.builtIn && <input className="tp__text" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />}
+              <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>
             </div>
 
             <h3 className="tp__heading">Essentials</h3>
