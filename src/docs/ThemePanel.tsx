@@ -92,11 +92,29 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   const num = token.value.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
   if (/^(hsl|rgb|#|oklch)/.test(token.value) || token.name.startsWith("--color-")) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
+    // A literal hsl() keeps its exact numbers; anything else (derived, rgb, hex) is read from the resolved color.
+    const lit = value.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/) ?? hexToHsl(hex).match(/([\d.]+) ([\d.]+)% ([\d.]+)%/)!;
+    const [h, s, l] = [+lit[1], +lit[2], +lit[3]];
+    const setHsl = (i: number, v: string) => set(`hsl(${[h, s, l].map((x, j) => (j === i ? v : x)).map((x, j) => (j ? `${x}%` : x)).join(" ")})`);
+    const tracks = [
+      "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
+      `linear-gradient(to right, hsl(${h} 0% ${l}%), hsl(${h} 100% ${l}%))`,
+      `linear-gradient(to right, hsl(${h} ${s}% 0%), hsl(${h} ${s}% 50%), hsl(${h} ${s}% 100%))`,
+    ];
     control = (
-      <div className="tp__inline">
-        <input type="color" className="tp__swatch" value={hex} onChange={(e) => set(hexToHsl(e.target.value))} aria-label={label} />
-        <input className="tp__text" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
-      </div>
+      <>
+        <div className="tp__inline">
+          <input type="color" className="tp__swatch" value={hex} onChange={(e) => set(hexToHsl(e.target.value))} aria-label={label} />
+          <input className="tp__text" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
+        </div>
+        {(["H", "S", "L"] as const).map((n, i) => (
+          <div key={n} className="tp__hsl">
+            <span>{n}</span>
+            <input type="range" min={0} max={i ? 100 : 360} step={1} value={[h, s, l][i]} onChange={(e) => setHsl(i, e.target.value)} style={{ background: tracks[i] }} aria-label={`${label} ${["hue", "saturation", "lightness"][i]}`} />
+            <span>{Math.round([h, s, l][i])}</span>
+          </div>
+        ))}
+      </>
     );
   } else if (CHOICES[token.name]) {
     const opts = CHOICES[token.name].includes(value) ? CHOICES[token.name] : [value, ...CHOICES[token.name]];

@@ -148,6 +148,13 @@
 .tp__swatch { flex: 0 0 32px; width: 32px; height: 32px; padding: 0; border: 1px solid #2c2c2c; border-radius: 8px; background: none; cursor: pointer; }
 .tp__swatch::-webkit-color-swatch-wrapper { padding: 3px; }
 .tp__swatch::-webkit-color-swatch { border: 0; border-radius: 5px; }
+.tp__hsl { display: flex; align-items: center; gap: 8px; font: 11px ui-monospace, monospace; color: #8a8a8a; }
+.tp__hsl > span:first-child { width: 10px; }
+.tp__hsl > span:last-child { width: 28px; text-align: right; }
+.tp__hsl input { flex: 1; min-width: 0; height: 10px; margin: 0; border-radius: 999px; appearance: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); cursor: pointer; }
+.tp__hsl input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.4); }
+.tp__hsl input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.4); }
+.tp__hsl input:focus-visible { outline: 2px solid #7aa2ff; outline-offset: 2px; }
 .tp__range { flex: 1; min-width: 0; accent-color: #f2f2f2; }
 .tp__icon-btn { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; color: inherit; background: none; cursor: pointer; }
 .tp__icon-btn:hover { background: #262626; }
