@@ -16,7 +16,7 @@ const groups: Array<{ title: string; test: RegExp }> = [
   { title: "Spacing", test: /^--(space|inline|button|input|stack|section|card|page|text-pair|list)/ },
   { title: "Sizing", test: /^--(icon|control|container|dropdown)/ },
   { title: "Borders", test: /^--(border|radius)/ },
-  { title: "Motion", test: /^--(duration|easing)/ },
+  { title: "Motion", test: /^--ease/ },
 ];
 
 /**

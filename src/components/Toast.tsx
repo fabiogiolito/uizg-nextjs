@@ -34,7 +34,6 @@ const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 let paused = false;
 let seq = 0;
-const EXIT_MS = 300;
 
 const emit = () => listeners.forEach((l) => l());
 const set = (next: ToastData[]) => {
@@ -66,7 +65,9 @@ export function dismiss(id: string) {
   if (!t || t.leaving) return;
   clearTimeout(timers.get(id));
   set(toasts.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
-  timers.set(id, setTimeout(() => remove(id), EXIT_MS));
+  // Wait out the toast-out animation, whose length is a token.
+  const exitMs = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ease-out-duration")) || 0;
+  timers.set(id, setTimeout(() => remove(id), exitMs));
 }
 
 /** Shows a toast from anywhere. Returns its id. */

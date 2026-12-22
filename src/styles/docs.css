@@ -11,7 +11,7 @@
 .code-block { position: relative; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
 .code-block__pre { margin: 0; padding: var(--space-3) var(--card-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
 .code-block__code { white-space: pre; }
-.code-block .code-block__copy { position: absolute; top: var(--space-2); right: var(--space-2); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.code-block .code-block__copy { position: absolute; top: var(--space-2); right: var(--space-2); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .code-block:hover .code-block__copy, .code-block:focus-within .code-block__copy { opacity: 1; }
 .tok-tag { color: var(--color-primary); }
 .tok-attr { color: var(--color-text-muted); }
@@ -94,7 +94,7 @@
 @container bento (max-width: 811px) { .bento__tile--span-3 { grid-column: span 2; } }
 @container bento (max-width: 535px) { .bento__tile[class*="--span-"] { grid-column: auto; } }
 .bento__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--card-padding); color: var(--color-text); text-decoration: none; }
-.bento__head .icon { color: var(--color-text-subtle); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.bento__head .icon { color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .bento__head:hover .icon, .bento__head:focus-visible .icon { opacity: 1; }
 .bento__name { font-weight: var(--font-weight-medium); }
 .bento__group { flex: 1; font-size: var(--font-size-xs); color: var(--color-text-subtle); }
@@ -144,5 +144,5 @@
 .tp__count { margin-inline-start: var(--space-1); font-size: var(--font-size-sm); color: var(--color-primary); }
 .tp__acc-body { display: flex; flex-direction: column; gap: var(--space-3); }
 .tp-fab { position: fixed; z-index: 200; right: 16px; bottom: 16px; border-radius: 999px; box-shadow: var(--shadow-lg); }
-@media (prefers-reduced-motion: no-preference) { .tp { animation: tp-in 180ms cubic-bezier(0.2, 0, 0, 1); } }
+@media (prefers-reduced-motion: no-preference) { .tp { animation: tp-in var(--ease-out-duration) var(--ease-out); } }
 @keyframes tp-in { from { opacity: 0; transform: translateX(12px); } }
