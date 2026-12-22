@@ -1314,6 +1314,10 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 
 /* ---- Color picker ---- */
 .color-picker { display: inline-flex; }
+/* Given a width (or flex), the trigger fills it: label stretches, chevron sits at the far end. */
+.color-picker > .button { flex: 1; min-width: 0; }
+.color-picker > .button > .button__content, .color-picker > .button .button__label { flex: 1; }
+.color-picker__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .color-picker__swatch { width: var(--icon-size); height: var(--icon-size); border-radius: var(--radius-sm); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.15); }
 .color-picker__label { font-family: var(--font-secondary); font-size: var(--font-size-sm); }
 .color-picker__panel { width: 300px; padding: var(--space-3); margin: 0; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; margin-block: var(--space-1); display: flex; flex-direction: column; gap: var(--space-3); }
