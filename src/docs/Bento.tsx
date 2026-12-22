@@ -15,9 +15,19 @@ const SPAN: Record<string, number> = {
   split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
   blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, "props-table": 3, table: 3, "vars-table": 3,
-  panes: 2, density: 2, "document-tabs": 2, "menu-bar": 2,
+  pagination: 2, skeleton: 2, breadcrumbs: 2,
 };
-const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "panes", "inspector", "density"]);
+const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar"]);
+// People and activity.
+SPAN["activity-feed"] = 2;
+SPAN["member-list"] = 2;
+TALL.add("account-switcher").add("activity-feed").add("member-list");
+// SaaS pages.
+Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "page-header": 2, "settings-layout": 2, "filter-bar": 2 });
+for (const slug of ["app-shell", "settings-layout", "plan-card"]) TALL.add(slug);
+// Desktop apps.
+Object.assign(SPAN, { panes: 2, density: 2, "document-tabs": 2, "menu-bar": 2 });
+for (const slug of ["panes", "inspector", "density"]) TALL.add(slug);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {

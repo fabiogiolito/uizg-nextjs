@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
-import { Checkbox, ColorPicker, DocumentTabs, Inspector, InspectorNumber, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, Switch, TabPanel, Tree, type DocumentTab } from "@/components";
+import { Checkbox, ColorPicker, DocumentTabs, Inspector, InspectorNumber, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
+import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
+import { AccountSwitcher, Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem, type Workspace } from "@/components";
+import { AppShell, FilterBar, PageHeader, SettingsLayout, SettingsSection, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -240,6 +242,104 @@ export function DocumentTabsDemo({ p }: { p: Props }) {
       ) : (
         <div style={{ padding: "var(--space-4)", minHeight: 96 }}><Text tone="muted">No open files</Text></div>
       )}
+
+    </div>
+  );
+}
+
+export function PaginationDemo({ p }: { p: Props }) {
+  const [page, setPage] = useState(1);
+  const total = typeof p.total === "number" ? p.total : 340;
+  return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "md")} />;
+}
+
+/* People and activity: AccountSwitcher, ActivityFeed, NotificationCenter, MemberList. */
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
+export const demoWorkspaces: Workspace[] = [
+  { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },
+  { id: "globex", name: "Globex", description: "Pro · 4 members" },
+  { id: "personal", name: "Corina's projects", description: "Free" },
+];
+export function AccountSwitcherDemo({ p }: { p: Props }) {
+  const [workspace, setWorkspace] = useState("acme");
+  const switcher = (
+    <AccountSwitcher
+      workspaces={demoWorkspaces}
+      value={workspace}
+      onChange={(id, w) => { setWorkspace(id); toast({ title: `Switched to ${w.name}` }); }}
+      account={bool(p.account) ? { name: "Corina McCoy", email: "corina@acme.com" } : undefined}
+      onCreate={bool(p.actions) ? say("Create workspace") : undefined}
+      onSettings={bool(p.actions) ? say("Settings") : undefined}
+      onSignOut={bool(p.actions) ? say("Signed out") : undefined}
+      variant={opt(p.variant, "default")}
+    />
+  );
+  if (!bool(p.inSideNav)) return <div style={{ width: 240 }}>{switcher}</div>;
+  return (
+    <div style={{ height: 320, display: "flex" }}>
+      <SideNav collapsible defaultCollapsed={bool(p.collapsed)} key={String(bool(p.collapsed))} header={switcher}>
+        <List>
+          <ListItem icon="inbox" label="Inbox" href="#inbox" selected />
+          <ListItem icon="users" label="Members" href="#members" />
+          <ListItem icon="settings" label="Settings" href="#settings" />
+        </List>
+      </SideNav>
+    </div>
+  );
+}
+
+export const demoActivity: ActivityEvent[] = [
+  { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a className="link" href="#">Onboarding redesign</a>, time: ago(12), content: <Card size="sm"><Text size="sm">Looks great. Can we keep the progress bar on the last step too?</Text></Card> },
+  { id: "2", icon: "arrowRight", color: "primary", actor: { name: "Grace Hopper" }, action: "moved", target: <><a className="link" href="#">Billing page</a> to <Badge variant="flat" color="primary">In review</Badge></>, time: ago(95) },
+  { id: "3", actor: { name: "Alan Turing" }, action: "attached 2 files to", target: <a className="link" href="#">Q3 report</a>, time: ago(60 * 26), content: <div className="row"><Attachment attachment={{ id: "a", type: "file", name: "forecast.xlsx", size: "84 KB" }} size="sm" /><Attachment attachment={{ id: "b", type: "file", name: "summary.pdf", size: "1.2 MB" }} size="sm" /></div> },
+  { id: "4", icon: "checkCircle", color: "success", action: "Deploy to production succeeded", time: ago(60 * 28) },
+  { id: "5", actor: { name: "Katherine Johnson" }, action: "renamed the project", target: <><del>Atlas</del> → <strong>Atlas 2</strong></>, time: ago(60 * 24 * 4) },
+];
+
+const demoNotifications: NotificationItem[] = [
+  { id: "1", actor: { name: "Ada Lovelace" }, title: <><strong>Ada Lovelace</strong> mentioned you in <strong>Onboarding redesign</strong></>, description: "@corina can you check the copy on step two?", time: ago(4) },
+  { id: "2", actor: { name: "Grace Hopper" }, title: <><strong>Grace Hopper</strong> invited you to <strong>Globex</strong></>, time: ago(80) },
+  { id: "3", icon: "alertTriangle", title: <><strong>Storage</strong> is 92% full</>, description: "Upgrade your plan or remove old files.", time: ago(60 * 5), read: true },
+  { id: "4", actor: { name: "Alan Turing" }, title: <><strong>Alan Turing</strong> replied to your comment</>, description: "Agreed, let's ship it on Monday.", time: ago(60 * 30), read: true },
+];
+export function NotificationCenterDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(bool(p.empty) ? [] : demoNotifications);
+  return (
+    <NotificationCenter
+      notifications={items}
+      defaultFilter={opt(p.defaultFilter, "all")}
+      onSelect={(n) => toast({ title: "Opened notification", description: typeof n.description === "string" ? n.description : undefined })}
+      onReadChange={(id, read) => setItems((all) => all.map((n) => (n.id === id ? { ...n, read } : n)))}
+      onReadAll={() => setItems((all) => all.map((n) => ({ ...n, read: true })))}
+      onDismiss={bool(p.dismissible) ? (id) => setItems((all) => all.filter((n) => n.id !== id)) : undefined}
+      align={opt(p.align, "end")}
+    />
+  );
+}
+
+const demoRoles = [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }];
+const demoMembers: Member[] = [
+  { id: "corina", name: "Corina McCoy", email: "corina@acme.com", role: "owner" },
+  { id: "ada", name: "Ada Lovelace", email: "ada@acme.com", role: "admin" },
+  { id: "grace", name: "Grace Hopper", email: "grace@acme.com", role: "member" },
+  { id: "inv-1", email: "alan@acme.com", role: "member", pending: true },
+];
+export function MemberListDemo({ p }: { p: Props }) {
+  const [members, setMembers] = useState(demoMembers);
+  const visible = bool(p.pending) ? members : members.filter((m) => !m.pending);
+  return (
+    <div style={{ width: "100%", maxWidth: 640 }}>
+      <MemberList
+        members={visible}
+        roles={demoRoles}
+        currentUserId="corina"
+        teamName="Acme Inc."
+        onInvite={bool(p.invite) ? (emails, role) => { setMembers((m) => [...m, ...emails.map((email) => ({ id: `inv-${email}`, email, role, pending: true }))]); toast({ title: `Invited ${emails.length} ${emails.length === 1 ? "person" : "people"}` }); } : undefined}
+        onRoleChange={bool(p.editable) ? (id, role) => setMembers((m) => m.map((x) => (x.id === id ? { ...x, role } : x))) : undefined}
+        onRemove={bool(p.editable) ? (id) => setMembers((m) => m.filter((x) => x.id !== id)) : undefined}
+        onResend={(id) => toast({ title: `Invite resent to ${members.find((m) => m.id === id)?.email}` })}
+        onRevoke={(id) => setMembers((m) => m.filter((x) => x.id !== id))}
+      />
     </div>
   );
 }
@@ -325,6 +425,108 @@ export function PanesDemo({ p }: { p: Props }) {
           </Pane>
         </Panes>
       </div>
+
+    </div>
+  );
+}
+
+/* ---- SaaS page components ---- */
+
+const saasNav = (collapsible: boolean) => (
+  <SideNav
+    collapsible={collapsible}
+    header={<Text size="title">Acme</Text>}
+    footer={<Button variant="ghost" block leading={<Avatar name="Ada Lovelace" size="sm" />}>Ada Lovelace</Button>}
+  >
+    <List>
+      <ListItem icon="home" label="Overview" href="#overview" selected />
+      <ListItem icon="users" label="Customers" href="#customers" />
+      <ListItem icon="chartPie" label="Reports" href="#reports" />
+      <ListItem icon="settings" label="Settings" href="#settings" />
+    </List>
+  </SideNav>
+);
+export const saasStats = { revenue: [32, 34, 31, 38, 41, 40, 46, 48], churn: [4.1, 3.9, 4.2, 3.8, 3.6, 3.7, 3.4, 3.2] };
+
+export function AppShellDemo({ p }: { p: Props }) {
+  return (
+    <div style={{ width: Number(p.width) || undefined, maxWidth: "100%", height: 460, resize: "horizontal", overflow: "hidden", border: "1px dashed var(--color-border-strong)" }} title="Drag the corner to resize">
+      <AppShell
+        landmarks={false}
+        nav={bool(p.nav) ? saasNav(bool(p.collapsible)) : undefined}
+        header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" containerStyle={{ maxWidth: 240 }} /><span className="grow" /><Button size="sm" variant="ghost" icon="bell" aria-label="Notifications" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}
+      >
+        <div className="stack">
+          <PageHeader title="Overview" description="How the workspace did this month." />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--layout-gap)" }}>
+            <StatTile label="Revenue" value="$48,200" delta={12.4} caption="vs. last month" trend={saasStats.revenue} />
+            <StatTile label="Churn" value="3.2%" delta={-0.4} deltaSuffix=" pts" invert caption="vs. last month" trend={saasStats.churn} />
+          </div>
+        </div>
+      </AppShell>
+    </div>
+  );
+}
+
+export function SettingsLayoutDemo({ p }: { p: Props }) {
+  const initial = { name: "Acme Inc.", email: "billing@acme.com", digest: true, mentions: true };
+  const [saved, setSaved] = useState(initial);
+  const [draft, setDraft] = useState(initial);
+  const dirty = bool(p.dirty) || JSON.stringify(draft) !== JSON.stringify(saved);
+  const set = (patch: Partial<typeof initial>) => setDraft({ ...draft, ...patch });
+  return (
+    <SettingsLayout
+      sections={bool(p.nav) ? [{ id: "settings-general", label: "General", icon: "building2" }, { id: "settings-notifications", label: "Notifications", icon: "bell" }, { id: "settings-danger", label: "Danger zone", icon: "alertTriangle" }] : undefined}
+      dirty={dirty}
+      onSave={() => { setSaved(draft); toast({ title: "Settings saved" }); }}
+      onDiscard={() => setDraft(saved)}
+    >
+      <SettingsSection id="settings-general" title="General" description="How your workspace appears to members and on invoices.">
+        <Field label="Workspace name"><Input value={draft.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+        <Field label="Billing email" hint="Receipts and plan changes go here."><Input type="email" value={draft.email} onChange={(e) => set({ email: e.target.value })} /></Field>
+      </SettingsSection>
+      <SettingsSection id="settings-notifications" title="Notifications" description="Email you get about activity in the workspace.">
+        <Switch label="Weekly digest" checked={draft.digest} onChange={(e) => set({ digest: e.target.checked })} />
+        <Switch label="Mentions" checked={draft.mentions} onChange={(e) => set({ mentions: e.target.checked })} />
+      </SettingsSection>
+      <SettingsSection id="settings-danger" title="Danger zone" description="Deleting the workspace removes every project and member. It cannot be undone.">
+        <div><Button color="danger" icon="trash">Delete workspace</Button></div>
+      </SettingsSection>
+    </SettingsLayout>
+  );
+}
+
+const statuses: Option[] = [{ value: "open", label: "Open" }, { value: "progress", label: "In progress" }, { value: "review", label: "In review" }, { value: "done", label: "Done" }];
+const priorities: Option[] = [{ value: "urgent", label: "Urgent" }, { value: "high", label: "High" }, { value: "low", label: "Low" }];
+export const demoFilterFields: FilterField[] = [
+  { key: "status", label: "Status", icon: "circleDashed", options: statuses },
+  { key: "assignee", label: "Assignee", icon: "user", options: people },
+  { key: "priority", label: "Priority", icon: "signal", options: priorities },
+  {
+    key: "due", label: "Due", icon: "calendar",
+    summary: (v) => (v[0] ? `before ${v[0]}` : "any"),
+    editor: (values, onChange, close) => (
+      <div className="stack">
+        <Field label="Due before"><Input type="date" value={values[0] ?? ""} onChange={(e) => onChange(e.target.value ? [e.target.value] : [])} /></Field>
+        <div className="row" style={{ justifyContent: "flex-end" }}><Button variant="fill" color="primary" onClick={close}>Done</Button></div>
+      </div>
+    ),
+  },
+];
+export function FilterBarDemo({ p }: { p: Props }) {
+  const [filters, setFilters] = useState<Filter[]>(bool(p.preset) ? [{ field: "status", values: ["open", "progress"] }, { field: "assignee", values: ["ada-lovelace"] }] : []);
+  const [search, setSearch] = useState("");
+  return (
+    <div style={{ width: "100%" }}>
+      <FilterBar
+        fields={demoFilterFields}
+        filters={filters}
+        onChange={setFilters}
+        search={bool(p.search) ? search : undefined}
+        onSearchChange={bool(p.search) ? setSearch : undefined}
+        searchPlaceholder="Search issues…"
+        trailing={bool(p.trailing) ? <Dropdown size="sm" variant="ghost" icon="arrowDownUp" label="Sort"><ListItem label="Newest" selected /><ListItem label="Priority" /></Dropdown> : undefined}
+      />
     </div>
   );
 }

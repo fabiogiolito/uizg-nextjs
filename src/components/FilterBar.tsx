@@ -1,0 +1,143 @@
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
+import { cx } from "./cx";
+import { Button } from "./Button";
+import { ButtonGroup } from "./ButtonGroup";
+import { Checkbox } from "./Checkbox";
+import { Dropdown } from "./Dropdown";
+import type { IconType } from "./Icon";
+import { Input } from "./Input";
+import { ListItem } from "./List";
+import { Popover } from "./Popover";
+import type { Option } from "./useSuggestions";
+
+/** One active filter: a field and the values picked for it. */
+export type Filter = { field: string; values: string[] };
+
+export type FilterField = {
+  key: string;
+  label: string;
+  icon?: IconType;
+  /** Choices; the default editor is a list of checkboxes over them. */
+  options?: Option[];
+  /** Custom editor in the chip's popover instead of the checkboxes. Call onChange with the new values. */
+  editor?: (values: string[], onChange: (values: string[]) => void, close: () => void) => ReactNode;
+  /** Chip text for the picked values; defaults to their labels, or a count past two. */
+  summary?: (values: string[]) => ReactNode;
+};
+
+export type FilterBarProps = {
+  fields: FilterField[];
+  /** Active filters, in chip order. Controlled: update them in onChange. */
+  filters: Filter[];
+  onChange: (filters: Filter[]) => void;
+  /** Search text. Leave out search and onSearchChange to hide the search field. */
+  search?: string;
+  onSearchChange?: (search: string) => void;
+  searchPlaceholder?: string;
+  addLabel?: string;
+  size?: "sm" | "md";
+  /** Content at the end of the row, e.g. a sort Dropdown or a view switch. */
+  trailing?: ReactNode;
+  className?: string;
+};
+
+/**
+ * Search plus filter chips for a list or table. Each active filter is a chip that opens a Popover to
+ * edit it and has its own remove button; "Filter" adds one and opens its editor right away. A filter
+ * left empty when its editor closes is dropped. Shows how many filters are active and clears them all.
+ */
+export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder = "Search…", addLabel = "Filter", size = "sm", trailing, className }: FilterBarProps) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const fieldOf = (key: string) => fields.find((f) => f.key === key);
+  const setValues = (key: string, values: string[]) => onChange(filters.map((f) => (f.field === key ? { ...f, values } : f)));
+  const root = useRef<HTMLDivElement>(null);
+  // A removed chip takes focus with it; hand it to the add button (or the search) instead of the page.
+  const refocus = () => requestAnimationFrame(() => (root.current?.querySelector<HTMLElement>(".filter-bar__add button") ?? root.current?.querySelector<HTMLElement>(".filter-bar__search input"))?.focus());
+  const remove = (key: string) => {
+    onChange(filters.filter((f) => f.field !== key));
+    refocus();
+  };
+  const active = filters.filter((f) => f.values.length > 0).length;
+  const available = fields.filter((f) => !filters.some((x) => x.field === f.key));
+
+  const summary = (field: FilterField, values: string[]) => {
+    if (field.summary) return field.summary(values);
+    if (!values.length) return "any";
+    const labels = values.map((v) => field.options?.find((o) => o.value === v)?.label ?? v);
+    return labels.length > 2 ? `${labels.length} selected` : labels.join(", ");
+  };
+
+  return (
+    <div ref={root} role="search" className={cx("filter-bar", className)}>
+      {onSearchChange && <Input size={size} icon="search" type="search" value={search ?? ""} onChange={(e) => onSearchChange(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/…$/, "")} className="filter-bar__search" />}
+      {filters.map((filter) => {
+        const field = fieldOf(filter.field);
+        if (!field) return null;
+        const onValues = (values: string[]) => setValues(field.key, values);
+        return (
+          <ButtonGroup key={field.key} className="filter-bar__chip">
+            <Popover
+              open={editing === field.key}
+              onOpenChange={(open) => {
+                setEditing(open ? field.key : null);
+                if (!open && !filter.values.length) remove(field.key);
+              }}
+              width={240}
+              trigger={(props) => (
+                <Button {...props} size={size} icon={field.icon}>
+                  <span className="filter-bar__field">{field.label}</span>
+                  <span className="filter-bar__summary">{summary(field, filter.values)}</span>
+                </Button>
+              )}
+              content={(close) =>
+                field.editor ? (
+                  field.editor(filter.values, onValues, close)
+                ) : (
+                  <div role="group" aria-label={field.label} className="filter-bar__options">
+                    {field.options?.map((o) => (
+                      <Checkbox key={o.value} label={o.label} checked={filter.values.includes(o.value)} onChange={(e) => onValues(e.target.checked ? [...filter.values, o.value] : filter.values.filter((v) => v !== o.value))} />
+                    ))}
+                  </div>
+                )
+              }
+            />
+            <Button size={size} icon="x" aria-label={`Remove ${field.label} filter`} onClick={() => remove(field.key)} />
+          </ButtonGroup>
+        );
+      })}
+      {available.length > 0 && (
+        <Dropdown size={size} variant="ghost" icon="listFilter" label={addLabel} className="filter-bar__add">
+          {available.map((f) => (
+            <ListItem
+              key={f.key}
+              icon={f.icon}
+              label={f.label}
+              onClick={() => {
+                onChange([...filters, { field: f.key, values: [] }]);
+                setEditing(f.key);
+              }}
+            />
+          ))}
+        </Dropdown>
+      )}
+      {/* Always rendered so screen readers hear the count change. */}
+      <span role="status" className="filter-bar__count">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</span>
+      {(active > 0 || search) && (
+        <Button
+          size={size}
+          variant="ghost"
+          onClick={() => {
+            onChange([]);
+            onSearchChange?.("");
+            refocus();
+          }}
+        >
+          Clear all
+        </Button>
+      )}
+      {trailing && <div className="filter-bar__trailing">{trailing}</div>}
+    </div>
+  );
+}

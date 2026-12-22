@@ -190,6 +190,26 @@
   --document-tabs-height: calc(var(--control-height) + var(--space-1));
   --document-tab-min-width: calc(var(--space-unit) * 20);
   --document-tab-max-width: 200px;
+  /* Skeleton text lines are this fraction of the font size, centered in the line height like real text. */
+  --skeleton-line-scale: 0.75;
+  --number-input-width: calc(var(--space-unit) * 36);
+  /* One day in a Calendar; the grid is seven of these wide. */
+  --calendar-cell-size: var(--control-height);
+  --calendar-month-gap: var(--space-6);
+  /* People and activity. The feed marker is a small avatar; its line runs through the marker's center. */
+  --activity-feed-marker-size: var(--control-height-sm);
+  --activity-feed-gap: var(--space-4);
+  --notification-center-width: 380px;
+  --notification-center-max-height: 420px;
+  --unread-dot-size: calc(var(--space-unit) * 2);
+  /* SaaS page layouts. */
+  --app-shell-header-height: calc(var(--control-height) + var(--space-4));
+  --app-shell-nav-width: 280px;
+  --settings-nav-width: 200px;
+  --settings-label-width: 280px;
+  --sparkline-height: var(--space-8);
+  --sparkline-stroke-width: 1.5px;
+  --plan-card-min-width: 220px;
 
   /* ---- Borders ---- */
   --border-width: 0.5px;
@@ -284,6 +304,22 @@
   --inspector-label-width: calc(var(--space-unit) * 18);
   --document-tabs-height: calc(var(--control-height) + var(--space-1));
   --document-tab-min-width: calc(var(--space-unit) * 20);
+  --number-input-width: calc(var(--space-unit) * 36);
+  /* A control height leaves two-digit days cramped at compact sizes; the large one keeps them apart. */
+  --calendar-cell-size: var(--control-height-lg);
+  --calendar-month-gap: var(--space-6);
+  --activity-feed-marker-size: var(--control-height-sm);
+  --activity-feed-gap: var(--space-4);
+  --unread-dot-size: calc(var(--space-unit) * 2);
+  --app-shell-header-height: calc(var(--control-height) + var(--space-4));
+  --sparkline-height: var(--space-8);
+  /* Fixed widths of panels and columns, about 0.86 of the default so compact layouts fit more. */
+  --app-shell-nav-width: 240px;
+  --settings-nav-width: 172px;
+  --settings-label-width: 240px;
+  --notification-center-width: 328px;
+  --notification-center-max-height: 360px;
+  --plan-card-min-width: 192px;
   --checkbox-size: 14px;
   --switch-height: 16px;
   --switch-width: 28px;
