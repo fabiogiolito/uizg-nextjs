@@ -11,7 +11,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 export const metadata: Metadata = { title: "uizg", description: "Design system documentation" };
 
 // Components are reached from the bento grid on the home page; the bar holds the rest.
-const pages = [{ href: "/tokens", label: "Design tokens" }, { href: "/kitchen-sink", label: "Kitchen sink" }];
+const pages = [{ href: "/install", label: "Install" }, { href: "/tokens", label: "Design tokens" }, { href: "/kitchen-sink", label: "Kitchen sink" }];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
