@@ -191,13 +191,28 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   const found = q ? tokens.filter((t) => t.name.slice(2).includes(q)) : [];
   const nav = (list: Section[]) => (
     <nav className="tp__sections">
-      {list.map((s) => (
-        <button key={s.id} type="button" className="tp__section" onClick={() => setSection(s.id)}>
-          <Icon name={s.icon} /> <span>{s.title}</span>
-          <span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>
-          <Icon name="chevronRight" />
-        </button>
-      ))}
+      {list.map((s) => {
+        const isOpen = s === current;
+        return (
+          <div key={s.id} className="tp__acc">
+            <button type="button" className="tp__section" aria-expanded={isOpen} onClick={() => setSection(isOpen ? null : s.id)}>
+              <Icon name={s.icon} /> <span>{s.title}</span>
+              <span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>
+              <Icon name="chevronDown" className="tp__chevron" />
+            </button>
+            {isOpen && (
+              <div className="tp__acc-body">
+                <TokenList tokens={shown} dark={dark} />
+                {hidden > 0 && (
+                  <button type="button" className="tp__more" onClick={() => setShowAll(!showAll)}>
+                    <Icon name={showAll ? "chevronUp" : "chevronDown"} /> {showAll ? "Show basic tokens only" : `Show ${hidden} derived tokens`}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </nav>
   );
   const download = async () => {
@@ -223,10 +238,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
           </>
         ) : (
           <>
-            {current ? (
-              <button type="button" className="tp__icon-btn" onClick={() => setSection(null)} aria-label="Back"><Icon name="arrowLeft" /></button>
-            ) : null}
-            <h2 className="tp__title">{current ? current.title : "Theme"}</h2>
+            <h2 className="tp__title">Theme</h2>
             <button type="button" className="tp__icon-btn" onClick={() => setQuery("")} aria-label="Search tokens"><Icon name="search" /></button>
           </>
         )}
@@ -239,15 +251,6 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
       <div className="tp__body">
         {q ? (
           found.length ? <TokenList tokens={found} dark={dark} /> : <p className="tp__hint">No tokens match “{query}”.</p>
-        ) : current ? (
-          <>
-            <TokenList tokens={shown} dark={dark} />
-            {hidden > 0 && (
-              <button type="button" className="tp__more" onClick={() => setShowAll(!showAll)}>
-                <Icon name={showAll ? "chevronUp" : "chevronDown"} /> {showAll ? "Show basic tokens only" : `Show ${hidden} derived tokens`}
-              </button>
-            )}
-          </>
         ) : (
           <>
             <div className="tp__card">
