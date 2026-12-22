@@ -972,7 +972,7 @@ body {
 .collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
 .collapsible--open > .collapsible__trigger > .collapsible__chevron { transform: rotate(180deg); }
 /* Height animation: the content is a grid row that goes from 0fr to 1fr. */
-.reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-in-out-duration) var(--ease-in-out); }
+.reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .reveal--open { grid-template-rows: 1fr; }
 /* Clipped at all times, with a small clip margin so focus rings and shadows inside still show.
    No overflow switching, so a closed reveal can never leak content. */
@@ -1111,8 +1111,8 @@ body:has(.modal[open]) { overflow: hidden; }
 .modal--lg .modal__body, .modal--xl .modal__body, .modal--full .modal__body { border-block: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
 .modal--lg .modal__footer, .modal--xl .modal__footer, .modal--full .modal__footer { padding-top: var(--card-padding); }
 /* Enter animation using @starting-style, exit handled by the dialog closing. */
-.modal[open] { animation: modal-in var(--ease-in-out-spring-duration) var(--ease-in-out-spring); }
-.modal[open]::backdrop { animation: backdrop-in var(--ease-in-out-duration) var(--ease-in-out); }
+.modal[open] { animation: modal-in var(--ease-out-duration) var(--ease-out); }
+.modal[open]::backdrop { animation: backdrop-in var(--ease-out-duration) var(--ease-out); }
 @keyframes modal-in { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
 @keyframes backdrop-in { from { opacity: 0; } }
 
@@ -1523,14 +1523,14 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* ---- Split ----
    Primary content plus an optional pane on the end side. The pane width is a grid track, clamped
    between min and max, so opening and closing animate the track while the pane fades. */
-.split { --split-size: 40%; display: grid; grid-template-columns: minmax(var(--split-min-primary), 1fr) 0px; height: 100%; min-height: 0; transition: grid-template-columns var(--ease-in-out-duration) var(--ease-in-out); }
+.split { --split-size: 40%; display: grid; grid-template-columns: minmax(var(--split-min-primary), 1fr) 0px; height: 100%; min-height: 0; transition: grid-template-columns var(--ease-out-duration) var(--ease-out); }
 .split--open { grid-template-columns: minmax(var(--split-min-primary), 1fr) clamp(var(--split-min), var(--split-size), min(var(--split-max), 100% - var(--split-min-primary))); }
 .split--dragging { transition: none; user-select: none; }
 .split__primary { min-width: 0; min-height: 0; overflow: auto; }
 /* Closed, the pane is a 0px column: clipped and borderless so it adds no overflow to a scrolling ancestor. */
 .split__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .split--open .split__pane { border-inline-start: var(--border-width) solid var(--color-border); }
-.split--open .split__pane { opacity: 1; transition-delay: calc(var(--ease-in-out-duration) / 2); }
+.split--open .split__pane { opacity: 1; transition-delay: calc(var(--ease-out-duration) / 2); }
 .split__pane-content { height: 100%; overflow: auto; }
 /* Drag handle straddling the divider line, highlighted on hover and while dragging. */
 .split__divider { position: absolute; top: 0; bottom: 0; left: calc(var(--space-1) * -1); width: var(--space-2); cursor: col-resize; touch-action: none; z-index: 1; }
@@ -1541,8 +1541,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    A navigation column that fills its container's height. Header and footer stay put, the body scrolls.
    The nav is the slot in the layout; the panel inside draws the content, so it can peek wider on hover
    without pushing the page. Width lives in --side-nav-width so collapsing and resizing change one value. */
-.side-nav { --side-nav-width: 240px; --side-nav-expanded-width: 240px; position: relative; width: var(--side-nav-width); height: 100%; transition: width var(--ease-in-out-duration) var(--ease-in-out); }
-.side-nav__panel { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; background: var(--color-surface); border-inline-end: var(--border-width) solid var(--color-border); transition: width var(--ease-in-out-duration) var(--ease-in-out), box-shadow var(--ease-in-out-duration) var(--ease-in-out); }
+.side-nav { --side-nav-width: 240px; --side-nav-expanded-width: 240px; position: relative; width: var(--side-nav-width); height: 100%; transition: width var(--ease-out-duration) var(--ease-out); }
+.side-nav__panel { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; background: var(--color-surface); border-inline-end: var(--border-width) solid var(--color-border); transition: width var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .side-nav--borderless .side-nav__panel { border-inline-end-color: transparent; }
 /* Without the edge border the dividers are inset to the content width, like the design's floating nav. */
 .side-nav--borderless .side-nav__header, .side-nav--borderless .side-nav__footer { border-color: transparent; }
