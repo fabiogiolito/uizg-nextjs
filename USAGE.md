@@ -50,6 +50,10 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ## Changes
 
+### 0.10.0
+- New components for SaaS and desktop apps: `CommandPalette` (⌘K search over grouped commands), `Kbd` (keycap chips), `Popover` (click-opened panel for any content), `Drawer` (a Modal pinned to an edge), `Progress` (bar or ring, determinate or indeterminate), `EmptyState`, `Tree` (files and folders with tree keyboard navigation), `TitleBar` (drag region for frameless Electron/Tauri windows, traffic-light inset, optional window controls) and `StatusBar` / `StatusBarItem`.
+- Tokens: `--z-popover` (25, below dropdowns), `--popover-max-width`, `--drawer-width(-sm|-lg)`, `--command-palette-width`, `--command-palette-max-height`, `--progress-height(-sm|-lg)`, `--empty-state-max-width`, `--title-bar-height`, `--title-bar-traffic-lights-width`, `--title-bar-control-width`, `--status-bar-height`.
+
 ### 0.9.1
 - Every `icon` prop (and `Icon name`) also takes an element from any icon library: `icon={<HeartIcon />}` from Heroicons, Phosphor, lucide-react, react-icons... It gets the `icon` class, so `--icon-size` and `currentColor` apply. uizg never imports those libraries, so only the icons you use are bundled. Type: `IconType` (`IconName | ReactElement`). Select `options[].icon` still takes Lucide names only (the picker renders options as HTML).
 

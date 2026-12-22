@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import { BoardDemo, ComposerDemo, ModalDemo, SplitDemo, TableDemo } from "./demos";
+import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, SplitDemo, TableDemo } from "./demos";
 import {
   Attachment, Autocomplete, Avatar, AvatarGroup, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Chat, Checkbox, Choice,
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
   Textarea, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, PropsTable, SideNav, type Option,
+  EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
 } from "@/components";
 import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
@@ -30,6 +31,18 @@ const menu = (
     <ListItem icon="trash" label="Delete" danger />
   </>
 );
+const files: TreeNode[] = [
+  { id: "src", label: "src", icon: "folder", children: [
+    { id: "components", label: "components", icon: "folder", children: [
+      { id: "button", label: "Button.tsx", icon: "fileCode" },
+      { id: "tree", label: "Tree.tsx", icon: "fileCode" },
+    ] },
+    { id: "styles", label: "styles", icon: "folder", children: [{ id: "css", label: "components.css", icon: "fileType" }] },
+    { id: "index", label: "index.ts", icon: "fileCode" },
+  ] },
+  { id: "public", label: "public", icon: "folder", children: [{ id: "tokens", label: "tokens.css", icon: "fileType" }] },
+  { id: "readme", label: "README.md", icon: "fileText", trailing: "M" },
+];
 const lorem = "Good design is mostly invisible. You only notice it when it is missing.";
 
 export const registry: DocEntry[] = [
@@ -123,6 +136,24 @@ export const registry: DocEntry[] = [
     render: (p) => <div style={{ height: 560 }}><BoardDemo p={p} /></div>,
     code: (p) => `<Split pane={selected ? <CandidateDetails id={selected} onClose={close} /> : null} onClose={close}>\n{selected && <Button variant="ghost" icon="arrowLeft" onClick={close}>All columns</Button>}\n<Board onMove={(id, from, to) => moveCandidate(id, from, to)}${p.draggable ? "" : " draggable={false}"} focus={selected ? columnOf(selected) : null}>\n  <BoardColumn id="inbox" icon="inbox" title="Inbox" count={inbox.length}${p.collapsible ? " collapsible" : ""} actions={<Dropdown size="sm" variant="ghost" icon="more" hideChevron>…</Dropdown>}${p.header ? ' header={<Input size="sm" icon="search" placeholder="Filter" />}' : ""}>\n    <List>\n      {inbox.map((c) => (\n        <BoardItem key={c.id} id={c.id} leading={<Avatar name={c.name} size="lg" shape="square" badge={<img src={c.logo} alt="" />} />} label={c.name} description={c.role} trailing={c.age} note={c.note} accent={c.unread} selected={selected === c.id} onClick={() => setSelected(c.id)} />\n      ))}\n    </List>\n  </BoardColumn>\n  <BoardColumn id="interviewing" icon="calendar" title="Interviewing" count={interviewing.length}>\n    <List>\n      <ListSection title="July 15" trailing="Tue">…</ListSection>\n    </List>\n  </BoardColumn>\n  <BoardColumn id="archived" icon="archive" title="Archived" count={archived.length} collapsible defaultCollapsed>…</BoardColumn>\n</Board>\n</Split>`,
     cssBlocks: ["Board"], related: ["card", "list", "avatar"], previewOn: "surface",
+  },
+  {
+    slug: "title-bar", name: "TitleBar", group: "Layout", description: "The top strip of a frameless desktop window: a drag region with a centered title, room for traffic lights and optional window controls.",
+    usage: ["For Electron or Tauri windows with a hidden native title bar (titleBarStyle: \"hidden\" or frame: false).", "The bar drags the window; buttons, inputs and links inside stay clickable.", "trafficLights reserves space for the macOS buttons; windowControls draws minimize, maximize and close for Windows and Linux."],
+    controls: { title: { type: "text", default: "Quarterly report" }, trafficLights: { type: "boolean", default: true }, windowControls: { type: "boolean", doc: "{ onMinimize?, onMaximize?, onClose? }: each handler shows its button at the end. Wire them to your window API over IPC." }, actions: { type: "boolean", default: true, doc: "Leading and trailing buttons." } },
+    extraProps: [{ name: "leading / trailing", type: "ReactNode", description: "Start and end content: sidebar toggle, navigation, search, share." }],
+    render: (p) => <div style={{ width: "100%" }}><TitleBar title={str(p.title)} trafficLights={bool(p.trafficLights)} windowControls={bool(p.windowControls) ? { onMinimize: () => {}, onMaximize: () => {}, onClose: () => {} } : undefined} leading={bool(p.actions) ? <><Button size="sm" variant="ghost" icon="panelLeft" aria-label="Toggle sidebar" /><Button size="sm" variant="ghost" icon="chevronLeft" aria-label="Back" /><Button size="sm" variant="ghost" icon="chevronRight" aria-label="Forward" /></> : undefined} trailing={bool(p.actions) ? <><Button size="sm" variant="ghost" icon="search" aria-label="Search" /><Button size="sm">Share</Button></> : undefined} /></div>,
+    code: (p) => `<TitleBar\n  title="${str(p.title)}"${p.trafficLights ? "\n  trafficLights" : ""}${p.windowControls ? "\n  windowControls={{ onMinimize: () => api.minimize(), onMaximize: () => api.maximize(), onClose: () => api.close() }}" : ""}${p.actions ? '\n  leading={<Button size="sm" variant="ghost" icon="panelLeft" aria-label="Toggle sidebar" />}\n  trailing={<Button size="sm">Share</Button>}' : ""}\n/>`,
+    cssBlocks: ["Title bar"], related: ["status-bar", "side-nav"], previewOn: "surface", previewFlush: true, previewAlign: "start",
+  },
+  {
+    slug: "status-bar", name: "StatusBar", group: "Layout", description: "A thin strip of status items along the bottom of a window. Items with onClick are buttons.",
+    usage: ["Sync state, branch and problems at the start; cursor position, encoding and zoom at the end.", "Keep items short; open a Popover or Drawer from an item for detail."],
+    controls: { problems: { type: "boolean", default: true, doc: "Show a colored error item." } },
+    extraProps: [{ name: "children / trailing", type: "ReactNode", description: "StatusBarItems at the start and at the end." }, { name: "StatusBarItem", type: "{ icon?, color?, onClick?, children }", description: "Plain text, or a button when onClick is set. color tints it." }],
+    render: (p) => <div style={{ width: "100%" }}><StatusBar trailing={<><StatusBarItem>Ln 12, Col 4</StatusBarItem><StatusBarItem>UTF-8</StatusBarItem><StatusBarItem icon="bell" aria-label="Notifications" onClick={() => {}} /></>}><StatusBarItem icon="checkCheck" color="success">Synced</StatusBarItem><StatusBarItem icon="gitBranch" onClick={() => {}}>main</StatusBarItem>{bool(p.problems) && <StatusBarItem icon="xCircle" color="danger" onClick={() => {}}>2 errors</StatusBarItem>}</StatusBar></div>,
+    code: (p) => `<StatusBar trailing={<><StatusBarItem>Ln 12, Col 4</StatusBarItem><StatusBarItem>UTF-8</StatusBarItem></>}>\n  <StatusBarItem icon="checkCheck" color="success">Synced</StatusBarItem>\n  <StatusBarItem icon="gitBranch" onClick={pickBranch}>main</StatusBarItem>${p.problems ? '\n  <StatusBarItem icon="xCircle" color="danger" onClick={showProblems}>2 errors</StatusBarItem>' : ""}\n</StatusBar>`,
+    cssBlocks: ["Status bar"], related: ["title-bar"], previewOn: "surface", previewFlush: true, previewAlign: "end",
   },
   {
     slug: "divider", name: "Divider", group: "Blocks", description: "A horizontal rule, optionally thicker, spaced, or with centered content.",
@@ -296,6 +327,24 @@ export const registry: DocEntry[] = [
     extraProps: [{"name": "as", "type": "ElementType", "description": "Tag to render, defaults to span."}],
     render: (p) => <Shimmer active={bool(p.active)}>{str(p.children)}</Shimmer>,
     cssBlocks: ["Shimmer"], related: ["spinner", "task-list"],
+  },
+  {
+    slug: "progress", name: "Progress", group: "Status", description: "A bar or a ring showing how much is done. Leave out the value for an indeterminate one.",
+    controls: { value: { type: "number", default: 64, min: 0, max: 100 }, indeterminate: { type: "boolean", doc: "Leave value out." }, shape: { type: "select", options: ["bar", "ring"], default: "bar" }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: SIZES, default: "md" }, showValue: { type: "boolean", default: true }, label: { type: "text", default: "Upload" } },
+    states: [{ name: "Bar", props: {} }, { name: "Ring", props: { shape: "ring", size: "lg" } }, { name: "Quota warning", props: { value: 92, color: "warning", label: "Storage" } }, { name: "Indeterminate", props: { indeterminate: true, color: "primary" } }],
+    extraProps: [{ name: "max", type: "number", default: "100" }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 320, display: "flex", justifyContent: "center" }}><Progress value={bool(p.indeterminate) ? undefined : num(p.value, 64)} shape={opt(p.shape, "bar")} color={opt(p.color, "default")} size={opt(p.size, "md")} showValue={bool(p.showValue)} label={str(p.label)} /></div>,
+    code: (p) => jsx("Progress", { value: p.indeterminate ? undefined : `{${num(p.value, 64)}}`, shape: p.shape === "ring" ? q("ring") : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, showValue: bool(p.showValue), label: q(str(p.label)) }),
+    cssBlocks: ["Progress"], related: ["spinner", "steps"],
+  },
+  {
+    slug: "empty-state", name: "EmptyState", group: "Status", description: "What a screen shows when there is nothing in it yet: an icon, a short explanation and the action that fills it.",
+    usage: ["Say what will appear here and how to make it appear; one primary action is usually enough.", "Use size sm inside panels, table bodies and drawers."],
+    controls: { title: { type: "text", default: "No projects yet" }, description: { type: "text", default: "Projects group your documents and the people working on them." }, icon: { type: "select", options: ["", ...ICONS], default: "briefcaseBusiness" }, size: { type: "select", options: ["sm", "md"], default: "md" }, bordered: { type: "boolean" }, actions: { type: "boolean", default: true, doc: "ReactNode: buttons under the text." } },
+    states: [{ name: "Page", props: {} }, { name: "Search", props: { icon: "search", title: "No results for “brew”", description: "Try a different word or clear the filters.", size: "sm", actions: false } }, { name: "Bordered", props: { bordered: true } }],
+    render: (p) => <div style={{ width: "100%" }}><EmptyState icon={opt(p.icon, undefined) as never} title={str(p.title)} description={str(p.description) || undefined} size={opt(p.size, "md")} bordered={bool(p.bordered)} actions={bool(p.actions) ? <><Button variant="fill" color="primary" icon="plus">New project</Button><Button variant="ghost">Import</Button></> : undefined} /></div>,
+    code: (p) => jsx("EmptyState", { icon: p.icon ? q(str(p.icon)) : undefined, title: q(str(p.title)), description: p.description ? q(str(p.description)) : undefined, size: p.size === "sm" ? q("sm") : undefined, bordered: bool(p.bordered), actions: p.actions ? '{<Button variant="fill" color="primary" icon="plus">New project</Button>}' : undefined }),
+    cssBlocks: ["Empty state"], related: ["banner", "card"],
   },
   /* ---------------- Inputs ---------------- */
   {
@@ -471,6 +520,15 @@ export const registry: DocEntry[] = [
     code: (p) => `<CollapsibleGroup${p.layout === "stack" ? ' layout="stack"' : ""}${p.allowNone ? "" : " allowNone={false}"} defaultValue="billing">\n  <Collapsible value="account" title="Account">…</Collapsible>\n  <Collapsible value="billing" title="Billing">…</Collapsible>\n</CollapsibleGroup>`,
     cssBlocks: ["Collapsible group (accordion)"], related: ["collapsible"],
   },
+  {
+    slug: "tree", name: "Tree", group: "Navigation", description: "Files and folders with real tree semantics: one tab stop, arrows to move, Right and Left to open and close.",
+    usage: ["Pass the structure as data; each node can have an icon, trailing content and children.", "Clicking a row selects it and toggles it when it has children.", "For a short nested nav that never needs keyboard tree behavior, nested ListItems are lighter."],
+    controls: { selection: { type: "boolean", default: true, doc: "Start with a file selected." } },
+    extraProps: [{ name: "items", type: "TreeNode[]", description: "{ id, label, icon?, trailing?, children?, disabled? }" }, { name: "selected / defaultSelected / onSelect", type: "string | null / (id, node) => void" }, { name: "expanded / defaultExpanded / onExpandedChange", type: "string[] / (ids) => void", description: "Ids of open nodes." }, { name: "aria-label", type: "string" }],
+    render: (p) => <div style={{ width: 260 }}><Tree key={String(bool(p.selection))} aria-label="Files" items={files} defaultExpanded={["src", "components"]} defaultSelected={bool(p.selection) ? "tree" : null} /></div>,
+    code: (p) => `<Tree\n  aria-label="Files"\n  items={[\n    { id: "src", label: "src", icon: "folder", children: [\n      { id: "tree", label: "Tree.tsx", icon: "fileCode" },\n    ] },\n    { id: "readme", label: "README.md", icon: "fileText", trailing: "M" },\n  ]}\n  defaultExpanded={["src"]}${p.selection ? '\n  defaultSelected="tree"' : ""}\n  onSelect={(id) => open(id)}\n/>`,
+    cssBlocks: ["Tree"], related: ["list", "side-nav"],
+  },
   /* ---------------- Overlays ---------------- */
   {
     slug: "modal", name: "Modal", group: "Overlays", description: "Native dialog with sizes for alerts, forms, scrolling content, wide layouts and full screen.",
@@ -495,6 +553,33 @@ export const registry: DocEntry[] = [
     render: (p) => <Text as="div">Written by <HoverCard side={opt(p.side, "top")} align={opt(p.align, "center")} content={<div className="row"><Avatar name="Ada Lovelace" presence="online" /><TextPair title="Ada Lovelace" description="Head of Brewing" className="grow" /><Button size="sm" variant="ghost" icon="arrowUpRight" aria-label="Open profile" /></div>}><a className="link" href="#">Ada Lovelace</a></HoverCard> this morning.</Text>,
     code: (p) => `<HoverCard${p.side !== "top" ? ` side="${str(p.side)}"` : ""}${p.align !== "center" ? ` align="${str(p.align)}"` : ""} content={<ProfilePreview />}>\n  <a href="#">Ada Lovelace</a>\n</HoverCard>`,
     cssBlocks: ["Hover card"], related: ["tooltip", "avatar"],
+  },
+  {
+    slug: "popover", name: "Popover", group: "Overlays", description: "A click-opened floating panel for any content: filters, forms, pickers. Anchored to its trigger and flipped to fit.",
+    usage: ["For choices that are not a list of actions; menus are Dropdowns.", "Focus moves in on open; Escape, a click outside or tabbing out closes it and returns focus to the trigger.", "Pass content as a function to get close, e.g. for an Apply button."],
+    controls: { label: { type: "text", default: "Filter" }, side: { type: "select", options: ["bottom", "top"], default: "bottom" }, align: { type: "select", options: ["start", "center", "end"], default: "start" } },
+    extraProps: [{ name: "content", type: "ReactNode | (close) => ReactNode" }, { name: "open / onOpenChange", type: "boolean / (open) => void", description: "Controlled visibility." }, { name: "icon / variant / color / size / triggerLabel", type: "Button props", description: "Style the default trigger." }, { name: "trigger", type: "(props, open) => ReactNode", description: "Render your own trigger with the props spread onto it." }, { name: "width", type: "number | string", description: "Panel width; defaults to the content, up to --popover-max-width." }, { name: "panelClassName", type: "string" }],
+    render: (p) => <Popover label={str(p.label)} icon="slidersHorizontal" side={opt(p.side, "bottom")} align={opt(p.align, "start")} width={280} content={(close) => <div className="stack"><Field label="Status"><Select options={[{ value: "any", label: "Any" }, { value: "open", label: "Open" }, { value: "closed", label: "Closed" }]} /></Field><Checkbox label="Only assigned to me" /><div className="row" style={{ justifyContent: "flex-end" }}><Button variant="ghost" onClick={close}>Reset</Button><Button variant="fill" color="primary" onClick={close}>Apply</Button></div></div>} />,
+    code: (p) => `<Popover label="${str(p.label)}" icon="slidersHorizontal"${p.side !== "bottom" ? ` side="${str(p.side)}"` : ""}${p.align !== "start" ? ` align="${str(p.align)}"` : ""} width={280} content={(close) => (\n  <div className="stack">\n    <Field label="Status"><Select options={statuses} /></Field>\n    <Checkbox label="Only assigned to me" />\n    <Button variant="fill" color="primary" onClick={close}>Apply</Button>\n  </div>\n)} />`,
+    cssBlocks: ["Popover"], related: ["dropdown", "hover-card"],
+  },
+  {
+    slug: "drawer", name: "Drawer", group: "Overlays", description: "A Modal that slides in from an edge at full height, for detail views, filters and settings.",
+    usage: ["Same props as Modal, plus side and size; focus trapping, Escape and returning focus come from the native dialog.", "The body scrolls between a fixed header and footer."],
+    controls: { title: { type: "text", default: "Acme Inc." }, description: { type: "text", default: "Workspace details" }, side: { type: "select", options: ["right", "left", "bottom"], default: "right" }, size: { type: "select", options: SIZES, default: "md" } },
+    extraProps: [{ name: "open / onClose", type: "boolean / () => void" }, { name: "footer", type: "ReactNode" }, { name: "hideClose / dismissible", type: "boolean", description: "As on Modal." }],
+    render: (p) => <DrawerDemo p={p} />,
+    code: (p) => `<Drawer open={open} onClose={() => setOpen(false)}${p.side !== "right" ? ` side="${str(p.side)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""} title="${str(p.title)}" description="${str(p.description)}" footer={<Button variant="fill" color="primary">Edit</Button>}>\n  …\n</Drawer>`,
+    cssBlocks: ["Drawer"], related: ["modal", "split"],
+  },
+  {
+    slug: "command-palette", name: "CommandPalette", group: "Overlays", description: "Search and run any command from the keyboard, grouped, with shortcuts. Opens with ⌘K.",
+    usage: ["Commands are data: label, icon, group, keywords and onSelect.", "Pass onOpen to bind ⌘K / Ctrl+K; the same keys close it.", "Shortcuts on commands are shown, not bound; bind them where the actions live."],
+    controls: { placeholder: { type: "text", default: "Type a command or search…" }, hotkey: { type: "boolean", default: true, doc: "Pass onOpen so ⌘K / Ctrl+K opens it." } },
+    extraProps: [{ name: "open / onClose / onOpen", type: "boolean / () => void" }, { name: "commands", type: "Command[]", description: "{ id, label, description?, icon?, shortcut?: string[], group?, keywords?, disabled?, onSelect }" }, { name: "emptyText", type: "ReactNode", default: "\"No results\"" }],
+    render: (p) => <CommandPaletteDemo p={p} />,
+    code: (p) => `<CommandPalette\n  open={open}\n  onClose={() => setOpen(false)}${p.hotkey ? "\n  onOpen={() => setOpen(true)}" : ""}\n  commands={[\n    { id: "new", label: "New document", icon: "plus", shortcut: ["⌘", "N"], group: "Actions", onSelect: create },\n    { id: "settings", label: "Open settings", icon: "settings", group: "Navigation", keywords: ["preferences"], onSelect: openSettings },\n  ]}\n/>`,
+    cssBlocks: ["Command palette"], related: ["kbd", "modal", "autocomplete"],
   },
   /* ---------------- Data ---------------- */
   {
@@ -570,6 +655,14 @@ export const registry: DocEntry[] = [
     code: () => `const questions: Question[] = [\n  { id: "brewer", prompt: "Which brewer are you using?", options: ["V60", "Kalita Wave", "Chemex"], allowOther: true },\n  { id: "scale", prompt: "Do you weigh the coffee?", type: "boolean" },\n  { id: "taste", prompt: "Which describes the cup best?", layout: "list", options: ["Sharp and sour", "Sour then sweet", "Mostly flat"] },\n];\n\n` + jsx("Questionnaire", { questions: "{questions}", onSubmit: '{(answers) => {\n    // answers: { brewer: "V60", scale: "Yes", taste: "Sour then sweet" } keyed by question id\n    send(answers);\n  }}', onCancel: "{() => setShowQuestions(false)}" }),
     extraProps: [{ name: "questions", type: "Question[]", description: "id, prompt, description?, type ('choice' | 'boolean'), options?, allowOther?, layout ('inline' | 'list')." }, { name: "onSubmit", type: "(answers: Record<string, string>) => void", description: "Called from the review step with every answer keyed by question id." }, { name: "onCancel", type: "() => void", description: "Shows a dismiss button; called with no arguments when clicked." }, { name: "submitLabel", type: "string", default: '"Send answers"' }],
     cssBlocks: ["Questionnaire"], related: ["chat", "choice"], previewAlign: "end",
+  },
+  {
+    slug: "kbd", name: "Kbd", group: "Typography", description: "Keyboard keys as small keycaps, for shortcuts in menus, tooltips and help text.",
+    controls: { keys: { type: "text", default: "⌘ Shift P", doc: "string[], one chip per key. Space-separated here." } },
+    extraProps: [{ name: "children", type: "ReactNode", description: "A single key, when keys is not set." }],
+    render: (p) => <Text as="div">Open the command palette with <Kbd keys={str(p.keys).split(" ").filter(Boolean)} /></Text>,
+    code: (p) => `<Kbd keys={[${str(p.keys).split(" ").filter(Boolean).map((k) => `"${k}"`).join(", ")}]} />`,
+    cssBlocks: ["Kbd"], related: ["command-palette", "list"],
   },
   /* ---------------- Docs ---------------- */
   {

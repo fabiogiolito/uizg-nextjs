@@ -165,6 +165,22 @@
   --attachment-size-sm: 56px;
   --table-cell-h-padding: var(--space-3);
   --table-cell-v-padding: var(--space-2);
+  --popover-max-width: 360px;
+  --drawer-width: 420px;
+  --drawer-width-sm: 320px;
+  --drawer-width-lg: 640px;
+  --command-palette-width: 560px;
+  --command-palette-max-height: 360px;
+  --progress-height: 6px;
+  --progress-height-sm: 4px;
+  --progress-height-lg: 8px;
+  --empty-state-max-width: 360px;
+  /* Desktop window chrome. The traffic-lights width clears macOS's close, minimize and zoom buttons
+     in a frameless window; the control width matches Windows' caption buttons. */
+  --title-bar-height: calc(var(--control-height) + var(--space-2));
+  --title-bar-traffic-lights-width: 80px;
+  --title-bar-control-width: 46px;
+  --status-bar-height: calc(var(--control-height) * 0.75);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;
@@ -176,6 +192,8 @@
   /* ---- Layers ----
      Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
   --z-hover-card: 20;
+  /* Below dropdowns, so a menu opened from inside a popover sits on top of it. */
+  --z-popover: 25;
   --z-dropdown: 30;
   --z-tooltip: 40;
   --z-toast: 50;

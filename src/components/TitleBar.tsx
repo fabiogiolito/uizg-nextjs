@@ -1,0 +1,40 @@
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+import { Button } from "./Button";
+
+export type TitleBarProps = {
+  /** Centered window title, truncated when space runs out. */
+  title?: ReactNode;
+  /** Start side, after the traffic lights: sidebar toggle, back and forward. */
+  leading?: ReactNode;
+  /** End side, before any window controls: search, share, account. */
+  trailing?: ReactNode;
+  /** Leave room at the start for the macOS traffic lights of a frameless window. */
+  trafficLights?: boolean;
+  /** Draw minimize, maximize and close at the end, for frameless windows on Windows and Linux. */
+  windowControls?: { onMinimize?: () => void; onMaximize?: () => void; onClose?: () => void };
+  className?: string;
+};
+
+/**
+ * The top strip of a frameless desktop window (Electron, Tauri). The bar is a drag region that moves
+ * the window; buttons, inputs and links inside stay clickable. On the web it is a plain header row.
+ */
+export function TitleBar({ title, leading, trailing, trafficLights, windowControls, className }: TitleBarProps) {
+  return (
+    <header className={cx("title-bar", trafficLights && "title-bar--traffic-lights", className)}>
+      <div className="title-bar__leading">{leading}</div>
+      {title && <div className="title-bar__title">{title}</div>}
+      <div className="title-bar__trailing">
+        {trailing}
+        {windowControls && (
+          <div className="title-bar__controls">
+            {windowControls.onMinimize && <Button variant="ghost" icon="minus" aria-label="Minimize" className="title-bar__control" onClick={windowControls.onMinimize} />}
+            {windowControls.onMaximize && <Button variant="ghost" icon="square" aria-label="Maximize" className="title-bar__control" onClick={windowControls.onMaximize} />}
+            {windowControls.onClose && <Button variant="ghost" icon="x" aria-label="Close" className="title-bar__control title-bar__control--close" onClick={windowControls.onClose} />}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

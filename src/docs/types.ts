@@ -32,8 +32,8 @@ export type DocEntry = {
   related?: string[];
   /** Preview background: raised (default) or surface. */
   previewOn?: "raised" | "surface";
-  /** Vertical placement in the preview: center (default) or end, for things that usually sit at the bottom. */
-  previewAlign?: "center" | "end";
+  /** Vertical placement in the preview: center (default) or start or end, for things that sit at the top or bottom of a window. */
+  previewAlign?: "start" | "center" | "end";
   /** Remove the preview padding so the component touches the edges, for things like a SideNav. */
   previewFlush?: boolean;
 };
