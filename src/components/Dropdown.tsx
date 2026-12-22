@@ -19,7 +19,8 @@ const insideChain = (target: EventTarget | null, id: string) => {
   return !!el && el.dataset.dropdownChain!.split(" ").includes(id);
 };
 
-const MENU_ITEM = '[role="menuitem"]';
+// Radio items (e.g. the workspaces in AccountSwitcher) are menu items too.
+const MENU_ITEM = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 /**
  * Keyboard handling inside an open menu, shared with ContextMenu: arrows, Home/End and typeahead move

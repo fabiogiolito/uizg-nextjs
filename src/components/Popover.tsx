@@ -8,6 +8,8 @@ import { getPortalRoot } from "./portal";
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+/** Elements Tab stops on, in order. Items of a roving-tabindex list (tabIndex -1) are skipped. */
+const tabbable = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.tabIndex >= 0);
 
 /** Renders a custom trigger; a component so the trigger props (including the ref) arrive as props. */
 function TriggerSlot({ render, props, open }: { render: NonNullable<PopoverProps["trigger"]>; props: PopoverTriggerProps; open: boolean }) {
@@ -87,7 +89,7 @@ export function Popover({ content, side = "bottom", align = "start", width, open
   useLayoutEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
-    (panel?.querySelector<HTMLElement>(FOCUSABLE) ?? panel)?.focus({ preventScroll: true });
+    ((panel && tabbable(panel)[0]) ?? panel)?.focus({ preventScroll: true });
     if (supportsAnchor) return;
     const rect = triggerRef.current?.getBoundingClientRect();
     const box = panel?.getBoundingClientRect();
@@ -119,7 +121,7 @@ export function Popover({ content, side = "bottom", align = "start", width, open
     }
     if (e.key !== "Tab") return;
     // The panel sits at the end of body, so tabbing past its ends returns to the trigger instead.
-    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const items = tabbable(e.currentTarget);
     const first = items[0];
     const last = items[items.length - 1];
     const leaving = !items.length || (e.shiftKey ? document.activeElement === first : document.activeElement === last);

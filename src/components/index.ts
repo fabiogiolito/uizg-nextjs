@@ -67,3 +67,7 @@ export { Progress } from "./Progress";
 export { StatusBar, StatusBarItem } from "./StatusBar";
 export { TitleBar } from "./TitleBar";
 export { Tree, type TreeNode } from "./Tree";
+export { AccountSwitcher, type Workspace } from "./AccountSwitcher";
+export { ActivityFeed, RelativeTime, formatRelative, type ActivityEvent } from "./ActivityFeed";
+export { NotificationCenter, type NotificationItem } from "./NotificationCenter";
+export { MemberList, type Member } from "./MemberList";

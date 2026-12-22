@@ -16,7 +16,11 @@ const SPAN: Record<string, number> = {
   blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, "props-table": 3, table: 3, "vars-table": 3,
 };
+// People and activity.
+SPAN["activity-feed"] = 2;
+SPAN["member-list"] = 2;
 const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame"]);
+TALL.add("account-switcher").add("activity-feed").add("member-list");
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
