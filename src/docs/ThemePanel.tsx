@@ -265,7 +265,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
                 )}
               </div>
               {!theme.builtIn && <input className="tp__text" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />}
-              <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>
+              {Object.keys(theme.tokens).length > 0 && <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>}
             </div>
 
             <h3 className="tp__heading">Essentials</h3>
