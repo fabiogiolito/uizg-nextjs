@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
+import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -195,4 +195,10 @@ export function CommandPaletteDemo({ p }: { p: Props }) {
       <CommandPalette open={open} onClose={() => setOpen(false)} onOpen={bool(p.hotkey) ? () => setOpen(true) : undefined} placeholder={str(p.placeholder)} commands={demoCommands} />
     </>
   );
+}
+
+export function PaginationDemo({ p }: { p: Props }) {
+  const [page, setPage] = useState(1);
+  const total = typeof p.total === "number" ? p.total : 340;
+  return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "md")} />;
 }
