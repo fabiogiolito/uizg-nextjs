@@ -191,9 +191,18 @@
   --opacity-disabled: 0.5;
 
   /* ---- Motion ---- */
-  --duration: 150ms;
-  --duration-slow: calc(var(--duration) * 2);
-  --easing: cubic-bezier(0.2, 0, 0, 1);
+  /* Feels like ~200ms, the long tail goes unnoticed. Hovers and state changes. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0, 1);
+  --ease-out-duration: 400ms;
+  /* Feels like ~200ms with a slight overshoot. Marks and knobs popping into place. */
+  --ease-out-spring: cubic-bezier(0.1, 1.25, 0, 1);
+  --ease-out-spring-duration: 1000ms;
+  /* Feels like ~400ms. Layout changes, panels opening, content entering. */
+  --ease-in-out: cubic-bezier(0.2, 0.2, 0, 1);
+  --ease-in-out-duration: 800ms;
+  /* Feels like ~400ms with a slight overshoot. Dialogs and toasts entering. */
+  --ease-in-out-spring: cubic-bezier(0.25, 1.25, 0.1, 1);
+  --ease-in-out-spring-duration: 1500ms;
 }
 
 /* Fallback for browsers without contrast-color(). */

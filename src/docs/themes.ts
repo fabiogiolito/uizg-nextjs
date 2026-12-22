@@ -15,11 +15,11 @@ export const builtInThemes: Theme[] = [
   },
   {
     id: "soft", name: "Soft", builtIn: true,
-    tokens: { "--font-size-base": "15px", "--space-unit": "5px", "--radius": "12px", "--font-primary": "ui-rounded, system-ui, sans-serif", "--color-primary": "hsl(262 83% 60%)", "--color-bg-light-mode": "hsl(260 40% 98%)", "--color-bg-dark-mode": "hsl(262 18% 9%)", "--duration": "220ms" },
+    tokens: { "--font-size-base": "15px", "--space-unit": "5px", "--radius": "12px", "--font-primary": "ui-rounded, system-ui, sans-serif", "--color-primary": "hsl(262 83% 60%)", "--color-bg-light-mode": "hsl(260 40% 98%)", "--color-bg-dark-mode": "hsl(262 18% 9%)" },
   },
   {
     id: "brutal", name: "Brutal", builtIn: true,
-    tokens: { "--font-primary": "var(--font-ibm-plex-mono), ui-monospace, monospace", "--radius": "0px", "--border-width": "2px", "--color-primary": "hsl(0 0% 8%)", "--color-bg-light-mode": "hsl(48 100% 96%)", "--font-weight-bold": "700", "--shadow-sm": shadow(2), "--shadow": shadow(3), "--shadow-lg": shadow(5), "--duration": "0ms" },
+    tokens: { "--font-primary": "var(--font-ibm-plex-mono), ui-monospace, monospace", "--radius": "0px", "--border-width": "2px", "--color-primary": "hsl(0 0% 8%)", "--color-bg-light-mode": "hsl(48 100% 96%)", "--font-weight-bold": "700", "--shadow-sm": shadow(2), "--shadow": shadow(3), "--shadow-lg": shadow(5), "--ease-out-duration": "0ms", "--ease-out-spring-duration": "0ms", "--ease-in-out-duration": "0ms", "--ease-in-out-spring-duration": "0ms" },
   },
   {
     id: "roundy", name: "Roundy", builtIn: true,

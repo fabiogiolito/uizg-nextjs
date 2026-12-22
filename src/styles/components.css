@@ -32,7 +32,7 @@ body {
 .text--bold { font-weight: var(--font-weight-bold); }
 
 /* ---- Link ---- */
-.link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; transition: color var(--duration) var(--easing); }
+.link { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; transition: color var(--ease-out-duration) var(--ease-out); }
 .link:hover { color: var(--color-primary-hover); }
 
 /* ---- Code ---- */
@@ -87,7 +87,7 @@ body {
   box-shadow: var(--button-shadow);
   cursor: pointer;
   text-align: left;
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .button:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
 .button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -203,7 +203,7 @@ body {
   border: calc(var(--border-width) * 2) dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out);
 }
 .drop-zone--standalone:hover { border-color: var(--color-text-subtle); }
 .drop-zone--standalone:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -228,7 +228,7 @@ body {
   border-radius: var(--radius-lg);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration) var(--easing);
+  transition: opacity var(--ease-out-duration) var(--ease-out);
 }
 .drop-zone--dragging .drop-zone__overlay { opacity: 1; }
 /* While dragging, children must not steal the events, or the overlay flickers. */
@@ -254,7 +254,7 @@ body {
   border-radius: var(--radius);
   box-shadow: var(--input-shadow);
   overflow: hidden;
-  transition: border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .input:hover { border-color: var(--color-border-strong); }
 .input__addon {
@@ -305,7 +305,7 @@ body {
   border-radius: var(--radius);
   box-shadow: var(--input-shadow);
   cursor: pointer;
-  transition: border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing), background var(--duration) var(--easing);
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out);
 }
 .select__control:hover { border-color: var(--color-border-strong); }
 .select__control:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
@@ -353,6 +353,7 @@ body {
     box-shadow: var(--shadow-lg);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block;
+    animation: float-in var(--ease-out-duration) var(--ease-out);
   }
   .select__option {
     display: flex;
@@ -400,11 +401,11 @@ body {
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-sm);
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .checkbox--bare .checkbox__box { margin-top: 0; }
 .checkbox--sm { --checkbox-size: 14px; }
-.checkbox__icon { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing); }
+.checkbox__icon { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
 .checkbox:hover .checkbox__box { border-color: var(--color-text-subtle); }
 .checkbox__input:focus-visible + .checkbox__box { box-shadow: var(--focus-ring); }
 .checkbox__input:checked + .checkbox__box, .checkbox__input:indeterminate + .checkbox__box { background: var(--color-primary); border-color: var(--color-primary); }
@@ -426,7 +427,7 @@ body {
   margin-top: calc((1em * var(--line-height) - var(--switch-height)) / 2);
   background: var(--color-border-strong);
   border-radius: var(--radius-full);
-  transition: background var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .switch--bare .switch__track { margin-top: 0; }
 .switch--sm { --switch-height: 16px; --switch-width: 28px; }
@@ -439,7 +440,7 @@ body {
   background: var(--color-bg);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--duration) var(--easing), width var(--duration) var(--easing);
+  transition: transform var(--ease-out-spring-duration) var(--ease-out-spring), width var(--ease-out-duration) var(--ease-out);
 }
 .switch:hover .switch__track { background: var(--color-text-subtle); }
 .switch:active .switch__thumb { width: calc(var(--switch-height) - 4px + var(--space-1)); }
@@ -468,11 +469,11 @@ body {
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-sm);
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .radio--bare .radio__box { margin-top: 0; }
 .radio--sm { --checkbox-size: 14px; }
-.radio__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing); }
+.radio__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
 .radio:hover .radio__box { border-color: var(--color-text-subtle); }
 .radio__input:focus-visible + .radio__box { box-shadow: var(--focus-ring); }
 .radio__input:checked + .radio__box { background: var(--color-primary); border-color: var(--color-primary); }
@@ -494,7 +495,7 @@ body {
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   user-select: none;
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
 .choice--surface { background: var(--color-surface); box-shadow: none; }
 /* Plain: no box. Used in a .choice-list where items are separated by dividers. */
@@ -523,11 +524,11 @@ body {
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out);
 }
 .choice--radio .choice__control { border-radius: var(--radius-full); }
-.choice__check { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing); }
-.choice__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing); }
+.choice__check { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
+.choice__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
 .choice__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
 .choice__text { flex: 1; }
 .choice__title { font-weight: var(--font-weight-medium); }
@@ -607,7 +608,7 @@ body {
 .token:has(> .token__menu):not(:has(> .token__remove)) .token__body { padding-inline-end: var(--space-2); }
 /* The dropdown wrapper stretches to the chip so the body's hover fills its full height. */
 .token__menu { display: inline-flex; align-self: stretch; border-radius: inherit; }
-.token__body { display: inline-flex; align-items: center; gap: var(--space-1); align-self: stretch; padding-inline: var(--space-2) var(--space-1); font: inherit; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; transition: background var(--duration) var(--easing); }
+.token__body { display: inline-flex; align-items: center; gap: var(--space-1); align-self: stretch; padding-inline: var(--space-2) var(--space-1); font: inherit; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; transition: background var(--ease-out-duration) var(--ease-out); }
 .token__body:hover, .token__body[aria-expanded="true"] { background: var(--color-surface-hover); }
 .token__body:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .token__chevron { color: var(--color-text-muted); }
@@ -645,7 +646,7 @@ body {
   box-shadow: var(--shadow);
   transform: translate(-50%, -50%);
   cursor: grab;
-  transition: box-shadow var(--duration) var(--easing), transform var(--duration) var(--easing);
+  transition: box-shadow var(--ease-out-duration) var(--ease-out), transform var(--ease-out-duration) var(--ease-out);
 }
 /* Default size: the handle sits inside the track, so it does not scale, it just gets a stronger shadow. */
 .slider__handle:hover, .slider__handle--active { box-shadow: var(--shadow-lg); }
@@ -656,7 +657,8 @@ body {
   position: absolute;
   bottom: calc(100% + var(--space-2));
   left: 50%;
-  transform: translate(-50%, var(--space-1));
+  transform: translateX(-50%);
+  translate: 0 calc(var(--space-1) * -1);
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
@@ -667,9 +669,9 @@ body {
   box-shadow: var(--shadow);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing);
+  transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out);
 }
-.slider__tooltip--visible { opacity: 1; transform: translate(-50%, 0); }
+.slider__tooltip--visible { opacity: 1; translate: none; }
 .slider--ticks { padding-bottom: calc(var(--space-2) + var(--space-1)); }
 .slider--labels { padding-bottom: calc(var(--space-2) + var(--font-size-xs) * var(--line-height) + var(--space-2)); }
 .slider__ticks { position: absolute; left: 0; right: 0; top: calc(max(var(--slider-handle-size), var(--slider-track-height)) + var(--space-1)); height: var(--space-2); pointer-events: none; }
@@ -712,7 +714,7 @@ body {
 
 /* ---- Steps ---- */
 .steps { display: inline-flex; align-items: center; gap: var(--space-1); }
-.steps__dot { width: var(--steps-dot-size, 10px); height: var(--steps-dot-size, 10px); border-radius: var(--radius-full); background: var(--color-border-strong); transition: background var(--duration) var(--easing); }
+.steps__dot { width: var(--steps-dot-size, 10px); height: var(--steps-dot-size, 10px); border-radius: var(--radius-full); background: var(--color-border-strong); transition: background var(--ease-out-duration) var(--ease-out); }
 .steps__dot--done { background: var(--color-primary); }
 
 /* ---- Banner ----
@@ -856,7 +858,7 @@ body {
 .list__child:last-child > .list__guide { margin-bottom: 0; }
 .list__child:has(> .list__child-content > .list__item--selected) > .list__guide,
 .list__child:has(> .list__child-content > .list__node > .list__item--selected) > .list__guide { background: var(--color-primary); }
-.list__toggle { color: var(--color-text-subtle); transition: transform var(--duration) var(--easing); transform: rotate(-90deg); }
+.list__toggle { color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); transform: rotate(-90deg); }
 .list__toggle--expanded { transform: none; }
 /* Plain text row, e.g. the account under a "Logged in as" heading. */
 .list__text { padding: var(--space-2) var(--button-h-padding) var(--space-1); font-size: var(--font-size-sm); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -884,15 +886,18 @@ body {
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  animation: dropdown-in var(--duration) var(--easing);
+  animation: float-in var(--ease-out-duration) var(--ease-out);
 }
 .dropdown__menu--right { position-area: block-end span-inline-start; }
 .dropdown__menu--top { position-area: block-start span-inline-end; }
 .dropdown__menu--top.dropdown__menu--right { position-area: block-start span-inline-start; }
 .dropdown > .button > .button__content > .button__label { flex: 1; }
 /* Chevrons always point down; the open state is shown by the menu itself. */
-.dropdown__chevron { transition: transform var(--duration) var(--easing); }
-@keyframes dropdown-in { from { opacity: 0; transform: translateY(calc(var(--space-1) * -1)); } to { opacity: 1; transform: none; } }
+.dropdown__chevron { transition: transform var(--ease-out-duration) var(--ease-out); }
+/* Every floating layer (menus, the select picker, popovers, tooltips, hover cards) enters the same way:
+   a fade with a short drop, on --ease-out. Menus mount on open, so they use this keyframe; layers that
+   stay mounted (tooltips, hover cards) transition the same two properties, which also plays it in reverse. */
+@keyframes float-in { from { opacity: 0; translate: 0 calc(var(--space-1) * -1); } }
 
 /* ---- Submenu ----
    A Dropdown inside a menu, triggered by a list item. The child menu opens beside the item and
@@ -918,7 +923,7 @@ body {
   left: 0; right: 0; bottom: calc(var(--border-width) * -1);
   height: 2px;
   background: transparent;
-  transition: background var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out);
 }
 .tabs__tab--active > .button { color: var(--color-text); }
 .tabs__tab--active::after { background: var(--color-primary); }
@@ -957,17 +962,17 @@ body {
   border: 0;
   border-radius: var(--radius);
   cursor: pointer;
-  transition: background var(--duration) var(--easing);
+  transition: background var(--ease-out-duration) var(--ease-out);
 }
 .collapsible__trigger:hover { background: var(--color-surface); }
 .collapsible__trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 /* Offset so the icon centers on the first line of the summary. */
 .collapsible__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
 .collapsible__summary { flex: 1; }
-.collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--duration) var(--easing); }
+.collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
 .collapsible--open > .collapsible__trigger > .collapsible__chevron { transform: rotate(180deg); }
 /* Height animation: the content is a grid row that goes from 0fr to 1fr. */
-.reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-slow) var(--easing); }
+.reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .reveal--open { grid-template-rows: 1fr; }
 /* Clipped at all times, with a small clip margin so focus rings and shadows inside still show.
    No overflow switching, so a closed reveal can never leak content. */
@@ -1106,8 +1111,8 @@ body:has(.modal[open]) { overflow: hidden; }
 .modal--lg .modal__body, .modal--xl .modal__body, .modal--full .modal__body { border-block: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
 .modal--lg .modal__footer, .modal--xl .modal__footer, .modal--full .modal__footer { padding-top: var(--card-padding); }
 /* Enter animation using @starting-style, exit handled by the dialog closing. */
-.modal[open] { animation: modal-in var(--duration-slow) var(--easing); }
-.modal[open]::backdrop { animation: backdrop-in var(--duration-slow) var(--easing); }
+.modal[open] { animation: modal-in var(--ease-out-duration) var(--ease-out); }
+.modal[open]::backdrop { animation: backdrop-in var(--ease-out-duration) var(--ease-out); }
 @keyframes modal-in { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
 @keyframes backdrop-in { from { opacity: 0; } }
 
@@ -1131,10 +1136,11 @@ body:has(.modal[open]) { overflow: hidden; }
   box-shadow: var(--shadow);
   pointer-events: none;
   opacity: 0;
-  transition: opacity var(--duration) var(--easing);
+  translate: 0 calc(var(--space-1) * -1);
+  transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out);
   position-try-fallbacks: flip-block, flip-inline;
 }
-.tooltip__content--visible { opacity: 1; pointer-events: auto; }
+.tooltip__content--visible { opacity: 1; translate: none; pointer-events: auto; }
 .tooltip__content--top { position-area: block-start; margin-bottom: var(--space-1); }
 .tooltip__content--bottom { position-area: block-end; margin-top: var(--space-1); }
 .tooltip__content--left { position-area: inline-start; margin-right: var(--space-1); }
@@ -1156,14 +1162,14 @@ body:has(.modal[open]) { overflow: hidden; }
 .chat__message { display: flex; flex-direction: column; max-width: var(--chat-bubble-max-width); }
 .chat__message--outgoing { align-self: flex-end; align-items: flex-end; }
 .chat__message--incoming { align-self: flex-start; align-items: flex-start; }
-.chat__message--new { animation: chat-in var(--duration-slow) var(--easing) both; }
+.chat__message--new { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
 .chat__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
 .chat__message--outgoing .chat__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
 .chat__message--incoming .chat__bubble { padding: var(--space-1) 0; }
 .chat__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
 /* Meta row: space is always reserved so nothing jumps, content fades in on hover or focus. */
-.chat__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.chat__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .chat__message:hover .chat__meta, .chat__message:focus-within .chat__meta { opacity: 1; }
 .chat__message--outgoing .chat__meta { flex-direction: row; }
 .chat__message--incoming .chat__meta { flex-direction: row-reverse; }
@@ -1171,12 +1177,12 @@ body:has(.modal[open]) { overflow: hidden; }
 .chat__action { color: var(--color-text-subtle); }
 /* Typing indicator */
 .chat__typing { display: flex; gap: var(--space-1); align-items: center; }
-.chat__typing-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-text-subtle); animation: chat-typing 1.2s var(--easing) infinite; }
+.chat__typing-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-text-subtle); animation: chat-typing 1.2s var(--ease-in-out) infinite; }
 .chat__typing-dot:nth-child(2) { animation-delay: 0.2s; }
 .chat__typing-dot:nth-child(3) { animation-delay: 0.4s; }
 @keyframes chat-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 
-.chat__panel { animation: chat-in var(--duration-slow) var(--easing) both; }
+.chat__panel { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
 
 /* ---- Questionnaire ---- */
 /* Stronger border so the box stands out from the chat. */
@@ -1191,10 +1197,10 @@ body:has(.modal[open]) { overflow: hidden; }
 .questionnaire .card__body { line-height: var(--line-height); }
 /* Step changes run as a view transition (see Questionnaire.tsx): the card group morphs size,
    the body slides and fades in the direction of travel. */
-::view-transition-group(.questionnaire), ::view-transition-group(.questionnaire-body) { animation-duration: var(--duration-slow); animation-timing-function: var(--easing); }
-::view-transition-old(.questionnaire-body), ::view-transition-new(.questionnaire-body) { animation: var(--duration) var(--easing) both; height: auto; }
+::view-transition-group(.questionnaire), ::view-transition-group(.questionnaire-body) { animation-duration: var(--ease-in-out-duration); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(.questionnaire-body), ::view-transition-new(.questionnaire-body) { animation: var(--ease-out-duration) var(--ease-out) both; height: auto; }
 ::view-transition-old(.questionnaire-body) { animation-name: questionnaire-out; }
-::view-transition-new(.questionnaire-body) { animation-name: questionnaire-in; animation-delay: calc(var(--duration) / 2); }
+::view-transition-new(.questionnaire-body) { animation-name: questionnaire-in; animation-delay: calc(var(--ease-out-duration) / 2); }
 /* Going back flips the direction of travel. */
 :root[data-questionnaire-dir="back"] { --questionnaire-flip: -1; }
 @keyframes questionnaire-out { to { opacity: 0; translate: calc(var(--space-3) * -1 * var(--questionnaire-flip, 1)) 0; } }
@@ -1203,7 +1209,7 @@ body:has(.modal[open]) { overflow: hidden; }
 /* ---- Citations ----
    Inline markers and the list share one CSS counter, reset per message, so the numbers match. */
 .chat__message { counter-reset: citation; }
-.cite { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); margin-inline: 2px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); vertical-align: super; cursor: default; transition: background var(--duration) var(--easing), color var(--duration) var(--easing); }
+.cite { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); margin-inline: 2px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); vertical-align: super; cursor: default; transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
 .cite::before { counter-increment: citation; content: counter(citation); }
 .tooltip:hover .cite, .cite__link:hover .cite { color: var(--color-primary-contrast); background: var(--color-primary); }
 .cite__link { text-decoration: none; }
@@ -1212,7 +1218,7 @@ body:has(.modal[open]) { overflow: hidden; }
 .citations__toggle { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; font: inherit; font-size: var(--font-size-sm); color: var(--color-text-subtle); background: none; border: 0; cursor: pointer; }
 .citations__toggle:hover { color: var(--color-text-muted); }
 .citations__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
-.citations__chevron { transition: transform var(--duration) var(--easing); }
+.citations__chevron { transition: transform var(--ease-out-duration) var(--ease-out); }
 .citations__list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-2) 0 0; list-style: none; font-size: var(--font-size-sm); }
 .citations__item { display: flex; align-items: baseline; gap: var(--space-2); }
 .citations__number { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); }
@@ -1236,20 +1242,20 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .task-list--planning .task-list__count { display: none; }
 /* Status icon and chevron share one slot; hover crossfades to the chevron. */
 .task-list__status { position: relative; display: inline-flex; width: var(--icon-size); height: var(--icon-size); }
-.task-list__status > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--duration) var(--easing), transform var(--duration) var(--easing); }
+.task-list__status > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-duration) var(--ease-out); }
 .task-list__chevron { opacity: 0; color: var(--color-text-subtle); transform: rotate(-90deg); }
 .task-list__chevron--open { transform: none; }
 .task-list__header:hover .task-list__icon, .task-list__header:focus-visible .task-list__icon { opacity: 0; }
 .task-list__header:hover .task-list__chevron, .task-list__header:focus-visible .task-list__chevron { opacity: 1; }
 .task-list__icon--done { color: var(--color-success); }
 .task-list__icon--progress { color: var(--color-text); }
-.task-list__icon--progress circle { transition: stroke-dasharray var(--duration-slow) var(--easing); }
-.task-list__item .task-list__icon { transition: color var(--duration-slow) var(--easing); }
+.task-list__icon--progress circle { transition: stroke-dasharray var(--ease-in-out-duration) var(--ease-in-out); }
+.task-list__item .task-list__icon { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
 .task-list__title { flex: 1; }
 .task-list__count { font-variant-numeric: tabular-nums; }
 .task-list__items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3) var(--space-3); list-style: none; }
 .task-list__item { display: flex; align-items: center; gap: var(--inline-gap); }
-.task-list__label { transition: color var(--duration-slow) var(--easing); }
+.task-list__label { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
 .task-list__item--done .task-list__label { color: var(--color-text-subtle); text-decoration: line-through; }
 .task-list__item--done .task-list__icon { color: var(--color-text-subtle); }
 .task-list__item--active .task-list__icon { color: var(--color-text); }
@@ -1258,12 +1264,12 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
-.composer { display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--input-shadow); transition: border-color var(--duration) var(--easing), box-shadow var(--duration) var(--easing); }
+.composer { display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .composer:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 /* The main chat composer gets a larger shadow so it stands out from the messages. */
 .chat__composer { box-shadow: var(--shadow-lg); }
 .chat__composer:focus-within { box-shadow: var(--shadow-lg), var(--focus-ring); }
-.composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) var(--space-4); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--duration) var(--easing); }
+.composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) var(--space-4); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
 .composer__input::placeholder { color: var(--color-text-subtle); }
 .composer__field { display: flex; align-items: flex-start; }
 /* Aligned with the first line of text: the input's top padding plus half the line-height minus the icon. */
@@ -1272,8 +1278,8 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
 .composer__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
-.composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration) var(--easing); }
-.composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--duration) var(--easing); }
+.composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
+.composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
 .composer__drop > .drop-zone__overlay { border-radius: var(--radius-lg); }
 .composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
 .composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
@@ -1345,13 +1351,14 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
   width: var(--hover-card-width);
   padding: var(--space-2) 0;
   opacity: 0;
+  translate: 0 calc(var(--space-1) * -1);
   visibility: hidden;
-  transition: opacity var(--duration) var(--easing), visibility 0s linear var(--duration);
+  transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out), visibility 0s linear var(--ease-out-duration);
   position-try-fallbacks: flip-block, flip-inline;
 }
-.hover-card__panel--hover { opacity: 1; visibility: visible; transition-delay: var(--hover-card-delay); }
+.hover-card__panel--hover { opacity: 1; translate: none; visibility: visible; transition-delay: var(--hover-card-delay); }
 /* Controlled: the parent decides, and it has usually applied its own delay. */
-.hover-card__panel--open { opacity: 1; visibility: visible; transition-delay: 0s; }
+.hover-card__panel--open { opacity: 1; translate: none; visibility: visible; transition-delay: 0s; }
 .hover-card__content { display: block; padding: var(--card-padding); color: var(--color-text); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--font-size-base); font-weight: var(--font-weight-regular); line-height: var(--line-height-relaxed); white-space: normal; }
 .hover-card__panel--top { position-area: block-start; }
 .hover-card__panel--bottom { position-area: block-end; }
@@ -1408,9 +1415,9 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* Inner padding as large as the shadow spread, so the scroll box never clips it. */
 .toaster__stack { --toast-shadow-room: var(--space-8); overflow: visible; margin: calc(var(--toast-shadow-room) * -1); padding: var(--toast-shadow-room); }
 .toaster--expanded .toaster__stack { overflow-y: auto; max-height: min(60vh, 480px); overscroll-behavior: contain; }
-.toaster__rail { position: relative; transition: height var(--duration-slow) var(--easing); }
+.toaster__rail { position: relative; transition: height var(--ease-in-out-duration) var(--ease-in-out); }
 /* --inset narrows each toast behind the front one on both sides, keeping them centered. */
-.toaster__rail > .toast { --inset: 0px; position: absolute; left: var(--inset); right: var(--inset); z-index: calc(100 - var(--i)); overflow: hidden; transition: transform var(--duration-slow) var(--easing), height var(--duration-slow) var(--easing), left var(--duration-slow) var(--easing), right var(--duration-slow) var(--easing), opacity var(--duration-slow) var(--easing), background var(--duration-slow) var(--easing); }
+.toaster__rail > .toast { --inset: 0px; position: absolute; left: var(--inset); right: var(--inset); z-index: calc(100 - var(--i)); overflow: hidden; transition: transform var(--ease-in-out-duration) var(--ease-in-out), height var(--ease-in-out-duration) var(--ease-in-out), left var(--ease-in-out-duration) var(--ease-in-out), right var(--ease-in-out-duration) var(--ease-in-out), opacity var(--ease-in-out-duration) var(--ease-in-out), background var(--ease-in-out-duration) var(--ease-in-out); }
 .toaster:not(.toaster--expanded) .toast--behind { --inset: calc(var(--i) * var(--space-2)); }
 /* The corner close button hangs outside the frame, so the front toast must not clip. */
 .toaster__rail > .toast:not(.toast--behind), .toaster--expanded .toaster__rail > .toast { overflow: visible; }
@@ -1422,7 +1429,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .toaster:not(.toaster--expanded) .toast--behind { opacity: calc(1 - (var(--i) - 1) * 0.35); }
 .toaster:not(.toaster--expanded) .toaster__rail > .toast[style*="--i: 3"], .toaster:not(.toaster--expanded) .toaster__rail > .toast[style*="--i: 4"] { opacity: 0; }
 
-.toaster__bar { position: relative; z-index: 300; display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity var(--duration) var(--easing); }
+.toaster__bar { position: relative; z-index: 300; display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .toaster--top-left .toaster__bar, .toaster--bottom-left .toaster__bar { justify-content: flex-start; }
 .toaster--top-center .toaster__bar, .toaster--bottom-center .toaster__bar { justify-content: center; }
 .toaster__bar--visible { opacity: 1; pointer-events: auto; }
@@ -1437,14 +1444,14 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  animation: toast-in var(--duration-slow) var(--easing);
+  animation: toast-in var(--ease-in-out-spring-duration) var(--ease-in-out-spring);
 }
 .toast--primary { --toast-accent: var(--color-primary); }
 .toast--success { --toast-accent: var(--color-success); }
 .toast--warning { --toast-accent: var(--color-warning); }
 .toast--danger { --toast-accent: var(--color-danger); }
 .toast--urgent { z-index: 200; border-color: var(--toast-accent); }
-.toast--leaving { animation: toast-out var(--duration-slow) var(--easing) forwards; pointer-events: none; }
+.toast--leaving { animation: toast-out var(--ease-out-duration) var(--ease-out) forwards; pointer-events: none; }
 /* Enter and leave along the anchored edge: up from the bottom, down from the top. */
 .toaster--bottom-right .toast, .toaster--bottom-left .toast, .toaster--bottom-center .toast { --toast-from-y: 100%; }
 .toaster--top-right .toast, .toaster--top-left .toast, .toaster--top-center .toast { --toast-from-y: -100%; }
@@ -1457,7 +1464,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .toast__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .toast__actions { display: flex; gap: var(--space-1); }
 /* Close button in the top-right corner, shown on hover or focus. */
-.toast .toast__dismiss { position: absolute; top: calc(var(--space-2) * -1); right: calc(var(--space-2) * -1); min-height: 0; width: calc(var(--icon-size) + var(--space-2)); height: calc(var(--icon-size) + var(--space-2)); border-radius: var(--radius-full); color: var(--color-text-muted); background: var(--color-raised); border: var(--border-width) solid var(--color-border); box-shadow: var(--shadow-sm); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.toast .toast__dismiss { position: absolute; top: calc(var(--space-2) * -1); right: calc(var(--space-2) * -1); min-height: 0; width: calc(var(--icon-size) + var(--space-2)); height: calc(var(--icon-size) + var(--space-2)); border-radius: var(--radius-full); color: var(--color-text-muted); background: var(--color-raised); border: var(--border-width) solid var(--color-border); box-shadow: var(--shadow-sm); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .toast:hover .toast__dismiss, .toast:focus-within .toast__dismiss { opacity: 1; }
 .toast .toast__dismiss:hover { background: var(--color-surface-hover); color: var(--color-text); }
 
@@ -1466,8 +1473,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    draggable rows; a column being dragged over gets a tint. Collapsed columns are a narrow rail
    with the title rotated, and still accept drops. */
 /* Bottom padding with a matching negative margin: the horizontal scrollbar gets room without moving the columns. */
-.board { display: flex; align-items: stretch; gap: var(--layout-gap); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--duration-slow) var(--easing); }
-.board__column { flex: 1 0 var(--board-column-min-width, 280px); min-width: var(--board-column-min-width, 280px); transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), flex-basis var(--duration-slow) var(--easing), min-width var(--duration-slow) var(--easing), margin var(--duration-slow) var(--easing), opacity var(--duration) var(--easing); }
+.board { display: flex; align-items: stretch; gap: var(--layout-gap); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--ease-in-out-duration) var(--ease-in-out); }
+.board__column { flex: 1 0 var(--board-column-min-width, 280px); min-width: var(--board-column-min-width, 280px); transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), flex-basis var(--ease-in-out-duration) var(--ease-in-out), min-width var(--ease-in-out-duration) var(--ease-in-out), margin var(--ease-in-out-duration) var(--ease-in-out), opacity var(--ease-out-duration) var(--ease-out); }
 /* Focused board: every other column shrinks to nothing and fades, pulling the focused one into place. */
 .board__column--over { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .board__column-header { --card-pad-y: var(--space-2); gap: var(--space-2); }
@@ -1476,7 +1483,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .board__column-title { font-weight: var(--font-weight-medium); }
 .board__column-count { color: var(--color-text-subtle); font-variant-numeric: tabular-nums; }
 /* Actions appear on hover or focus, pushed to the end of the row. */
-.board__column-actions { display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; opacity: 0; transition: opacity var(--duration) var(--easing); }
+.board__column-actions { display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .board__column:hover .board__column-actions, .board__column:focus-within .board__column-actions, .board__column-actions:has([aria-expanded="true"]) { opacity: 1; }
 /* Body inset minus the item padding, so avatars and labels sit 16px from the edge, on the header's keyline. */
 .board__column-body { padding: var(--space-2) calc(var(--card-pad-x) - var(--space-2)); }
@@ -1497,7 +1504,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .board--focused > .board__column:not(.board__column--hidden) { flex: 0 1 var(--board-focus-width, 100%); }
 .board__column--hidden, .board__column--hidden.board__column--collapsed { flex: 0 0 0px; min-width: 0; width: 0; padding: 0; border-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 /* Items: one padded block covering the row and the note, so hover, selection and the accent bar span all of it. */
-.board__item { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); transition: background var(--duration) var(--easing); }
+.board__item { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); transition: background var(--ease-out-duration) var(--ease-out); }
 .board__item--clickable { cursor: pointer; }
 .board__item--draggable:active { cursor: grabbing; }
 .board__item:hover { background: var(--color-surface-hover); }
@@ -1516,26 +1523,26 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* ---- Split ----
    Primary content plus an optional pane on the end side. The pane width is a grid track, clamped
    between min and max, so opening and closing animate the track while the pane fades. */
-.split { --split-size: 40%; display: grid; grid-template-columns: minmax(var(--split-min-primary), 1fr) 0px; height: 100%; min-height: 0; transition: grid-template-columns var(--duration-slow) var(--easing); }
+.split { --split-size: 40%; display: grid; grid-template-columns: minmax(var(--split-min-primary), 1fr) 0px; height: 100%; min-height: 0; transition: grid-template-columns var(--ease-out-duration) var(--ease-out); }
 .split--open { grid-template-columns: minmax(var(--split-min-primary), 1fr) clamp(var(--split-min), var(--split-size), min(var(--split-max), 100% - var(--split-min-primary))); }
 .split--dragging { transition: none; user-select: none; }
 .split__primary { min-width: 0; min-height: 0; overflow: auto; }
 /* Closed, the pane is a 0px column: clipped and borderless so it adds no overflow to a scrolling ancestor. */
-.split__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--duration) var(--easing); }
+.split__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .split--open .split__pane { border-inline-start: var(--border-width) solid var(--color-border); }
-.split--open .split__pane { opacity: 1; transition-delay: calc(var(--duration-slow) / 2); }
+.split--open .split__pane { opacity: 1; transition-delay: calc(var(--ease-out-duration) / 2); }
 .split__pane-content { height: 100%; overflow: auto; }
 /* Drag handle straddling the divider line, highlighted on hover and while dragging. */
 .split__divider { position: absolute; top: 0; bottom: 0; left: calc(var(--space-1) * -1); width: var(--space-2); cursor: col-resize; touch-action: none; z-index: 1; }
-.split__divider::after { content: ""; position: absolute; inset: 0 calc(var(--space-1) - 1px); background: var(--color-primary); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.split__divider::after { content: ""; position: absolute; inset: 0 calc(var(--space-1) - 1px); background: var(--color-primary); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .split__divider:hover::after, .split--dragging .split__divider::after { opacity: 1; }
 
 /* ---- Side nav ----
    A navigation column that fills its container's height. Header and footer stay put, the body scrolls.
    The nav is the slot in the layout; the panel inside draws the content, so it can peek wider on hover
    without pushing the page. Width lives in --side-nav-width so collapsing and resizing change one value. */
-.side-nav { --side-nav-width: 240px; --side-nav-expanded-width: 240px; position: relative; width: var(--side-nav-width); height: 100%; transition: width var(--duration-slow) var(--easing); }
-.side-nav__panel { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; background: var(--color-surface); border-inline-end: var(--border-width) solid var(--color-border); transition: width var(--duration-slow) var(--easing), box-shadow var(--duration-slow) var(--easing); }
+.side-nav { --side-nav-width: 240px; --side-nav-expanded-width: 240px; position: relative; width: var(--side-nav-width); height: 100%; transition: width var(--ease-out-duration) var(--ease-out); }
+.side-nav__panel { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; background: var(--color-surface); border-inline-end: var(--border-width) solid var(--color-border); transition: width var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .side-nav--borderless .side-nav__panel { border-inline-end-color: transparent; }
 /* Without the edge border the dividers are inset to the content width, like the design's floating nav. */
 .side-nav--borderless .side-nav__header, .side-nav--borderless .side-nav__footer { border-color: transparent; }
@@ -1590,7 +1597,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .side-nav--peek:hover .side-nav__header, .side-nav--peek:hover .side-nav__body, .side-nav--peek:hover .side-nav__footer { width: var(--side-nav-expanded-width); }
 /* Drag handle on the right edge, like a table column resizer. */
 .side-nav__resizer { position: absolute; top: 0; right: calc(var(--space-1) * -1); width: var(--space-2); height: 100%; cursor: col-resize; touch-action: none; z-index: 1; }
-.side-nav__resizer::after { content: ""; position: absolute; inset: 0 calc(var(--space-1) - 1px); background: var(--color-primary); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.side-nav__resizer::after { content: ""; position: absolute; inset: 0 calc(var(--space-1) - 1px); background: var(--color-primary); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .side-nav__resizer:hover::after, .side-nav--dragging .side-nav__resizer::after { opacity: 1; }
 
 /* ---- Layout helpers ---- */
@@ -1669,13 +1676,13 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .table__head-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .table__head-sort { flex-shrink: 0; }
 /* Negative block margin so the menu button does not add to the header height. */
-.table__head-menu { flex-shrink: 0; margin-block: calc((var(--font-size-sm) * var(--line-height) - var(--control-height-sm)) / 2); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.table__head-menu { flex-shrink: 0; margin-block: calc((var(--font-size-sm) * var(--line-height) - var(--control-height-sm)) / 2); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .table__head-cell:hover .table__head-menu, .table__head-menu:focus-within, .table__head-menu.dropdown--open { opacity: 1; }
 .table__head-menu > .button { min-height: var(--control-height-sm); width: var(--control-height-sm); }
 
 /* Resize handle on the right edge of a header cell. */
 .table__resizer { position: absolute; top: 0; right: 0; width: var(--space-2); height: 100%; cursor: col-resize; touch-action: none; }
-.table__resizer::after { content: ""; position: absolute; top: 25%; bottom: 25%; right: calc(var(--border-width) * -0.5); width: 2px; border-radius: var(--radius-full); background: var(--color-border-strong); opacity: 0; transition: opacity var(--duration) var(--easing); }
+.table__resizer::after { content: ""; position: absolute; top: 25%; bottom: 25%; right: calc(var(--border-width) * -0.5); width: 2px; border-radius: var(--radius-full); background: var(--color-border-strong); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .table__head-cell:hover .table__resizer::after, .table__resizer:active::after { opacity: 1; }
 
 /* Reorder */

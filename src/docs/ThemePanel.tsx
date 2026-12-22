@@ -48,10 +48,12 @@ const COMPONENTS: Section[] = [
 const sectionOf = (t: TokenInfo) =>
   COMPONENTS.find((s) => s.groups.includes(t.group) && s.match!.test(t.name)) ?? SECTIONS.find((s) => s.groups.includes(t.group));
 const ESSENTIALS = ["--color-primary", "--color-bg-light-mode", "--color-bg-dark-mode", "--font-primary", "--font-size-base", "--space-unit", "--radius", "--border-width"];
+const CURVE_NAMES: Record<string, string> = { "cubic-bezier(0.2, 0.8, 0, 1)": "Ease out", "cubic-bezier(0.1, 1.25, 0, 1)": "Ease out spring", "cubic-bezier(0.2, 0.2, 0, 1)": "Ease in-out", "cubic-bezier(0.25, 1.25, 0.1, 1)": "Ease in-out spring", ease: "ease", linear: "linear" };
+const CURVES = Object.keys(CURVE_NAMES);
 const CHOICES: Record<string, string[]> = {
   "--font-primary": ["var(--font-inter), system-ui, sans-serif", "system-ui, sans-serif", "ui-rounded, system-ui, sans-serif", '"Helvetica Neue", Helvetica, Arial, sans-serif', "Georgia, ui-serif, serif", "var(--font-ibm-plex-mono), ui-monospace, monospace"],
   "--font-secondary": ["var(--font-ibm-plex-mono), ui-monospace, monospace", "ui-monospace, monospace", "var(--font-inter), system-ui, sans-serif"],
-  "--easing": ["cubic-bezier(0.2, 0, 0, 1)", "cubic-bezier(0.4, 0, 0.2, 1)", "cubic-bezier(0.34, 1.56, 0.64, 1)", "ease", "ease-out", "linear"],
+  ...Object.fromEntries(["--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [
@@ -73,11 +75,11 @@ function TokenList({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
   return <>{[...groups].map(([h, ts]) => <section key={h} className="tp__group"><h4 className="tp__subheading">{h}</h4>{ts.map(control)}</section>)}</>;
 }
 
-const choiceLabel = (v: string) => v.replace(/var\(--font-([\w-]+)\)/, "$1").split(",")[0].replace(/"/g, "");
+const choiceLabel = (v: string) => CURVE_NAMES[v] ?? v.replace(/var\(--font-([\w-]+)\)/, "$1").split(",")[0].replace(/"/g, "");
 
 /** Slider bounds come from the token's original value so they stay put while dragging. */
 function range(name: string, original: number, unit: string) {
-  if (unit === "ms") return { min: 0, max: 1000, step: 10 };
+  if (unit === "ms") return { min: 0, max: Math.max(1000, original * 2), step: 10 };
   if (unit === "em") return { min: -0.1, max: 0.3, step: 0.005 };
   if (unit === "%") return { min: 0, max: 100, step: 1 };
   if (name.includes("weight")) return { min: 100, max: 900, step: 100 };
