@@ -806,7 +806,7 @@ body {
 /* ---- Empty state ----
    Centered icon tile, text and actions, capped in width so the description wraps into a short block. */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-12) var(--space-6); text-align: center; }
-.empty-state > .text-pair { max-width: var(--empty-state-max-width); }
+.empty-state > .text-pair { max-width: var(--empty-state-max-width); text-wrap: balance; }
 .empty-state__icon { display: flex; align-items: center; justify-content: center; width: calc(var(--control-height) * 1.5); height: calc(var(--control-height) * 1.5); font-size: var(--font-size-lg); color: var(--color-text-muted); background: var(--color-surface); border-radius: var(--radius-lg); }
 .empty-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--inline-gap); }
 .empty-state--sm { gap: var(--space-3); padding: var(--space-6) var(--space-4); }
