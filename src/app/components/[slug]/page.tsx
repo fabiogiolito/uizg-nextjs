@@ -20,9 +20,11 @@ export default async function ComponentPage({ params }: { params: Promise<{ slug
   const blocks = getCssBlocks().filter((b) => entry.cssBlocks.includes(b.title));
   const tokens = getTokens();
   const vars = Array.from(new Set(blocks.flatMap((b) => b.vars))).map((name) => ({ name, value: tokens.find((t) => t.name === name)?.value ?? "" }));
+  // An extraProps row documents the real prop, so it replaces a demo control of the same name.
+  const extra = entry.extraProps ?? [];
   const propRows = [
-    ...Object.entries(entry.controls).map(([name, c]) => ({ name, type: typeOf(c), default: defaultOf(c), description: c.doc })),
-    ...(entry.extraProps ?? []),
+    ...Object.entries(entry.controls).filter(([name]) => !extra.some((x) => x.name === name)).map(([name, c]) => ({ name, type: typeOf(c), default: defaultOf(c), description: c.doc })),
+    ...extra,
   ];
 
   return (

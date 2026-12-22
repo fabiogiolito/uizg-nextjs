@@ -4,8 +4,10 @@ import { Children, createContext, useContext, useId, useImperativeHandle, useLay
 import { Reveal } from "./Collapsible";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Divider } from "./Divider";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
+import { Text } from "./Text";
 import { TextPair } from "./TextPair";
 
 /** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
@@ -180,10 +182,10 @@ export function ListSection({ title, trailing, className, children }: ListSectio
   return (
     <div role="group" aria-labelledby={title ? headingId : undefined} className={cx("list__section", className)}>
       {(title || trailing) && (
-        <div className="list__heading">
+        <Text as="div" size="label" tone="subtle" className="list__heading">
           <span id={headingId} className="list__heading-text">{title}</span>
           {trailing && <span className="list__heading-trailing">{trailing}</span>}
-        </div>
+        </Text>
       )}
       {children}
     </div>
@@ -191,13 +193,13 @@ export function ListSection({ title, trailing, className, children }: ListSectio
 }
 
 export function ListDivider() {
-  return <hr className="list__divider" />;
+  return <Divider className="list__divider" />;
 }
 
 export function ListText({ children }: { children: ReactNode }) {
-  return <div className="list__text">{children}</div>;
+  return <Text as="div" size="sm" tone="muted" className="list__text">{children}</Text>;
 }
 
 export function ListHeading({ children }: { children: ReactNode }) {
-  return <div className="list__heading">{children}</div>;
+  return <Text as="div" size="label" tone="subtle" className="list__heading">{children}</Text>;
 }

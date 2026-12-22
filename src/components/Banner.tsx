@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Card } from "./Card";
 import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
@@ -30,7 +31,7 @@ const defaultIcon: Record<NonNullable<BannerProps["color"]>, IconType> = {
 export function Banner({ variant = "flat", color = "default", title, description, icon, actions, onDismiss, className }: BannerProps) {
   const iconName = icon === null ? null : (icon ?? defaultIcon[color]);
   return (
-    <div
+    <Card
       role={color === "danger" || color === "warning" ? "alert" : "status"}
       className={cx("banner", variant !== "default" && `banner--${variant}`, color !== "default" && `banner--${color}`, className)}
     >
@@ -38,6 +39,6 @@ export function Banner({ variant = "flat", color = "default", title, description
       <TextPair title={title} description={description} className="banner__text" />
       {actions && <div className="banner__actions">{actions}</div>}
       {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label="Dismiss" className="banner__dismiss" onClick={onDismiss} />}
-    </div>
+    </Card>
   );
 }

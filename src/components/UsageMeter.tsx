@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Progress } from "./Progress";
+import { Text } from "./Text";
 
 export type UsageMeterProps = {
   label: string;
@@ -26,13 +27,13 @@ export function UsageMeter({ label, used, limit, unit, format = (n) => n.toLocal
   return (
     <div className={cx("usage-meter", `usage-meter--${state}`, className)}>
       <div className="usage-meter__row">
-        <span className="usage-meter__label">{label}</span>
-        <span className="usage-meter__value">
-          <strong>{format(used)}</strong> / {format(limit)}{u}
-        </span>
+        <Text as="span" size="sm" weight="medium">{label}</Text>
+        <Text as="span" size="sm" tone="muted" numeric>
+          <strong className="usage-meter__used">{format(used)}</strong> / {format(limit)}{u}
+        </Text>
       </div>
       <Progress value={Math.min(used, limit)} max={limit || 1} size={size} label={`${label}: ${format(used)} of ${format(limit)}${u}`} color={state === "over" ? "danger" : state === "warning" ? "warning" : "default"} />
-      {state === "over" ? <p className="usage-meter__hint">{format(used - limit)}{u} over the limit</p> : hint && <p className="usage-meter__hint">{hint}</p>}
+      {state === "over" ? <Text size="sm" className="usage-meter__over">{format(used - limit)}{u} over the limit</Text> : hint && <Text size="sm" tone="subtle">{hint}</Text>}
     </div>
   );
 }

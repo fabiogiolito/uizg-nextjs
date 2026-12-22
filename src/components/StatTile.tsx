@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { Card } from "./Card";
 import { Icon } from "./Icon";
 import { Sparkline, type SparklineProps } from "./Sparkline";
+import { Text } from "./Text";
 
 export type StatTileProps = {
   label: ReactNode;
@@ -27,21 +29,21 @@ export function StatTile({ label, value, delta, deltaSuffix = "%", invert, capti
   const tone = dir === "flat" ? "neutral" : (dir === "up") !== !!invert ? "good" : "bad";
   const amount = `${Math.abs(delta ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}${deltaSuffix}`;
   return (
-    <div className={cx("stat-tile", className)}>
-      <p className="stat-tile__label">{label}</p>
+    <Card className={cx("stat-tile", className)}>
+      <Text size="sm" tone="muted">{label}</Text>
       <div className="stat-tile__row">
-        <p className="stat-tile__value">{value}</p>
+        <Text size="title" as="p" numeric>{value}</Text>
         {delta !== undefined && (
           <span className={cx("stat-tile__delta", `stat-tile__delta--${tone}`)}>
             <Icon name={dir === "up" ? "arrowUpRight" : dir === "down" ? "arrowDownRight" : "arrowRight"} />
             {/* Screen readers get the word for the arrow. */}
-            <span className="stat-tile__sr">{dir === "up" ? "Up " : dir === "down" ? "Down " : "No change, "}</span>
+            <span className="visually-hidden">{dir === "up" ? "Up " : dir === "down" ? "Down " : "No change, "}</span>
             {amount}
           </span>
         )}
       </div>
-      {caption && <p className="stat-tile__caption">{caption}</p>}
+      {caption && <Text size="sm" tone="subtle">{caption}</Text>}
       {trend && trend.length > 0 && <Sparkline data={trend} variant={trendVariant} color={tone === "good" ? "success" : tone === "bad" ? "danger" : "default"} className="stat-tile__sparkline" />}
-    </div>
+    </Card>
   );
 }

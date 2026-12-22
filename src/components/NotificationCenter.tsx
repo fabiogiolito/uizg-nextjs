@@ -11,6 +11,7 @@ import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
 import { Popover } from "./Popover";
 import { TabPanel, Tabs } from "./Tabs";
+import { Text } from "./Text";
 
 export type NotificationItem = {
   id: string;
@@ -80,7 +81,7 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
   const content = (
     <div className="notification-center__content">
       <div className="notification-center__header">
-        <h2 className="notification-center__title">{title}</h2>
+        <Text as="h2" weight="bold">{title}</Text>
         {onReadAll && (
           <Button size="sm" variant="ghost" icon="checkCheck" disabled={!unread} onClick={onReadAll}>
             Mark all as read

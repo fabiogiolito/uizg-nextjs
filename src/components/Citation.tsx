@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { Button } from "./Button";
 import { Collapsible } from "./Collapsible";
 import { Icon } from "./Icon";
 import { Tooltip } from "./Tooltip";
@@ -49,10 +50,10 @@ export function Citations({ items, defaultOpen = false, trailing, className }: C
       defaultOpen={defaultOpen}
       trigger={({ open, triggerProps }) => (
         <div className="citations__row">
-          <button type="button" className="citations__toggle" {...triggerProps}>
+          <Button size="sm" variant="ghost" className="citations__toggle" {...triggerProps}>
             {items.length} {items.length === 1 ? "citation" : "citations"}
             <Icon name="chevronDown" className={cx("citations__chevron", open && "citations__chevron--open")} />
-          </button>
+          </Button>
           {trailing}
         </div>
       )}

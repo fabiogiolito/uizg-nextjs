@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Icon, type IconType } from "./Icon";
+import { Text } from "./Text";
 import { TextPair } from "./TextPair";
 
 type Drag = { id: string; from: string } | null;
@@ -102,8 +103,8 @@ export function BoardColumn({ id, title, icon, count, actions, header, collapsib
         {...dropProps}
       >
         {icon && <Icon name={icon} className="board__column-icon" />}
-        {count !== undefined && <span className="board__column-count">{count}</span>}
-        <span className="board__column-title board__column-title--vertical">{title}</span>
+        {count !== undefined && <Text as="span" size="sm" tone="subtle" numeric>{count}</Text>}
+        <Text as="span" tone="muted" className="board__column-title--vertical">{title}</Text>
       </Card>
     );
   }
@@ -113,8 +114,8 @@ export function BoardColumn({ id, title, icon, count, actions, header, collapsib
       <Card className="board__column-header">
         <div className="board__column-row">
           {icon && <Icon name={icon} className="board__column-icon" />}
-          <span className="board__column-title">{title}</span>
-          {count !== undefined && <span className="board__column-count">{count}</span>}
+          <Text as="span" weight="medium">{title}</Text>
+          {count !== undefined && <Text as="span" tone="subtle" numeric>{count}</Text>}
           <div className="board__column-actions">
             {actions}
             {collapsible && !focused && <Button size="sm" variant="ghost" icon="chevronsLeft" aria-label="Collapse column" onClick={() => setCollapsed(true)} />}
@@ -174,7 +175,7 @@ export function BoardItem({ id, leading, label, description, trailing, note, acc
         <TextPair title={label} description={description} className="board__item-text" />
         {trailing && <div className="board__item-trailing">{trailing}</div>}
       </div>
-      {note && <div className="board__note">{note}</div>}
+      {note && <Text as="div" size="sm" tone="muted" className="board__note">{note}</Text>}
     </div>
   );
 }

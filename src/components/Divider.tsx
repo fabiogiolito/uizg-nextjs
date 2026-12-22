@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { Text } from "./Text";
 
 export type DividerProps = {
   /** Line weight: default border width, or twice it. */
@@ -19,7 +20,7 @@ export function Divider({ weight = "default", spacing = "none", children, classN
   }
   return (
     <div role="separator" className={cx(classes, "divider--labeled")}>
-      <span className="divider__label">{children}</span>
+      <Text as="span" size="sm" tone="muted" className="divider__label">{children}</Text>
     </div>
   );
 }
