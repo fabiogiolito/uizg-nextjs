@@ -36,6 +36,40 @@ export const builtInThemes: Theme[] = [
     id: "editorial", name: "Editorial", builtIn: true,
     tokens: { "--font-primary": "Georgia, ui-serif, serif", "--font-size-base": "15px", "--radius": "2px", "--color-primary": "hsl(14 64.2% 47.1%)", "--color-bg-light-mode": "hsl(40 33% 97%)", "--color-bg-dark-mode": "hsl(30 10% 8%)", "--letter-spacing-tight": "-0.03em", "--line-height": "1.3" },
   },
+  {
+    id: "airy", name: "Airy", builtIn: true,
+    tokens: {
+      "--color-primary": "hsl(192 85% 40%)", "--color-bg-light-mode": "hsl(200 30% 98.5%)", "--color-bg-dark-mode": "hsl(212 32% 8%)",
+      "--radius": "10px", "--card-padding-scale": "1.5", "--layout-gap": "24px", "--letter-spacing-tight": "-0.03em",
+      "--shadow-sm": "0 1px 3px hsl(212 40% 20% / 0.06)", "--shadow": "0 6px 20px hsl(212 40% 20% / 0.08)", "--shadow-lg": "0 20px 48px hsl(212 40% 20% / 0.14)",
+    },
+  },
+  {
+    id: "forest", name: "Forest", builtIn: true,
+    tokens: {
+      "--color-primary": "hsl(152 52% 30%)", "--color-bg-light-mode": "hsl(80 18% 97%)", "--color-bg-dark-mode": "hsl(140 14% 7%)",
+      "--color-warning": "hsl(32 90% 42%)", "--radius": "8px", "--border-width": "1px", "--font-size-base": "15px",
+    },
+  },
+  {
+    id: "playful", name: "Playful", builtIn: true,
+    tokens: {
+      "--font-primary": "ui-rounded, system-ui, sans-serif", "--font-weight-bold": "700",
+      "--color-primary": "hsl(330 82% 55%)", "--color-bg-light-mode": "hsl(45 70% 97%)", "--color-bg-dark-mode": "hsl(280 20% 9%)",
+      "--radius": "14px", "--border-width": "1.5px", "--slider-handle-aspect": "1.6",
+      // Bigger overshoot so marks and knobs bounce.
+      "--ease-out-spring": "cubic-bezier(0.2, 1.8, 0.3, 1)",
+    },
+  },
+  {
+    id: "terminal", name: "Terminal", builtIn: true,
+    tokens: {
+      "--font-primary": "var(--font-ibm-plex-mono), ui-monospace, monospace", "--font-size-base": "13px", "--letter-spacing-tight": "0",
+      "--color-primary": "hsl(142 70% 38%)", "--color-bg-light-mode": "hsl(120 10% 97%)", "--color-bg-dark-mode": "hsl(150 20% 5%)",
+      "--radius": "2px", "--border-width": "1px", "--shadow-sm": "none", "--shadow": "none", "--shadow-lg": "0 0 0 1px hsl(142 70% 38% / 0.4)",
+      "--ease-out-duration": "120ms", "--ease-in-out-duration": "160ms",
+    },
+  },
 ];
 
 type State = { custom: Theme[]; active: string };
