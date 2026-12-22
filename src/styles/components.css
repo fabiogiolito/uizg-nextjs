@@ -2203,6 +2203,11 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 .app-shell__nav { grid-area: nav; display: flex; min-height: 0; }
 .app-shell__nav > * { flex: none; }
 .app-shell__header { grid-area: header; display: flex; align-items: center; gap: var(--inline-gap); min-height: var(--app-shell-header-height); padding-inline: var(--page-padding); border-bottom: var(--border-width) solid var(--color-border); }
+/* The SideNav header lines up with the shell header: its first row (the title-sized line the toggle
+   centers on) sits in a band of --app-shell-header-height, so both borders meet in one line. */
+.app-shell__nav .side-nav { --app-shell-nav-pad: calc((var(--app-shell-header-height) - var(--font-size-title) * var(--line-height)) / 2); }
+.app-shell__nav .side-nav:not(.side-nav--collapsed) .side-nav__header, .app-shell__nav .side-nav--peek:hover .side-nav__header { min-height: var(--app-shell-header-height); padding-block: var(--app-shell-nav-pad); }
+.app-shell__nav .side-nav__toggle { top: calc((var(--app-shell-header-height) - var(--control-height-sm)) / 2); }
 .app-shell__main { grid-area: main; min-height: 0; overflow-y: auto; padding: var(--page-padding); }
 .app-shell__main:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
 .app-shell__menu, .app-shell__backdrop { display: none; }
