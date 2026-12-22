@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 export type ChoiceProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "title"> & {
@@ -8,7 +8,7 @@ export type ChoiceProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "
   type?: "checkbox" | "radio";
   title: ReactNode;
   description?: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   /** Content placed at the end of the card, e.g. a price or a badge. */
   trailing?: ReactNode;
   /** Look of the unselected state, mirroring Card variants. "plain" has no box at all, for lists with dividers. */

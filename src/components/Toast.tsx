@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 export type ToastMode = "temporary" | "permanent" | "urgent";
@@ -13,7 +13,7 @@ export type ToastOptions = {
   title?: ReactNode;
   description?: ReactNode;
   color?: ToastColor;
-  icon?: IconName | null;
+  icon?: IconType | null;
   /** temporary: leaves on its own. permanent: stays until dismissed. urgent: stays and is never stacked. */
   mode?: ToastMode;
   /** Milliseconds before a temporary toast leaves. */
@@ -93,7 +93,7 @@ const getServerSnapshot = () => empty;
 /* ---- Toaster ---- */
 export type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 
-const defaultIcon: Record<ToastColor, IconName> = { default: "info", primary: "info", success: "checkCircle", warning: "alertTriangle", danger: "xCircle" };
+const defaultIcon: Record<ToastColor, IconType> = { default: "info", primary: "info", success: "checkCircle", warning: "alertTriangle", danger: "xCircle" };
 
 const isUrgent = (t: ToastData) => t.mode === "urgent" || t.color === "danger";
 /** Toasts with a title or description are read out by the Toaster's announcer; others announce themselves. */

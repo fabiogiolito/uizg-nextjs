@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cx } from "./cx";
-import { Icon, iconSvg, type IconName } from "./Icon";
+import { Icon, iconSvg, type IconName, type IconType } from "./Icon";
 import { useFieldControl } from "./Input";
 
 export type SelectOption = { value: string; label: string; icon?: IconName; description?: string; disabled?: boolean };
@@ -26,7 +26,7 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> 
   /** Shown as a disabled first option when no value is selected. */
   placeholder?: string;
   size?: "sm" | "md" | "lg";
-  icon?: IconName;
+  icon?: IconType;
   /** Label inside the control before the value, like Input's prepend. */
   prepend?: ReactNode;
   /** "input" looks like a text field, "button" like a raised button. */

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
 import { useFieldControl } from "./Input";
 
@@ -11,7 +11,7 @@ export type SegmentedItem = {
   value: string;
   /** Omit for an icon-only option; pass `title` for accessibility. */
   label?: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   title?: string;
   trailing?: ReactNode;
   disabled?: boolean;

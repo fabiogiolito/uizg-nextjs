@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { cloneElement, createElement, isValidElement, type ReactElement } from "react";
 import * as lucide from "lucide";
 import { cx } from "./cx";
 
@@ -38,8 +38,15 @@ export function iconSvg(name: IconName, className?: string): string {
   return `<svg class="${cx("icon", className)}" ${svgAttrs} aria-hidden="true">${body}</svg>`;
 }
 
+/**
+ * A Lucide name, or an element from any icon library: `<HeartIcon />` from Heroicons, Phosphor,
+ * lucide-react, react-icons... The element gets the `icon` class (size and color) and is only
+ * bundled if the app imports it, so other libraries add nothing to uizg.
+ */
+export type IconType = IconName | ReactElement<{ className?: string }>;
+
 export type IconProps = {
-  name: IconName;
+  name: IconType;
   className?: string;
   /** Accessible label. Omit for decorative icons. */
   label?: string;
@@ -47,6 +54,14 @@ export type IconProps = {
 
 /** Inline Lucide icon sized by --icon-size and colored by currentColor. */
 export function Icon({ name, className, label }: IconProps) {
+  if (isValidElement(name)) {
+    return cloneElement(name, {
+      className: cx("icon", className, name.props.className),
+      role: label ? "img" : undefined,
+      "aria-label": label,
+      "aria-hidden": label ? undefined : true,
+    } as Record<string, unknown>);
+  }
   const node = iconNode(name);
   return (
     <svg

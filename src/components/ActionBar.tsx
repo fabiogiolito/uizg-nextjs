@@ -4,14 +4,14 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button, type ButtonProps } from "./Button";
 import { Dropdown } from "./Dropdown";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { ListItem } from "./List";
 import { SubMenu } from "./SubMenu";
 
 export type Action = {
   key: string;
   label: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   onClick?: () => void;
   href?: string;
   disabled?: boolean;

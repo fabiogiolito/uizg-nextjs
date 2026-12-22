@@ -4,7 +4,7 @@ import { createContext, useContext, useState, type CSSProperties, type DragEvent
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Card } from "./Card";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 type Drag = { id: string; from: string } | null;
@@ -39,7 +39,7 @@ export function Board({ onMove, draggable = true, focus = null, focusWidth, clas
 export type BoardColumnProps = {
   id: string;
   title: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   count?: number;
   /** Shown at the top right on hover, e.g. a Dropdown "more" menu. */
   actions?: ReactNode;

@@ -2,11 +2,11 @@
 
 import { createContext, useContext, useEffect, useId, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   size?: "sm" | "md" | "lg";
-  icon?: IconName;
+  icon?: IconType;
   /** Text shown before the control, e.g. "https://". */
   prepend?: ReactNode;
   /** Text shown after the control, e.g. ".com". */

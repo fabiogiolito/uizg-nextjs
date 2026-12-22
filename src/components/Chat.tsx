@@ -7,10 +7,10 @@ import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
 import { Composer } from "./Composer";
 import { TaskList, type Task } from "./TaskList";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { Tooltip } from "./Tooltip";
 
-export type ChatAction = { icon: IconName; label: string; onClick?: () => void };
+export type ChatAction = { icon: IconType; label: string; onClick?: () => void };
 
 export type ChatMessage = {
   id: string;

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 
 export type Option = {
   value: string;
   label: string;
   description?: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   disabled?: boolean;
 };
 
