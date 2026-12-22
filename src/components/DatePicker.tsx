@@ -1,0 +1,153 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { cx } from "./cx";
+import { addDays, addMonths, Calendar, startOfDay, useHydrated, useLocale, type DateRange } from "./Calendar";
+import { Icon, type IconType } from "./Icon";
+import { useFieldControl } from "./Input";
+import { List, ListItem } from "./List";
+import { Popover, type PopoverTriggerProps } from "./Popover";
+
+type PickerBase = {
+  placeholder?: string;
+  min?: Date;
+  max?: Date;
+  isDateDisabled?: (date: Date) => boolean;
+  locale?: string;
+  weekStartsOn?: number;
+  /** How the value is written in the field. */
+  format?: Intl.DateTimeFormatOptions;
+  size?: "sm" | "md" | "lg";
+  icon?: IconType;
+  disabled?: boolean;
+  block?: boolean;
+  /** Accessible name when there is no Field label. */
+  "aria-label"?: string;
+  className?: string;
+};
+
+/** An input-looking button that opens a Popover; its name is the field label plus the value. */
+function Trigger({ props, open, text, placeholder, icon = "calendar", size = "md", disabled, block, label, className }: { props: PopoverTriggerProps; open: boolean; text: string | null; placeholder: string; icon?: IconType; size?: PickerBase["size"]; disabled?: boolean; block?: boolean; label?: string; className?: string }) {
+  const field = useFieldControl();
+  const name = field.label ?? label;
+  // The value is written after hydration: the server's ICU can space ranges differently from the browser's.
+  const hydrated = useHydrated();
+  const shown = text && !hydrated ? "" : (text ?? placeholder);
+  return (
+    <button
+      type="button"
+      {...props}
+      disabled={disabled}
+      aria-label={[name, shown].filter(Boolean).join(", ")}
+      aria-describedby={field.aria["aria-describedby"]}
+      className={cx("input", "date-picker__trigger", size !== "md" && `input--${size}`, block && "date-picker__trigger--block", open && "date-picker__trigger--open", className)}
+    >
+      <Icon name={icon} className="input__icon" />
+      <span className={cx("date-picker__value", !text && "date-picker__value--placeholder")}>{shown}</span>
+    </button>
+  );
+}
+
+export type DatePickerProps = PickerBase & {
+  value?: Date | null;
+  defaultValue?: Date | null;
+  onChange?: (date: Date) => void;
+};
+
+/** A date field that opens a Calendar in a Popover. Picking a day closes it and returns focus to the field. */
+export function DatePicker({ value: valueProp, defaultValue = null, onChange, placeholder = "Pick a date", min, max, isDateDisabled, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, "aria-label": ariaLabel, className }: DatePickerProps) {
+  const [valueState, setValueState] = useState(defaultValue);
+  const value = valueProp === undefined ? valueState : valueProp;
+  const locale = useLocale(localeProp);
+  const text = value ? new Intl.DateTimeFormat(locale, format).format(value) : null;
+  return (
+    <Popover
+      className={cx("date-picker", block && "date-picker--block")}
+      panelClassName="date-picker__panel"
+      trigger={(props, open) => <Trigger props={props} open={open} text={text} placeholder={placeholder} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />}
+      content={(close) => (
+        <Calendar
+          autoFocus
+          value={value}
+          min={min}
+          max={max}
+          isDateDisabled={isDateDisabled}
+          locale={locale}
+          weekStartsOn={weekStartsOn}
+          onChange={(d) => {
+            setValueState(d);
+            onChange?.(d);
+            close();
+          }}
+        />
+      )}
+    />
+  );
+}
+
+export type DateRangePreset = { label: ReactNode; range: () => DateRange };
+
+/** Common ranges ending today. Pass your own list to translate or change them. */
+export const dateRangePresets: DateRangePreset[] = [
+  { label: "Today", range: () => ({ start: startOfDay(new Date()), end: startOfDay(new Date()) }) },
+  { label: "Last 7 days", range: () => ({ start: addDays(startOfDay(new Date()), -6), end: startOfDay(new Date()) }) },
+  { label: "Last 30 days", range: () => ({ start: addDays(startOfDay(new Date()), -29), end: startOfDay(new Date()) }) },
+  { label: "This month", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), t.getMonth(), 1), end: new Date(t.getFullYear(), t.getMonth() + 1, 0) }; } },
+  { label: "Last month", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), t.getMonth() - 1, 1), end: new Date(t.getFullYear(), t.getMonth(), 0) }; } },
+  { label: "This year", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), 0, 1), end: new Date(t.getFullYear(), 11, 31) }; } },
+];
+
+export type DateRangePickerProps = PickerBase & {
+  value?: DateRange | null;
+  defaultValue?: DateRange | null;
+  onChange?: (range: DateRange) => void;
+  /** Months shown side by side. */
+  months?: number;
+  /** Quick ranges listed beside the calendar. Pass dateRangePresets for the common ones. */
+  presets?: DateRangePreset[];
+};
+
+/** A range field: two months side by side, pick the start then the end, or a preset. Closes once the range is complete. */
+export function DateRangePicker({ value: valueProp, defaultValue = null, onChange, placeholder = "Pick dates", min, max, isDateDisabled, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, months = 2, presets, "aria-label": ariaLabel, className }: DateRangePickerProps) {
+  const [valueState, setValueState] = useState(defaultValue);
+  const value = valueProp === undefined ? valueState : valueProp;
+  const locale = useLocale(localeProp);
+  const text = value ? new Intl.DateTimeFormat(locale, format).formatRange(value.start, value.end) : null;
+  const commit = (r: DateRange, close: () => void) => {
+    setValueState(r);
+    onChange?.(r);
+    close();
+  };
+  return (
+    <Popover
+      className={cx("date-picker", block && "date-picker--block")}
+      panelClassName="date-picker__panel"
+      trigger={(props, open) => <Trigger props={props} open={open} text={text} placeholder={placeholder} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />}
+      content={(close) => (
+        <div className="date-picker__layout">
+          {presets && (
+            <List className="date-picker__presets" aria-label="Presets">
+              {presets.map((p, i) => (
+                <ListItem key={i} label={p.label} onClick={() => commit(p.range(), close)} />
+              ))}
+            </List>
+          )}
+          <Calendar
+            range
+            autoFocus
+            months={months}
+            // Show the start month first, or this month and the ones before it when nothing is picked yet.
+            defaultMonth={value?.start ?? addMonths(new Date(), 1 - months)}
+            value={value}
+            min={min}
+            max={max}
+            isDateDisabled={isDateDisabled}
+            locale={locale}
+            weekStartsOn={weekStartsOn}
+            onChange={(r) => commit(r, close)}
+          />
+        </div>
+      )}
+    />
+  );
+}

@@ -7,7 +7,8 @@ import { Button, type ButtonProps } from "./Button";
 import { getPortalRoot } from "./portal";
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
-const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+// Tabbable only: roving-tabindex items (a calendar's days, a tree's rows) are reached with arrows, not Tab.
+const FOCUSABLE = ':is(button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]):not([tabindex="-1"])';
 
 /** Renders a custom trigger; a component so the trigger props (including the ref) arrive as props. */
 function TriggerSlot({ render, props, open }: { render: NonNullable<PopoverProps["trigger"]>; props: PopoverTriggerProps; open: boolean }) {
