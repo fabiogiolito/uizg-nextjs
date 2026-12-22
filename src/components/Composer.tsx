@@ -5,7 +5,7 @@ import { cx } from "./cx";
 import { Attachment, type AttachmentData } from "./Attachment";
 import { Button } from "./Button";
 import { DropZone } from "./DropZone";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { Toolbar, ToolbarGroup } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
 
@@ -37,7 +37,7 @@ export type ComposerProps = {
   /** Allow submitting with attachments but no text. */
   allowEmpty?: boolean;
   submitLabel?: string;
-  submitIcon?: IconName;
+  submitIcon?: IconType;
   submitIconPosition?: "leading" | "trailing";
   /** Keep the box expanded even without focus or content. */
   expanded?: boolean;

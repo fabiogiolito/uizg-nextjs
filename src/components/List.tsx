@@ -4,7 +4,7 @@ import { Children, createContext, useContext, useId, useState, type ButtonHTMLAt
 import { Reveal } from "./Collapsible";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 /** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
@@ -31,7 +31,7 @@ export function List({ bordered, role, className, children, ...rest }: ListProps
 }
 
 export type ListItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "color"> & {
-  icon?: IconName;
+  icon?: IconType;
   /** Any element before the label, e.g. an Avatar. */
   leading?: ReactNode;
   label: ReactNode;
@@ -39,7 +39,7 @@ export type ListItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "child
   /** Rendered at the end of the row, e.g. a keyboard shortcut. */
   trailing?: ReactNode;
   /** Icon at the end of the row, e.g. a chevron for a submenu. */
-  trailingIcon?: IconName;
+  trailingIcon?: IconType;
   /** Render the item as a link. */
   href?: string;
   selected?: boolean;

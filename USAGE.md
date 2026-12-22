@@ -50,6 +50,9 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ## Changes
 
+### 0.9.1
+- Every `icon` prop (and `Icon name`) also takes an element from any icon library: `icon={<HeartIcon />}` from Heroicons, Phosphor, lucide-react, react-icons... It gets the `icon` class, so `--icon-size` and `currentColor` apply. uizg never imports those libraries, so only the icons you use are bundled. Type: `IconType` (`IconName | ReactElement`). Select `options[].icon` still takes Lucide names only (the picker renders options as HTML).
+
 ### 0.8.10
 - Table: `width: "auto"` on a Column measures the widest cell (header included) and sizes the `<col>` to it; never the flex column. Resizing pins the width, double-clicking the resizer re-measures.
 

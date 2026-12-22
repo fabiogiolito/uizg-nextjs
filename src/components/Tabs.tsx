@@ -3,13 +3,13 @@
 import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
 
 export type TabItem = {
   value: string;
   label: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   /** Extra element after the label, e.g. a Badge with a count. */
   trailing?: ReactNode;
   disabled?: boolean;

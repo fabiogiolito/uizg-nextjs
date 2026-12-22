@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 
 export type BadgeProps = {
   /**
@@ -11,7 +11,7 @@ export type BadgeProps = {
   variant?: "default" | "fill" | "outline" | "flat" | "ghost";
   color?: "default" | "primary" | "success" | "warning" | "danger";
   dot?: boolean;
-  icon?: IconName;
+  icon?: IconType;
   className?: string;
   children: ReactNode;
 };

@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 
-export type DataItem = { label: ReactNode; value: ReactNode; icon?: IconName };
+export type DataItem = { label: ReactNode; value: ReactNode; icon?: IconType };
 
 export type DataListProps = {
   items: DataItem[];

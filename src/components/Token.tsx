@@ -4,14 +4,14 @@ import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Dropdown } from "./Dropdown";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 
 export type TokenProps = {
   label: ReactNode;
   /** Small secondary label, e.g. "required". */
   meta?: ReactNode;
   /** One or several icons before the label, e.g. state flags. */
-  icon?: IconName | IconName[];
+  icon?: IconType | IconType[];
   /** badge: filled pill. default: raised, like a Button. outline: transparent with a border. */
   variant?: "badge" | "default" | "outline";
   size?: "sm" | "md";
@@ -28,7 +28,7 @@ export type TokenProps = {
 export function Token({ label, meta, icon, variant = "badge", size = "md", onRemove, menu, draggable, dragging, className, ...rest }: TokenProps & Record<string, unknown>) {
   const content = (
     <>
-      {icon && (Array.isArray(icon) ? icon : [icon]).map((i) => <Icon key={i} name={i} className="token__icon" />)}
+      {icon && (Array.isArray(icon) ? icon : [icon]).map((i, n) => <Icon key={n} name={i} className="token__icon" />)}
       <span className="token__label">{label}</span>
       {meta && <span className="token__meta">{meta}</span>}
     </>

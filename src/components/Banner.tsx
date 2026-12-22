@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 export type BannerProps = {
@@ -11,14 +11,14 @@ export type BannerProps = {
   title: ReactNode;
   description?: ReactNode;
   /** Defaults to an icon matching the color. Pass null to hide it. */
-  icon?: IconName | null;
+  icon?: IconType | null;
   /** Buttons or links at the end of the banner. */
   actions?: ReactNode;
   onDismiss?: () => void;
   className?: string;
 };
 
-const defaultIcon: Record<NonNullable<BannerProps["color"]>, IconName> = {
+const defaultIcon: Record<NonNullable<BannerProps["color"]>, IconType> = {
   default: "info",
   primary: "info",
   success: "checkCircle",

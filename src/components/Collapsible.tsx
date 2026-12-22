@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 export type CollapsibleTriggerProps = {
@@ -65,7 +65,7 @@ export type CollapsibleProps = {
   /** Text for the built-in trigger. Ignored when `trigger` is given. */
   title?: ReactNode;
   description?: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   /**
    * Custom trigger. Receives open state, a toggle function and the a11y props to spread on
    * whatever element should toggle the content (a Button, a row, anything).

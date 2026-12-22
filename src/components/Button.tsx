@@ -1,7 +1,7 @@
 import { Children, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 import { cx } from "./cx";
-import { Icon, type IconName } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 
 export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
   ref?: Ref<HTMLButtonElement>;
@@ -18,11 +18,11 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">
   color?: "default" | "primary" | "success" | "warning" | "danger";
   size?: "sm" | "md" | "lg";
   /** Icon shown before the label, centered on its first line. */
-  icon?: IconName;
+  icon?: IconType;
   /** Any element before the label, e.g. an Avatar. */
   leading?: ReactNode;
   /** Icon shown after the label. */
-  trailingIcon?: IconName;
+  trailingIcon?: IconType;
   /** Content pushed to the end of the button, e.g. a shortcut hint or a badge. */
   trailing?: ReactNode;
   /** Stretch to the container width and left-align content. */

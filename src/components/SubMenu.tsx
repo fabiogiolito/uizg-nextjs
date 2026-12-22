@@ -3,12 +3,12 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Dropdown } from "./Dropdown";
-import type { IconName } from "./Icon";
+import type { IconType } from "./Icon";
 import { ListItem } from "./List";
 
 export type SubMenuProps = {
   label: ReactNode;
-  icon?: IconName;
+  icon?: IconType;
   description?: ReactNode;
   disabled?: boolean;
   /** ListItem, ListSection, ListDivider children, or further SubMenus. */
