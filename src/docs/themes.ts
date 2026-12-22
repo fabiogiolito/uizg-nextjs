@@ -34,7 +34,7 @@ export const builtInThemes: Theme[] = [
   },
   {
     id: "editorial", name: "Editorial", builtIn: true,
-    tokens: { "--font-primary": "Georgia, ui-serif, serif", "--font-size-base": "15px", "--radius": "2px", "--color-primary": "hsl(14 78% 50%)", "--color-bg-light-mode": "hsl(40 33% 97%)", "--color-bg-dark-mode": "hsl(30 10% 8%)", "--letter-spacing-tight": "-0.03em", "--line-height": "1.3" },
+    tokens: { "--font-primary": "Georgia, ui-serif, serif", "--font-size-base": "15px", "--radius": "2px", "--color-primary": "hsl(14 64.2% 47.1%)", "--color-bg-light-mode": "hsl(40 33% 97%)", "--color-bg-dark-mode": "hsl(30 10% 8%)", "--letter-spacing-tight": "-0.03em", "--line-height": "1.3" },
   },
 ];
 
