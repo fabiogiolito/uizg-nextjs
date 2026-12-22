@@ -60,8 +60,9 @@ export function Questionnaire({ questions, onSubmit, onCancel, submitLabel = "Se
       setOtherOpen(false);
     };
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
-    document.documentElement.dataset.questionnaireDir = next < step ? "back" : "forward";
-    document.startViewTransition(() => flushSync(apply)).finished.finally(() => delete document.documentElement.dataset.questionnaireDir);
+    const root = document.documentElement;
+    root.setAttribute("data-questionnaire-dir", next < step ? "back" : "forward");
+    document.startViewTransition(() => flushSync(apply)).finished.finally(() => root.removeAttribute("data-questionnaire-dir"));
   };
   const answer = (value: string) => {
     setAnswers((a) => ({ ...a, [q.id]: value }));

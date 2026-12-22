@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
+import { Checkbox, ColorPicker, DocumentTabs, Inspector, InspectorNumber, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, Switch, TabPanel, Tree, type DocumentTab } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -194,5 +195,136 @@ export function CommandPaletteDemo({ p }: { p: Props }) {
       <Button onClick={() => setOpen(true)} trailing={<Kbd keys={["⌘", "K"]} />}>Search commands</Button>
       <CommandPalette open={open} onClose={() => setOpen(false)} onOpen={bool(p.hotkey) ? () => setOpen(true) : undefined} placeholder={str(p.placeholder)} commands={demoCommands} />
     </>
+  );
+}
+
+const initialDocs: DocumentTab[] = [
+  { value: "button", label: "Button.tsx", icon: "fileCode", title: "src/components/Button.tsx" },
+  { value: "tokens", label: "tokens.css", icon: "fileType", title: "public/tokens.css", dirty: true },
+  { value: "readme", label: "README.md", icon: "fileText", title: "README.md" },
+  { value: "usage", label: "USAGE.md", icon: "fileText", title: "USAGE.md", dirty: true },
+];
+export function DocumentTabsDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(initialDocs);
+  const [active, setActive] = useState("tokens");
+  const [count, setCount] = useState(1);
+  const close = (v: string) => {
+    const i = items.findIndex((t) => t.value === v);
+    const next = items.filter((t) => t.value !== v);
+    setItems(next);
+    if (v === active) setActive((next[i] ?? next[i - 1])?.value ?? "");
+  };
+  const add = () => {
+    const value = `untitled-${count}`;
+    setItems([...items, { value, label: `Untitled-${count}`, icon: "file" }]);
+    setActive(value);
+    setCount(count + 1);
+  };
+  const current = items.find((t) => t.value === active);
+  return (
+    <div style={{ width: "100%", border: "var(--border-width) solid var(--color-border)", borderRadius: "var(--radius-lg)", overflow: "hidden", background: "var(--color-bg)" }}>
+      <DocumentTabs
+        id="docs-editor"
+        aria-label="Open files"
+        items={items}
+        value={active}
+        onChange={setActive}
+        onClose={bool(p.closable) ? close : undefined}
+        onReorder={bool(p.reorderable) ? (order) => setItems(order.map((v) => items.find((t) => t.value === v)!)) : undefined}
+        onAdd={bool(p.addButton) ? add : undefined}
+      />
+      {current ? (
+        <TabPanel tabsId="docs-editor" value={current.value} style={{ padding: "var(--space-4)", minHeight: 96 }}>
+          <Text tone="muted">{current.title ?? current.label}{current.dirty ? " · unsaved changes" : ""}</Text>
+        </TabPanel>
+      ) : (
+        <div style={{ padding: "var(--space-4)", minHeight: 96 }}><Text tone="muted">No open files</Text></div>
+      )}
+    </div>
+  );
+}
+
+export function InspectorDemo({ p }: { p: Props }) {
+  const mixed = bool(p.mixed);
+  const [frame, setFrame] = useState({ x: 120, y: 48, w: 320, h: 200, r: 0, radius: 8 });
+  const [opacity, setOpacity] = useState(100);
+  const set = (k: keyof typeof frame) => (v: number) => setFrame((f) => ({ ...f, [k]: v }));
+  return (
+    <Inspector aria-label="Properties" className="inspector-demo">
+      <InspectorSection title={mixed ? "3 layers" : "Frame"} actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>
+        <InspectorRow label="Position">
+          <InspectorNumber label="X" value={frame.x} onChange={set("x")} mixed={mixed} />
+          <InspectorNumber label="Y" value={frame.y} onChange={set("y")} />
+        </InspectorRow>
+        <InspectorRow label="Size">
+          <InspectorNumber label="W" value={frame.w} onChange={set("w")} min={0} mixed={mixed} />
+          <InspectorNumber label="H" value={frame.h} onChange={set("h")} min={0} />
+        </InspectorRow>
+        <InspectorRow label="Rotation">
+          <InspectorNumber icon="rotateCw" aria-label="Rotation" value={frame.r} onChange={set("r")} unit="°" min={-360} max={360} />
+          <InspectorNumber icon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onChange={set("radius")} min={0} />
+        </InspectorRow>
+        <InspectorRow label="Align">
+          <Segmented size="sm" block aria-label="Align" defaultValue="left" items={[{ value: "left", icon: "alignLeft", title: "Left" }, { value: "center", icon: "alignCenter", title: "Center" }, { value: "right", icon: "alignRight", title: "Right" }]} />
+        </InspectorRow>
+      </InspectorSection>
+      <InspectorSection title="Layer">
+        <InspectorRow label="Blend">
+          <Select size="sm" placeholder={mixed ? "Mixed" : undefined} defaultValue={mixed ? "" : "normal"} options={["normal", "multiply", "screen", "overlay"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+        </InspectorRow>
+        <InspectorRow label="Opacity">
+          <InspectorNumber icon="blend" aria-label="Opacity" value={opacity} onChange={setOpacity} min={0} max={100} unit="%" />
+        </InspectorRow>
+        <InspectorRow label="Visible">
+          <div><Switch size="sm" defaultChecked aria-label="Visible" /></div>
+        </InspectorRow>
+        <InspectorRow label="Clip">
+          <div><Checkbox size="sm" indeterminate={mixed} defaultChecked={!mixed} aria-label="Clip content" /></div>
+        </InspectorRow>
+      </InspectorSection>
+      <InspectorSection title="Fill" actions={<Button size="sm" variant="ghost" icon="plus" aria-label="Add fill" />}>
+        <InspectorRow>
+          <ColorPicker size="sm" defaultValue={{ h: 226, s: 100, l: 59, a: 100 }} />
+        </InspectorRow>
+      </InspectorSection>
+      <InspectorSection title="Export" defaultOpen={false} actions={<Button size="sm" variant="ghost" icon="plus" aria-label="Add export" />} />
+    </Inspector>
+  );
+}
+
+const panesFiles = [
+  { id: "src", label: "src", icon: "folder" as const, children: [{ id: "app", label: "App.tsx", icon: "fileCode" as const }, { id: "panes", label: "Panes.tsx", icon: "fileCode" as const }] },
+  { id: "readme", label: "README.md", icon: "fileText" as const },
+];
+export function PanesDemo({ p }: { p: Props }) {
+  const [sidebar, setSidebar] = useState(false);
+  const pad = { padding: "var(--space-3)" };
+  return (
+    <div className="split-demo" style={{ display: "flex", flexDirection: "column", width: "100%", background: "var(--color-bg)" }}>
+      <div className="row" style={{ ...pad, borderBottom: "var(--border-width) solid var(--color-border)" }}>
+        <Button size="sm" variant="ghost" icon="panelLeft" aria-label={sidebar ? "Show sidebar" : "Hide sidebar"} aria-pressed={!sidebar} onClick={() => setSidebar(!sidebar)} />
+        <Text size="sm" tone="muted">Drag or focus a divider and use the arrows; Enter collapses</Text>
+      </div>
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <Panes storageKey={bool(p.remember) ? "docs-panes" : undefined}>
+          <Pane id="files" label="Files" defaultSize={26} min={140} max={320} collapsible collapsed={sidebar} onCollapsedChange={setSidebar}>
+            <div style={pad}><Tree aria-label="Files" items={panesFiles} defaultExpanded={["src"]} defaultSelected="panes" /></div>
+          </Pane>
+          <Pane id="main" label="Editor" min={200}>
+            {bool(p.nested) ? (
+              <Panes direction="vertical">
+                <Pane id="code" label="Code" min={80}><div style={pad}><Text>Editor</Text></div></Pane>
+                <Pane id="terminal" label="Terminal" defaultSize={35} min={60} collapsible><div style={pad}><Text tone="muted" size="sm">Terminal</Text></div></Pane>
+              </Panes>
+            ) : (
+              <div style={pad}><Text>Editor</Text></div>
+            )}
+          </Pane>
+          <Pane id="inspector" label="Inspector" defaultSize={26} min={160} max={360} collapsible>
+            <div style={pad}><Text tone="muted" size="sm">Inspector</Text></div>
+          </Pane>
+        </Panes>
+      </div>
+    </div>
   );
 }

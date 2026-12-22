@@ -35,8 +35,8 @@ export type TabsProps = {
   "aria-label"?: string;
 };
 
-const tabId = (id: string, value: string) => `${id}-tab-${value}`;
-const panelId = (id: string, value: string) => `${id}-panel-${value}`;
+export const tabId = (id: string, value: string) => `${id}-tab-${value}`;
+export const panelId = (id: string, value: string) => `${id}-panel-${value}`;
 
 /**
  * Horizontal tabs with an underline indicator. Each tab is a wrapper holding a ghost button,
