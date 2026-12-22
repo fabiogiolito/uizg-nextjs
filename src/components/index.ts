@@ -73,3 +73,7 @@ export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
 export { Calendar, type DateRange } from "./Calendar";
 export { DatePicker, DateRangePicker, dateRangePresets, type DateRangePreset } from "./DatePicker";
+export { AccountSwitcher, type Workspace } from "./AccountSwitcher";
+export { ActivityFeed, RelativeTime, formatRelative, type ActivityEvent } from "./ActivityFeed";
+export { NotificationCenter, type NotificationItem } from "./NotificationCenter";
+export { MemberList, type Member } from "./MemberList";

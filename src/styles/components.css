@@ -2018,3 +2018,89 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
   .date-picker__layout { flex-direction: column; }
   .date-picker__presets { padding: 0 0 var(--space-2); border-inline-end: 0; border-block-end: var(--border-width) solid var(--color-border); }
 }
+/* ---- Account switcher ----
+   A Dropdown whose trigger shows the current workspace. In a collapsed SideNav rail the block button
+   already shrinks to its leading avatar, so nothing extra is needed there. */
+.account-switcher { display: flex; min-width: 0; }
+.account-switcher__trigger .button__label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.account-switcher__trigger .button__icon--trailing { color: var(--color-text-subtle); }
+.account-switcher__menu { min-width: max(var(--dropdown-min-width), anchor-size(width)); max-width: var(--popover-max-width); }
+.account-switcher__account { display: flex; align-items: center; gap: var(--inline-gap); padding: var(--space-1) var(--button-h-padding) var(--space-2); min-width: 0; }
+.account-switcher__account .text-pair__title, .account-switcher__account .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-switcher__check { color: var(--color-primary); }
+
+/* ---- Activity feed ----
+   Events on a vertical line. Each item draws the segment from its marker down to the next one, so
+   the last item of a group ends the line. Markers are avatars or icon discs of the same size. */
+.activity-feed { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.activity-feed__group { display: flex; flex-direction: column; gap: var(--space-3); }
+.activity-feed__day { margin: 0; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-wide); text-transform: uppercase; color: var(--color-text-subtle); }
+.activity-feed__list { display: flex; flex-direction: column; gap: var(--activity-feed-gap); margin: 0; padding: 0; list-style: none; }
+.activity-feed__item { --avatar-size: var(--activity-feed-marker-size); position: relative; display: flex; gap: var(--space-3); min-width: 0; }
+.activity-feed__item:not(:last-child)::before { content: ""; position: absolute; top: calc(var(--activity-feed-marker-size) + var(--space-1)); bottom: calc(var(--activity-feed-gap) * -1 + var(--space-1)); inset-inline-start: calc(var(--activity-feed-marker-size) / 2 - var(--border-width)); width: calc(var(--border-width) * 2); background: var(--color-border); border-radius: var(--radius-full); }
+.activity-feed__marker { display: flex; flex: none; align-items: center; justify-content: center; width: var(--activity-feed-marker-size); height: var(--activity-feed-marker-size); }
+.activity-feed__marker--icon { font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); }
+.activity-feed__marker--primary { color: var(--color-primary); background: var(--color-primary-soft); border-color: transparent; }
+.activity-feed__marker--success { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__marker--warning { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__marker--danger { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; }
+/* The first line centers on the marker. */
+.activity-feed__line { margin: 0; padding-block: calc((var(--activity-feed-marker-size) - var(--font-size-base) * var(--line-height)) / 2); font-size: var(--font-size-base); line-height: var(--line-height); color: var(--color-text-muted); }
+.activity-feed__actor { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.activity-feed__line .link, .activity-feed__line a { color: var(--color-text); }
+.activity-feed__time { color: var(--color-text-subtle); font-size: var(--font-size-sm); white-space: nowrap; }
+.activity-feed__content { min-width: 0; }
+
+/* ---- Notification center ----
+   A bell with an unread count that opens a fixed-width panel: header, filter tabs and a scrolling list.
+   Rows are a main button plus actions that show on hover or when the row holds focus. */
+.notification-center__trigger { position: relative; display: inline-flex; }
+.notification-center__count { position: absolute; top: calc(var(--space-1) * -1); inset-inline-end: calc(var(--space-1) * -1); pointer-events: none; }
+.notification-center__count .badge { height: auto; min-width: calc(var(--font-size-xs) * var(--line-height)); justify-content: center; padding-inline: var(--space-1); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 var(--avatar-outline) var(--color-bg); }
+.notification-center__panel { width: var(--notification-center-width); max-width: calc(100vw - var(--space-4)); padding: 0; overflow: hidden; }
+.notification-center__content { display: flex; flex-direction: column; max-height: var(--notification-center-max-height); }
+.notification-center__header { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); padding: var(--space-3) var(--space-3) 0 var(--space-4); }
+.notification-center__title { margin: 0; font-size: var(--font-size-base); font-weight: var(--font-weight-bold); }
+.notification-center__tabs { padding-inline: var(--space-2); }
+.notification-center__body { flex: 1; min-height: 0; overflow-y: auto; }
+.notification-center__body:focus { outline: none; }
+.notification-center__list { display: flex; flex-direction: column; gap: var(--list-gap); margin: 0; padding: var(--list-padding); list-style: none; }
+.notification-center__item { position: relative; display: flex; border-radius: var(--radius); }
+.notification-center__item:hover { background: var(--color-surface); }
+.notification-center__main { display: flex; flex: 1; align-items: flex-start; gap: var(--space-3); min-width: 0; padding: var(--space-2) var(--button-h-padding); font: inherit; color: inherit; text-align: start; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.notification-center__main:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.notification-center__marker { display: flex; flex: none; }
+.notification-center__icon { display: flex; align-items: center; justify-content: center; width: var(--control-height-sm); height: var(--control-height-sm); color: var(--color-text-muted); background: var(--color-surface); border-radius: var(--radius-full); }
+.notification-center__text { display: flex; flex: 1; flex-direction: column; gap: var(--text-pair-gap); min-width: 0; }
+.notification-center__item-title { font-size: var(--font-size-sm); line-height: var(--line-height); color: var(--color-text-muted); }
+.notification-center__item--unread .notification-center__item-title { color: var(--color-text); }
+.notification-center__item-title strong { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.notification-center__description { font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text-muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.notification-center__time { font-size: var(--font-size-xs); color: var(--color-text-subtle); }
+/* The dot sits in the row's end column, centered on the first line; the actions cover it on hover. */
+.notification-center__dot { flex: none; width: var(--unread-dot-size); height: var(--unread-dot-size); margin-block-start: calc((var(--font-size-sm) * var(--line-height) - var(--unread-dot-size)) / 2); background: var(--color-primary); border-radius: var(--radius-full); }
+.notification-center__actions { position: absolute; top: var(--space-1); inset-inline-end: var(--space-1); display: flex; gap: var(--space-1); padding: calc(var(--space-unit) * 0.5); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow-sm); opacity: 0; pointer-events: none; transition: opacity var(--ease-out-duration) var(--ease-out); }
+.notification-center__item:hover .notification-center__actions, .notification-center__item:focus-within .notification-center__actions { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .notification-center__actions { position: static; opacity: 1; pointer-events: auto; align-self: center; background: none; border: 0; box-shadow: none; } }
+
+/* ---- Member list ----
+   Invite form, then rows of avatar, name and email, role and actions, with pending invites in their own section. */
+.member-list { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.member-list__invite-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--inline-gap); }
+.member-list__emails { flex: 1 1 240px; min-width: 0; }
+.member-list__section { display: flex; flex-direction: column; gap: var(--space-2); }
+.member-list__heading { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-wide); text-transform: uppercase; color: var(--color-text-subtle); }
+.member-list__count { font-weight: var(--font-weight-regular); letter-spacing: normal; font-variant-numeric: tabular-nums; }
+/* Rows share the list's columns through subgrid, so roles and actions line up whatever their width. */
+.member-list__list { display: grid; grid-template-columns: auto 1fr auto auto; column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.member-list__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: calc(var(--control-height) + var(--space-4)); padding-block: var(--space-2); }
+.member-list__role { justify-self: stretch; }
+.member-list__row > .badge { justify-self: start; }
+.member-list__row + .member-list__row { border-top: var(--border-width) solid var(--color-border); }
+.member-list__who { min-width: 0; }
+.member-list__who .text-pair__title { display: flex; align-items: center; gap: var(--space-2); }
+.member-list__who .text-pair__title, .member-list__who .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-list__role--text { font-size: var(--font-size-sm); color: var(--color-text-muted); padding-inline: var(--input-h-padding); }
+.member-list__row--pending .avatar { opacity: 0.6; }
+.member-list__actions { display: flex; gap: var(--space-1); }

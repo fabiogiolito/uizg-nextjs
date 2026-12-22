@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, PaginationDemo, SplitDemo, TableDemo } from "./demos";
+import { AccountSwitcherDemo, MemberListDemo, NotificationCenterDemo, demoActivity } from "./demos";
+import { ActivityFeed } from "@/components";
 import {
   Attachment, Autocomplete, Avatar, AvatarGroup, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Chat, Checkbox, Choice,
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
@@ -796,6 +798,46 @@ export const registry: DocEntry[] = [
     render: (p) => <Field label="Period"><DateRangePicker key={JSON.stringify(p)} defaultValue={bool(p.value) ? dateRangePresets[1].range() : null} presets={bool(p.presets) ? dateRangePresets : undefined} months={num(p.months, 2)} size={opt(p.size, "md")} locale={str(p.locale) || undefined} /></Field>,
     code: (p) => `<Field label="Period">\n${jsx("DateRangePicker", { value: "{range}", onChange: "{setRange}", presets: p.presets ? "{dateRangePresets}" : undefined, months: num(p.months, 2) !== 2 ? `{${num(p.months, 2)}}` : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, locale: p.locale ? q(str(p.locale)) : undefined }, undefined, 1)}\n</Field>`,
     cssBlocks: ["Date picker", "Calendar", "Popover", "Input"], related: ["date-picker", "calendar"],
+  },
+  /* ---------------- People and activity ---------------- */
+  {
+    slug: "account-switcher", name: "AccountSwitcher", group: "Navigation", description: "Switch between workspaces from a Dropdown whose trigger shows the current one. Fits a SideNav header or footer, including the collapsed rail.",
+    usage: ["Workspaces are data: id, name, avatar and a second line such as the plan.", "The menu marks the current workspace with a check; arrows, Home, End and typeahead move between items.", "Each handler (onCreate, onSettings, onSignOut) adds its item; pass ListItems as children for more.", "Use side=\"top\" in a SideNav footer so the menu opens upward."],
+    controls: { inSideNav: { type: "boolean", default: true, label: "In a SideNav", doc: "Shown in a SideNav header. Collapse it to see the rail." }, collapsed: { type: "boolean", doc: "Start the SideNav collapsed." }, variant: { type: "select", options: ["default", "ghost"], default: "default" }, account: { type: "boolean", default: true, doc: "{ name, email, avatar? } shown at the top of the menu." }, actions: { type: "boolean", default: true, doc: "onCreate, onSettings and onSignOut." } },
+    states: [{ name: "Side nav", props: {} }, { name: "Collapsed rail", props: { collapsed: true } }, { name: "Standalone", props: { inSideNav: false } }],
+    extraProps: [{ name: "workspaces", type: "Workspace[]", description: "{ id, name, avatar?, description? }" }, { name: "value / defaultValue / onChange", type: "string / (id, workspace) => void" }, { name: "side", type: '"bottom" | "top"', default: '"bottom"' }, { name: "children", type: "ReactNode", description: "Extra ListItems above Sign out." }],
+    render: (p) => <AccountSwitcherDemo p={p} />,
+    code: (p) => `<AccountSwitcher\n  workspaces={[\n    { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },\n    { id: "globex", name: "Globex", description: "Pro · 4 members" },\n  ]}\n  value={workspace}\n  onChange={setWorkspace}${p.variant === "ghost" ? '\n  variant="ghost"' : ""}${p.account ? '\n  account={{ name: "Corina McCoy", email: "corina@acme.com" }}' : ""}${p.actions ? "\n  onCreate={createWorkspace}\n  onSettings={openSettings}\n  onSignOut={signOut}" : ""}\n/>`,
+    cssBlocks: ["Account switcher"], related: ["dropdown", "side-nav", "avatar"], previewOn: "surface",
+  },
+  {
+    slug: "activity-feed", name: "ActivityFeed", group: "Data", description: "A timeline of events: avatar or icon markers on a connecting line, actor and action, relative times and attached content, grouped by day.",
+    usage: ["Events are data; action and target are ReactNodes, so links and badges go right in.", "content holds what came with the event: a comment, a diff, attachments.", "Times render as <time> with the full date in a tooltip, via Intl.RelativeTimeFormat. RelativeTime and formatRelative are exported for other places."],
+    controls: { groupByDay: { type: "boolean", default: true } },
+    extraProps: [{ name: "events", type: "ActivityEvent[]", description: "{ id, actor?: { name, avatar? }, icon?, color?, action, target?, time, content? }" }, { name: "now", type: "Date", description: "Reference time for relative timestamps." }, { name: "locale", type: "string", description: "Locale for times and day headings; the browser's by default." }, { name: "aria-label", type: "string", default: '"Activity"' }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 520 }}><ActivityFeed events={demoActivity} groupByDay={bool(p.groupByDay)} /></div>,
+    code: (p) => `<ActivityFeed${p.groupByDay ? "" : " groupByDay={false}"}\n  events={[\n    { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a href="/issues/12">Onboarding redesign</a>, time: comment.createdAt,\n      content: <Card size="sm"><Text size="sm">{comment.body}</Text></Card> },\n    { id: "2", icon: "checkCircle", color: "success", action: "Deploy to production succeeded", time: deploy.finishedAt },\n  ]}\n/>`,
+    cssBlocks: ["Activity feed"], related: ["notification-center", "avatar", "attachment"],
+  },
+  {
+    slug: "notification-center", name: "NotificationCenter", group: "Overlays", description: "A bell with an unread count that opens a panel of notifications: All and Unread tabs, mark all as read, per-item actions and an empty state.",
+    usage: ["Notifications are data you own; the callbacks tell you what to change.", "The list is one Tab stop: arrows, Home and End move between notifications, Tab reaches the focused one's actions.", "Opening a notification marks it read and calls onSelect."],
+    controls: { defaultFilter: { type: "select", options: ["all", "unread"], default: "all" }, align: { type: "select", options: ["start", "center", "end"], default: "end" }, dismissible: { type: "boolean", default: true, doc: "Pass onDismiss for a remove button per item." }, empty: { type: "boolean", doc: "No notifications: shows the EmptyState." } },
+    states: [{ name: "Unread", props: {} }, { name: "Unread filter", props: { defaultFilter: "unread" } }, { name: "Empty", props: { empty: true } }],
+    extraProps: [{ name: "notifications", type: "NotificationItem[]", description: "{ id, actor?: { name, avatar? }, icon?, title, description?, time, read? }" }, { name: "onSelect", type: "(notification) => void" }, { name: "onReadChange", type: "(id, read) => void", description: "Adds the per-item read toggle." }, { name: "onReadAll", type: "() => void", description: "Adds Mark all as read." }, { name: "onDismiss", type: "(id) => void" }, { name: "title", type: "string", default: '"Notifications"' }, { name: "size", type: '"sm" | "md" | "lg"', description: "Bell button size." }],
+    render: (p) => <NotificationCenterDemo key={String(bool(p.empty))} p={p} />,
+    code: (p) => `<NotificationCenter\n  notifications={notifications}${p.defaultFilter === "unread" ? '\n  defaultFilter="unread"' : ""}${p.align !== "end" ? `\n  align="${str(p.align)}"` : ""}\n  onSelect={(n) => router.push(n.url)}\n  onReadChange={(id, read) => markRead(id, read)}\n  onReadAll={markAllRead}${p.dismissible ? "\n  onDismiss={remove}" : ""}\n/>`,
+    cssBlocks: ["Notification center"], related: ["popover", "badge", "empty-state", "activity-feed"],
+  },
+  {
+    slug: "member-list", name: "MemberList", group: "Data", description: "Team members with a role per person, pending invites with resend and revoke, and an invite form for several emails at once.",
+    usage: ["Each handler turns on its part: onInvite the form, onRoleChange the role selects, onRemove the remove action (always confirmed first), onResend and onRevoke the invite buttons.", "Pass currentUserId so the signed-in person is marked You and cannot remove themselves.", "Emails are collected as tokens; invalid ones and people already on the list are flagged and block sending."],
+    controls: { invite: { type: "boolean", default: true, doc: "Pass onInvite for the invite form." }, editable: { type: "boolean", default: true, doc: "Pass onRoleChange and onRemove." }, pending: { type: "boolean", default: true, doc: "Members with pending: true are listed as invites." } },
+    states: [{ name: "Admin", props: {} }, { name: "Read only", props: { invite: false, editable: false } }],
+    extraProps: [{ name: "members", type: "Member[]", description: "{ id, name?, email, avatar?, role, pending? }" }, { name: "roles", type: "SelectOption[]", description: "{ value, label } for the selects." }, { name: "currentUserId", type: "string" }, { name: "onInvite", type: "(emails: string[], role: string) => void" }, { name: "onRoleChange / onRemove / onResend / onRevoke", type: "(id, role?) => void" }, { name: "defaultInviteRole", type: "string", description: "Defaults to the last role." }, { name: "teamName", type: "string", description: "Used in the remove confirmation." }],
+    render: (p) => <MemberListDemo p={p} />,
+    code: (p) => `<MemberList\n  members={members}\n  roles={[{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }]}\n  currentUserId={me.id}\n  teamName="Acme Inc."${p.invite ? "\n  onInvite={(emails, role) => sendInvites(emails, role)}" : ""}${p.editable ? "\n  onRoleChange={(id, role) => updateRole(id, role)}\n  onRemove={(id) => removeMember(id)}" : ""}\n  onResend={resendInvite}\n  onRevoke={revokeInvite}\n/>`,
+    cssBlocks: ["Member list"], related: ["token-input", "select", "avatar", "modal"],
   },
 ];
 

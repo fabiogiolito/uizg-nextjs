@@ -187,6 +187,12 @@
   /* One day in a Calendar; the grid is seven of these wide. */
   --calendar-cell-size: var(--control-height);
   --calendar-month-gap: var(--space-6);
+  /* People and activity. The feed marker is a small avatar; its line runs through the marker's center. */
+  --activity-feed-marker-size: var(--control-height-sm);
+  --activity-feed-gap: var(--space-4);
+  --notification-center-width: 380px;
+  --notification-center-max-height: 420px;
+  --unread-dot-size: calc(var(--space-unit) * 2);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;

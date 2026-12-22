@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
+import { AccountSwitcher, Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem, type Workspace } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -201,4 +202,95 @@ export function PaginationDemo({ p }: { p: Props }) {
   const [page, setPage] = useState(1);
   const total = typeof p.total === "number" ? p.total : 340;
   return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "md")} />;
+}
+
+/* People and activity: AccountSwitcher, ActivityFeed, NotificationCenter, MemberList. */
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
+export const demoWorkspaces: Workspace[] = [
+  { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },
+  { id: "globex", name: "Globex", description: "Pro · 4 members" },
+  { id: "personal", name: "Corina's projects", description: "Free" },
+];
+export function AccountSwitcherDemo({ p }: { p: Props }) {
+  const [workspace, setWorkspace] = useState("acme");
+  const switcher = (
+    <AccountSwitcher
+      workspaces={demoWorkspaces}
+      value={workspace}
+      onChange={(id, w) => { setWorkspace(id); toast({ title: `Switched to ${w.name}` }); }}
+      account={bool(p.account) ? { name: "Corina McCoy", email: "corina@acme.com" } : undefined}
+      onCreate={bool(p.actions) ? say("Create workspace") : undefined}
+      onSettings={bool(p.actions) ? say("Settings") : undefined}
+      onSignOut={bool(p.actions) ? say("Signed out") : undefined}
+      variant={opt(p.variant, "default")}
+    />
+  );
+  if (!bool(p.inSideNav)) return <div style={{ width: 240 }}>{switcher}</div>;
+  return (
+    <div style={{ height: 320, display: "flex" }}>
+      <SideNav collapsible defaultCollapsed={bool(p.collapsed)} key={String(bool(p.collapsed))} header={switcher}>
+        <List>
+          <ListItem icon="inbox" label="Inbox" href="#inbox" selected />
+          <ListItem icon="users" label="Members" href="#members" />
+          <ListItem icon="settings" label="Settings" href="#settings" />
+        </List>
+      </SideNav>
+    </div>
+  );
+}
+
+export const demoActivity: ActivityEvent[] = [
+  { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a className="link" href="#">Onboarding redesign</a>, time: ago(12), content: <Card size="sm"><Text size="sm">Looks great. Can we keep the progress bar on the last step too?</Text></Card> },
+  { id: "2", icon: "arrowRight", color: "primary", actor: { name: "Grace Hopper" }, action: "moved", target: <><a className="link" href="#">Billing page</a> to <Badge variant="flat" color="primary">In review</Badge></>, time: ago(95) },
+  { id: "3", actor: { name: "Alan Turing" }, action: "attached 2 files to", target: <a className="link" href="#">Q3 report</a>, time: ago(60 * 26), content: <div className="row"><Attachment attachment={{ id: "a", type: "file", name: "forecast.xlsx", size: "84 KB" }} size="sm" /><Attachment attachment={{ id: "b", type: "file", name: "summary.pdf", size: "1.2 MB" }} size="sm" /></div> },
+  { id: "4", icon: "checkCircle", color: "success", action: "Deploy to production succeeded", time: ago(60 * 28) },
+  { id: "5", actor: { name: "Katherine Johnson" }, action: "renamed the project", target: <><del>Atlas</del> → <strong>Atlas 2</strong></>, time: ago(60 * 24 * 4) },
+];
+
+const demoNotifications: NotificationItem[] = [
+  { id: "1", actor: { name: "Ada Lovelace" }, title: <><strong>Ada Lovelace</strong> mentioned you in <strong>Onboarding redesign</strong></>, description: "@corina can you check the copy on step two?", time: ago(4) },
+  { id: "2", actor: { name: "Grace Hopper" }, title: <><strong>Grace Hopper</strong> invited you to <strong>Globex</strong></>, time: ago(80) },
+  { id: "3", icon: "alertTriangle", title: <><strong>Storage</strong> is 92% full</>, description: "Upgrade your plan or remove old files.", time: ago(60 * 5), read: true },
+  { id: "4", actor: { name: "Alan Turing" }, title: <><strong>Alan Turing</strong> replied to your comment</>, description: "Agreed, let's ship it on Monday.", time: ago(60 * 30), read: true },
+];
+export function NotificationCenterDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(bool(p.empty) ? [] : demoNotifications);
+  return (
+    <NotificationCenter
+      notifications={items}
+      defaultFilter={opt(p.defaultFilter, "all")}
+      onSelect={(n) => toast({ title: "Opened notification", description: typeof n.description === "string" ? n.description : undefined })}
+      onReadChange={(id, read) => setItems((all) => all.map((n) => (n.id === id ? { ...n, read } : n)))}
+      onReadAll={() => setItems((all) => all.map((n) => ({ ...n, read: true })))}
+      onDismiss={bool(p.dismissible) ? (id) => setItems((all) => all.filter((n) => n.id !== id)) : undefined}
+      align={opt(p.align, "end")}
+    />
+  );
+}
+
+const demoRoles = [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }];
+const demoMembers: Member[] = [
+  { id: "corina", name: "Corina McCoy", email: "corina@acme.com", role: "owner" },
+  { id: "ada", name: "Ada Lovelace", email: "ada@acme.com", role: "admin" },
+  { id: "grace", name: "Grace Hopper", email: "grace@acme.com", role: "member" },
+  { id: "inv-1", email: "alan@acme.com", role: "member", pending: true },
+];
+export function MemberListDemo({ p }: { p: Props }) {
+  const [members, setMembers] = useState(demoMembers);
+  const visible = bool(p.pending) ? members : members.filter((m) => !m.pending);
+  return (
+    <div style={{ width: "100%", maxWidth: 640 }}>
+      <MemberList
+        members={visible}
+        roles={demoRoles}
+        currentUserId="corina"
+        teamName="Acme Inc."
+        onInvite={bool(p.invite) ? (emails, role) => { setMembers((m) => [...m, ...emails.map((email) => ({ id: `inv-${email}`, email, role, pending: true }))]); toast({ title: `Invited ${emails.length} ${emails.length === 1 ? "person" : "people"}` }); } : undefined}
+        onRoleChange={bool(p.editable) ? (id, role) => setMembers((m) => m.map((x) => (x.id === id ? { ...x, role } : x))) : undefined}
+        onRemove={bool(p.editable) ? (id) => setMembers((m) => m.filter((x) => x.id !== id)) : undefined}
+        onResend={(id) => toast({ title: `Invite resent to ${members.find((m) => m.id === id)?.email}` })}
+        onRevoke={(id) => setMembers((m) => m.filter((x) => x.id !== id))}
+      />
+    </div>
+  );
 }

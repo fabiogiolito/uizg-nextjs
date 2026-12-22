@@ -18,6 +18,10 @@ const SPAN: Record<string, number> = {
   pagination: 2, skeleton: 2, breadcrumbs: 2,
 };
 const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar"]);
+// People and activity.
+SPAN["activity-feed"] = 2;
+SPAN["member-list"] = 2;
+TALL.add("account-switcher").add("activity-feed").add("member-list");
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
