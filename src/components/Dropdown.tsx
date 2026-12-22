@@ -90,6 +90,9 @@ export type DropdownProps = {
   className?: string;
   /** Class for the portaled menu, which the wrapper's className does not reach. */
   menuClassName?: string;
+  /** Controlled visibility, e.g. for a MenuBar that switches between menus. Leave undefined for uncontrolled. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   /** ListItem, ListSection, ListDivider, ListHeading and nested Dropdown children. */
   children: ReactNode;
 };
@@ -114,9 +117,16 @@ export function Dropdown({
   trigger,
   className,
   menuClassName,
+  open: openProp,
+  onOpenChange,
   children,
 }: DropdownProps) {
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    if (next !== open) onOpenChange?.(next);
+  };
   const [pos, setPos] = useState<CSSProperties>();
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

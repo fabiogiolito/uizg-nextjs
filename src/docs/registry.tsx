@@ -11,6 +11,8 @@ import {
   EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
+import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
+import { MenuBar, type MenuBarMenu } from "@/components";
 import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
 import type { DocEntry } from "./types";
@@ -61,6 +63,44 @@ const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const LOCALES = ["", "en-US", "en-GB", "de-DE", "pt-BR", "ja-JP", "ar-EG"];
 const weekStart = (v: unknown) => (v === "" || v === undefined ? undefined : Number(v));
+
+
+const say = (title: string) => () => toast({ title });
+const appMenus: MenuBarMenu[] = [
+  { label: "File", children: <>
+    <ListItem label="New file" trailing={<Kbd keys={["⌘", "N"]} />} onClick={say("New file")} />
+    <ListItem label="Open…" trailing={<Kbd keys={["⌘", "O"]} />} onClick={say("Open")} />
+    <SubMenu label="Open recent"><ListItem label="Quarterly report" onClick={say("Quarterly report")} /><ListItem label="Roadmap" onClick={say("Roadmap")} /></SubMenu>
+    <ListDivider />
+    <ListItem label="Save" trailing={<Kbd keys={["⌘", "S"]} />} onClick={say("Saved")} />
+    <ListItem label="Save as…" trailing={<Kbd keys={["⇧", "⌘", "S"]} />} onClick={say("Save as")} />
+  </> },
+  { label: "Edit", children: <>
+    <ListItem label="Undo" trailing={<Kbd keys={["⌘", "Z"]} />} onClick={say("Undo")} />
+    <ListItem label="Redo" trailing={<Kbd keys={["⇧", "⌘", "Z"]} />} disabled />
+    <ListDivider />
+    <ListItem label="Cut" trailing={<Kbd keys={["⌘", "X"]} />} onClick={say("Cut")} />
+    <ListItem label="Copy" trailing={<Kbd keys={["⌘", "C"]} />} onClick={say("Copy")} />
+    <ListItem label="Paste" trailing={<Kbd keys={["⌘", "V"]} />} onClick={say("Paste")} />
+  </> },
+  { label: "View", children: <>
+    <ListItem label="Toggle sidebar" trailing={<Kbd keys={["⌘", "B"]} />} onClick={say("Sidebar")} />
+    <SubMenu label="Appearance"><ListItem label="Light" onClick={say("Light")} /><ListItem label="Dark" onClick={say("Dark")} /><ListItem label="Compact" onClick={say("Compact")} /></SubMenu>
+    <ListDivider />
+    <ListItem label="Zoom in" trailing={<Kbd keys={["⌘", "+"]} />} onClick={say("Zoom in")} />
+    <ListItem label="Zoom out" trailing={<Kbd keys={["⌘", "−"]} />} onClick={say("Zoom out")} />
+  </> },
+  { label: "Help", children: <><ListItem label="Documentation" onClick={say("Documentation")} /><ListItem label="Keyboard shortcuts" trailing={<Kbd keys={["⌘", "/"]} />} onClick={say("Shortcuts")} /></> },
+];
+const densitySample = (
+  <div className="stack" style={{ gap: "var(--space-3)" }}>
+    <Input icon="search" placeholder="Search" aria-label="Search" />
+    <Segmented block aria-label="View" defaultValue="list" items={[{ value: "list", label: "List" }, { value: "board", label: "Board" }]} />
+    <List bordered><ListItem icon="inbox" label="Inbox" trailing="12" selected /><ListItem icon="archive" label="Archive" /></List>
+    <Switch label="Notifications" defaultChecked />
+    <div className="row"><Button variant="fill" color="primary">Save</Button><Button>Cancel</Button></div>
+  </div>
+);
 
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
@@ -497,10 +537,10 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "list", name: "List", group: "Navigation", description: "Vertical list of ghost-button items with sections, dividers and nested trees. Also the body of every menu.",
-    controls: { bordered: { type: "boolean", default: true }, tree: { type: "boolean", doc: "Show nested items." } },
+    controls: { bordered: { type: "boolean", default: true }, tree: { type: "boolean", doc: "Show nested items." }, navigable: { type: "boolean", doc: "One Tab stop for the list: arrows, Home/End and typeahead move between items. Off by default; menus and listboxes handle their own keys." } },
     extraProps: [{"name": "role", "type": "\"list\" | \"menu\" | \"listbox\""}, {"name": "ListItem", "type": "{ icon?, leading?, label, description?, trailing?, trailingIcon?, selected?, color?, danger?, href?, children?, collapsible?, defaultExpanded?, onClick? }", "description": "color=\"primary\" | \"danger\" accents the item; danger is an alias for color=\"danger\". Children make a nested tree; collapsible adds a chevron."}, {"name": "ListSection", "type": "{ title?, children }", "description": "Groups items; consecutive sections get a divider."}, {"name": "ListDivider / ListHeading", "type": "", "description": "Manual divider and heading."}],
-    render: (p) => <List bordered={bool(p.bordered)}><ListSection title="Workspace"><ListItem icon="user" label="Profile" trailing="⌘P" /><ListItem icon="settings" label="Settings" description="Preferences and team" selected />{bool(p.tree) ? <ListItem icon="copy" label="Projects" collapsible><ListItem label="Brew guides" /><ListItem label="Roasting" /></ListItem> : <ListItem icon="copy" label="Duplicate" />}</ListSection><ListSection><ListItem icon="send" label="Send now" color="primary" /><ListItem icon="trash" label="Delete workspace" danger /></ListSection></List>,
-    code: (p) => `<List${p.bordered ? " bordered" : ""}>\n  <ListSection title="Workspace">\n    <ListItem icon="user" label="Profile" trailing="⌘P" />\n    <ListItem icon="settings" label="Settings" description="Preferences and team" selected />\n${p.tree ? '    <ListItem icon="copy" label="Projects" collapsible>\n      <ListItem label="Brew guides" />\n    </ListItem>\n' : ""}  </ListSection>\n  <ListSection>\n    <ListItem icon="send" label="Send now" color="primary" />\n    <ListItem icon="trash" label="Delete workspace" danger />\n  </ListSection>\n</List>`,
+    render: (p) => <List bordered={bool(p.bordered)} navigable={bool(p.navigable)}><ListSection title="Workspace"><ListItem icon="user" label="Profile" trailing="⌘P" /><ListItem icon="settings" label="Settings" description="Preferences and team" selected />{bool(p.tree) ? <ListItem icon="copy" label="Projects" collapsible><ListItem label="Brew guides" /><ListItem label="Roasting" /></ListItem> : <ListItem icon="copy" label="Duplicate" />}</ListSection><ListSection><ListItem icon="send" label="Send now" color="primary" /><ListItem icon="trash" label="Delete workspace" danger /></ListSection></List>,
+    code: (p) => `<List${p.bordered ? " bordered" : ""}${p.navigable ? " navigable" : ""}>\n  <ListSection title="Workspace">\n    <ListItem icon="user" label="Profile" trailing="⌘P" />\n    <ListItem icon="settings" label="Settings" description="Preferences and team" selected />\n${p.tree ? '    <ListItem icon="copy" label="Projects" collapsible>\n      <ListItem label="Brew guides" />\n    </ListItem>\n' : ""}  </ListSection>\n  <ListSection>\n    <ListItem icon="send" label="Send now" color="primary" />\n    <ListItem icon="trash" label="Delete workspace" danger />\n  </ListSection>\n</List>`,
     cssBlocks: ["List (also used as dropdown menu)"], related: ["dropdown", "context-menu"],
   },
   {
@@ -720,6 +760,55 @@ export const registry: DocEntry[] = [
     extraProps: [{"name": "code", "type": "string"}, {"name": "language", "type": "\"tsx\" | \"html\" | \"css\" | \"bash\""}],
     render: (p) => <CodeBlock code={str(p.code)} language={opt(p.language, "tsx")} />,
     cssBlocks: ["Code block"], related: ["copy-button"],
+  },
+  {
+    slug: "panes", name: "Panes", group: "Layout", description: "Any number of resizable panes in a row or column, with limits, collapsible panes, nesting and remembered sizes.",
+    usage: ["For the shell of a desktop app: sidebar, editor and inspector. For one optional detail pane beside a page, Split is simpler.", "Each Pane takes a percentage defaultSize and pixel min and max; panes without a size share the rest.", "Dividers are keyboard separators: arrows resize (Shift for bigger steps), Home and End jump to the limits, Enter collapses a collapsible neighbor. Double-click does the same.", "Nest a vertical Panes inside a Pane for an editor over a terminal. Give it a storageKey to remember sizes and collapsed panes."],
+    controls: { remember: { type: "boolean", default: true, doc: "Persist sizes under a storageKey." }, nested: { type: "boolean", default: true, doc: "A vertical Panes inside the middle pane." } },
+    extraProps: [{ name: "Panes", type: "{ direction?: \"horizontal\" | \"vertical\", storageKey?, className?, children }", description: "Pane children only." }, { name: "Pane", type: "{ id?, label?, defaultSize?, min?, max?, collapsible?, collapsed?, defaultCollapsed?, onCollapsedChange?, className?, children }", description: "defaultSize in percent, min and max in pixels. label names the pane region and its separator. collapsed is controlled, for a toolbar toggle." }],
+    render: (p) => <PanesDemo p={p} />,
+    code: (p) => `<Panes${p.remember ? ' storageKey="editor"' : ""}>\n  <Pane id="files" label="Files" defaultSize={22} min={140} max={320} collapsible collapsed={hidden} onCollapsedChange={setHidden}>\n    <Tree items={files} />\n  </Pane>\n  <Pane id="main" label="Editor" min={200}>${p.nested ? '\n    <Panes direction="vertical">\n      <Pane id="code" min={80}><Editor /></Pane>\n      <Pane id="terminal" label="Terminal" defaultSize={35} min={60} collapsible><Terminal /></Pane>\n    </Panes>' : "\n    <Editor />"}\n  </Pane>\n  <Pane id="inspector" label="Inspector" defaultSize={26} min={160} max={360} collapsible>\n    <Inspector>…</Inspector>\n  </Pane>\n</Panes>`,
+    cssBlocks: ["Panes"], related: ["split", "inspector", "title-bar"], previewOn: "surface", previewFlush: true,
+  },
+  {
+    slug: "inspector", name: "Inspector", group: "Layout", description: "A properties panel like Figma's or Xcode's right sidebar: collapsible sections of compact label and control rows.",
+    usage: ["Sections collapse and can carry actions (add, more) in their header.", "A row with two controls splits them evenly, for X and Y or W and H pairs.", "InspectorNumber steps with Up and Down (Shift for 10), commits on Enter or blur, reverts on Escape, and scrubs when its prefix is dragged.", "When a selection disagrees, pass mixed: the field shows a Mixed placeholder until edited. Selects take placeholder=\"Mixed\", checkboxes indeterminate."],
+    controls: { mixed: { type: "boolean", doc: "Several layers selected whose values differ." } },
+    states: [{ name: "One layer", props: {} }, { name: "Mixed selection", props: { mixed: true } }],
+    extraProps: [{ name: "InspectorSection", type: "{ title, actions?, collapsible?, open?, defaultOpen?, onOpenChange?, children }", description: "collapsible defaults to true." }, { name: "InspectorRow", type: "{ label?, children }", description: "Without a label the controls take the full width." }, { name: "InspectorNumber", type: "{ label? | icon?, value?, defaultValue?, onChange?, mixed?, min?, max?, step?, unit?, disabled?, aria-label? }", description: "label is a short prefix such as X or W; icon replaces it. Name icon-only fields with aria-label." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 280 }}><InspectorDemo p={p} /></div>,
+    code: (p) => `<Inspector aria-label="Properties">\n  <InspectorSection title="Frame" actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>\n    <InspectorRow label="Position">\n      <InspectorNumber label="X" value={x} onChange={setX}${p.mixed ? " mixed" : ""} />\n      <InspectorNumber label="Y" value={y} onChange={setY} />\n    </InspectorRow>\n    <InspectorRow label="Rotation">\n      <InspectorNumber icon="rotateCw" aria-label="Rotation" value={r} onChange={setR} unit="°" />\n    </InspectorRow>\n  </InspectorSection>\n  <InspectorSection title="Layer">\n    <InspectorRow label="Blend">\n      <Select size="sm" options={blendModes}${p.mixed ? ' placeholder="Mixed"' : ""} />\n    </InspectorRow>\n  </InspectorSection>\n</Inspector>`,
+    cssBlocks: ["Inspector"], related: ["panes", "collapsible", "color-picker"],
+  },
+  {
+    slug: "density", name: "Density", group: "Layout", description: "data-density=\"compact\" on any element tightens text, gaps, paddings and control heights for everything inside it.",
+    usage: ["Set it on body for a dense desktop app, or on one panel (an inspector, a table toolbar) to tighten just that part.", "Compact scales the space unit by --space-unit-compact and the base font size by --font-size-base-compact, so themes keep their proportions.", "The docs theme panel has a toggle that sets it on the whole page."],
+    controls: {},
+    render: () => <div className="row" style={{ alignItems: "flex-start", gap: "var(--layout-gap)", width: "100%" }}><div className="grow"><Text size="label" tone="muted">Default</Text>{densitySample}</div><div className="grow" data-density="compact"><Text size="label" tone="muted">Compact</Text>{densitySample}</div></div>,
+    code: () => `<aside data-density="compact">\n  <Input icon="search" placeholder="Search" />\n  <Button variant="fill" color="primary">Save</Button>\n</aside>`,
+    cssBlocks: ["Density"], related: ["inspector", "panes"],
+  },
+  {
+    slug: "document-tabs", name: "DocumentTabs", group: "Navigation", description: "Editor-style tabs for open documents: closable, reorderable, unsaved dots, overflow scrolling and an add button.",
+    usage: ["Items are controlled: handle onClose and onReorder by updating the array, and choose the next active tab when the active one closes.", "Close with the button, a middle-click, or Delete on a focused tab. Drag to reorder, or Alt+Left and Alt+Right.", "A dirty tab shows a dot that becomes the close button on hover. Give each tab a title with the full path.", "Pass an id and render a TabPanel with the same tabsId for the active document."],
+    controls: { closable: { type: "boolean", default: true, doc: "Pass onClose." }, reorderable: { type: "boolean", default: true, doc: "Pass onReorder." }, addButton: { type: "boolean", default: true, doc: "Pass onAdd." } },
+    extraProps: [{ name: "items", type: "DocumentTab[]", description: "{ value, label, icon?, dirty?, closable?, title? }" }, { name: "value / defaultValue / onChange", type: "string / (value) => void" }, { name: "onClose", type: "(value) => void" }, { name: "onReorder", type: "(values: string[]) => void", description: "The values in their new order." }, { name: "onAdd / addLabel", type: "() => void / string", default: "\"New tab\"" }, { name: "id", type: "string", description: "Links tabs to TabPanels." }, { name: "aria-label", type: "string" }],
+    render: (p) => <DocumentTabsDemo p={p} />,
+    code: (p) => `<DocumentTabs\n  id="editor"\n  aria-label="Open files"\n  items={files}\n  value={active}\n  onChange={setActive}${p.closable ? "\n  onClose={closeFile}" : ""}${p.reorderable ? "\n  onReorder={(order) => setFiles(order.map(byValue))}" : ""}${p.addButton ? "\n  onAdd={newFile}" : ""}\n/>\n<TabPanel tabsId="editor" value={active}>…</TabPanel>`,
+    cssBlocks: ["Document tabs"], related: ["tabs", "panes", "title-bar"],
+  },
+  {
+    slug: "menu-bar", name: "MenuBar", group: "Navigation", description: "An in-window application menu (File, Edit, View) for apps that skip the native OS menu. Fits in a TitleBar.",
+    usage: ["Each menu is a Dropdown: ListItems, ListDividers and SubMenus, with shortcuts as a trailing Kbd. Shortcuts are shown, not bound.", "One Tab stop: Left and Right move between titles, Down, Enter or Space open a menu, and Left and Right inside an open menu switch to the next one.", "With a menu open, hovering another title switches to it.", "Put it in the TitleBar's leading slot; on macOS with the native menu, leave it out."],
+    controls: { titleBar: { type: "boolean", default: true, doc: "Inside a TitleBar." } },
+    extraProps: [{ name: "menus", type: "MenuBarMenu[]", description: "{ label, children, disabled? }" }, { name: "aria-label", type: "string" }],
+    render: (p) => {
+      const bar = <MenuBar aria-label="Application" menus={appMenus} />;
+      return <div style={{ width: "100%" }}>{bool(p.titleBar) ? <TitleBar leading={bar} title="Quarterly report" /> : <div style={{ padding: "var(--space-2)" }}>{bar}</div>}</div>;
+    },
+    code: (p) => `${p.titleBar ? "<TitleBar title=\"Quarterly report\" leading={\n  " : ""}<MenuBar aria-label="Application" menus={[\n    { label: "File", children: <>\n      <ListItem label="New file" trailing={<Kbd keys={["⌘", "N"]} />} onClick={newFile} />\n      <SubMenu label="Open recent">…</SubMenu>\n      <ListDivider />\n      <ListItem label="Save" trailing={<Kbd keys={["⌘", "S"]} />} onClick={save} />\n    </> },\n    { label: "Edit", children: <>…</> },\n  ]} />${p.titleBar ? "\n} />" : ""}`,
+    cssBlocks: ["Menu bar", "Dropdown", "Submenu"], related: ["title-bar", "dropdown", "kbd"], previewOn: "surface", previewFlush: true, previewAlign: "start",
+
   },
   /* ---------------- Added: skeleton, breadcrumbs, pagination, number input, dates ---------------- */
   {

@@ -144,6 +144,16 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   );
 }
 
+/* Density applies to body, not :root: token edits live in a later `:root` rule of equal specificity,
+   which would override the compact values on the same element. */
+const densityKey = "uizg:density";
+const densitySub = (l: () => void) => (window.addEventListener(densityKey, l), () => window.removeEventListener(densityKey, l));
+const getDensity = () => localStorage.getItem(densityKey) === "compact";
+const setDensity = (compact: boolean) => {
+  localStorage.setItem(densityKey, compact ? "compact" : "default");
+  window.dispatchEvent(new Event(densityKey));
+};
+
 const panelKey = "uizg:panel";
 const panelSub = (l: () => void) => (window.addEventListener(panelKey, l), () => window.removeEventListener(panelKey, l));
 const setPanelOpen = (open: boolean) => {
@@ -178,6 +188,11 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   useEffect(() => {
     document.documentElement.dataset.panel = open ? "open" : "closed";
   }, [open]);
+  const compact = useSyncExternalStore(densitySub, getDensity, () => false);
+  useEffect(() => {
+    if (compact) document.body.dataset.density = "compact";
+    else delete document.body.dataset.density;
+  }, [compact]);
 
   if (!open) {
     return (
@@ -242,6 +257,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
             <Button variant="ghost" size="sm" icon="search" onClick={() => setQuery("")} aria-label="Search tokens" />
           </>
         )}
+        <Button variant="ghost" size="sm" icon={compact ? "rows2" : "rows4"} onClick={() => setDensity(!compact)} aria-pressed={compact} aria-label="Compact density" title={compact ? "Default density" : "Compact density"} />
         <Button variant="ghost" size="sm" icon={mode === "dark" ? "sun" : "moon"} onClick={() => setTheme(mode === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "Light mode" : "Dark mode"} />
         <Button variant="ghost" size="sm" icon="panelRightClose" onClick={() => setPanelOpen(false)} aria-label="Minimize theme editor" />
       </header>

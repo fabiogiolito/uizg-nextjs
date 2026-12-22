@@ -1,10 +1,11 @@
 "use client";
 
-import { Children, createContext, useContext, useId, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { Children, createContext, useContext, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { Reveal } from "./Collapsible";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
+import { navItems, navTarget } from "./keyboard";
 import { TextPair } from "./TextPair";
 
 /** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
@@ -15,15 +16,65 @@ export type ListProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
   bordered?: boolean;
   /** menu and listbox make the items menuitems or options, reached with arrow keys instead of Tab. */
   role?: "menu" | "listbox";
+  /**
+   * One Tab stop for the whole list: arrows, Home/End and typeahead move between items. Off by default,
+   * since menus, listboxes and pickers that render a List handle their own keys.
+   */
+  navigable?: boolean;
   ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 };
 
+const ITEM = ".list__item";
+/** Items a navigable list can move to: enabled and not inside a closed (inert) branch. */
+const reachable = (root: HTMLElement) => navItems(root, ITEM).filter((el) => !el.closest("[inert]"));
+
 /** Vertical list of ghost-button items. Used standalone or inside a Dropdown. */
-export function List({ bordered, role, className, children, ...rest }: ListProps) {
+export function List({ bordered, role, navigable, className, children, onKeyDown, onFocus, ref, ...rest }: ListProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => rootRef.current!, []);
+  const last = useRef<HTMLElement | null>(null);
+  // Roving tabindex, kept on the DOM so items stay plain ListItems: the last focused item, else the
+  // selected one, else the first is the Tab stop; every other item is -1.
+  const managed = useRef(false);
+  const sync = () => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (!navigable) {
+      // Hand the items back to their own tabindex when navigation is switched off.
+      if (managed.current) root.querySelectorAll<HTMLElement>(ITEM).forEach((el) => el.removeAttribute("tabindex"));
+      managed.current = false;
+      return;
+    }
+    managed.current = true;
+    const items = reachable(root);
+    const stop = (last.current && items.includes(last.current) ? last.current : null) ?? items.find((el) => el.matches(".list__item--selected")) ?? items[0];
+    root.querySelectorAll<HTMLElement>(ITEM).forEach((el) => (el.tabIndex = el === stop ? 0 : -1));
+  };
+  useLayoutEffect(sync);
   return (
     <ListRoleContext.Provider value={role}>
-      <div role={role} className={cx("list", bordered && "list--bordered", className)} {...rest}>
+      <div
+        ref={rootRef}
+        role={role}
+        className={cx("list", bordered && "list--bordered", className)}
+        onFocus={(e) => {
+          if (navigable && (e.target as HTMLElement).matches(ITEM)) {
+            last.current = e.target as HTMLElement;
+            sync();
+          }
+          onFocus?.(e);
+        }}
+        onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (!navigable || e.defaultPrevented) return;
+          const target = navTarget(e, reachable(e.currentTarget), "vertical", true);
+          if (!target) return;
+          e.preventDefault();
+          target.focus();
+        }}
+        {...rest}
+      >
         {children}
       </div>
     </ListRoleContext.Provider>

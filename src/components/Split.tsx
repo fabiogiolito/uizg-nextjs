@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 
 export type SplitProps = {
@@ -21,6 +21,7 @@ export type SplitProps = {
   className?: string;
 };
 
+const noop = () => () => {};
 const read = (key?: string) => {
   if (!key) return null;
   try {
@@ -43,14 +44,15 @@ export function Split({ children, pane, defaultSize = 40, minWidth = 280, maxWid
   const [shown, setShown] = useState<ReactNode>(pane);
   const open = pane !== null && pane !== undefined;
 
-  useEffect(() => {
+  // The stored size loads once on the client (the server render uses the default), and again for a new key.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const [loadedKey, setLoadedKey] = useState<string>();
+  if (mounted && storageKey && storageKey !== loadedKey) {
+    setLoadedKey(storageKey);
     const stored = read(storageKey);
     if (stored) setSize(stored);
-  }, [storageKey]);
-
-  useEffect(() => {
-    if (open) setShown(pane);
-  }, [open, pane]);
+  }
+  if (open && shown !== pane) setShown(pane);
 
   useEffect(() => {
     if (!open || !onClose) return;

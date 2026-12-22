@@ -25,6 +25,8 @@
   --font-size-lg: round(calc(var(--font-size-base) * 1.15), 1px);
   --font-size-title: calc(var(--font-size-base) * 1.5);
   --font-size-display: calc(var(--font-size-base) * 2.25);
+  /* Base font size inside [data-density="compact"]. */
+  --font-size-base-compact: round(calc(var(--font-size-base) * 0.93), 1px);
 
   --line-height: 1.2;
   --line-height-tight: 1;
@@ -87,6 +89,8 @@
   --space-6: calc(var(--space-unit) * 6);
   --space-8: calc(var(--space-unit) * 8);
   --space-12: calc(var(--space-unit) * 12);
+  /* Space unit inside [data-density="compact"]: every gap, padding and control height scales with it. */
+  --space-unit-compact: calc(var(--space-unit) * 0.75);
 
   --inline-gap: var(--space-2);
   --stack-gap: var(--space-4);
@@ -181,6 +185,11 @@
   --title-bar-traffic-lights-width: 80px;
   --title-bar-control-width: 46px;
   --status-bar-height: calc(var(--control-height) * 0.75);
+  /* Desktop app panels. */
+  --inspector-label-width: calc(var(--space-unit) * 18);
+  --document-tabs-height: calc(var(--control-height) + var(--space-1));
+  --document-tab-min-width: calc(var(--space-unit) * 20);
+  --document-tab-max-width: 200px;
   /* Skeleton text lines are this fraction of the font size, centered in the line height like real text. */
   --skeleton-line-scale: 0.75;
   --number-input-width: calc(var(--space-unit) * 36);
@@ -241,6 +250,81 @@
   /* Feels like ~400ms with a slight overshoot. Dialogs and toasts entering. */
   --ease-in-out-spring: cubic-bezier(0.25, 1.25, 0.1, 1);
   --ease-in-out-spring-duration: 1500ms;
+}
+
+/* ---- Density ----
+   data-density="compact" on any element tightens everything inside it: smaller text, gaps, paddings
+   and control heights. Derived tokens resolve where they are declared, so each one built on the space
+   unit or the base font size is restated here to pick up the compact values. */
+[data-density="compact"] {
+  --space-unit: var(--space-unit-compact);
+  --font-size-base: var(--font-size-base-compact);
+  --font-size-sm: round(calc(var(--font-size-base) * 0.86), 1px);
+  --font-size-xs: round(calc(var(--font-size-base) * 0.72), 1px);
+  --font-size-lg: round(calc(var(--font-size-base) * 1.15), 1px);
+  --font-size-title: calc(var(--font-size-base) * 1.5);
+  --font-size-display: calc(var(--font-size-base) * 2.25);
+  --space-1: calc(var(--space-unit) * 1);
+  --space-2: calc(var(--space-unit) * 2);
+  --space-3: calc(var(--space-unit) * 3);
+  --space-4: calc(var(--space-unit) * 4);
+  --space-6: calc(var(--space-unit) * 6);
+  --space-8: calc(var(--space-unit) * 8);
+  --space-12: calc(var(--space-unit) * 12);
+  --inline-gap: var(--space-2);
+  --stack-gap: var(--space-4);
+  --text-pair-gap: calc(var(--space-unit) * 0.5);
+  --text-pair-gap-lg: var(--space-1);
+  --list-indent: var(--space-1);
+  --inline-v-padding: var(--space-2);
+  --inline-h-padding: var(--space-3);
+  --button-v-padding: var(--inline-v-padding);
+  --button-h-padding: var(--inline-h-padding);
+  --input-v-padding: var(--inline-v-padding);
+  --input-h-padding: var(--inline-h-padding);
+  --badge-h-padding: var(--space-2);
+  --badge-end-inset: calc(var(--space-unit) * -2);
+  --card-padding: calc(var(--space-4) * var(--card-padding-scale));
+  --frame-padding: var(--space-1);
+  --page-padding: var(--space-6);
+  --list-padding: var(--space-1);
+  --tab-padding: var(--space-3);
+  --segmented-padding: calc(var(--space-unit) * 0.5);
+  --control-height: var(--space-8);
+  --control-height-sm: round(calc(var(--control-height) * 0.86), 1px);
+  --control-height-lg: round(calc(var(--control-height) * 1.15), 1px);
+  --avatar-size: var(--control-height);
+  --avatar-overlap: calc(var(--avatar-size) * 0.3);
+  --presence-size: calc(var(--avatar-size) * 0.3);
+  --toast-offset: var(--space-4);
+  --table-cell-h-padding: var(--space-3);
+  --table-cell-v-padding: var(--space-2);
+  --title-bar-height: calc(var(--control-height) + var(--space-2));
+  --status-bar-height: calc(var(--control-height) * 0.75);
+  --inspector-label-width: calc(var(--space-unit) * 18);
+  --document-tabs-height: calc(var(--control-height) + var(--space-1));
+  --document-tab-min-width: calc(var(--space-unit) * 20);
+  --number-input-width: calc(var(--space-unit) * 36);
+  /* A control height leaves two-digit days cramped at compact sizes; the large one keeps them apart. */
+  --calendar-cell-size: var(--control-height-lg);
+  --calendar-month-gap: var(--space-6);
+  --activity-feed-marker-size: var(--control-height-sm);
+  --activity-feed-gap: var(--space-4);
+  --unread-dot-size: calc(var(--space-unit) * 2);
+  --app-shell-header-height: calc(var(--control-height) + var(--space-4));
+  --sparkline-height: var(--space-8);
+  /* Fixed widths of panels and columns, about 0.86 of the default so compact layouts fit more. */
+  --app-shell-nav-width: 240px;
+  --settings-nav-width: 172px;
+  --settings-label-width: 240px;
+  --notification-center-width: 328px;
+  --notification-center-max-height: 360px;
+  --plan-card-min-width: 192px;
+  --checkbox-size: 14px;
+  --switch-height: 16px;
+  --switch-width: 28px;
+  --slider-track-height: 12px;
+  --slider-handle-size: 16px;
 }
 
 /* Fallback for browsers without contrast-color(). */
