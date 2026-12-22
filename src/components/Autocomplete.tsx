@@ -65,7 +65,7 @@ export function SuggestionMenu({ id, results, active, loading, canCreate, query,
             description={o.description}
             disabled={o.disabled}
             selected={selected}
-            trailing={selected ? "✓" : undefined}
+            trailingIcon={selected ? "check" : undefined}
             className={cx("autocomplete__option", i === active && "autocomplete__option--active")}
             onMouseEnter={() => onHover(i)}
             onMouseDown={(e) => e.preventDefault()}

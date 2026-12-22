@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Card } from "./Card";
 import { cx } from "./cx";
 import { getPortalRoot } from "./portal";
 
@@ -82,15 +83,15 @@ export function HoverCard({ content, side = "top", align = "center", anchor, ope
   const panel = (
     // A visual preview for pointer and keyboard users, like Base UI's Preview Card: it takes no
     // focus and has no role, so the trigger must carry the essential information.
-    <span
+    <div
       id={id}
       className={cx("hover-card__panel", `hover-card__panel--${side}`, `hover-card__panel--${align}`, shown && (controlled ? "hover-card__panel--open" : "hover-card__panel--hover"), panelClassName)}
       style={{ ...(supportsAnchor ? { positionAnchor: anchorName } : pos), ...(width !== undefined ? { "--hover-card-width": typeof width === "number" ? `${width}px` : width } : {}) } as CSSProperties}
       onPointerEnter={enter}
       onPointerLeave={leave}
     >
-      <span className="hover-card__content">{content}</span>
-    </span>
+      <Card className="hover-card__content">{content}</Card>
+    </div>
   );
 
   return (

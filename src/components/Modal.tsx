@@ -23,6 +23,8 @@ export type ModalProps = {
   hideClose?: boolean;
   /** Clicking the backdrop closes the modal. */
   dismissible?: boolean;
+  /** Accessible name when there is no title, e.g. for a dialog that is only a search field. */
+  "aria-label"?: string;
   className?: string;
   children?: ReactNode;
 };
@@ -41,6 +43,7 @@ export function Modal({
   footer,
   hideClose,
   dismissible = true,
+  "aria-label": ariaLabel,
   className,
   children,
 }: ModalProps) {
@@ -57,6 +60,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      aria-label={title ? undefined : ariaLabel}
       aria-labelledby={title ? `${id}-title` : undefined}
       aria-describedby={title && description ? `${id}-description` : undefined}
       className={cx("modal", size !== "md" && `modal--${size}`, className)}

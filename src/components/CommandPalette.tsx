@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { type IconType } from "./Icon";
 import { Input } from "./Input";
 import { Kbd } from "./Kbd";
 import { List, ListItem, ListSection } from "./List";
+import { Modal } from "./Modal";
 import { Text } from "./Text";
 
 export type Command = {
@@ -45,21 +46,18 @@ const matches = (c: Command, q: string) => {
  * the field, Enter runs the command and closes. Empty search shows everything.
  */
 export function CommandPalette({ open, onClose, onOpen, commands, placeholder = "Type a command or search…", emptyText = "No results", className }: CommandPaletteProps) {
-  const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [activeState, setActive] = useState(0);
   const listId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    if (open && !dialog.open) {
+  // Each opening starts with an empty search.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
       setQuery("");
       setActive(0);
-      dialog.showModal();
     }
-    if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }
 
   useEffect(() => {
     if (!onOpen) return;
@@ -123,39 +121,31 @@ export function CommandPalette({ open, onClose, onOpen, commands, placeholder = 
   );
 
   return (
-    <dialog
-      ref={ref}
-      aria-label="Command palette"
-      className={cx("modal", "command-palette", className)}
-      onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="command-palette__panel">
-        <Input
-          icon="search"
-          placeholder={placeholder}
-          aria-label="Search commands"
-          role="combobox"
-          aria-expanded
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={activeCommand ? optionId(activeCommand) : undefined}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          className="command-palette__search"
-        />
-        <List role="listbox" id={listId} aria-label="Commands" className="command-palette__list">
-          {results.length === 0 && <Text size="sm" tone="subtle" className="command-palette__empty">{emptyText}</Text>}
-          {groups.map((g) => {
-            const items = results.filter((c) => c.group === g).map(item);
-            return g ? <ListSection key={g} title={g}>{items}</ListSection> : items;
-          })}
-        </List>
-      </div>
-    </dialog>
+    <Modal open={open} onClose={onClose} hideClose aria-label="Command palette" className={cx("command-palette", className)}>
+      <Input
+        icon="search"
+        placeholder={placeholder}
+        aria-label="Search commands"
+        role="combobox"
+        aria-expanded
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={activeCommand ? optionId(activeCommand) : undefined}
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKeyDown}
+        className="command-palette__search"
+      />
+      <List role="listbox" id={listId} aria-label="Commands" className="command-palette__list">
+        {results.length === 0 && <Text size="sm" tone="subtle" className="command-palette__empty">{emptyText}</Text>}
+        {groups.map((g) => {
+          const items = results.filter((c) => c.group === g).map(item);
+          return g ? <ListSection key={g} title={g}>{items}</ListSection> : items;
+        })}
+      </List>
+    </Modal>
   );
 }

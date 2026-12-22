@@ -54,6 +54,8 @@ export type PopoverProps = {
   className?: string;
   /** Class for the portaled panel, which the wrapper's className does not reach. */
   panelClassName?: string;
+  /** Accessible name for the panel. Without it the panel is named by the trigger. */
+  panelLabel?: string;
 };
 
 /**
@@ -62,7 +64,7 @@ export type PopoverProps = {
  * on open; Escape, a click outside or tabbing out of it closes it and focus goes back to the trigger.
  * Menus opened from inside the panel count as inside, so picking from them keeps it open.
  */
-export function Popover({ content, side = "bottom", align = "start", width, open: openProp, onOpenChange, label, icon, variant, color, size, triggerLabel, trigger, className, panelClassName }: PopoverProps) {
+export function Popover({ content, side = "bottom", align = "start", width, open: openProp, onOpenChange, label, icon, variant, color, size, triggerLabel, trigger, className, panelClassName, panelLabel }: PopoverProps) {
   const [openState, setOpenState] = useState(false);
   const open = openProp ?? openState;
   const [pos, setPos] = useState<CSSProperties>();
@@ -145,7 +147,8 @@ export function Popover({ content, side = "bottom", align = "start", width, open
       ref={panelRef}
       id={id}
       role="dialog"
-      aria-labelledby={triggerId}
+      aria-label={panelLabel}
+      aria-labelledby={panelLabel ? undefined : triggerId}
       tabIndex={-1}
       className={cx("popover__panel", `popover__panel--${side}`, `popover__panel--${align}`, panelClassName)}
       style={{ ...(supportsAnchor ? { positionAnchor: anchorName } : pos), ...(width !== undefined ? { width } : {}) } as CSSProperties}
