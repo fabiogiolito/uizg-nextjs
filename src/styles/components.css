@@ -1079,6 +1079,8 @@ body {
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
+/* An open modal centers in the viewport whatever sibling-spacing rules its parent has (e.g. `> * + * { margin-top }`). */
+.modal:modal { margin: auto; }
 .modal::backdrop { background: hsl(0 0% 0% / 0.4); }
 /* The page behind an open modal does not scroll. */
 html:has(.modal[open]) { overflow: hidden; }
