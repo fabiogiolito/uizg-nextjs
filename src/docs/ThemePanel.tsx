@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Icon, type IconName } from "@/components/Icon";
+import { Button } from "@/components/Button";
+import { ColorPicker } from "@/components/ColorPicker";
+import type { IconName } from "@/components/Icon";
+import { Input } from "@/components/Input";
+import { Select } from "@/components/Select";
+import { Slider } from "@/components/Slider";
 import { hexToHsl } from "@/components/color";
 import type { TokenInfo } from "./css";
 import { activeTheme, builtInThemes, createTheme, deleteTheme, exportCss, renameTheme, selectTheme, useThemes } from "./themes";
 import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setTheme, setToken, useMounted, useTokenVersion } from "./tokens";
 
 /*
-  The editor's own chrome uses literal values (see .tp in docs.css), not tokens: it must stay
-  usable while you set the font size to 30px or the radius to 0.
+  The editor is built from UIZG components but always in the stock dark theme: .tp-theme redeclares
+  every token with its tokens.css dark value (see getPanelThemeCss), so editing tokens never restyles
+  the editor itself. Nothing in here may portal out of .tp-theme (no Dropdown, Tooltip, HoverCard).
 */
 
 type Section = { id: string; title: string; icon: IconName; groups: string[]; match?: RegExp };
@@ -93,35 +99,13 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   if (/^(hsl|rgb|#|oklch)/.test(token.value) || token.name.startsWith("--color-")) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
     // A literal hsl() keeps its exact numbers; anything else (derived, rgb, hex) is read from the resolved color.
-    const lit = value.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/) ?? hexToHsl(hex).match(/([\d.]+) ([\d.]+)% ([\d.]+)%/)!;
-    const [h, s, l] = [+lit[1], +lit[2], +lit[3]];
-    const setHsl = (i: number, v: string) => set(`hsl(${[h, s, l].map((x, j) => (j === i ? v : x)).map((x, j) => (j ? `${x}%` : x)).join(" ")})`);
-    const tracks = [
-      "linear-gradient(to right, hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%), hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%))",
-      `linear-gradient(to right, hsl(${h} 0% ${l}%), hsl(${h} 100% ${l}%))`,
-      `linear-gradient(to right, hsl(${h} ${s}% 0%), hsl(${h} ${s}% 50%), hsl(${h} ${s}% 100%))`,
-    ];
-    control = (
-      <>
-        <div className="tp__inline">
-          <input type="color" className="tp__swatch" value={hex} onChange={(e) => set(hexToHsl(e.target.value))} aria-label={label} />
-          <input className="tp__text" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
-        </div>
-        {(["H", "S", "L"] as const).map((n, i) => (
-          <div key={n} className="tp__hsl">
-            <span>{n}</span>
-            <input type="range" min={0} max={i ? 100 : 360} step={1} value={[h, s, l][i]} onChange={(e) => setHsl(i, e.target.value)} style={{ background: tracks[i] }} aria-label={`${label} ${["hue", "saturation", "lightness"][i]}`} />
-            <span>{Math.round([h, s, l][i])}</span>
-          </div>
-        ))}
-      </>
-    );
+    const lit = value.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+)\s*)?\)$/) ?? hexToHsl(hex).match(/([\d.]+) ([\d.]+)% ([\d.]+)%/)!;
+    const hsla = { h: Math.round(+lit[1]), s: Math.round(+lit[2]), l: Math.round(+lit[3]), a: lit[4] ? Math.round(+lit[4] * 100) : 100 };
+    control = <ColorPicker size="sm" align="right" className="tp__color" value={hsla} label={value} onChange={(_, css) => set(css)} />;
   } else if (CHOICES[token.name]) {
     const opts = CHOICES[token.name].includes(value) ? CHOICES[token.name] : [value, ...CHOICES[token.name]];
     control = (
-      <select className="tp__select" value={value} onChange={(e) => set(e.target.value)} aria-label={label}>
-        {opts.map((o) => <option key={o} value={o}>{choiceLabel(o)}</option>)}
-      </select>
+      <Select size="sm" block value={value} onChange={(e) => set(e.target.value)} aria-label={label} options={opts.map((o) => ({ value: o, label: choiceLabel(o) }))} />
     );
   } else if (num) {
     // A bare "0" letter-spacing still means em.
@@ -130,24 +114,24 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
     const current = parseFloat(value);
     control = (
       <div className="tp__inline">
-        <input type="range" className="tp__range" min={r.min} max={r.max} step={r.step} value={Number.isNaN(current) ? r.min : current} onChange={(e) => set(`${e.target.value}${unit}`)} aria-label={label} />
-        <input className="tp__text tp__text--short" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
+        <Slider size="sm" className="tp__grow" min={r.min} max={r.max} step={r.step} value={Number.isNaN(current) ? r.min : Math.min(r.max, Math.max(r.min, current))} onChange={(v) => set(`${v}${unit}`)} aria-label={label} />
+        <Input size="sm" mono className="tp__short" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
       </div>
     );
   } else {
-    control = <input className="tp__text" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={label} />;
+    control = <Input size="sm" mono value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={label} />;
   }
   return (
     <div className="tp__field">
       <div className="tp__label" title={token.comment}>
         <span>{label}</span>
-        {changed && <button type="button" className="tp__reset" onClick={() => resetToken(token.name)} title="Reset to tokens.css"><Icon name="rotateCcw" /></button>}
+        {changed && <Button variant="ghost" color="primary" size="sm" icon="rotateCcw" className="tp__reset" onClick={() => resetToken(token.name)} title="Reset to tokens.css" aria-label={`Reset ${label}`} />}
       </div>
       {control}
       {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
       {mounted && pinned(token.name).map((n) => (
         <p key={n} className="tp__hint tp__hint--warn">
-          No effect while {n.slice(2)} is set to a fixed value. <button type="button" className="tp__link" onClick={() => resetToken(n)}>Reset {n.slice(2)}</button>
+          No effect while {n.slice(2)} is set to a fixed value. <Button variant="ghost" color="primary" size="sm" onClick={() => resetToken(n)}>Reset {n.slice(2)}</Button>
         </p>
       ))}
     </div>
@@ -194,9 +178,9 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
 
   if (!open) {
     return (
-      <button type="button" className="tp-fab" onClick={() => setPanelOpen(true)}>
-        <Icon name="paintbrush" /> {theme.name}
-      </button>
+      <Button className="tp-fab tp-theme" icon="paintbrush" onClick={() => setPanelOpen(true)}>
+        {theme.name}
+      </Button>
     );
   }
 
@@ -213,18 +197,16 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
         const isOpen = s === current;
         return (
           <div key={s.id} className="tp__acc">
-            <button type="button" className="tp__section" aria-expanded={isOpen} onClick={() => setSection(isOpen ? null : s.id)}>
-              <Icon name={s.icon} /> <span>{s.title}</span>
-              <span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>
-              <Icon name="chevronDown" className="tp__chevron" />
-            </button>
+            <Button variant="ghost" block className="tp__section" icon={s.icon} trailing={<span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>} trailingIcon="chevronDown" aria-expanded={isOpen} onClick={() => setSection(isOpen ? null : s.id)}>
+              {s.title}
+            </Button>
             {isOpen && (
               <div className="tp__acc-body">
                 <TokenList tokens={shown} dark={dark} />
                 {hidden > 0 && (
-                  <button type="button" className="tp__more" onClick={() => setShowAll(!showAll)}>
-                    <Icon name={showAll ? "chevronUp" : "chevronDown"} /> {showAll ? "Show basic tokens only" : `Show ${hidden} derived tokens`}
-                  </button>
+                  <Button size="sm" className="tp__more" icon={showAll ? "chevronUp" : "chevronDown"} onClick={() => setShowAll(!showAll)}>
+                    {showAll ? "Show basic tokens only" : `Show ${hidden} derived tokens`}
+                  </Button>
                 )}
               </div>
             )}
@@ -246,24 +228,21 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   };
 
   return (
-    <aside className="tp" aria-label="Theme editor">
+    <aside className="tp tp-theme" aria-label="Theme editor">
       <header className="tp__header">
         {query !== null ? (
           <>
-            <Icon name="search" />
-            <input className="tp__search" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery(null)} placeholder="Filter tokens by name" spellCheck={false} aria-label="Filter tokens by name" />
-            <button type="button" className="tp__icon-btn" onClick={() => setQuery(null)} aria-label="Close search"><Icon name="x" /></button>
+            <Input size="sm" icon="search" className="tp__grow" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery(null)} placeholder="Filter tokens by name" spellCheck={false} aria-label="Filter tokens by name" />
+            <Button variant="ghost" size="sm" icon="x" onClick={() => setQuery(null)} aria-label="Close search" />
           </>
         ) : (
           <>
             <h2 className="tp__title">Theme</h2>
-            <button type="button" className="tp__icon-btn" onClick={() => setQuery("")} aria-label="Search tokens"><Icon name="search" /></button>
+            <Button variant="ghost" size="sm" icon="search" onClick={() => setQuery("")} aria-label="Search tokens" />
           </>
         )}
-        <button type="button" className="tp__icon-btn" onClick={() => setTheme(mode === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "Light mode" : "Dark mode"}>
-          <Icon name={mode === "dark" ? "sun" : "moon"} />
-        </button>
-        <button type="button" className="tp__icon-btn" onClick={() => setPanelOpen(false)} aria-label="Minimize theme editor"><Icon name="panelRightClose" /></button>
+        <Button variant="ghost" size="sm" icon={mode === "dark" ? "sun" : "moon"} onClick={() => setTheme(mode === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "Light mode" : "Dark mode"} />
+        <Button variant="ghost" size="sm" icon="panelRightClose" onClick={() => setPanelOpen(false)} aria-label="Minimize theme editor" />
       </header>
 
       <div className="tp__body">
@@ -273,16 +252,16 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
           <>
             <div className="tp__card">
               <div className="tp__inline">
-                <select className="tp__select" value={theme.id} onChange={(e) => selectTheme(e.target.value)} aria-label="Theme">
+                <Select size="sm" className="tp__grow" value={theme.id} onChange={(e) => selectTheme(e.target.value)} aria-label="Theme">
                   <optgroup label="Built-in">{builtInThemes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
                   {themes.custom.length > 0 && <optgroup label="Yours">{themes.custom.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
-                </select>
-                <button type="button" className="tp__icon-btn" onClick={createTheme} title="New theme from this one" aria-label="New theme"><Icon name="plus" /></button>
+                </Select>
+                <Button variant="ghost" size="sm" icon="plus" onClick={createTheme} title="New theme from this one" aria-label="New theme" />
                 {!theme.builtIn && (
-                  <button type="button" className="tp__icon-btn" onClick={() => confirm(`Delete “${theme.name}”?`) && deleteTheme(theme.id)} aria-label="Delete theme"><Icon name="trash2" /></button>
+                  <Button variant="ghost" size="sm" icon="trash2" onClick={() => confirm(`Delete “${theme.name}”?`) && deleteTheme(theme.id)} aria-label="Delete theme" />
                 )}
               </div>
-              {!theme.builtIn && <input className="tp__text" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />}
+              {!theme.builtIn && <Input size="sm" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />}
               {Object.keys(theme.tokens).length > 0 && <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>}
             </div>
 
@@ -299,8 +278,8 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
       </div>
 
       <footer className="tp__footer">
-        <button type="button" className="tp__btn" onClick={download}><Icon name="download" /> Download CSS</button>
-        <button type="button" className="tp__btn" onClick={copy}><Icon name={copied ? "check" : "copy"} /> {copied ? "Copied" : "Copy"}</button>
+        <Button variant="fill" color="primary" icon="download" className="tp__grow" onClick={download}>Download CSS</Button>
+        <Button icon={copied ? "check" : "copy"} onClick={copy}>{copied ? "Copied" : "Copy"}</Button>
       </footer>
     </aside>
   );

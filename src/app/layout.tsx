@@ -3,7 +3,7 @@ import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import { ThemePanel } from "@/docs/ThemePanel";
-import { getDarkTokens, getTokens } from "@/docs/css";
+import { getDarkTokens, getPanelThemeCss, getTokens } from "@/docs/css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ibm-plex-mono" });
@@ -29,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </nav>
           <main className="docs__main">{children}</main>
         </div>
+        <style dangerouslySetInnerHTML={{ __html: getPanelThemeCss() }} />
         <ThemePanel tokens={getTokens()} dark={Object.keys(getDarkTokens())} />
       </body>
     </html>
