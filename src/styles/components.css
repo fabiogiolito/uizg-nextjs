@@ -376,6 +376,8 @@ body {
   .select--sm .select__option-description { font-size: var(--font-size-xs); }
   .select__option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: var(--space-3); font-size: var(--font-size-sm); }
   .select__option-icon { color: var(--color-text-muted); }
+  /* With a description, the icon centers on the first line (the label), not the whole pair. */
+  .select__option:has(.select__option-description) .select__option-icon { align-self: flex-start; margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); }
   .select__option::checkmark { align-self: center; }
   .select__option:checked .select__option-icon { color: currentColor; }
   .select__option-text { display: flex; flex-direction: column; gap: var(--text-pair-gap); }
