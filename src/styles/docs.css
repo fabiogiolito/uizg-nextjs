@@ -87,6 +87,8 @@
 .bento__tile { display: flex; flex-direction: column; min-width: 0; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
 .bento__tile--span-2 { grid-column: span 2; }
 .bento__tile--span-3 { grid-column: span 3; }
+/* Laptop screens: the docs tables take two columns instead of three. */
+@media (max-width: 1512px) { .bento__tile:is([data-slug="props-table"], [data-slug="vars-table"]) { grid-column: span 2; } }
 /* Never span more columns than fit, or the grid grows extra columns and overflows. Breakpoints are where
    260px columns plus the default 16px layout gap drop from 3 to 2 and 1 column. */
 @container bento (max-width: 811px) { .bento__tile--span-3 { grid-column: span 2; } }

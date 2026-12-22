@@ -23,7 +23,7 @@ export function Bento() {
   return (
     <div className="bento">
       {registry.map((e) => (
-        <section key={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall")}>
+        <section key={e.slug} data-slug={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall")}>
           <Link href={`/components/${e.slug}`} className="bento__head">
             <span className="bento__name">{e.name}</span>
             <span className="bento__group">{e.group}</span>
