@@ -2118,17 +2118,6 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
   .date-picker__layout { flex-direction: column; }
   .date-picker__presets { padding: 0 0 var(--space-2); border-inline-end: 0; border-block-end: var(--border-width) solid var(--color-border); }
 }
-/* ---- Account switcher ----
-   A Dropdown whose trigger shows the current workspace. In a collapsed SideNav rail the block button
-   already shrinks to its leading avatar, so nothing extra is needed there. */
-.account-switcher { display: flex; min-width: 0; }
-.account-switcher__trigger .button__label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
-.account-switcher__trigger .button__icon--trailing { color: var(--color-text-subtle); }
-.account-switcher__menu { min-width: max(var(--dropdown-min-width), anchor-size(width)); max-width: var(--popover-max-width); }
-.account-switcher__account { display: flex; align-items: center; gap: var(--inline-gap); padding: var(--space-1) var(--button-h-padding) var(--space-2); min-width: 0; }
-.account-switcher__account .text-pair__title, .account-switcher__account .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.account-switcher__check { color: var(--color-primary); }
-
 /* ---- Activity feed ----
    Events on a vertical line. Each item draws the segment from its marker down to the next one, so
    the last item of a group ends the line. Markers are avatars or icon discs of the same size. */

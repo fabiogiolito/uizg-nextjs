@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
-import { AccountSwitcher, Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem, type Workspace } from "@/components";
+import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { AppShell, FilterBar, PageHeader, SettingsLayout, SettingsSection, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
@@ -253,41 +253,8 @@ export function PaginationDemo({ p }: { p: Props }) {
   return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "md")} />;
 }
 
-/* People and activity: AccountSwitcher, ActivityFeed, NotificationCenter, MemberList. */
+/* People and activity: ActivityFeed, NotificationCenter, MemberList. */
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
-export const demoWorkspaces: Workspace[] = [
-  { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },
-  { id: "globex", name: "Globex", description: "Pro · 4 members" },
-  { id: "personal", name: "Corina's projects", description: "Free" },
-];
-export function AccountSwitcherDemo({ p }: { p: Props }) {
-  const [workspace, setWorkspace] = useState("acme");
-  const switcher = (
-    <AccountSwitcher
-      workspaces={demoWorkspaces}
-      value={workspace}
-      onChange={(id, w) => { setWorkspace(id); toast({ title: `Switched to ${w.name}` }); }}
-      account={bool(p.account) ? { name: "Corina McCoy", email: "corina@acme.com" } : undefined}
-      onCreate={bool(p.actions) ? say("Create workspace") : undefined}
-      onSettings={bool(p.actions) ? say("Settings") : undefined}
-      onSignOut={bool(p.actions) ? say("Signed out") : undefined}
-      variant={opt(p.variant, "default")}
-    />
-  );
-  if (!bool(p.inSideNav)) return <div style={{ width: 240 }}>{switcher}</div>;
-  return (
-    <div style={{ height: 320, display: "flex" }}>
-      <SideNav collapsible defaultCollapsed={bool(p.collapsed)} key={String(bool(p.collapsed))} header={switcher}>
-        <List>
-          <ListItem icon="inbox" label="Inbox" href="#inbox" selected />
-          <ListItem icon="users" label="Members" href="#members" />
-          <ListItem icon="settings" label="Settings" href="#settings" />
-        </List>
-      </SideNav>
-    </div>
-  );
-}
-
 export const demoActivity: ActivityEvent[] = [
   { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a className="link" href="#">Onboarding redesign</a>, time: ago(12), content: <Card size="sm"><Text size="sm">Looks great. Can we keep the progress bar on the last step too?</Text></Card> },
   { id: "2", icon: "arrowRight", color: "primary", actor: { name: "Grace Hopper" }, action: "moved", target: <><a className="link" href="#">Billing page</a> to <Badge variant="flat" color="primary">In review</Badge></>, time: ago(95) },

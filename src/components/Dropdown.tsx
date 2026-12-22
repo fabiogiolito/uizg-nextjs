@@ -19,7 +19,7 @@ const insideChain = (target: EventTarget | null, id: string) => {
   return !!el && el.dataset.dropdownChain!.split(" ").includes(id);
 };
 
-// Radio items (e.g. the workspaces in AccountSwitcher) are menu items too.
+// Radio and checkbox items are menu items too.
 const MENU_ITEM = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 /**

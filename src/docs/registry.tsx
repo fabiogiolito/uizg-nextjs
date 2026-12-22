@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, PaginationDemo, SplitDemo, TableDemo } from "./demos";
-import { AccountSwitcherDemo, MemberListDemo, NotificationCenterDemo, demoActivity } from "./demos";
+import { MemberListDemo, NotificationCenterDemo, demoActivity } from "./demos";
 import { ActivityFeed } from "@/components";
 import {
   Attachment, Autocomplete, Avatar, AvatarGroup, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Chat, Checkbox, Choice,
@@ -891,16 +891,6 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Date picker", "Calendar", "Popover", "Input"], related: ["date-picker", "calendar"],
   },
   /* ---------------- People and activity ---------------- */
-  {
-    slug: "account-switcher", name: "AccountSwitcher", group: "Navigation", description: "Switch between workspaces from a Dropdown whose trigger shows the current one. Fits a SideNav header or footer, including the collapsed rail.",
-    usage: ["Workspaces are data: id, name, avatar and a second line such as the plan.", "The menu marks the current workspace with a check; arrows, Home, End and typeahead move between items.", "Each handler (onCreate, onSettings, onSignOut) adds its item; pass ListItems as children for more.", "Use side=\"top\" in a SideNav footer so the menu opens upward."],
-    controls: { inSideNav: { type: "boolean", default: true, label: "In a SideNav", doc: "Shown in a SideNav header. Collapse it to see the rail." }, collapsed: { type: "boolean", doc: "Start the SideNav collapsed." }, variant: { type: "select", options: ["default", "ghost"], default: "default" }, account: { type: "boolean", default: true, doc: "{ name, email, avatar? } shown at the top of the menu." }, actions: { type: "boolean", default: true, doc: "onCreate, onSettings and onSignOut." } },
-    states: [{ name: "Side nav", props: {} }, { name: "Collapsed rail", props: { collapsed: true } }, { name: "Standalone", props: { inSideNav: false } }],
-    extraProps: [{ name: "workspaces", type: "Workspace[]", description: "{ id, name, avatar?, description? }" }, { name: "value / defaultValue / onChange", type: "string / (id, workspace) => void" }, { name: "side", type: '"bottom" | "top"', default: '"bottom"' }, { name: "children", type: "ReactNode", description: "Extra ListItems above Sign out." }],
-    render: (p) => <AccountSwitcherDemo p={p} />,
-    code: (p) => `<AccountSwitcher\n  workspaces={[\n    { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },\n    { id: "globex", name: "Globex", description: "Pro · 4 members" },\n  ]}\n  value={workspace}\n  onChange={setWorkspace}${p.variant === "ghost" ? '\n  variant="ghost"' : ""}${p.account ? '\n  account={{ name: "Corina McCoy", email: "corina@acme.com" }}' : ""}${p.actions ? "\n  onCreate={createWorkspace}\n  onSettings={openSettings}\n  onSignOut={signOut}" : ""}\n/>`,
-    cssBlocks: ["Account switcher"], related: ["dropdown", "side-nav", "avatar"], previewOn: "surface",
-  },
   {
     slug: "activity-feed", name: "ActivityFeed", group: "Data", description: "A timeline of events: avatar or icon markers on a connecting line, actor and action, relative times and attached content, grouped by day.",
     usage: ["Events are data; action and target are ReactNodes, so links and badges go right in.", "content holds what came with the event: a comment, a diff, attachments.", "Times render as <time> with the full date in a tooltip, via Intl.RelativeTimeFormat. RelativeTime and formatRelative are exported for other places."],
