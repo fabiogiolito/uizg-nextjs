@@ -92,15 +92,6 @@ const appMenus: MenuBarMenu[] = [
   </> },
   { label: "Help", children: <><ListItem label="Documentation" onClick={say("Documentation")} /><ListItem label="Keyboard shortcuts" trailing={<Kbd keys={["⌘", "/"]} />} onClick={say("Shortcuts")} /></> },
 ];
-const densitySample = (
-  <div className="stack" style={{ gap: "var(--space-3)" }}>
-    <Input icon="search" placeholder="Search" aria-label="Search" />
-    <Segmented block aria-label="View" defaultValue="list" items={[{ value: "list", label: "List" }, { value: "board", label: "Board" }]} />
-    <List bordered><ListItem icon="inbox" label="Inbox" trailing="12" selected /><ListItem icon="archive" label="Archive" /></List>
-    <Switch label="Notifications" defaultChecked />
-    <div className="row"><Button variant="fill" color="primary">Save</Button><Button>Cancel</Button></div>
-  </div>
-);
 
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
@@ -780,14 +771,7 @@ export const registry: DocEntry[] = [
     code: (p) => `<Inspector aria-label="Properties">\n  <InspectorSection title="Frame" actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>\n    <InspectorRow label="Position">\n      <NumberInput size="sm" hideStepper prefix="X" value={x} onValueChange={setX}${p.mixed ? " mixed" : ""} />\n      <NumberInput size="sm" hideStepper prefix="Y" value={y} onValueChange={setY} />\n    </InspectorRow>\n    <InspectorRow label="Rotation">\n      <NumberInput size="sm" hideStepper prefixIcon="rotateCw" aria-label="Rotation" value={r} onValueChange={setR} unit="°" />\n    </InspectorRow>\n  </InspectorSection>\n  <InspectorSection title="Layer">\n    <InspectorRow label="Blend">\n      <Select size="sm" options={blendModes}${p.mixed ? ' placeholder="Mixed"' : ""} />\n    </InspectorRow>\n  </InspectorSection>\n</Inspector>`,
     cssBlocks: ["Inspector"], related: ["panes", "collapsible", "color-picker"],
   },
-  {
-    slug: "density", name: "Density", group: "Layout", description: "data-density=\"compact\" on any element tightens text, gaps, paddings and control heights for everything inside it.",
-    usage: ["Set it on body for a dense desktop app, or on one panel (an inspector, a table toolbar) to tighten just that part.", "Compact scales the space unit by --space-unit-compact and the base font size by --font-size-base-compact, so themes keep their proportions.", "The docs theme panel has a toggle that sets it on the whole page."],
-    controls: {},
-    render: () => <div className="row" style={{ alignItems: "flex-start", gap: "var(--layout-gap)", width: "100%" }}><div className="grow"><Text size="label" tone="muted">Default</Text>{densitySample}</div><div className="grow" data-density="compact"><Text size="label" tone="muted">Compact</Text>{densitySample}</div></div>,
-    code: () => `<aside data-density="compact">\n  <Input icon="search" placeholder="Search" />\n  <Button variant="fill" color="primary">Save</Button>\n</aside>`,
-    cssBlocks: ["Density"], related: ["inspector", "panes"],
-  },
+
   {
     slug: "document-tabs", name: "DocumentTabs", group: "Navigation", description: "Editor-style tabs for open documents: closable, reorderable, unsaved dots, overflow scrolling and an add button.",
     usage: ["Items are controlled: handle onClose and onReorder by updating the array, and choose the next active tab when the active one closes.", "Close with the button, a middle-click, or Delete on a focused tab. Drag to reorder, or Alt+Left and Alt+Right.", "A dirty tab shows a dot that becomes the close button on hover. Give each tab a title with the full path.", "Pass an id and render a TabPanel with the same tabsId for the active document."],

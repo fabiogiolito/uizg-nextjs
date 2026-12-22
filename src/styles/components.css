@@ -1915,11 +1915,6 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    value lines up with the column header text. */
 .table__cell-dropdown > .button { margin: calc(var(--space-1) * -1) calc(var(--button-h-padding) * -0.86); }
 
-/* ---- Density ----
-   The compact tokens live in tokens.css; text set on an ancestor would keep its old size, so the
-   container restates its own font size from the compact base. */
-[data-density] { font-size: var(--font-size-base); }
-
 /* ---- Panes ----
    Panes are flex items whose grow factors are their sizes, so the group always fills the container and
    min and max limits come from layout. Separators are a hairline with a wider invisible hit area. */

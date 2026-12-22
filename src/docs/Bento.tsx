@@ -26,8 +26,8 @@ TALL.add("activity-feed").add("member-list");
 Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "filter-bar": 2 });
 for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 // Desktop apps.
-Object.assign(SPAN, { panes: 2, density: 2, "document-tabs": 2, "menu-bar": 2 });
-for (const slug of ["panes", "inspector", "density"]) TALL.add(slug);
+Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
+for (const slug of ["panes", "inspector"]) TALL.add(slug);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
