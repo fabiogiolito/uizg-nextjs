@@ -205,8 +205,6 @@
   /* SaaS page layouts. */
   --app-shell-header-height: calc(var(--control-height) + var(--space-4));
   --app-shell-nav-width: 280px;
-  --settings-nav-width: 200px;
-  --settings-label-width: 280px;
   --sparkline-height: var(--space-8);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
@@ -315,8 +313,6 @@
   --sparkline-height: var(--space-8);
   /* Fixed widths of panels and columns, about 0.86 of the default so compact layouts fit more. */
   --app-shell-nav-width: 240px;
-  --settings-nav-width: 172px;
-  --settings-label-width: 240px;
   --notification-center-width: 328px;
   --notification-center-max-height: 360px;
   --plan-card-min-width: 192px;

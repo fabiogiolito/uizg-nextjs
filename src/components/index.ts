@@ -81,8 +81,6 @@ export { ActivityFeed, RelativeTime, formatRelative, type ActivityEvent } from "
 export { NotificationCenter, type NotificationItem } from "./NotificationCenter";
 export { MemberList, type Member } from "./MemberList";
 export { AppShell, type AppShellProps } from "./AppShell";
-export { PageHeader, type PageHeaderProps } from "./PageHeader";
-export { SettingsLayout, SettingsSection, type SettingsLayoutProps, type SettingsSectionProps, type SettingsNavItem } from "./SettingsLayout";
 export { Sparkline, describeTrend, type SparklineProps } from "./Sparkline";
 export { StatTile, type StatTileProps } from "./StatTile";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";

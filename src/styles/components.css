@@ -2231,45 +2231,6 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 }
 @media (prefers-reduced-motion: reduce) { .app-shell__nav, .app-shell__backdrop { transition: none; } }
 
-/* ---- Page header ----
-   Breadcrumbs, then title and description with the actions at the end, then an optional tabs row
-   whose underline replaces the header's own bottom edge. */
-.page-header { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: var(--border-width) solid var(--color-border); }
-.page-header--tabs { padding-bottom: 0; border-bottom: 0; }
-.page-header__breadcrumbs { display: flex; align-items: center; min-width: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
-.page-header__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-4); }
-.page-header__text { display: flex; flex-direction: column; gap: var(--text-pair-gap-lg); flex: 1 1 280px; min-width: 0; }
-.page-header__title { margin: 0; font-size: var(--font-size-title); font-weight: var(--font-weight-bold); line-height: var(--line-height); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); text-wrap: balance; }
-.page-header__description { margin: 0; max-width: 72ch; font-size: var(--font-size-base); line-height: var(--line-height-relaxed); color: var(--color-text-muted); text-wrap: pretty; }
-.page-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
-.page-header__tabs { margin-top: var(--space-1); }
-
-/* ---- Settings layout ----
-   Section nav in a sticky column, sections as two columns (text, fields) divided by lines, and a save
-   bar stuck to the bottom of the content that slides up while there are unsaved changes. Under 720px
-   of its own width the nav becomes a scrolling row on top and each section stacks. The outer element is the
-   size container, so the grid is one level in. */
-.settings-layout { container: settings / inline-size; }
-.settings-layout__body { display: grid; grid-template-columns: var(--settings-nav-width) minmax(0, 1fr); align-items: start; gap: var(--section-gap); }
-.settings-layout--single .settings-layout__body { grid-template-columns: minmax(0, 1fr); }
-.settings-layout__nav { position: sticky; top: 0; }
-.settings-layout__nav > .list { padding: 0; }
-.settings-layout__content { display: flex; flex-direction: column; min-width: 0; }
-.settings-section { display: grid; grid-template-columns: minmax(0, min(var(--settings-label-width), 40%)) minmax(0, 1fr); gap: var(--space-4) var(--section-gap); padding-block: var(--section-gap); border-top: var(--border-width) solid var(--color-border); scroll-margin-top: var(--space-4); }
-.settings-section:first-child { padding-top: 0; border-top: 0; }
-.settings-section__fields { display: flex; flex-direction: column; gap: var(--stack-gap); min-width: 0; }
-.settings-layout__save-bar { position: sticky; bottom: var(--space-4); z-index: 1; display: flex; align-items: center; gap: var(--inline-gap); margin-top: var(--space-4); padding: var(--space-2) var(--space-2) var(--space-2) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); opacity: 0; translate: 0 var(--space-4); visibility: hidden; transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out), visibility 0s linear var(--ease-out-duration); }
-.settings-layout__save-bar--visible { opacity: 1; translate: 0 0; visibility: visible; transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out); }
-.settings-layout__message { flex: 1; min-width: 0; font-weight: var(--font-weight-medium); }
-@container settings (max-width: 719px) {
-  .settings-layout__body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .settings-layout__nav { position: static; overflow-x: auto; margin-inline: calc(var(--space-1) * -1); padding: var(--space-1); }
-  .settings-layout__nav > .list { flex-direction: row; }
-  .settings-layout__nav .list__item { flex: none; width: auto; }
-  .settings-section { grid-template-columns: minmax(0, 1fr); }
-}
-@media (prefers-reduced-motion: reduce) { .settings-layout__save-bar { transition: none; } }
-
 /* ---- Sparkline ----
    Stretches to its box; the stroke keeps its width (non-scaling-stroke). Colors set currentColor. */
 .sparkline { display: block; width: 100%; height: var(--sparkline-height); overflow: visible; color: var(--color-text-muted); }

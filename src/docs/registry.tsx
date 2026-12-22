@@ -17,8 +17,8 @@ import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
 import type { DocEntry } from "./types";
 import { jsx, q } from "./code";
-import { AppShellDemo, FilterBarDemo, SettingsLayoutDemo, saasStats } from "./demos";
-import { PageHeader, PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
+import { AppShellDemo, FilterBarDemo, saasStats } from "./demos";
+import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -928,29 +928,10 @@ export const registry: DocEntry[] = [
     states: [{ name: "Wide", props: {} }, { name: "Narrow", props: { width: 420 }, description: "The nav becomes a drawer behind the menu button." }],
     extraProps: [{ name: "nav / header / children", type: "ReactNode", description: "Nav column, top area, main content." }, { name: "navOpen / onNavOpenChange", type: "boolean / (open) => void", description: "Controlled drawer state on narrow widths." }, { name: "menuLabel", type: "string", default: "\"Open navigation\"" }, { name: "landmarks", type: "boolean", default: "true", description: "false renders header and main as divs." }],
     render: (p) => <AppShellDemo p={p} />,
-    code: (p) => `<div style={{ height: "100dvh" }}>\n  <AppShell\n    nav={<SideNav${p.collapsible ? " collapsible" : ""} header={<Text size="title">Acme</Text>}><List>…</List></SideNav>}\n    header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" /><span className="grow" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}\n  >\n    <PageHeader title="Overview" />\n    …\n  </AppShell>\n</div>`,
-    cssBlocks: ["App shell", "Side nav"], related: ["side-nav", "page-header", "settings-layout"], previewOn: "surface",
+    code: (p) => `<div style={{ height: "100dvh" }}>\n  <AppShell\n    nav={<SideNav${p.collapsible ? " collapsible" : ""} header={<Text size="title">Acme</Text>}><List>…</List></SideNav>}\n    header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" /><span className="grow" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}\n  >\n    <TextPair size="title" titleAs="h1" title="Overview" />\n    …\n  </AppShell>\n</div>`,
+    cssBlocks: ["App shell", "Side nav"], related: ["side-nav"], previewOn: "surface",
   },
-  {
-    slug: "page-header", name: "PageHeader", group: "Layout", description: "The top of a page: breadcrumbs, title and description, page actions and an optional tabs row.",
-    usage: ["One per page; the title is an h1 unless you set titleAs.", "breadcrumbs is a slot, usually a Breadcrumbs.", "Actions wrap below the title when there is no room; keep them to one primary and a couple of secondary buttons."],
-    controls: { title: { type: "text", default: "Customers" }, description: { type: "text", default: "Everyone with an active subscription, across all plans." }, breadcrumbs: { type: "boolean", default: true }, actions: { type: "boolean", default: true }, tabs: { type: "boolean", default: true } },
-    states: [{ name: "Full", props: {} }, { name: "Simple", props: { breadcrumbs: false, tabs: false, description: "" } }],
-    extraProps: [{ name: "breadcrumbs / actions / tabs", type: "ReactNode" }, { name: "titleAs", type: "ElementType", default: "\"h1\"" }],
-    render: (p) => <div style={{ width: "100%" }}><PageHeader title={str(p.title)} description={str(p.description) || undefined} breadcrumbs={bool(p.breadcrumbs) ? <Breadcrumbs items={[{ label: "Workspace", href: "#workspace" }, { label: "Customers" }]} /> : undefined} actions={bool(p.actions) ? <><Button icon="download">Export</Button><Button variant="fill" color="primary" icon="plus">Add customer</Button></> : undefined} tabs={bool(p.tabs) ? <Tabs aria-label="Customer views" items={[{ value: "all", label: "All" }, { value: "active", label: "Active" }, { value: "churned", label: "Churned" }]} /> : undefined} /></div>,
-    code: (p) => jsx("PageHeader", { title: q(str(p.title)), description: p.description ? q(str(p.description)) : undefined, breadcrumbs: p.breadcrumbs ? '{<Breadcrumbs items={[{ label: "Workspace", href: "/workspace" }, { label: "Customers" }]} />}' : undefined, actions: p.actions ? '{<Button variant="fill" color="primary" icon="plus">Add customer</Button>}' : undefined, tabs: p.tabs ? "{<Tabs items={views} value={view} onChange={setView} />}" : undefined }),
-    cssBlocks: ["Page header"], related: ["app-shell", "breadcrumbs", "tabs"],
-  },
-  {
-    slug: "settings-layout", name: "SettingsLayout", group: "Layout", description: "A settings page: section nav at the side, sections with their explanation beside the fields, and a save bar for unsaved changes.",
-    usage: ["Each SettingsSection has a title and description on the start side and its fields on the end side; they stack below 720px.", "The nav links to section ids and marks the one being read as you scroll; on narrow widths it becomes a row on top.", "Pass dirty while the form differs from what is saved: the save bar slides up with Discard and Save. Set saving while the request runs.", "Edit a field in the preview to see the bar."],
-    controls: { nav: { type: "boolean", default: true, doc: "sections: the side nav. Leave out for a single-section page." }, dirty: { type: "boolean", doc: "Force the save bar on." } },
-    states: [{ name: "Default", props: {} }, { name: "Unsaved changes", props: { dirty: true } }],
-    extraProps: [{ name: "sections", type: "{ id, label, icon? }[]" }, { name: "dirty / saving", type: "boolean" }, { name: "onSave / onDiscard", type: "() => void" }, { name: "message / saveLabel / discardLabel", type: "ReactNode / string" }, { name: "SettingsSection", type: "{ id?, title, description?, children }" }],
-    render: (p) => <div style={{ width: "100%" }}><SettingsLayoutDemo p={p} /></div>,
-    code: (p) => `<SettingsLayout\n  ${p.nav ? 'sections={[{ id: "general", label: "General", icon: "building2" }, { id: "notifications", label: "Notifications", icon: "bell" }]}\n  ' : ""}dirty={!isEqual(draft, saved)}\n  saving={saving}\n  onSave={save}\n  onDiscard={() => setDraft(saved)}\n>\n  <SettingsSection id="general" title="General" description="How your workspace appears to members.">\n    <Field label="Workspace name"><Input value={draft.name} onChange={…} /></Field>\n  </SettingsSection>\n  <SettingsSection id="notifications" title="Notifications">\n    <Switch label="Weekly digest" checked={draft.digest} onChange={…} />\n  </SettingsSection>\n</SettingsLayout>`,
-    cssBlocks: ["Settings layout"], related: ["page-header", "field", "switch"],
-  },
+
   {
     slug: "stat-tile", name: "StatTile", group: "Data", description: "A KPI: label, big value, change against the last period colored by whether it is good, and an optional sparkline.",
     usage: ["Format the value yourself; delta is a number whose sign sets the arrow.", "Set invert for metrics where lower is better (churn, latency, errors): a drop then shows green.", "Lay several out in a grid; they stretch to the column."],

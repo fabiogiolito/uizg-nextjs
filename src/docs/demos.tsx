@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
-import { AppShell, FilterBar, PageHeader, SettingsLayout, SettingsSection, StatTile, Switch, type Filter, type FilterField } from "@/components";
+import { AppShell, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -424,7 +424,7 @@ export function AppShellDemo({ p }: { p: Props }) {
         header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" containerStyle={{ maxWidth: 240 }} /><span className="grow" /><Button size="sm" variant="ghost" icon="bell" aria-label="Notifications" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}
       >
         <div className="stack">
-          <PageHeader title="Overview" description="How the workspace did this month." />
+          <TextPair size="title" titleAs="h1" title="Overview" description="How the workspace did this month." />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--layout-gap)" }}>
             <StatTile label="Revenue" value="$48,200" delta={12.4} caption="vs. last month" trend={saasStats.revenue} />
             <StatTile label="Churn" value="3.2%" delta={-0.4} deltaSuffix=" pts" invert caption="vs. last month" trend={saasStats.churn} />
@@ -432,34 +432,6 @@ export function AppShellDemo({ p }: { p: Props }) {
         </div>
       </AppShell>
     </div>
-  );
-}
-
-export function SettingsLayoutDemo({ p }: { p: Props }) {
-  const initial = { name: "Acme Inc.", email: "billing@acme.com", digest: true, mentions: true };
-  const [saved, setSaved] = useState(initial);
-  const [draft, setDraft] = useState(initial);
-  const dirty = bool(p.dirty) || JSON.stringify(draft) !== JSON.stringify(saved);
-  const set = (patch: Partial<typeof initial>) => setDraft({ ...draft, ...patch });
-  return (
-    <SettingsLayout
-      sections={bool(p.nav) ? [{ id: "settings-general", label: "General", icon: "building2" }, { id: "settings-notifications", label: "Notifications", icon: "bell" }, { id: "settings-danger", label: "Danger zone", icon: "alertTriangle" }] : undefined}
-      dirty={dirty}
-      onSave={() => { setSaved(draft); toast({ title: "Settings saved" }); }}
-      onDiscard={() => setDraft(saved)}
-    >
-      <SettingsSection id="settings-general" title="General" description="How your workspace appears to members and on invoices.">
-        <Field label="Workspace name"><Input value={draft.name} onChange={(e) => set({ name: e.target.value })} /></Field>
-        <Field label="Billing email" hint="Receipts and plan changes go here."><Input type="email" value={draft.email} onChange={(e) => set({ email: e.target.value })} /></Field>
-      </SettingsSection>
-      <SettingsSection id="settings-notifications" title="Notifications" description="Email you get about activity in the workspace.">
-        <Switch label="Weekly digest" checked={draft.digest} onChange={(e) => set({ digest: e.target.checked })} />
-        <Switch label="Mentions" checked={draft.mentions} onChange={(e) => set({ mentions: e.target.checked })} />
-      </SettingsSection>
-      <SettingsSection id="settings-danger" title="Danger zone" description="Deleting the workspace removes every project and member. It cannot be undone.">
-        <div><Button color="danger" icon="trash">Delete workspace</Button></div>
-      </SettingsSection>
-    </SettingsLayout>
   );
 }
 
