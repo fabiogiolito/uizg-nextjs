@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, Board, BoardColumn, BoardItem, Button, Composer, Dropdown, Field, HoverCard, Input, List, ListItem, ListSection, Modal, Split, Table, Text, TextPair, type Column, type Option } from "@/components";
+import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -162,5 +162,37 @@ export function SplitDemo({ p }: { p: Props }) {
         </List>
       </div>
     </Split>
+  );
+}
+
+export function DrawerDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open drawer</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} title={str(p.title)} description={str(p.description) || undefined} footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></>}>
+        <DataList items={[{ label: "Owner", value: "Ada Lovelace" }, { label: "Created", value: "March 2, 2021" }, { label: "Plan", value: "Team" }, { label: "Seats", value: "12 of 20" }]} />
+      </Drawer>
+    </>
+  );
+}
+
+const say = (title: string) => () => toast({ title });
+export const demoCommands: Command[] = [
+  { id: "new", label: "New document", icon: "plus", shortcut: ["⌘", "N"], group: "Actions", onSelect: say("New document") },
+  { id: "invite", label: "Invite teammates", icon: "users", group: "Actions", keywords: ["share", "member"], onSelect: say("Invite teammates") },
+  { id: "archive", label: "Archive", icon: "archive", shortcut: ["⌘", "E"], group: "Actions", onSelect: say("Archived") },
+  { id: "inbox", label: "Go to inbox", icon: "inbox", shortcut: ["G", "I"], group: "Navigation", onSelect: say("Inbox") },
+  { id: "settings", label: "Open settings", icon: "settings", shortcut: ["⌘", ","], group: "Navigation", keywords: ["preferences"], onSelect: say("Settings") },
+  { id: "theme", label: "Switch theme", icon: "moon", group: "Preferences", keywords: ["dark", "light", "appearance"], onSelect: say("Theme switched") },
+  { id: "logout", label: "Log out", icon: "logOut", group: "Preferences", onSelect: say("Logged out") },
+];
+export function CommandPaletteDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)} trailing={<Kbd keys={["⌘", "K"]} />}>Search commands</Button>
+      <CommandPalette open={open} onClose={() => setOpen(false)} onOpen={bool(p.hotkey) ? () => setOpen(true) : undefined} placeholder={str(p.placeholder)} commands={demoCommands} />
+    </>
   );
 }

@@ -37,6 +37,7 @@
 .playground__preview { display: flex; align-items: center; min-height: 240px; padding: var(--space-6) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
 .playground__preview > .playground__stage { width: 100%; }
 .playground__preview--end { align-items: flex-end; }
+.playground__preview--start { align-items: flex-start; }
 .playground__preview--flush { padding: 0; overflow: hidden; }
 .playground__preview--flush > .playground__stage { max-width: none; }
 .playground__preview--surface { background-color: var(--color-surface); }
