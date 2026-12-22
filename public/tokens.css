@@ -181,6 +181,12 @@
   --title-bar-traffic-lights-width: 80px;
   --title-bar-control-width: 46px;
   --status-bar-height: calc(var(--control-height) * 0.75);
+  /* Skeleton text lines are this fraction of the font size, centered in the line height like real text. */
+  --skeleton-line-scale: 0.75;
+  --number-input-width: calc(var(--space-unit) * 36);
+  /* One day in a Calendar; the grid is seven of these wide. */
+  --calendar-cell-size: var(--control-height);
+  --calendar-month-gap: var(--space-6);
   /* People and activity. The feed marker is a small avatar; its line runs through the marker's center. */
   --activity-feed-marker-size: var(--control-height-sm);
   --activity-feed-gap: var(--space-4);

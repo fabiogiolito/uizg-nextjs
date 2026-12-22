@@ -1915,6 +1915,109 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    value lines up with the column header text. */
 .table__cell-dropdown > .button { margin: calc(var(--space-1) * -1) calc(var(--button-h-padding) * -0.86); }
 
+/* ---- Skeleton ----
+   Grey placeholders in the shape of the content that is loading. Text lines are sized and spaced like
+   real lines; the sweep reuses Shimmer's keyframes and stops under reduced motion. */
+/* Tints of the text color, so blocks read on any background in light and dark themes. */
+.skeleton { --skeleton-fill: color-mix(in srgb, var(--color-text) 9%, transparent); --skeleton-sweep: color-mix(in srgb, var(--color-text) 4%, transparent); display: block; flex: none; width: 100%; height: var(--control-height); background: var(--skeleton-fill); border-radius: var(--radius); }
+.skeleton--text { height: calc(1em * var(--skeleton-line-scale)); margin-block: calc((1em * var(--line-height) - 1em * var(--skeleton-line-scale)) / 2); border-radius: var(--radius-full); }
+.skeleton--last { width: 60%; }
+.skeleton--circle { width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%; }
+.skeleton-lines { display: flex; flex-direction: column; width: 100%; }
+.skeleton--animate {
+  background: linear-gradient(90deg, var(--skeleton-fill) 0%, var(--skeleton-fill) 35%, var(--skeleton-sweep) 50%, var(--skeleton-fill) 65%, var(--skeleton-fill) 100%) 0 0 / 250% 100%;
+  animation: shimmer 2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton--animate { animation: none; } }
+
+/* ---- Breadcrumbs ----
+   Ancestors are small ghost buttons with their padding cut to a sliver, so the hover still reads; the
+   current page is plain text. Separators are chevrons that flip in right-to-left text. */
+.breadcrumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-sm); }
+.breadcrumbs__item { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.breadcrumbs__link { padding-inline: var(--space-1); font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
+.breadcrumbs__link:hover { color: var(--color-text); }
+.breadcrumbs__item:first-child > .breadcrumbs__link { margin-inline-start: calc(var(--space-1) * -1); }
+.breadcrumbs__text { display: inline-flex; align-items: center; gap: var(--inline-gap); padding-inline: var(--space-1); color: var(--color-text-muted); }
+.breadcrumbs__text--current { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.breadcrumbs__separator { display: inline-flex; color: var(--color-text-subtle); }
+:dir(rtl) .breadcrumbs__separator .icon { scale: -1 1; }
+.breadcrumbs__more > .button { color: var(--color-text-muted); }
+
+/* ---- Pagination ----
+   Page numbers are square ghost buttons; the current one is raised. Numbers use tabular figures so the
+   row does not shift as you page. */
+.pagination { display: flex; align-items: center; gap: var(--space-1); }
+.pagination__pages { display: flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.pagination__page { min-width: var(--control-height); padding-inline: var(--space-2); font-variant-numeric: tabular-nums; }
+.pagination__page.button--sm { min-width: var(--control-height-sm); }
+.pagination__gap { min-width: var(--control-height-sm); text-align: center; color: var(--color-text-subtle); }
+.pagination__label { padding-inline: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:dir(rtl) .pagination__step .icon { scale: -1 1; }
+
+/* ---- Number input ----
+   An Input with − and + ghost buttons pulled flush into its ends. The value is centered, or set against
+   the unit when there is one. */
+.number-input { width: var(--number-input-width); }
+.number-input .input__control { text-align: center; font-variant-numeric: tabular-nums; }
+.number-input:has(.number-input__unit) .input__control { text-align: end; }
+.number-input__unit { color: var(--color-text-muted); white-space: nowrap; }
+.number-input__step { color: var(--color-text-muted); }
+
+/* ---- Calendar ----
+   One table per month. Days are round-cornered buttons; a range paints a soft band behind the cells,
+   rounded at its ends and at the edges of each week. */
+.calendar { display: inline-flex; flex-wrap: wrap; gap: var(--calendar-month-gap); }
+.calendar__month { display: flex; flex-direction: column; gap: var(--space-2); }
+.calendar__header { display: grid; grid-template-columns: var(--calendar-cell-size) 1fr var(--calendar-cell-size); align-items: center; justify-items: center; }
+.calendar__title { font-weight: var(--font-weight-medium); white-space: nowrap; }
+:dir(rtl) .calendar__nav .icon { scale: -1 1; }
+.calendar__grid { border-collapse: separate; border-spacing: 0 calc(var(--space-unit) * 0.5); margin-block: calc(var(--space-unit) * -0.5); }
+.calendar__weekday { width: var(--calendar-cell-size); padding-block-end: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; }
+.calendar__cell { padding: 0; text-align: center; }
+.calendar__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--calendar-cell-size);
+  height: var(--calendar-cell-size);
+  padding: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out);
+}
+.calendar__day:hover { background: var(--color-surface-hover); }
+.calendar__day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.calendar__day--today { font-weight: var(--font-weight-bold); color: var(--color-primary); }
+.calendar__day--disabled { color: var(--color-text-subtle); text-decoration: line-through; cursor: not-allowed; }
+.calendar__day--disabled:hover { background: transparent; }
+.calendar__cell--in-range { background: var(--color-primary-soft); }
+.calendar__cell--in-range > .calendar__day:hover { background: var(--color-primary-soft-hover); }
+.calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+.calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.calendar__day--selected, .calendar__day--selected:hover { color: var(--color-primary-contrast); background: var(--color-primary); }
+
+/* ---- Date picker ----
+   The trigger is a button dressed as an Input. The panel may hold two months and a preset list, so it
+   is allowed wider than other popovers. */
+.date-picker--block { display: flex; }
+.date-picker__trigger { cursor: pointer; text-align: start; }
+.date-picker--block .date-picker__trigger { flex: 1; }
+.date-picker__trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.date-picker__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.date-picker__value--placeholder { color: var(--color-text-subtle); }
+.date-picker__panel { max-width: calc(100vw - var(--space-4)); }
+.date-picker__layout { display: flex; gap: var(--space-4); }
+.date-picker__presets { flex: none; padding-inline-end: var(--space-4); border-inline-end: var(--border-width) solid var(--color-border); }
+@media (max-width: 640px) {
+  .date-picker__layout { flex-direction: column; }
+  .date-picker__presets { padding: 0 0 var(--space-2); border-inline-end: 0; border-block-end: var(--border-width) solid var(--color-border); }
+}
 /* ---- Account switcher ----
    A Dropdown whose trigger shows the current workspace. In a collapsed SideNav rail the block button
    already shrinks to its leading avatar, so nothing extra is needed there. */

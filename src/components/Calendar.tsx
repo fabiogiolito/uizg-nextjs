@@ -1,0 +1,252 @@
+"use client";
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { cx } from "./cx";
+import { Button } from "./Button";
+
+export type DateRange = { start: Date; end: Date };
+
+type CalendarBase = {
+  /** Earliest selectable date. Keyboard focus does not go before it. */
+  min?: Date;
+  /** Latest selectable date. */
+  max?: Date;
+  /** Marks single dates unavailable (weekends, booked days). They stay focusable but cannot be picked. */
+  isDateDisabled?: (date: Date) => boolean;
+  /** First visible month (controlled); any date in it works. */
+  month?: Date;
+  defaultMonth?: Date;
+  onMonthChange?: (month: Date) => void;
+  /** Months shown side by side. */
+  months?: number;
+  /** BCP 47 locale for month and weekday names. Defaults to the browser's. */
+  locale?: string;
+  /** 0 is Sunday. Defaults to the locale's first day of the week. */
+  weekStartsOn?: number;
+  /** Focus the selected date (or today) on mount, e.g. when opened in a popover. */
+  autoFocus?: boolean;
+  className?: string;
+};
+
+export type CalendarProps = CalendarBase &
+  (
+    | { range?: false; value?: Date | null; defaultValue?: Date | null; onChange?: (date: Date) => void }
+    | { range: true; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (range: DateRange) => void }
+  );
+
+/* ---- Date helpers: local calendar days, no time of day. ---- */
+export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+/** Same day n months later, clamped to the month's length (Jan 31 + 1 month is Feb 28). */
+export const addMonths = (d: Date, n: number) => {
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+  return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
+};
+export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
+const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
+const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+const noSubscribe = () => () => {};
+/** The given locale, or the browser's. The server renders en-US and the client corrects it after hydration. */
+export function useLocale(locale?: string) {
+  const auto = useSyncExternalStore(noSubscribe, () => navigator.language, () => "en-US");
+  return locale ?? auto;
+}
+/** False on the server and during hydration, for text whose formatting differs between Node's and the browser's Intl. */
+export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
+
+type WeekLocale = Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+function localeWeekStart(locale: string) {
+  try {
+    const l = new Intl.Locale(locale) as WeekLocale;
+    const first = (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay;
+    if (first) return first % 7; // Intl counts 1 (Monday) to 7 (Sunday)
+  } catch {}
+  return 0; // ponytail: browsers without Intl week info start on Sunday; pass weekStartsOn to override
+}
+
+/**
+ * A month grid following the WAI-ARIA date grid pattern. One day is in the tab order; arrows move by
+ * day and week (following the writing direction), Home/End to the week's ends, PageUp/PageDown by
+ * month and with Shift by year. Single or range selection; a range takes two picks and previews
+ * between them. Month and weekday names and the first day of the week come from Intl.
+ */
+export function Calendar(props: CalendarProps) {
+  const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
+  const range = !!props.range;
+  const locale = useLocale(localeProp);
+  const weekStart = weekStartsOn ?? localeWeekStart(locale);
+  const id = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const focusPending = useRef(!!autoFocus);
+  const min = minProp && startOfDay(minProp);
+  const max = maxProp && startOfDay(maxProp);
+  const today = startOfDay(new Date());
+
+  // Single values are stored as a one-day range, so both modes share the rendering.
+  const toRange = (v: Date | DateRange | null | undefined): DateRange | null => (!v ? null : v instanceof Date ? { start: startOfDay(v), end: startOfDay(v) } : { start: startOfDay(v.start), end: startOfDay(v.end) });
+  const [valueState, setValueState] = useState(() => toRange(props.defaultValue));
+  const selected = props.value === undefined ? valueState : toRange(props.value);
+  const [anchor, setAnchor] = useState<Date | null>(null);
+  const [hover, setHover] = useState<Date | null>(null);
+
+  const clamp = (d: Date) => (min && d < min ? min : max && d > max ? max : d);
+  const [focused, setFocused] = useState(() => clamp(selected?.start ?? today));
+  const [monthState, setMonthState] = useState(() => monthStart(defaultMonth ?? focused));
+  const first = monthStart(monthProp ?? monthState);
+  const visible = (d: Date) => monthIndex(d) >= monthIndex(first) && monthIndex(d) < monthIndex(first) + months;
+
+  const setMonth = (m: Date) => {
+    setMonthState(monthStart(m));
+    onMonthChange?.(monthStart(m));
+  };
+  /** Moves the focused day, scrolling the visible months to keep it on screen. */
+  const moveFocus = (d: Date) => {
+    const next = clamp(d);
+    if (monthIndex(next) < monthIndex(first)) setMonth(next);
+    else if (monthIndex(next) >= monthIndex(first) + months) setMonth(addMonths(monthStart(next), 1 - months));
+    focusPending.current = true;
+    setFocused(next);
+  };
+  /** Prev / next buttons: the focused day follows, but focus stays on the button. */
+  const page = (n: number) => {
+    setMonth(addMonths(first, n));
+    setFocused(clamp(addMonths(focused, n)));
+  };
+
+  useEffect(() => {
+    if (!focusPending.current) return;
+    focusPending.current = false;
+    rootRef.current?.querySelector<HTMLElement>(`[data-date="${dayKey(focused)}"]`)?.focus({ preventScroll: true });
+  }, [focused]);
+
+  const disabled = (d: Date) => (!!min && d < min) || (!!max && d > max) || !!isDateDisabled?.(d);
+
+  const pick = (d: Date) => {
+    if (disabled(d)) return;
+    setFocused(d);
+    if (!range) {
+      setValueState({ start: d, end: d });
+      (props.onChange as ((d: Date) => void) | undefined)?.(d);
+      return;
+    }
+    if (!anchor) {
+      setAnchor(d);
+      return;
+    }
+    const next = d < anchor ? { start: d, end: anchor } : { start: anchor, end: d };
+    setAnchor(null);
+    setValueState(next);
+    (props.onChange as ((r: DateRange) => void) | undefined)?.(next);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+    const fromStart = (focused.getDay() - weekStart + 7) % 7;
+    const target = {
+      ArrowRight: () => addDays(focused, rtl ? -1 : 1),
+      ArrowLeft: () => addDays(focused, rtl ? 1 : -1),
+      ArrowDown: () => addDays(focused, 7),
+      ArrowUp: () => addDays(focused, -7),
+      Home: () => addDays(focused, -fromStart),
+      End: () => addDays(focused, 6 - fromStart),
+      PageUp: () => addMonths(focused, e.shiftKey ? -12 : -1),
+      PageDown: () => addMonths(focused, e.shiftKey ? 12 : 1),
+    }[e.key];
+    if (target) {
+      e.preventDefault();
+      moveFocus(target());
+    } else if (e.key === "Escape" && anchor) {
+      // Cancels a half-picked range; a second Escape closes a surrounding popover.
+      e.preventDefault();
+      e.stopPropagation();
+      setAnchor(null);
+    }
+  };
+
+  // While a range is half-picked, preview it up to the hovered or focused day.
+  const end = anchor ? (hover ?? focused) : null;
+  const shown: DateRange | null = anchor && end ? (end < anchor ? { start: end, end: anchor } : { start: anchor, end }) : selected;
+  const tabDay = visible(focused) ? focused : first;
+
+  const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+  const full = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+  const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + ((weekStart + i) % 7))); // Jan 1, 2023 was a Sunday
+  const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+  const long = new Intl.DateTimeFormat(locale, { weekday: "long" });
+  const dayNumber = new Intl.NumberFormat(locale); // the locale's digits, without the "日" a day format adds in Japanese
+
+  return (
+    <div ref={rootRef} className={cx("calendar", range && "calendar--range", className)} onPointerLeave={() => setHover(null)}>
+      {Array.from({ length: months }, (_, m) => {
+        const month = addMonths(first, m);
+        const titleId = `${id}-title-${m}`;
+        const offset = (month.getDay() - weekStart + 7) % 7;
+        const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        const cells = Array.from({ length: Math.ceil((offset + count) / 7) * 7 }, (_, i) => (i < offset || i >= offset + count ? null : new Date(month.getFullYear(), month.getMonth(), i - offset + 1)));
+        const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
+        return (
+          <div key={m} className="calendar__month">
+            <div className="calendar__header">
+              {m === 0 ? <Button size="sm" variant="ghost" icon="chevronLeft" aria-label="Previous month" className="calendar__nav" disabled={!!min && monthIndex(addMonths(first, -1)) < monthIndex(min)} onClick={() => page(-1)} /> : <span />}
+              <span id={titleId} className="calendar__title" aria-live="polite">
+                {title.format(month)}
+              </span>
+              {m === months - 1 ? <Button size="sm" variant="ghost" icon="chevronRight" aria-label="Next month" className="calendar__nav" disabled={!!max && monthIndex(addMonths(first, months)) > monthIndex(max)} onClick={() => page(1)} /> : <span />}
+            </div>
+            <table role="grid" aria-labelledby={titleId} className="calendar__grid">
+              <thead>
+                <tr>
+                  {weekdays.map((d) => (
+                    <th key={d.getDay()} scope="col" abbr={long.format(d)} className="calendar__weekday">
+                      {narrow.format(d)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {weeks.map((week, w) => (
+                  <tr key={w}>
+                    {week.map((d, i) => {
+                      if (!d) return <td key={i} role="gridcell" className="calendar__cell" />;
+                      const isStart = sameDay(d, shown?.start);
+                      const isEnd = sameDay(d, shown?.end);
+                      const inRange = !!shown && d >= shown.start && d <= shown.end;
+                      const off = disabled(d);
+                      return (
+                        <td
+                          key={i}
+                          role="gridcell"
+                          aria-selected={inRange}
+                          className={cx("calendar__cell", range && inRange && "calendar__cell--in-range", range && isStart && "calendar__cell--range-start", range && isEnd && "calendar__cell--range-end")}
+                        >
+                          <button
+                            type="button"
+                            data-date={dayKey(d)}
+                            tabIndex={sameDay(d, tabDay) ? 0 : -1}
+                            aria-label={full.format(d)}
+                            aria-current={sameDay(d, today) ? "date" : undefined}
+                            aria-disabled={off || undefined}
+                            className={cx("calendar__day", sameDay(d, today) && "calendar__day--today", (isStart || isEnd) && "calendar__day--selected", off && "calendar__day--disabled")}
+                            onClick={() => pick(d)}
+                            onKeyDown={onKeyDown}
+                            onFocus={() => setFocused(d)}
+                            onPointerEnter={() => anchor && setHover(d)}
+                          >
+                            {dayNumber.format(d.getDate())}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
