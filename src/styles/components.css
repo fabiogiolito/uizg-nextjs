@@ -98,6 +98,9 @@ body {
 .button__content:has(.text-pair) > .button__trailing { align-self: center; }
 .button__icon { display: flex; align-items: center; height: calc(1em * var(--line-height)); color: currentColor; }
 .button__leading { display: flex; flex: none; }
+/* An xs avatar stands in for an icon: it centers on the icon's column, spilling evenly into the
+   padding and gap, so its label lines up with icon rows and inputs above and below. */
+.button__leading:has(> .avatar--xs:only-child) { margin-inline: calc((var(--icon-size) - var(--avatar-size-xs)) / 2); }
 .button__content:has(.text-pair) > .button__leading { align-self: center; }
 .button__label { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; white-space: nowrap; }
 .button__trailing { display: flex; align-items: center; margin-inline-start: auto; padding-inline-start: var(--space-3); font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
