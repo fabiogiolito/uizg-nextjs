@@ -10,16 +10,37 @@ const defaults = (entry: DocEntry): Props => ({
   ...Object.fromEntries(Object.entries(entry.controls).map(([k, c]) => [k, "default" in c ? c.default : undefined])),
   ...(entry.states?.[0]?.props ?? {}),
 });
-// Big layouts get two columns so they read at a useful size.
-const WIDE = new Set(["side-nav", "split", "board", "table", "chat", "composer", "questionnaire", "card", "data-list", "task-list", "toolbar", "action-bar", "banner", "steps"]);
-const TALL = new Set(["side-nav", "split", "board", "table", "chat", "questionnaire", "icon", "card", "list", "task-list", "collapsible-group", "data-list"]);
+// Columns each tile spans, so big layouts read at a useful size. Anything not listed takes one.
+const SPAN: Record<string, number> = {
+  split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
+  blockquote: 2, frame: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
+  icon: 3, "props-table": 3, table: 3, "vars-table": 3,
+};
+const TALL = new Set(["side-nav", "split", "board", "chat", "list", "collapsible-group", "frame"]);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
   return (
     <div className="bento">
+      <section className="bento__tile">
+        <Link href="/colors" className="bento__head">
+          <span className="bento__name">Colors</span>
+          <span className="bento__group">Foundations</span>
+          <Icon name="arrowUpRight" />
+        </Link>
+        <div className="bento__preview">
+          <div className="bento__swatches">
+            {["bg", "surface", "surface-hover"].map((n) => (
+              <div key={n} className="bento__swatch">
+                <span style={{ background: `var(--color-${n})` }} />
+                {n}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
       {registry.map((e) => (
-        <section key={e.slug} className={cx("bento__tile", WIDE.has(e.slug) && "bento__tile--wide", TALL.has(e.slug) && "bento__tile--tall")}>
+        <section key={e.slug} data-slug={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall")}>
           <Link href={`/components/${e.slug}`} className="bento__head">
             <span className="bento__name">{e.name}</span>
             <span className="bento__group">{e.group}</span>

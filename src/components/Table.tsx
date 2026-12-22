@@ -42,6 +42,8 @@ export type TableProps<Row> = {
   columns: Column<Row>[];
   rows: Row[];
   rowKey: (row: Row, index: number) => string;
+  /** Lets columns marked `editable` be edited in place. Off: every cell is plain text. Default true. */
+  editable?: boolean;
   /** Called when an editable cell is committed, with the index in the original `rows`. */
   onCellChange?: (rowIndex: number, key: string, value: unknown) => void;
   /** Called after a reorder, resize, hide or rename, with the visible columns in order. */
@@ -89,6 +91,7 @@ export function Table<Row extends Record<string, unknown>>({
   columns,
   rows,
   rowKey,
+  editable = true,
   onCellChange,
   onColumnsChange,
   reorderable,
@@ -106,6 +109,7 @@ export function Table<Row extends Record<string, unknown>>({
   compact,
   className,
 }: TableProps<Row>) {
+  const canEdit = (c: Column<Row>) => editable && !!c.editable;
   const [state, setState] = useState<ColumnState[]>(() =>
     columns.map((c) => ({ key: c.key, width: initialWidth(c.width), hidden: false })),
   );
@@ -269,7 +273,7 @@ export function Table<Row extends Record<string, unknown>>({
 
   /* ---- Editing ---- */
   const startEdit = (rowIndex: number, col: Column<Row>) => {
-    if (!col.editable || (editing?.row === rowIndex && editing.key === col.key)) return;
+    if (!canEdit(col) || (editing?.row === rowIndex && editing.key === col.key)) return;
     const raw = rows[rowIndex][col.key];
     setEditing({ row: rowIndex, key: col.key, value: col.editor ? raw : String(raw ?? "") });
   };
@@ -285,7 +289,7 @@ export function Table<Row extends Record<string, unknown>>({
     setEditing(null);
   };
   const onCellKey = (e: KeyboardEvent<HTMLTableCellElement>, rowIndex: number, col: Column<Row>) => {
-    if (e.key === "Enter" && col.editable && !editing) {
+    if (e.key === "Enter" && canEdit(col) && !editing) {
       e.preventDefault();
       startEdit(rowIndex, col);
     }
@@ -332,7 +336,7 @@ export function Table<Row extends Record<string, unknown>>({
       <table
         ref={tableRef}
         className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact")}
-        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth }}
+        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
           {selectable && <col style={{ width: selectWidth }} />}
@@ -447,9 +451,9 @@ export function Table<Row extends Record<string, unknown>>({
                 const cell = (trigger?: { onContextMenu: (e: React.MouseEvent) => void }) => (
                   <td
                     key={c.key}
-                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", c.editable && "table__cell--editable", isEditing && "table__cell--editing")}
+                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", canEdit(c) && "table__cell--editable", isEditing && "table__cell--editing")}
                     style={cellStyle(c)}
-                    tabIndex={c.editable ? 0 : undefined}
+                    tabIndex={canEdit(c) ? 0 : undefined}
                     onClick={() => startEdit(index, c)}
                     onKeyDown={(e) => onCellKey(e, index, c)}
                     {...trigger}

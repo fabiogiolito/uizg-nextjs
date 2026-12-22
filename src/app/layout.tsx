@@ -3,7 +3,7 @@ import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import { ThemePanel } from "@/docs/ThemePanel";
-import { getTokens } from "@/docs/css";
+import { getDarkTokens, getPanelThemeCss, getTokens } from "@/docs/css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ibm-plex-mono" });
@@ -11,7 +11,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 export const metadata: Metadata = { title: "uizg", description: "Design system documentation" };
 
 // Components are reached from the bento grid on the home page; the bar holds the rest.
-const pages = [{ href: "/install", label: "Install" }, { href: "/tokens", label: "Design tokens" }, { href: "/colors", label: "Colors" }, { href: "/kitchen-sink", label: "Kitchen sink" }];
+const pages = [{ href: "/install", label: "Install" }, { href: "/tokens", label: "Design tokens" }, { href: "/kitchen-sink", label: "Kitchen sink" }];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -29,7 +29,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </nav>
           <main className="docs__main">{children}</main>
         </div>
-        <ThemePanel tokens={getTokens()} />
+        <style dangerouslySetInnerHTML={{ __html: getPanelThemeCss() }} />
+        <ThemePanel tokens={getTokens()} dark={Object.keys(getDarkTokens())} />
       </body>
     </html>
   );

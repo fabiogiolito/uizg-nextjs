@@ -57,3 +57,16 @@ export function getDarkTokens(): Record<string, string> {
   const block = css.slice(i, css.indexOf("\n}", i));
   return Object.fromEntries(Array.from(block.matchAll(/(--[\w-]+):\s*(.+?);/g)).map((m) => [m[1], m[2]]));
 }
+
+/**
+ * tokens.css re-scoped to the theme editor: every token (base and derived) redeclared on `.tp-theme`
+ * with its default dark value. Derived tokens resolve where they are declared, so they all have to be
+ * restated here, or they would inherit the page's edited values. The editor keeps the stock dark theme
+ * however the page's tokens are edited.
+ */
+export function getPanelThemeCss(): string {
+  const css = read("public/tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  // The prefers-dark block duplicates the data-theme="dark" one, which always applies here.
+  const noMedia = css.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*?\n\}\n/, "");
+  return noMedia.replace(/:root\[data-theme="dark"\]|:root/g, ".tp-theme");
+}

@@ -59,7 +59,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .shimmer--active { animation: none; } }
 
 /* ---- Spinner ---- */
-.spinner { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; animation: spin 0.9s linear infinite; }
+.spinner { display: inline-block; vertical-align: middle; width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; animation: spin 0.9s linear infinite; }
 .spinner--sm { width: calc(var(--icon-size) * 0.85); height: calc(var(--icon-size) * 0.85); }
 .spinner--lg { width: calc(var(--icon-size) * 1.5); height: calc(var(--icon-size) * 1.5); }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -965,6 +965,7 @@ body {
 .collapsible__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
 .collapsible__summary { flex: 1; }
 .collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--duration) var(--easing); }
+.collapsible--open > .collapsible__trigger > .collapsible__chevron { transform: rotate(180deg); }
 /* Height animation: the content is a grid row that goes from 0fr to 1fr. */
 .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-slow) var(--easing); }
 .reveal--open { grid-template-rows: 1fr; }
@@ -1079,6 +1080,8 @@ body {
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
+/* An open modal centers in the viewport whatever sibling-spacing rules its parent has (e.g. `> * + * { margin-top }`). */
+.modal:modal { margin: auto; }
 .modal::backdrop { background: hsl(0 0% 0% / 0.4); }
 /* The page behind an open modal does not scroll. */
 html:has(.modal[open]) { overflow: hidden; }
@@ -1311,6 +1314,10 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 
 /* ---- Color picker ---- */
 .color-picker { display: inline-flex; }
+/* Given a width (or flex), the trigger fills it: label stretches, chevron sits at the far end. */
+.color-picker > .button { flex: 1; min-width: 0; }
+.color-picker > .button > .button__content, .color-picker > .button .button__label { flex: 1; }
+.color-picker__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
 .color-picker__swatch { width: var(--icon-size); height: var(--icon-size); border-radius: var(--radius-sm); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.15); }
 .color-picker__label { font-family: var(--font-secondary); font-size: var(--font-size-sm); }
 .color-picker__panel { width: 300px; padding: var(--space-3); margin: 0; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; margin-block: var(--space-1); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -1459,7 +1466,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
    draggable rows; a column being dragged over gets a tint. Collapsed columns are a narrow rail
    with the title rotated, and still accept drops. */
 /* Bottom padding with a matching negative margin: the horizontal scrollbar gets room without moving the columns. */
-.board { display: flex; align-items: stretch; gap: var(--space-4); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--duration-slow) var(--easing); }
+.board { display: flex; align-items: stretch; gap: var(--layout-gap); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--duration-slow) var(--easing); }
 .board__column { flex: 1 0 var(--board-column-min-width, 280px); min-width: var(--board-column-min-width, 280px); transition: background var(--duration) var(--easing), border-color var(--duration) var(--easing), flex-basis var(--duration-slow) var(--easing), min-width var(--duration-slow) var(--easing), margin var(--duration-slow) var(--easing), opacity var(--duration) var(--easing); }
 /* Focused board: every other column shrinks to nothing and fades, pulling the focused one into place. */
 .board__column--over { border-color: var(--color-primary); background: var(--color-primary-soft); }
@@ -1549,6 +1556,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* Labels truncate rather than wrap: a nav row is one line. */
 /* Labels of block buttons truncate rather than wrap: nav rows and the footer account are one line. */
 .side-nav .button--block .button__label { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Block display drops the flex gap, so an avatar or icon before the text gets it back as a margin. */
+.side-nav .button--block .button__label > :is(.avatar, .icon) { display: inline-flex; vertical-align: middle; margin-inline-end: var(--inline-gap); }
 .side-nav__footer .dropdown, .side-nav__footer .dropdown > .button--block { min-width: 0; }
 .side-nav__footer { padding-block: var(--space-2); border-top: var(--border-width) solid var(--color-border); }
 /* A full-width footer button (the account row) gets extra vertical padding so an avatar inside it has room. */
@@ -1570,6 +1579,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .side-nav--collapsed:not(.side-nav--peek:hover) .button--block .button__content { flex: none; gap: 0; }
 /* Text in a block button disappears; an avatar inside keeps its own size. */
 .side-nav--collapsed:not(.side-nav--peek:hover) .button--block .button__label { flex: none; font-size: 0; gap: 0; }
+.side-nav--collapsed:not(.side-nav--peek:hover) .button--block .button__label > :is(.avatar, .icon) { margin-inline-end: 0; }
 /* Whatever wraps the footer button (a row, a dropdown) centers it in the rail. */
 .side-nav--collapsed:not(.side-nav--peek:hover) .side-nav__footer .row, .side-nav--collapsed:not(.side-nav--peek:hover) .side-nav__footer .dropdown { justify-content: center; }
 .side-nav--collapsed:not(.side-nav--peek:hover) .button__trailing, .side-nav--collapsed:not(.side-nav--peek:hover) .button--block .button__icon--trailing, .side-nav--collapsed:not(.side-nav--peek:hover) .list__children, .side-nav--collapsed:not(.side-nav--peek:hover) .side-nav__footer .button:not(.button--block) { display: none; }
