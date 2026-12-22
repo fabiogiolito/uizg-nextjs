@@ -7,6 +7,7 @@ import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
 import { CodeBlock } from "./CodeBlock";
 import { Field, Input } from "./Input";
+import { NumberInput } from "./NumberInput";
 import { Select } from "./Select";
 import { TabPanel, Tabs } from "./Tabs";
 import { Text } from "./Text";
@@ -102,7 +103,7 @@ function PlaygroundInner({ entry }: { entry: DocEntry }) {
           if (c.type === "number") {
             return (
               <Field key={key} label={c.label ?? key} hint={c.doc}>
-                <Input size="sm" type="number" mono min={c.min} max={c.max} step={c.step} value={value === undefined ? "" : String(value)} onChange={(e) => set(key, e.target.value === "" ? undefined : Number(e.target.value))} />
+                <NumberInput size="sm" mono min={c.min} max={c.max} step={c.step} value={typeof value === "number" ? value : null} onValueChange={(v) => set(key, v ?? undefined)} />
               </Field>
             );
           }

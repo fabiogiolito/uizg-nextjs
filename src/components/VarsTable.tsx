@@ -33,7 +33,7 @@ export function VarsTable({ rows }: { rows: VarRow[] }) {
           return (
             <tr key={r.name} className="table__row">
               <td className="table__cell table__cell--mono">{r.name}</td>
-              <td className="table__cell table__cell--mono vars-table__value">{r.value || <span className="text--subtle">not declared</span>}</td>
+              <td className="table__cell table__cell--mono vars-table__value">{r.value || <Text as="span" size="sm" tone="subtle">not declared</Text>}</td>
               <td className="table__cell vars-table__resolved">
                 {res?.hex ? (
                   <span className="row">

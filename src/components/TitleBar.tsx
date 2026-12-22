@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Text } from "./Text";
 
 export type TitleBarProps = {
   /** Centered window title, truncated when space runs out. */
@@ -24,7 +25,11 @@ export function TitleBar({ title, leading, trailing, trafficLights, windowContro
   return (
     <header className={cx("title-bar", trafficLights && "title-bar--traffic-lights", className)}>
       <div className="title-bar__leading">{leading}</div>
-      {title && <div className="title-bar__title">{title}</div>}
+      {title && (
+        <Text as="div" size="sm" weight="medium" tone="muted" className="title-bar__title">
+          {title}
+        </Text>
+      )}
       <div className="title-bar__trailing">
         {trailing}
         {windowControls && (

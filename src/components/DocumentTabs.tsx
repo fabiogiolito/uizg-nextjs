@@ -176,8 +176,11 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
               <span className="document-tabs__label">{tab.label}</span>
               {tab.dirty && <span className="document-tabs__status">, unsaved</span>}
               {closable ? (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon="x"
+                  leading={<span className="document-tabs__dot" aria-hidden />}
                   tabIndex={-1}
                   className="document-tabs__close"
                   aria-label={`Close ${label}`}
@@ -185,10 +188,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
                     e.stopPropagation();
                     close(tab);
                   }}
-                >
-                  <span className="document-tabs__dot" aria-hidden />
-                  <Icon name="x" />
-                </button>
+                />
               ) : (
                 tab.dirty && <span className="document-tabs__close" aria-hidden><span className="document-tabs__dot" /></span>
               )}

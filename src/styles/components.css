@@ -1031,28 +1031,13 @@ body {
 
 /* ---- Collapsible ---- */
 .collapsible { display: flex; flex-direction: column; }
-.collapsible__trigger {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--inline-gap);
-  width: 100%;
-  padding: var(--button-v-padding) var(--button-h-padding);
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius);
-  cursor: pointer;
-  transition: background var(--ease-out-duration) var(--ease-out);
-}
-.collapsible__trigger:hover { background: var(--color-surface); }
-.collapsible__trigger:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-/* Offset so the icon centers on the first line of the summary. */
-.collapsible__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
-.collapsible__summary { flex: 1; }
-.collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
-.collapsible--open > .collapsible__trigger > .collapsible__chevron { transform: rotate(180deg); }
+/* The trigger is a block ghost Button holding a TextPair: regular weight, wrapping text, the icon
+   on the first line and the chevron centered. */
+.collapsible__trigger { padding-block: var(--button-v-padding); font-weight: var(--font-weight-regular); }
+.collapsible__trigger .button__label { white-space: normal; }
+.collapsible__trigger .button__icon:not(.button__icon--trailing) { color: var(--color-text-muted); }
+.collapsible__trigger .button__icon--trailing { align-self: center; color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
+.collapsible--open > .collapsible__trigger .button__icon--trailing { transform: rotate(180deg); }
 /* Height animation: the content is a grid row that goes from 0fr to 1fr. */
 .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .reveal--open { grid-template-rows: 1fr; }
@@ -1066,7 +1051,6 @@ body {
 .collapsible--panel .collapsible__trigger { padding: var(--card-padding); border-radius: inherit; }
 .collapsible--panel.collapsible--open .collapsible__trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
 .collapsible--panel .collapsible__content > .reveal__inner > * { padding: 0 var(--card-padding) var(--card-padding); }
-.collapsible__body { color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
 
 /* ---- Collapsible group (accordion) ---- */
 .collapsible-group { display: flex; flex-direction: column; }
@@ -1539,6 +1523,14 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* Even rows: fixed control height with everything vertically centered, so avatars and badges don't change row height. */
 .data-list--even .data-list__label, .data-list--even .data-list__value { display: flex; align-items: center; min-height: var(--control-height-sm); padding-top: var(--data-row-pad, 0); }
 .data-list--even .data-list__icon { margin-top: 0; }
+.data-list--even .data-list__content { flex: 1; }
+/* Fixed label column, so several lists (Inspector sections) line up. */
+.data-list--fixed { grid-template-columns: var(--data-label-width) minmax(0, 1fr); }
+.data-list__content { min-width: 0; }
+/* A row without a label: the value spans both columns. */
+.data-list__row--full > .data-list__value { grid-column: 1 / -1; }
+/* Several controls in one value (X and Y) share its width equally. */
+.data-list__content[role="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 
 /* ---- Toast ----
    The toaster hugs its corner with padding, so nothing clips shadows. Non-urgent toasts sit on a
@@ -1756,7 +1748,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .title-bar--traffic-lights { padding-inline-start: var(--title-bar-traffic-lights-width); }
 .title-bar__leading, .title-bar__trailing { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
 .title-bar__trailing { justify-content: flex-end; }
-.title-bar__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
+.title-bar__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Window controls fill the bar's height at the end edge, square-cornered like the native ones. */
 .title-bar__controls { display: flex; align-self: stretch; margin-inline-end: calc(var(--space-2) * -1); }
 .title-bar:has(.title-bar__controls) .title-bar__trailing { align-self: stretch; }
@@ -1768,9 +1760,10 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .status-bar { display: flex; align-items: stretch; gap: var(--space-1); height: var(--status-bar-height); padding-inline: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-muted); background: var(--color-surface); border-top: var(--border-width) solid var(--color-border); user-select: none; }
 .status-bar__trailing { display: flex; align-items: stretch; gap: var(--space-1); margin-inline-start: auto; }
 .status-bar__item { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-2); white-space: nowrap; color: inherit; font-variant-numeric: tabular-nums; }
-.status-bar__item--button { border-radius: var(--radius-sm); transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
-.status-bar__item--button:hover { background: var(--color-surface-hover); color: var(--color-text); }
-.status-bar__item--button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* Clickable items are small ghost Buttons brought back to the bar's text: inherited size, weight and color, no minimum height. */
+.status-bar__item.button { min-height: 0; width: auto; font-size: inherit; font-weight: inherit; border-radius: var(--radius-sm); }
+.status-bar__item.button:hover { color: var(--color-text); }
+.status-bar__item .button__content { gap: var(--space-1); }
 .status-bar__item--primary { color: var(--color-primary); }
 .status-bar__item--success { color: var(--color-success); }
 .status-bar__item--warning { color: var(--color-warning); }
@@ -1898,7 +1891,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .token-editor { display: flex; flex-direction: column; gap: var(--stack-gap); }
 .token-editor__header { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); }
 .token-editor__group { display: flex; flex-direction: column; gap: var(--space-1); }
-.token-editor__group-title { margin: 0 0 var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-wide); text-transform: uppercase; color: var(--color-text-subtle); }
+.token-editor__group-title { margin-bottom: var(--space-2); }
 .token-editor__row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
 .token-editor__name { font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .token-editor__name--changed { color: var(--color-primary); }
@@ -1974,15 +1967,18 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .document-tabs__icon { flex: none; color: var(--color-text-subtle); }
 .document-tabs__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .document-tabs__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.document-tabs__close { display: grid; place-items: center; flex: none; width: var(--control-height-sm); height: var(--control-height-sm); color: var(--color-text-subtle); border-radius: var(--radius-sm); transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
-.document-tabs__close > * { grid-area: 1 / 1; }
-button.document-tabs__close:hover { background: var(--color-surface-hover); color: var(--color-text); }
+/* The close slot: a small ghost Button whose icon and unsaved dot are stacked, or a plain span holding just the dot. */
+span.document-tabs__close { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); }
+.document-tabs__close { flex: none; color: var(--color-text-subtle); border-radius: var(--radius-sm); }
+.document-tabs__close > *, .document-tabs__close .button__content > * { grid-area: 1 / 1; }
+.document-tabs__close .button__content { display: grid; place-items: center; }
+.document-tabs__close.button:hover { color: var(--color-text); }
 /* Close buttons show on the active tab and on hover or focus, like an editor; otherwise the slot keeps its width. */
-.document-tabs__tab:not(.document-tabs__tab--active, :hover, :focus-visible) .document-tabs__close > .icon { opacity: 0; }
+.document-tabs__tab:not(.document-tabs__tab--active, :hover, :focus-visible) .document-tabs__close .icon { opacity: 0; }
 .document-tabs__dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: currentColor; opacity: 0; }
 .document-tabs__tab--dirty .document-tabs__close { color: var(--color-text-muted); }
 .document-tabs__tab--dirty:not(:hover, :focus-visible) .document-tabs__dot { opacity: 1; }
-.document-tabs__tab--dirty:not(:hover, :focus-visible) .document-tabs__close > .icon { opacity: 0; }
+.document-tabs__tab--dirty:not(:hover, :focus-visible) .document-tabs__close .icon { opacity: 0; }
 .document-tabs__add { align-self: center; flex: none; margin-inline: var(--space-1); }
 
 /* ---- Menu bar ----
@@ -1992,25 +1988,24 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 .menu-bar__trigger--open, .menu-bar__trigger--open:hover { background: var(--color-surface-hover); }
 
 /* ---- Inspector ----
-   A properties panel: sections with a small header, then rows of a fixed-width label column and the
-   controls, which share the rest equally. Everything uses the small control size. */
+   A properties panel: sections with a small header, then a DataList of label and control rows with a
+   fixed label column. Everything uses the small control size. */
 .inspector { display: flex; flex-direction: column; font-size: var(--font-size-sm); background: var(--color-surface); }
 .inspector__section { padding-block: var(--space-1) var(--space-3); }
 .inspector__section + .inspector__section { border-top: var(--border-width) solid var(--color-border); }
 .inspector__header { display: flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding-inline: var(--space-2); }
-.inspector__title { flex: 1; min-width: 0; margin: 0; padding-inline: var(--space-1); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); }
+.inspector__title { flex: 1; min-width: 0; padding-inline: var(--space-1); }
 .inspector__header:has(.inspector__toggle) .inspector__title { padding: 0; }
 .inspector__toggle { font-weight: inherit; }
 .inspector__toggle .button__icon { color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
 .inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(-90deg); }
 :dir(rtl) .inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(90deg); }
 .inspector__actions { display: flex; align-items: center; gap: var(--list-gap); color: var(--color-text-muted); }
-.inspector__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--space-3) 0; }
-.inspector__row { display: grid; grid-template-columns: var(--inspector-label-width) minmax(0, 1fr); align-items: center; gap: var(--space-2); }
-.inspector__row--full { grid-template-columns: minmax(0, 1fr); }
-.inspector__label { color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inspector__controls { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: var(--space-2); min-width: 0; }
-.inspector__controls > :is(.input, .number-input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
+.inspector__body { row-gap: var(--space-2); padding: var(--space-1) var(--space-3) 0; }
+/* Rows are a DataList with a fixed label column; labels stay one line and truncate. */
+.inspector .data-list__label { padding-inline-end: var(--space-2); font-weight: var(--font-weight-regular); }
+.inspector .data-list__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspector .data-list__content > :is(.input, .number-input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
 
 /* ---- Skeleton ----
    Grey placeholders in the shape of the content that is loading. Text lines are sized and spaced like
@@ -2049,7 +2044,7 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 .pagination__page { min-width: var(--control-height); padding-inline: var(--space-2); font-variant-numeric: tabular-nums; }
 .pagination__page.button--sm { min-width: var(--control-height-sm); }
 .pagination__gap { min-width: var(--control-height-sm); text-align: center; color: var(--color-text-subtle); }
-.pagination__label { padding-inline: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pagination__label { padding-inline: var(--space-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :dir(rtl) .pagination__step .icon { scale: -1 1; }
 
 /* ---- Number input ----
