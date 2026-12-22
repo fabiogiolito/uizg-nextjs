@@ -110,6 +110,8 @@
 .bento__stage { width: 100%; min-width: 0; text-align: center; }
 .bento__stage > * { text-align: start; }
 .bento__stage > * + * { margin-top: var(--space-3); }
+.split-demo { height: 420px; }
+.bento__stage > .split-demo { height: 100%; }
 
 /* ---- Theme editor panel ----
    UIZG components on the stock dark theme: .tp-theme redeclares every token (see getPanelThemeCss),
