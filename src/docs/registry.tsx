@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, SplitDemo, TableDemo } from "./demos";
+import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, PaginationDemo, SplitDemo, TableDemo } from "./demos";
+import { AccountSwitcherDemo, MemberListDemo, NotificationCenterDemo, demoActivity } from "./demos";
+import { ActivityFeed } from "@/components";
 import {
   Attachment, Autocomplete, Avatar, AvatarGroup, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Chat, Checkbox, Choice,
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
@@ -7,6 +9,7 @@ import {
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
   Textarea, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, PropsTable, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
+  Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
 import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
@@ -46,6 +49,18 @@ const files: TreeNode[] = [
   { id: "readme", label: "README.md", icon: "fileText", trailing: "M" },
 ];
 const lorem = "Good design is mostly invisible. You only notice it when it is missing.";
+const crumbs: Crumb[] = [
+  { label: "Home", href: "/", icon: "home" },
+  { label: "Projects", onClick: () => {} },
+  { label: "uizg", onClick: () => {} },
+  { label: "Components", onClick: () => {} },
+  { label: "Navigation", onClick: () => {} },
+  { label: "Breadcrumbs" },
+];
+const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const LOCALES = ["", "en-US", "en-GB", "de-DE", "pt-BR", "ja-JP", "ar-EG"];
+const weekStart = (v: unknown) => (v === "" || v === undefined ? undefined : Number(v));
 
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
@@ -706,6 +721,126 @@ export const registry: DocEntry[] = [
     render: (p) => <CodeBlock code={str(p.code)} language={opt(p.language, "tsx")} />,
     cssBlocks: ["Code block"], related: ["copy-button"],
   },
+  /* ---------------- Added: skeleton, breadcrumbs, pagination, number input, dates ---------------- */
+  {
+    slug: "skeleton", name: "Skeleton", group: "Status", description: "Grey placeholders in the shape of the content that is loading: lines of text, a circle for an avatar, a block for an image or card.",
+    usage: ["Mirror the layout that will load so nothing jumps when it arrives; use a Spinner or Progress for actions instead.", "Skeletons are hidden from screen readers. Put aria-busy=\"true\" on the region while it loads.", "The sweep stops under prefers-reduced-motion; animate={false} keeps it still everywhere."],
+    controls: { example: { type: "select", options: ["profile", "card", "single"], default: "profile", doc: "Docs only: a composed example or one Skeleton." }, shape: { type: "select", options: ["text", "circle", "rect"], default: "text" }, lines: { type: "number", default: 3, min: 1, max: 6 }, animate: { type: "boolean", default: true } },
+    states: [{ name: "Profile row", props: {} }, { name: "Card", props: { example: "card" } }, { name: "Paragraph", props: { example: "single", lines: 4 } }, { name: "Still", props: { example: "card", animate: false } }],
+    extraProps: [{ name: "width / height", type: "number | string", description: "Size; text and rect fill the container, circle defaults to --avatar-size." }],
+    render: (p) => {
+      const a = bool(p.animate);
+      if (p.example === "single") return <div style={{ width: "100%", maxWidth: 320, display: "flex", justifyContent: "center" }}><Skeleton shape={opt(p.shape, "text")} lines={num(p.lines, 3)} animate={a} height={p.shape === "rect" ? 120 : undefined} /></div>;
+      if (p.example === "card") return <Card style={{ width: "100%", maxWidth: 280 }} aria-busy="true"><div className="stack"><Skeleton shape="rect" height={120} animate={a} /><Skeleton lines={num(p.lines, 3)} animate={a} /></div></Card>;
+      return <div aria-busy="true" style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", width: "100%", maxWidth: 320 }}><Skeleton shape="circle" animate={a} /><div style={{ flex: 1 }}><Skeleton lines={Math.min(num(p.lines, 3), 2)} animate={a} /></div></div>;
+    },
+    code: (p) => p.example === "single" ? jsx("Skeleton", { shape: p.shape !== "text" ? q(str(p.shape)) : undefined, lines: p.shape === "text" && num(p.lines, 3) > 1 ? `{${num(p.lines, 3)}}` : undefined, height: p.shape === "rect" ? "{120}" : undefined, animate: p.animate ? undefined : "{false}" }) : p.example === "card" ? `<Card aria-busy="true">\n  <Skeleton shape="rect" height={120} />\n  <Skeleton lines={${num(p.lines, 3)}} />\n</Card>` : `<div className="row" aria-busy="true">\n  <Skeleton shape="circle" />\n  <Skeleton lines={2} />\n</div>`,
+    cssBlocks: ["Skeleton"], related: ["shimmer", "spinner", "progress"],
+  },
+  {
+    slug: "breadcrumbs", name: "Breadcrumbs", group: "Navigation", description: "Where the current page sits in a hierarchy. Long paths fold their middle into a menu.",
+    usage: ["The last item is the current page: plain text with aria-current=\"page\".", "Ancestors are links (href) or buttons (onClick). An item with neither is plain text.", "Above maxItems the first item and the last (maxItems − 2) stay; the rest go in a Dropdown."],
+    controls: { count: { type: "number", default: 6, min: 2, max: 6, doc: "Docs only: number of items." }, maxItems: { type: "number", default: 4, min: 3, max: 6 }, icons: { type: "boolean", default: true, doc: "Icon on the first item." } },
+    states: [{ name: "Collapsed", props: {} }, { name: "Short", props: { count: 3 } }, { name: "Expanded", props: { maxItems: 6 } }],
+    extraProps: [{ name: "items", type: "Crumb[]", description: "{ label, href?, onClick?, icon? }" }, { name: "separator", type: "ReactNode", default: "chevron" }, { name: "aria-label", type: "string", default: "\"Breadcrumb\"" }],
+    render: (p) => <Breadcrumbs items={crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => ({ ...c, icon: i === 0 && bool(p.icons) ? (c.icon ?? "folder") : undefined }))} maxItems={num(p.maxItems, 4)} />,
+    code: (p) => `<Breadcrumbs${num(p.maxItems, 4) !== 4 ? ` maxItems={${num(p.maxItems, 4)}}` : ""}\n  items={[\n${crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => `    { label: "${c.label}"${i === num(p.count, 6) - 1 ? "" : `, href: "/${c.label.toLowerCase()}"`}${i === 0 && p.icons ? `, icon: "${c.icon ?? "folder"}"` : ""} },`).join("\n")}\n  ]}\n/>`,
+    cssBlocks: ["Breadcrumbs"], related: ["dropdown", "side-nav", "tabs"],
+  },
+  {
+    slug: "pagination", name: "Pagination", group: "Navigation", description: "Move through pages of results: previous and next with page numbers, or a compact “1–20 of 340”.",
+    usage: ["Controlled: pass page and onPageChange. Pass href instead to render links.", "Give total and pageSize, or pageCount when the total is unknown.", "The compact variant suits tables and narrow panels."],
+    controls: { variant: { type: "select", options: ["full", "compact"], default: "full" }, total: { type: "number", default: 340, min: 0, max: 5000, step: 20 }, siblings: { type: "number", default: 1, min: 0, max: 3, doc: "Pages either side of the current one." }, size: { type: "select", options: ["sm", "md"], default: "md" } },
+    states: [{ name: "Full", props: {} }, { name: "Compact", props: { variant: "compact" } }, { name: "Few pages", props: { total: 90 } }],
+    extraProps: [{ name: "page / onPageChange", type: "number / (page) => void", description: "Current page, from 1." }, { name: "pageCount", type: "number" }, { name: "pageSize", type: "number", default: "20" }, { name: "href", type: "(page) => string", description: "Render pages as links." }, { name: "aria-label", type: "string", default: "\"Pagination\"" }],
+    render: (p) => <PaginationDemo key={`${p.total}`} p={p} />,
+    code: (p) => jsx("Pagination", { page: "{page}", onPageChange: "{setPage}", total: `{${num(p.total, 340)}}`, variant: p.variant === "compact" ? q("compact") : undefined, siblings: num(p.siblings, 1) !== 1 ? `{${num(p.siblings, 1)}}` : undefined, size: p.size === "sm" ? q("sm") : undefined }),
+    cssBlocks: ["Pagination"], related: ["table", "button-group"],
+  },
+  {
+    slug: "number-input", name: "NumberInput", group: "Inputs", description: "A number field with − and + buttons, arrow-key stepping, bounds and an optional unit.",
+    usage: ["ArrowUp/Down step, PageUp/Down take ten steps, Home/End jump to min and max.", "Typing is free; the value is clamped to min and max and rounded to the step's decimals on blur or Enter.", "The buttons stay out of the tab order, as in Base UI's NumberField; the input is the spinbutton."],
+    controls: { label: { type: "text", default: "Seats" }, min: { type: "number", default: 1 }, max: { type: "number", default: 50 }, step: { type: "number", default: 1, min: 0.01, step: 0.5 }, unit: { type: "text", default: "" }, size: { type: "select", options: SIZES, default: "md" }, hideStepper: { type: "boolean" }, disabled: { type: "boolean" } },
+    states: [{ name: "Seats", props: {} }, { name: "Weight", props: { label: "Weight", min: 0, max: 500, step: 0.5, unit: "kg" } }, { name: "Percent", props: { label: "Discount", min: 0, max: 100, step: 5, unit: "%" } }],
+    extraProps: [{ name: "value / defaultValue / onValueChange", type: "number | null / (value) => void" }, { name: "largeStep", type: "number", default: "step × 10" }],
+    render: (p) => <Field label={str(p.label) || undefined}><NumberInput key={`${p.min}-${p.max}-${p.step}`} defaultValue={num(p.min, 0) > 10 ? num(p.min, 0) : Math.min(10, num(p.max, 50))} min={num(p.min, 0)} max={num(p.max, 50)} step={num(p.step, 1)} unit={str(p.unit) || undefined} size={opt(p.size, "md")} hideStepper={bool(p.hideStepper)} disabled={bool(p.disabled)} aria-label={str(p.label) ? undefined : "Value"} /></Field>,
+    code: (p) => `<Field label="${str(p.label)}">\n${jsx("NumberInput", { defaultValue: "{10}", min: `{${num(p.min, 0)}}`, max: `{${num(p.max, 50)}}`, step: num(p.step, 1) !== 1 ? `{${num(p.step, 1)}}` : undefined, unit: p.unit ? q(str(p.unit)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, hideStepper: bool(p.hideStepper), disabled: bool(p.disabled) }, undefined, 1)}\n</Field>`,
+    cssBlocks: ["Number input", "Input"], related: ["input", "slider", "button-group"],
+  },
+  {
+    slug: "calendar", name: "Calendar", group: "Inputs", description: "A month grid for picking a date or a range, with the full date-grid keyboard pattern and locale-aware names and week start.",
+    usage: ["Arrows move by day and week, Home/End to the week's ends, PageUp/PageDown by month (Shift for a year). Enter or Space picks.", "In range mode the first pick sets the start, the second the end; Escape cancels a half-picked range.", "Use min/max for bounds and isDateDisabled for single unavailable days. Uses Date and Intl only."],
+    controls: { range: { type: "boolean" }, months: { type: "number", default: 1, min: 1, max: 3 }, locale: { type: "select", options: LOCALES, default: "", doc: "Defaults to the browser's." }, weekStartsOn: { type: "select", options: ["", "0", "1", "6"], default: "", doc: "0 is Sunday. Defaults to the locale's." }, disableWeekends: { type: "boolean", doc: "isDateDisabled={(d) => d.getDay() % 6 === 0}" }, future: { type: "boolean", doc: "min={today}" }, rtl: { type: "boolean", doc: "Docs only: render in a dir=\"rtl\" container." } },
+    states: [{ name: "Single", props: {} }, { name: "Range", props: { range: true, months: 2 } }, { name: "Bookings", props: { future: true, disableWeekends: true } }, { name: "Arabic, RTL", props: { locale: "ar-EG", rtl: true } }],
+    extraProps: [{ name: "value / defaultValue / onChange", type: "Date / (date) => void, or DateRange / (range) => void with range" }, { name: "month / defaultMonth / onMonthChange", type: "Date", description: "First visible month." }, { name: "min / max", type: "Date" }, { name: "isDateDisabled", type: "(date) => boolean" }, { name: "autoFocus", type: "boolean", description: "Focus the selected day on mount." }],
+    render: (p) => {
+      const common = { months: num(p.months, 1), locale: str(p.locale) || undefined, weekStartsOn: weekStart(p.weekStartsOn), isDateDisabled: bool(p.disableWeekends) ? weekend : undefined, min: bool(p.future) ? today() : undefined };
+      const key = JSON.stringify(p);
+      return <div dir={bool(p.rtl) ? "rtl" : undefined}>{bool(p.range) ? <Calendar key={key} range {...common} /> : <Calendar key={key} {...common} defaultValue={today()} />}</div>;
+    },
+    code: (p) => jsx("Calendar", { range: bool(p.range), months: num(p.months, 1) > 1 ? `{${num(p.months, 1)}}` : undefined, value: "{value}", onChange: "{setValue}", locale: p.locale ? q(str(p.locale)) : undefined, weekStartsOn: p.weekStartsOn ? `{${str(p.weekStartsOn)}}` : undefined, min: p.future ? "{new Date()}" : undefined, isDateDisabled: p.disableWeekends ? "{(d) => d.getDay() % 6 === 0}" : undefined }),
+    cssBlocks: ["Calendar"], related: ["date-picker", "date-range-picker"],
+  },
+  {
+    slug: "date-picker", name: "DatePicker", group: "Inputs", description: "A field that opens a Calendar in a Popover. Picking a day closes it and returns focus.",
+    usage: ["Wrap in Field for a label; the trigger is named by the label and the current value.", "format takes Intl.DateTimeFormat options; the default is the locale's medium date."],
+    controls: { placeholder: { type: "text", default: "Pick a date" }, value: { type: "boolean", default: true, doc: "Docs only: start with today picked." }, size: { type: "select", options: SIZES, default: "md" }, locale: { type: "select", options: LOCALES, default: "" }, disableWeekends: { type: "boolean" }, block: { type: "boolean" }, disabled: { type: "boolean" } },
+    states: [{ name: "Filled", props: {} }, { name: "Empty", props: { value: false } }, { name: "Weekdays only", props: { value: false, disableWeekends: true, placeholder: "Pick a weekday" } }],
+    extraProps: [{ name: "value / defaultValue / onChange", type: "Date | null / (date) => void" }, { name: "min / max / isDateDisabled / weekStartsOn", type: "As on Calendar" }, { name: "format", type: "Intl.DateTimeFormatOptions", default: "{ dateStyle: \"medium\" }" }, { name: "icon", type: "IconType", default: "\"calendar\"" }],
+    render: (p) => <div style={{ width: bool(p.block) ? "100%" : undefined, maxWidth: 320 }}><Field label="Due date"><DatePicker key={JSON.stringify(p)} defaultValue={bool(p.value) ? today() : null} placeholder={str(p.placeholder)} size={opt(p.size, "md")} locale={str(p.locale) || undefined} isDateDisabled={bool(p.disableWeekends) ? weekend : undefined} block={bool(p.block)} disabled={bool(p.disabled)} /></Field></div>,
+    code: (p) => `<Field label="Due date">\n${jsx("DatePicker", { value: "{date}", onChange: "{setDate}", placeholder: p.placeholder !== "Pick a date" ? q(str(p.placeholder)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, locale: p.locale ? q(str(p.locale)) : undefined, isDateDisabled: p.disableWeekends ? "{(d) => d.getDay() % 6 === 0}" : undefined, block: bool(p.block), disabled: bool(p.disabled) }, undefined, 1)}\n</Field>`,
+    cssBlocks: ["Date picker", "Calendar", "Popover", "Input"], related: ["calendar", "date-range-picker", "popover"],
+  },
+  {
+    slug: "date-range-picker", name: "DateRangePicker", group: "Inputs", description: "Pick a start and end date across two months, or a preset like Last 7 days. Closes once the range is complete.",
+    usage: ["Pass presets={dateRangePresets} for Today, Last 7 and 30 days, This and Last month and This year, or your own { label, range } list.", "The value is written with Intl's formatRange, so shared parts (month, year) are not repeated."],
+    controls: { presets: { type: "boolean", default: true, doc: "DateRangePreset[]: { label, range: () => DateRange }. Here: dateRangePresets." }, months: { type: "number", default: 2, min: 1, max: 3 }, value: { type: "boolean", default: true, doc: "Docs only: start with the last 7 days picked." }, size: { type: "select", options: SIZES, default: "md" }, locale: { type: "select", options: LOCALES, default: "" } },
+    states: [{ name: "With presets", props: {} }, { name: "Plain", props: { presets: false, value: false } }],
+    extraProps: [{ name: "value / defaultValue / onChange", type: "DateRange | null / (range) => void", description: "{ start: Date, end: Date }" }, { name: "min / max / isDateDisabled / weekStartsOn / format", type: "As on DatePicker" }],
+    render: (p) => <Field label="Period"><DateRangePicker key={JSON.stringify(p)} defaultValue={bool(p.value) ? dateRangePresets[1].range() : null} presets={bool(p.presets) ? dateRangePresets : undefined} months={num(p.months, 2)} size={opt(p.size, "md")} locale={str(p.locale) || undefined} /></Field>,
+    code: (p) => `<Field label="Period">\n${jsx("DateRangePicker", { value: "{range}", onChange: "{setRange}", presets: p.presets ? "{dateRangePresets}" : undefined, months: num(p.months, 2) !== 2 ? `{${num(p.months, 2)}}` : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, locale: p.locale ? q(str(p.locale)) : undefined }, undefined, 1)}\n</Field>`,
+    cssBlocks: ["Date picker", "Calendar", "Popover", "Input"], related: ["date-picker", "calendar"],
+  },
+  /* ---------------- People and activity ---------------- */
+  {
+    slug: "account-switcher", name: "AccountSwitcher", group: "Navigation", description: "Switch between workspaces from a Dropdown whose trigger shows the current one. Fits a SideNav header or footer, including the collapsed rail.",
+    usage: ["Workspaces are data: id, name, avatar and a second line such as the plan.", "The menu marks the current workspace with a check; arrows, Home, End and typeahead move between items.", "Each handler (onCreate, onSettings, onSignOut) adds its item; pass ListItems as children for more.", "Use side=\"top\" in a SideNav footer so the menu opens upward."],
+    controls: { inSideNav: { type: "boolean", default: true, label: "In a SideNav", doc: "Shown in a SideNav header. Collapse it to see the rail." }, collapsed: { type: "boolean", doc: "Start the SideNav collapsed." }, variant: { type: "select", options: ["default", "ghost"], default: "default" }, account: { type: "boolean", default: true, doc: "{ name, email, avatar? } shown at the top of the menu." }, actions: { type: "boolean", default: true, doc: "onCreate, onSettings and onSignOut." } },
+    states: [{ name: "Side nav", props: {} }, { name: "Collapsed rail", props: { collapsed: true } }, { name: "Standalone", props: { inSideNav: false } }],
+    extraProps: [{ name: "workspaces", type: "Workspace[]", description: "{ id, name, avatar?, description? }" }, { name: "value / defaultValue / onChange", type: "string / (id, workspace) => void" }, { name: "side", type: '"bottom" | "top"', default: '"bottom"' }, { name: "children", type: "ReactNode", description: "Extra ListItems above Sign out." }],
+    render: (p) => <AccountSwitcherDemo p={p} />,
+    code: (p) => `<AccountSwitcher\n  workspaces={[\n    { id: "acme", name: "Acme Inc.", description: "Team · 12 members" },\n    { id: "globex", name: "Globex", description: "Pro · 4 members" },\n  ]}\n  value={workspace}\n  onChange={setWorkspace}${p.variant === "ghost" ? '\n  variant="ghost"' : ""}${p.account ? '\n  account={{ name: "Corina McCoy", email: "corina@acme.com" }}' : ""}${p.actions ? "\n  onCreate={createWorkspace}\n  onSettings={openSettings}\n  onSignOut={signOut}" : ""}\n/>`,
+    cssBlocks: ["Account switcher"], related: ["dropdown", "side-nav", "avatar"], previewOn: "surface",
+  },
+  {
+    slug: "activity-feed", name: "ActivityFeed", group: "Data", description: "A timeline of events: avatar or icon markers on a connecting line, actor and action, relative times and attached content, grouped by day.",
+    usage: ["Events are data; action and target are ReactNodes, so links and badges go right in.", "content holds what came with the event: a comment, a diff, attachments.", "Times render as <time> with the full date in a tooltip, via Intl.RelativeTimeFormat. RelativeTime and formatRelative are exported for other places."],
+    controls: { groupByDay: { type: "boolean", default: true } },
+    extraProps: [{ name: "events", type: "ActivityEvent[]", description: "{ id, actor?: { name, avatar? }, icon?, color?, action, target?, time, content? }" }, { name: "now", type: "Date", description: "Reference time for relative timestamps." }, { name: "locale", type: "string", description: "Locale for times and day headings; the browser's by default." }, { name: "aria-label", type: "string", default: '"Activity"' }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 520 }}><ActivityFeed events={demoActivity} groupByDay={bool(p.groupByDay)} /></div>,
+    code: (p) => `<ActivityFeed${p.groupByDay ? "" : " groupByDay={false}"}\n  events={[\n    { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a href="/issues/12">Onboarding redesign</a>, time: comment.createdAt,\n      content: <Card size="sm"><Text size="sm">{comment.body}</Text></Card> },\n    { id: "2", icon: "checkCircle", color: "success", action: "Deploy to production succeeded", time: deploy.finishedAt },\n  ]}\n/>`,
+    cssBlocks: ["Activity feed"], related: ["notification-center", "avatar", "attachment"],
+  },
+  {
+    slug: "notification-center", name: "NotificationCenter", group: "Overlays", description: "A bell with an unread count that opens a panel of notifications: All and Unread tabs, mark all as read, per-item actions and an empty state.",
+    usage: ["Notifications are data you own; the callbacks tell you what to change.", "The list is one Tab stop: arrows, Home and End move between notifications, Tab reaches the focused one's actions.", "Opening a notification marks it read and calls onSelect."],
+    controls: { defaultFilter: { type: "select", options: ["all", "unread"], default: "all" }, align: { type: "select", options: ["start", "center", "end"], default: "end" }, dismissible: { type: "boolean", default: true, doc: "Pass onDismiss for a remove button per item." }, empty: { type: "boolean", doc: "No notifications: shows the EmptyState." } },
+    states: [{ name: "Unread", props: {} }, { name: "Unread filter", props: { defaultFilter: "unread" } }, { name: "Empty", props: { empty: true } }],
+    extraProps: [{ name: "notifications", type: "NotificationItem[]", description: "{ id, actor?: { name, avatar? }, icon?, title, description?, time, read? }" }, { name: "onSelect", type: "(notification) => void" }, { name: "onReadChange", type: "(id, read) => void", description: "Adds the per-item read toggle." }, { name: "onReadAll", type: "() => void", description: "Adds Mark all as read." }, { name: "onDismiss", type: "(id) => void" }, { name: "title", type: "string", default: '"Notifications"' }, { name: "size", type: '"sm" | "md" | "lg"', description: "Bell button size." }],
+    render: (p) => <NotificationCenterDemo key={String(bool(p.empty))} p={p} />,
+    code: (p) => `<NotificationCenter\n  notifications={notifications}${p.defaultFilter === "unread" ? '\n  defaultFilter="unread"' : ""}${p.align !== "end" ? `\n  align="${str(p.align)}"` : ""}\n  onSelect={(n) => router.push(n.url)}\n  onReadChange={(id, read) => markRead(id, read)}\n  onReadAll={markAllRead}${p.dismissible ? "\n  onDismiss={remove}" : ""}\n/>`,
+    cssBlocks: ["Notification center"], related: ["popover", "badge", "empty-state", "activity-feed"],
+  },
+  {
+    slug: "member-list", name: "MemberList", group: "Data", description: "Team members with a role per person, pending invites with resend and revoke, and an invite form for several emails at once.",
+    usage: ["Each handler turns on its part: onInvite the form, onRoleChange the role selects, onRemove the remove action (always confirmed first), onResend and onRevoke the invite buttons.", "Pass currentUserId so the signed-in person is marked You and cannot remove themselves.", "Emails are collected as tokens; invalid ones and people already on the list are flagged and block sending."],
+    controls: { invite: { type: "boolean", default: true, doc: "Pass onInvite for the invite form." }, editable: { type: "boolean", default: true, doc: "Pass onRoleChange and onRemove." }, pending: { type: "boolean", default: true, doc: "Members with pending: true are listed as invites." } },
+    states: [{ name: "Admin", props: {} }, { name: "Read only", props: { invite: false, editable: false } }],
+    extraProps: [{ name: "members", type: "Member[]", description: "{ id, name?, email, avatar?, role, pending? }" }, { name: "roles", type: "SelectOption[]", description: "{ value, label } for the selects." }, { name: "currentUserId", type: "string" }, { name: "onInvite", type: "(emails: string[], role: string) => void" }, { name: "onRoleChange / onRemove / onResend / onRevoke", type: "(id, role?) => void" }, { name: "defaultInviteRole", type: "string", description: "Defaults to the last role." }, { name: "teamName", type: "string", description: "Used in the remove confirmation." }],
+    render: (p) => <MemberListDemo p={p} />,
+    code: (p) => `<MemberList\n  members={members}\n  roles={[{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }]}\n  currentUserId={me.id}\n  teamName="Acme Inc."${p.invite ? "\n  onInvite={(emails, role) => sendInvites(emails, role)}" : ""}${p.editable ? "\n  onRoleChange={(id, role) => updateRole(id, role)}\n  onRemove={(id) => removeMember(id)}" : ""}\n  onResend={resendInvite}\n  onRevoke={revokeInvite}\n/>`,
+    cssBlocks: ["Member list"], related: ["token-input", "select", "avatar", "modal"],
+  },
   /* ---------------- SaaS pages ---------------- */
   {
     slug: "app-shell", name: "AppShell", group: "Layout", description: "The page frame: a nav column, a header across the top and a scrolling main region. The nav turns into a drawer on narrow widths.",
@@ -719,13 +854,13 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "page-header", name: "PageHeader", group: "Layout", description: "The top of a page: breadcrumbs, title and description, page actions and an optional tabs row.",
-    usage: ["One per page; the title is an h1 unless you set titleAs.", "breadcrumbs is a slot: pass a Breadcrumbs component or any links.", "Actions wrap below the title when there is no room; keep them to one primary and a couple of secondary buttons."],
+    usage: ["One per page; the title is an h1 unless you set titleAs.", "breadcrumbs is a slot, usually a Breadcrumbs.", "Actions wrap below the title when there is no room; keep them to one primary and a couple of secondary buttons."],
     controls: { title: { type: "text", default: "Customers" }, description: { type: "text", default: "Everyone with an active subscription, across all plans." }, breadcrumbs: { type: "boolean", default: true }, actions: { type: "boolean", default: true }, tabs: { type: "boolean", default: true } },
     states: [{ name: "Full", props: {} }, { name: "Simple", props: { breadcrumbs: false, tabs: false, description: "" } }],
     extraProps: [{ name: "breadcrumbs / actions / tabs", type: "ReactNode" }, { name: "titleAs", type: "ElementType", default: "\"h1\"" }],
-    render: (p) => <div style={{ width: "100%" }}><PageHeader title={str(p.title)} description={str(p.description) || undefined} breadcrumbs={bool(p.breadcrumbs) ? <nav aria-label="Breadcrumb" className="row" style={{ gap: "var(--space-1)" }}><a href="#workspace" className="link">Workspace</a><Icon name="chevronRight" /><span aria-current="page">Customers</span></nav> : undefined} actions={bool(p.actions) ? <><Button icon="download">Export</Button><Button variant="fill" color="primary" icon="plus">Add customer</Button></> : undefined} tabs={bool(p.tabs) ? <Tabs aria-label="Customer views" items={[{ value: "all", label: "All" }, { value: "active", label: "Active" }, { value: "churned", label: "Churned" }]} /> : undefined} /></div>,
-    code: (p) => jsx("PageHeader", { title: q(str(p.title)), description: p.description ? q(str(p.description)) : undefined, breadcrumbs: p.breadcrumbs ? "{<Breadcrumbs items={path} />}" : undefined, actions: p.actions ? '{<Button variant="fill" color="primary" icon="plus">Add customer</Button>}' : undefined, tabs: p.tabs ? "{<Tabs items={views} value={view} onChange={setView} />}" : undefined }),
-    cssBlocks: ["Page header"], related: ["app-shell", "tabs"],
+    render: (p) => <div style={{ width: "100%" }}><PageHeader title={str(p.title)} description={str(p.description) || undefined} breadcrumbs={bool(p.breadcrumbs) ? <Breadcrumbs items={[{ label: "Workspace", href: "#workspace" }, { label: "Customers" }]} /> : undefined} actions={bool(p.actions) ? <><Button icon="download">Export</Button><Button variant="fill" color="primary" icon="plus">Add customer</Button></> : undefined} tabs={bool(p.tabs) ? <Tabs aria-label="Customer views" items={[{ value: "all", label: "All" }, { value: "active", label: "Active" }, { value: "churned", label: "Churned" }]} /> : undefined} /></div>,
+    code: (p) => jsx("PageHeader", { title: q(str(p.title)), description: p.description ? q(str(p.description)) : undefined, breadcrumbs: p.breadcrumbs ? '{<Breadcrumbs items={[{ label: "Workspace", href: "/workspace" }, { label: "Customers" }]} />}' : undefined, actions: p.actions ? '{<Button variant="fill" color="primary" icon="plus">Add customer</Button>}' : undefined, tabs: p.tabs ? "{<Tabs items={views} value={view} onChange={setView} />}" : undefined }),
+    cssBlocks: ["Page header"], related: ["app-shell", "breadcrumbs", "tabs"],
   },
   {
     slug: "settings-layout", name: "SettingsLayout", group: "Layout", description: "A settings page: section nav at the side, sections with their explanation beside the fields, and a save bar for unsaved changes.",
