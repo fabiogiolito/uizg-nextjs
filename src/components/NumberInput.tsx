@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Icon, type IconType } from "./Icon";
 import { Input, type InputProps } from "./Input";
 
 export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "prepend" | "append" | "trailing" | "leading"> & {
@@ -19,6 +20,12 @@ export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onCh
   unit?: ReactNode;
   /** Hide the − and + buttons. Keys still step the value. */
   hideStepper?: boolean;
+  /** Short text prefix inside the field, e.g. "X" or "W". Drag it sideways to scrub the value. */
+  prefix?: string;
+  /** Icon prefix instead of text, e.g. a rotation glyph. Also scrubs. */
+  prefixIcon?: IconType;
+  /** Several selected objects disagree: the field is empty with a "Mixed" placeholder until edited. */
+  mixed?: boolean;
 };
 
 /** The buttons do not take focus from the field, so typing continues after a click. */
@@ -27,10 +34,11 @@ const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
 
 /**
  * A number field with − and + buttons. The input is a spinbutton: ArrowUp/Down step by step,
- * PageUp/Down by largeStep, Home/End jump to min and max. Typing is free; the value is parsed,
+ * Shift+ArrowUp/Down and PageUp/Down by largeStep, Escape reverts what was typed, Home/End jump to min and max. Typing is free; the value is parsed,
  * clamped and rounded to the step's decimals on blur or Enter. The buttons stay out of the tab order.
+ * A prefix (text or icon) scrubs the value when dragged, as in design-tool inspectors.
  */
-export function NumberInput({ value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, largeStep = step * 10, unit, hideStepper, size, disabled, className, onBlur, onKeyDown, ...rest }: NumberInputProps) {
+export function NumberInput({ value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, largeStep = step * 10, unit, hideStepper, prefix, prefixIcon, mixed, size, disabled, placeholder, className, onBlur, onKeyDown, "aria-label": ariaLabel, ...rest }: NumberInputProps) {
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const [draft, setDraft] = useState<string | null>(null);
@@ -49,13 +57,14 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
   const parse = (text: string) => (text.trim() === "" ? null : Number(text.replace(",", ".")));
   const stepBy = (d: number) => {
     const current = draft !== null ? parse(draft) : value;
-    // An empty field starts from min, or 0.
-    commit(current === null || Number.isNaN(current) ? (min ?? 0) : current + d);
+    // An empty or mixed field starts from min, or 0.
+    commit(current === null || Number.isNaN(current) || (mixed && draft === null) ? (min ?? 0) : current + d);
   };
 
   const keyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(e);
-    const delta = { ArrowUp: step, ArrowDown: -step, PageUp: largeStep, PageDown: -largeStep }[e.key];
+    const arrow = e.shiftKey ? largeStep : step;
+    const delta = { ArrowUp: arrow, ArrowDown: -arrow, PageUp: largeStep, PageDown: -largeStep }[e.key];
     if (delta !== undefined) {
       e.preventDefault();
       stepBy(delta);
@@ -66,7 +75,34 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
       e.preventDefault();
       commit(max);
     } else if (e.key === "Enter" && draft !== null) commit(parse(draft));
+    else if (e.key === "Escape" && draft !== null) {
+      e.preventDefault();
+      e.stopPropagation();
+      setDraft(null);
+    }
   };
+
+  // Dragging the prefix sideways scrubs: one step per 2px, Shift for largeStep.
+  const scrub = (e: PointerEvent<HTMLSpanElement>) => {
+    if (disabled || e.button !== 0) return;
+    e.preventDefault();
+    const startX = e.clientX;
+    const start = mixed || value === null ? (min ?? 0) : value;
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    const move = (ev: globalThis.PointerEvent) => commit(start + Math.round((ev.clientX - startX) / 2) * (ev.shiftKey ? largeStep : step));
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  };
+  const prefixEl = (prefix || prefixIcon) && (
+    <span className="number-input__prefix" onPointerDown={scrub} aria-hidden>
+      {prefixIcon ? <Icon name={prefixIcon} /> : prefix}
+    </span>
+  );
 
   const atMin = value !== null && min !== undefined && value <= min;
   const atMax = value !== null && max !== undefined && value >= max;
@@ -82,17 +118,20 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
       inputMode={decimals(step) ? "decimal" : "numeric"}
       autoComplete="off"
       role="spinbutton"
-      aria-valuenow={value ?? undefined}
+      aria-label={ariaLabel ?? prefix}
+      aria-valuenow={mixed ? undefined : (value ?? undefined)}
+      aria-valuetext={mixed ? "Mixed" : undefined}
+      placeholder={mixed ? "Mixed" : placeholder}
       aria-valuemin={min}
       aria-valuemax={max}
-      value={draft ?? (value === null ? "" : String(value))}
+      value={draft ?? (value === null || mixed ? "" : String(value))}
       onChange={(e) => setDraft(e.target.value)}
       onKeyDown={keyDown}
       onBlur={(e) => {
         if (draft !== null) commit(parse(draft));
         onBlur?.(e);
       }}
-      leading={hideStepper ? undefined : <Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label="Decrease" disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" />}
+      leading={hideStepper ? prefixEl || undefined : <>{prefixEl}<Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label="Decrease" disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" /></>}
       trailing={
         <>
           {unit && <span className="number-input__unit">{unit}</span>}

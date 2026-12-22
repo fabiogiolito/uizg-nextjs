@@ -2000,23 +2000,17 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 .inspector__header { display: flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding-inline: var(--space-2); }
 .inspector__title { flex: 1; min-width: 0; margin: 0; padding-inline: var(--space-1); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); }
 .inspector__header:has(.inspector__toggle) .inspector__title { padding: 0; }
-.inspector__toggle { display: flex; align-items: center; gap: var(--space-1); width: 100%; min-height: var(--control-height-sm); padding-inline: var(--space-1); font: inherit; color: inherit; text-align: start; border-radius: var(--radius-sm); }
-.inspector__toggle:hover { background: var(--color-surface-hover); }
-.inspector__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.inspector__chevron { color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
-.inspector__toggle[aria-expanded="false"] .inspector__chevron { transform: rotate(-90deg); }
-:dir(rtl) .inspector__toggle[aria-expanded="false"] .inspector__chevron { transform: rotate(90deg); }
+.inspector__toggle { font-weight: inherit; }
+.inspector__toggle .button__icon { color: var(--color-text-subtle); transition: transform var(--ease-out-duration) var(--ease-out); }
+.inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(-90deg); }
+:dir(rtl) .inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(90deg); }
 .inspector__actions { display: flex; align-items: center; gap: var(--list-gap); color: var(--color-text-muted); }
 .inspector__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) var(--space-3) 0; }
 .inspector__row { display: grid; grid-template-columns: var(--inspector-label-width) minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 .inspector__row--full { grid-template-columns: minmax(0, 1fr); }
 .inspector__label { color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .inspector__controls { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: var(--space-2); min-width: 0; }
-.inspector__controls > :is(.input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
-.inspector-number .input__control { font-variant-numeric: tabular-nums; }
-.inspector-number__scrub { display: flex; align-items: center; align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); color: var(--color-text-subtle); cursor: ew-resize; user-select: none; touch-action: none; }
-.inspector-number__scrub:hover { color: var(--color-text); }
-.inspector-number__unit { color: var(--color-text-subtle); }
+.inspector__controls > :is(.input, .number-input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
 
 /* ---- Skeleton ----
    Grey placeholders in the shape of the content that is loading. Text lines are sized and spaced like
@@ -2066,6 +2060,9 @@ button.document-tabs__close:hover { background: var(--color-surface-hover); colo
 .number-input:has(.number-input__unit) .input__control { text-align: end; }
 .number-input__unit { color: var(--color-text-muted); white-space: nowrap; }
 .number-input__step { color: var(--color-text-muted); }
+.number-input__prefix { display: flex; align-items: center; align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); color: var(--color-text-subtle); cursor: ew-resize; user-select: none; touch-action: none; }
+.number-input__prefix:hover { color: var(--color-text); }
+.number-input:has(.number-input__prefix) .input__control { text-align: start; }
 
 /* ---- Calendar ----
    One table per month. Days are round-cornered buttons; a range paints a soft band behind the cells,

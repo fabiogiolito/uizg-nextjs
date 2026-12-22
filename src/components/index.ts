@@ -68,7 +68,7 @@ export { StatusBar, StatusBarItem } from "./StatusBar";
 export { TitleBar } from "./TitleBar";
 export { Tree, type TreeNode } from "./Tree";
 export { DocumentTabs, type DocumentTab } from "./DocumentTabs";
-export { Inspector, InspectorNumber, InspectorRow, InspectorSection } from "./Inspector";
+export { Inspector, InspectorRow, InspectorSection } from "./Inspector";
 export { MenuBar, type MenuBarMenu } from "./MenuBar";
 export { Pane, Panes } from "./Panes";
 export { Skeleton } from "./Skeleton";

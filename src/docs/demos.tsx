@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Checkbox, ColorPicker, DocumentTabs, Inspector, InspectorNumber, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
+import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { AccountSwitcher, Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem, type Workspace } from "@/components";
 import { AppShell, FilterBar, PageHeader, SettingsLayout, SettingsSection, StatTile, Switch, type Filter, type FilterField } from "@/components";
@@ -348,21 +348,21 @@ export function InspectorDemo({ p }: { p: Props }) {
   const mixed = bool(p.mixed);
   const [frame, setFrame] = useState({ x: 120, y: 48, w: 320, h: 200, r: 0, radius: 8 });
   const [opacity, setOpacity] = useState(100);
-  const set = (k: keyof typeof frame) => (v: number) => setFrame((f) => ({ ...f, [k]: v }));
+  const setN = (k: keyof typeof frame) => (v: number | null) => v !== null && setFrame((f) => ({ ...f, [k]: v }));
   return (
     <Inspector aria-label="Properties" className="inspector-demo">
       <InspectorSection title={mixed ? "3 layers" : "Frame"} actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>
         <InspectorRow label="Position">
-          <InspectorNumber label="X" value={frame.x} onChange={set("x")} mixed={mixed} />
-          <InspectorNumber label="Y" value={frame.y} onChange={set("y")} />
+          <NumberInput size="sm" hideStepper prefix="X" value={frame.x} onValueChange={setN("x")} mixed={mixed} />
+          <NumberInput size="sm" hideStepper prefix="Y" value={frame.y} onValueChange={setN("y")} />
         </InspectorRow>
         <InspectorRow label="Size">
-          <InspectorNumber label="W" value={frame.w} onChange={set("w")} min={0} mixed={mixed} />
-          <InspectorNumber label="H" value={frame.h} onChange={set("h")} min={0} />
+          <NumberInput size="sm" hideStepper prefix="W" value={frame.w} onValueChange={setN("w")} min={0} mixed={mixed} />
+          <NumberInput size="sm" hideStepper prefix="H" value={frame.h} onValueChange={setN("h")} min={0} />
         </InspectorRow>
         <InspectorRow label="Rotation">
-          <InspectorNumber icon="rotateCw" aria-label="Rotation" value={frame.r} onChange={set("r")} unit="°" min={-360} max={360} />
-          <InspectorNumber icon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onChange={set("radius")} min={0} />
+          <NumberInput size="sm" hideStepper prefixIcon="rotateCw" aria-label="Rotation" value={frame.r} onValueChange={setN("r")} unit="°" min={-360} max={360} />
+          <NumberInput size="sm" hideStepper prefixIcon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onValueChange={setN("radius")} min={0} />
         </InspectorRow>
         <InspectorRow label="Align">
           <Segmented size="sm" block aria-label="Align" defaultValue="left" items={[{ value: "left", icon: "alignLeft", title: "Left" }, { value: "center", icon: "alignCenter", title: "Center" }, { value: "right", icon: "alignRight", title: "Right" }]} />
@@ -373,7 +373,7 @@ export function InspectorDemo({ p }: { p: Props }) {
           <Select size="sm" placeholder={mixed ? "Mixed" : undefined} defaultValue={mixed ? "" : "normal"} options={["normal", "multiply", "screen", "overlay"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
         </InspectorRow>
         <InspectorRow label="Opacity">
-          <InspectorNumber icon="blend" aria-label="Opacity" value={opacity} onChange={setOpacity} min={0} max={100} unit="%" />
+          <NumberInput size="sm" hideStepper prefixIcon="blend" aria-label="Opacity" value={opacity} onValueChange={(v) => v !== null && setOpacity(v)} min={0} max={100} unit="%" />
         </InspectorRow>
         <InspectorRow label="Visible">
           <div><Switch size="sm" defaultChecked aria-label="Visible" /></div>
