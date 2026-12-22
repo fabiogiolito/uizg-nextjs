@@ -641,7 +641,8 @@ body {
   width: var(--slider-handle-width);
   height: var(--slider-handle-size);
   border-radius: var(--radius-full);
-  background: var(--color-raised);
+  /* Raised on light backgrounds; white on dark ones (lightness under 50), so the knob never blends into the page. */
+  background: hsl(from var(--color-bg) h s min(100, max(l + 2, (50 - l) * 1000)));
   border: var(--border-width) solid var(--color-border-strong);
   box-shadow: var(--shadow);
   transform: translate(-50%, -50%);
