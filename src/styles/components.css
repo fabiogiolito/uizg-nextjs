@@ -965,6 +965,7 @@ body {
 .collapsible__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
 .collapsible__summary { flex: 1; }
 .collapsible__chevron { align-self: center; color: var(--color-text-subtle); transition: transform var(--duration) var(--easing); }
+.collapsible--open > .collapsible__trigger > .collapsible__chevron { transform: rotate(180deg); }
 /* Height animation: the content is a grid row that goes from 0fr to 1fr. */
 .reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-slow) var(--easing); }
 .reveal--open { grid-template-rows: 1fr; }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/Button";
+import { Collapsible, CollapsibleGroup } from "@/components/Collapsible";
 import { ColorPicker } from "@/components/ColorPicker";
 import type { IconName } from "@/components/Icon";
 import { Input } from "@/components/Input";
@@ -59,6 +60,8 @@ const SUBHEADS: [RegExp, string][] = [
   [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
   [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
 ];
+/** The full static token list, for looking up a token's dependents. */
+const TokensContext = createContext<TokenInfo[]>([]);
 const subhead = (name: string) => SUBHEADS.find(([re]) => re.test(name))?.[1] ?? "Other";
 
 /** Lists tokens, under small headings when the list is long enough to need them. */
@@ -89,6 +92,7 @@ function range(name: string, original: number, unit: string) {
 
 function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   useTokenVersion();
+  const allTokens = useContext(TokensContext);
   const mounted = useMounted();
   const value = (mounted && getOverride(token.name)) || token.value;
   const changed = mounted && getOverride(token.name) !== null;
@@ -129,7 +133,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
       </div>
       {control}
       {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
-      {mounted && pinned(token.name).map((n) => (
+      {mounted && pinned(token.name, allTokens).map((n) => (
         <p key={n} className="tp__hint tp__hint--warn">
           No effect while {n.slice(2)} is set to a fixed value. <Button variant="ghost" color="primary" size="sm" onClick={() => resetToken(n)}>Reset {n.slice(2)}</Button>
         </p>
@@ -146,17 +150,14 @@ const setPanelOpen = (open: boolean) => {
 };
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
-// ponytail: module-level copy of the static token list so every TokenControl can look up dependents without prop drilling.
-let allTokens: TokenInfo[] = [];
 /** Tokens built from `name` whose override no longer references it, so editing `name` changes nothing. */
-const pinned = (name: string) =>
+const pinned = (name: string, allTokens: TokenInfo[]) =>
   allTokens.filter((t) => t.refs.includes(name)).map((t) => t.name).filter((n) => {
     const o = getOverride(n);
     return o !== null && !o.includes(`var(${name})`);
   });
 
 export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
-  allTokens = tokens;
   const themes = useThemes();
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
   const [section, setSectionState] = useState<string | null>(null);
@@ -192,15 +193,12 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   const q = query?.trim().toLowerCase().replace(/^-+/, "");
   const found = q ? tokens.filter((t) => t.name.slice(2).includes(q)) : [];
   const nav = (list: Section[]) => (
-    <nav className="tp__sections">
+    <CollapsibleGroup className="tp__sections" value={section} onChange={setSection}>
       {list.map((s) => {
-        const isOpen = s === current;
+        const count = tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length;
         return (
-          <div key={s.id} className="tp__acc">
-            <Button variant="ghost" block className="tp__section" icon={s.icon} trailing={<span className="tp__count">{tokens.filter((t) => sectionOf(t) === s && theme.tokens[t.name] !== undefined).length || ""}</span>} trailingIcon="chevronDown" aria-expanded={isOpen} onClick={() => setSection(isOpen ? null : s.id)}>
-              {s.title}
-            </Button>
-            {isOpen && (
+          <Collapsible key={s.id} value={s.id} icon={s.icon} title={<>{s.title} {count > 0 && <span className="tp__count">{count}</span>}</>}>
+            {s === current ? (
               <div className="tp__acc-body">
                 <TokenList tokens={shown} dark={dark} />
                 {hidden > 0 && (
@@ -209,11 +207,11 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
                   </Button>
                 )}
               </div>
-            )}
-          </div>
+            ) : null}
+          </Collapsible>
         );
       })}
-    </nav>
+    </CollapsibleGroup>
   );
   const download = async () => {
     const url = URL.createObjectURL(new Blob([await exportCss(theme)], { type: "text/css" }));
@@ -228,6 +226,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   };
 
   return (
+    <TokensContext.Provider value={tokens}>
     <aside className="tp tp-theme" aria-label="Theme editor">
       <header className="tp__header">
         {query !== null ? (
@@ -282,5 +281,6 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
         <Button icon={copied ? "check" : "copy"} onClick={copy}>{copied ? "Copied" : "Copy"}</Button>
       </footer>
     </aside>
+    </TokensContext.Provider>
   );
 }
