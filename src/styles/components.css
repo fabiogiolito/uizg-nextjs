@@ -2104,3 +2104,148 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .member-list__role--text { font-size: var(--font-size-sm); color: var(--color-text-muted); padding-inline: var(--input-h-padding); }
 .member-list__row--pending .avatar { opacity: 0.6; }
 .member-list__actions { display: flex; gap: var(--space-1); }
+
+/* ---- App shell ----
+   Nav column on the start side spanning the full height, header across the top of the content, main
+   scrolling below it. The shell is a size container: under 768px of its own width the nav slides in
+   over the content from the start edge, behind a backdrop, opened by the header's menu button. */
+.app-shell { container: app-shell / inline-size; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "nav header" "nav main"; height: 100%; min-height: 0; overflow: hidden; background: var(--color-bg); }
+.app-shell--no-nav { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
+.app-shell__nav { grid-area: nav; display: flex; min-height: 0; }
+.app-shell__nav > * { flex: none; }
+.app-shell__header { grid-area: header; display: flex; align-items: center; gap: var(--inline-gap); min-height: var(--app-shell-header-height); padding-inline: var(--page-padding); border-bottom: var(--border-width) solid var(--color-border); }
+.app-shell__main { grid-area: main; min-height: 0; overflow-y: auto; padding: var(--page-padding); }
+.app-shell__main:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+.app-shell__menu, .app-shell__backdrop { display: none; }
+@container app-shell (max-width: 639px) {
+  .app-shell__header, .app-shell__main { grid-column: 1 / -1; }
+  .app-shell__header { padding-inline: var(--space-3); }
+  .app-shell__main { padding: var(--space-4); }
+  .app-shell__menu { display: inline-flex; }
+  /* The drawer: out of the grid, pinned to the start edge, hidden (so not focusable) until opened.
+     Visibility flips right away on open and only after the slide on close. */
+  /* grid-area: auto so the containing block is the whole shell, not the emptied nav column. */
+  .app-shell__nav { grid-area: auto; position: absolute; inset-block: 0; inset-inline-start: 0; z-index: var(--z-popover); width: min(var(--app-shell-nav-width), 85%); translate: -100% 0; visibility: hidden; box-shadow: var(--shadow-lg); transition: translate var(--ease-out-duration) var(--ease-out), visibility 0s linear var(--ease-out-duration); }
+  .app-shell__nav > * { flex: 1; min-width: 0; }
+  .app-shell__nav .side-nav { width: 100%; }
+  /* In the drawer the rail toggle has nothing to do; the drawer closes instead. */
+  .app-shell__nav .side-nav__toggle { display: none; }
+  :dir(rtl) .app-shell__nav { translate: 100% 0; }
+  .app-shell.app-shell--nav-open .app-shell__nav { translate: 0 0; visibility: visible; transition: translate var(--ease-out-duration) var(--ease-out); }
+  .app-shell__backdrop { display: block; position: absolute; inset: 0; z-index: calc(var(--z-popover) - 1); background: hsl(0 0% 0% / 0.4); opacity: 0; pointer-events: none; transition: opacity var(--ease-out-duration) var(--ease-out); }
+  .app-shell--nav-open .app-shell__backdrop { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .app-shell__nav, .app-shell__backdrop { transition: none; } }
+
+/* ---- Page header ----
+   Breadcrumbs, then title and description with the actions at the end, then an optional tabs row
+   whose underline replaces the header's own bottom edge. */
+.page-header { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: var(--border-width) solid var(--color-border); }
+.page-header--tabs { padding-bottom: 0; border-bottom: 0; }
+.page-header__breadcrumbs { display: flex; align-items: center; min-width: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.page-header__row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3) var(--space-4); }
+.page-header__text { display: flex; flex-direction: column; gap: var(--text-pair-gap-lg); flex: 1 1 280px; min-width: 0; }
+.page-header__title { margin: 0; font-size: var(--font-size-title); font-weight: var(--font-weight-bold); line-height: var(--line-height); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); text-wrap: balance; }
+.page-header__description { margin: 0; max-width: 72ch; font-size: var(--font-size-base); line-height: var(--line-height-relaxed); color: var(--color-text-muted); text-wrap: pretty; }
+.page-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
+.page-header__tabs { margin-top: var(--space-1); }
+
+/* ---- Settings layout ----
+   Section nav in a sticky column, sections as two columns (text, fields) divided by lines, and a save
+   bar stuck to the bottom of the content that slides up while there are unsaved changes. Under 720px
+   of its own width the nav becomes a scrolling row on top and each section stacks. The outer element is the
+   size container, so the grid is one level in. */
+.settings-layout { container: settings / inline-size; }
+.settings-layout__body { display: grid; grid-template-columns: var(--settings-nav-width) minmax(0, 1fr); align-items: start; gap: var(--section-gap); }
+.settings-layout--single .settings-layout__body { grid-template-columns: minmax(0, 1fr); }
+.settings-layout__nav { position: sticky; top: 0; }
+.settings-layout__nav > .list { padding: 0; }
+.settings-layout__content { display: flex; flex-direction: column; min-width: 0; }
+.settings-section { display: grid; grid-template-columns: minmax(0, min(var(--settings-label-width), 40%)) minmax(0, 1fr); gap: var(--space-4) var(--section-gap); padding-block: var(--section-gap); border-top: var(--border-width) solid var(--color-border); scroll-margin-top: var(--space-4); }
+.settings-section:first-child { padding-top: 0; border-top: 0; }
+.settings-section__fields { display: flex; flex-direction: column; gap: var(--stack-gap); min-width: 0; }
+.settings-layout__save-bar { position: sticky; bottom: var(--space-4); z-index: 1; display: flex; align-items: center; gap: var(--inline-gap); margin-top: var(--space-4); padding: var(--space-2) var(--space-2) var(--space-2) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); opacity: 0; translate: 0 var(--space-4); visibility: hidden; transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out), visibility 0s linear var(--ease-out-duration); }
+.settings-layout__save-bar--visible { opacity: 1; translate: 0 0; visibility: visible; transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out); }
+.settings-layout__message { flex: 1; min-width: 0; font-weight: var(--font-weight-medium); }
+@container settings (max-width: 719px) {
+  .settings-layout__body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .settings-layout__nav { position: static; overflow-x: auto; margin-inline: calc(var(--space-1) * -1); padding: var(--space-1); }
+  .settings-layout__nav > .list { flex-direction: row; }
+  .settings-layout__nav .list__item { flex: none; width: auto; }
+  .settings-section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .settings-layout__save-bar { transition: none; } }
+
+/* ---- Sparkline ----
+   Stretches to its box; the stroke keeps its width (non-scaling-stroke). Colors set currentColor. */
+.sparkline { display: block; width: 100%; height: var(--sparkline-height); overflow: visible; color: var(--color-text-muted); }
+.sparkline__line { stroke-width: var(--sparkline-stroke-width); stroke-linejoin: round; stroke-linecap: round; }
+.sparkline--primary { color: var(--color-primary); }
+.sparkline--success { color: var(--color-success); }
+.sparkline--warning { color: var(--color-warning); }
+.sparkline--danger { color: var(--color-danger); }
+
+/* ---- Stat tile ----
+   Label, a large tabular value with the delta beside it, a caption and a sparkline along the bottom. */
+.stat-tile { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.stat-tile__label { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.stat-tile__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.stat-tile__value { margin: 0; font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.stat-tile__delta { display: inline-flex; align-items: center; gap: 2px; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.stat-tile__delta--good { color: var(--color-success); }
+.stat-tile__delta--bad { color: var(--color-danger); }
+.stat-tile__caption { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-subtle); }
+.stat-tile__sparkline { margin-top: var(--space-2); }
+.stat-tile__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- Plan card ----
+   A pricing column: name and badge, price, the call to action, then the feature list. Highlighted
+   plans get a primary border; PlanCards lays them out in equal columns that wrap when narrow. */
+.plan-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(var(--plan-card-min-width), 100%), 1fr)); align-items: stretch; gap: var(--layout-gap); }
+.plan-card { display: grid; grid-template-rows: auto auto auto auto 1fr; align-content: start; gap: var(--space-3); min-width: 0; padding: var(--space-6) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.plan-card--highlighted { border-color: var(--color-primary); box-shadow: 0 0 0 var(--border-width) var(--color-primary), var(--shadow); }
+.plan-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); min-height: calc(var(--font-size-sm) * var(--line-height) + var(--space-2)); }
+.plan-card__name { margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); line-height: var(--line-height); }
+.plan-card__description { margin: 0; font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text-muted); }
+.plan-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-1) 0 0; }
+.plan-card__amount { font-size: var(--font-size-display); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height-tight); font-variant-numeric: tabular-nums; }
+.plan-card__period { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.plan-card__action { display: flex; flex-direction: column; margin-block: var(--space-1); }
+.plan-card__features { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-3) 0 0; list-style: none; font-size: var(--font-size-sm); border-top: var(--border-width) solid var(--color-border); }
+.plan-card__feature { display: flex; align-items: flex-start; gap: var(--inline-gap); line-height: var(--line-height-relaxed); }
+.plan-card__feature > .icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height-relaxed) - var(--icon-size)) / 2); color: var(--color-success); }
+.plan-card__feature--excluded { color: var(--color-text-subtle); }
+.plan-card__feature--excluded > .icon { color: var(--color-text-subtle); }
+.plan-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* In a row, the cards share their five rows (head, description, price, action, features) through
+   subgrid, so prices and buttons line up even when one description runs longer. */
+.plan-cards > .plan-card { grid-row: span 5; grid-template-rows: subgrid; }
+:not(.plan-cards) > .plan-card > .plan-card__description:empty { display: none; }
+
+/* ---- Usage meter ----
+   Label and used / limit on one line over a Progress bar. The numbers take the bar's warning or danger color. */
+.usage-meter { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.usage-meter__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--inline-gap); font-size: var(--font-size-sm); }
+.usage-meter__label { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.usage-meter__value { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.usage-meter__value > strong { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.usage-meter--warning .usage-meter__value > strong { color: var(--color-warning); }
+.usage-meter--over .usage-meter__value > strong, .usage-meter--over .usage-meter__hint { color: var(--color-danger); }
+.usage-meter__hint { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-subtle); }
+
+/* ---- Filter bar ----
+   A wrapping row: search, one joined chip per filter (edit + remove), the add-filter menu, the count
+   and clear all. The chip shows the field muted and its values in full text color. */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.filter-bar__search { flex: 0 1 240px; min-width: 160px; }
+.filter-bar__chip { max-width: 100%; }
+.filter-bar__chip .popover { min-width: 0; }
+.filter-bar__chip .popover > .button { max-width: 100%; }
+.filter-bar__chip .button__label { display: inline-flex; gap: var(--space-1); min-width: 0; }
+.filter-bar__field { color: var(--color-text-muted); }
+.filter-bar__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.filter-bar__options { display: flex; flex-direction: column; gap: var(--space-2); }
+.filter-bar__count { font-size: var(--font-size-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.filter-bar__count:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.filter-bar__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; }

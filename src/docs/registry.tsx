@@ -15,6 +15,8 @@ import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
 import type { DocEntry } from "./types";
 import { jsx, q } from "./code";
+import { AppShellDemo, FilterBarDemo, SettingsLayoutDemo, saasStats } from "./demos";
+import { PageHeader, PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -838,6 +840,97 @@ export const registry: DocEntry[] = [
     render: (p) => <MemberListDemo p={p} />,
     code: (p) => `<MemberList\n  members={members}\n  roles={[{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }]}\n  currentUserId={me.id}\n  teamName="Acme Inc."${p.invite ? "\n  onInvite={(emails, role) => sendInvites(emails, role)}" : ""}${p.editable ? "\n  onRoleChange={(id, role) => updateRole(id, role)}\n  onRemove={(id) => removeMember(id)}" : ""}\n  onResend={resendInvite}\n  onRevoke={revokeInvite}\n/>`,
     cssBlocks: ["Member list"], related: ["token-input", "select", "avatar", "modal"],
+  },
+  /* ---------------- SaaS pages ---------------- */
+  {
+    slug: "app-shell", name: "AppShell", group: "Layout", description: "The page frame: a nav column, a header across the top and a scrolling main region. The nav turns into a drawer on narrow widths.",
+    usage: ["Give it a container with a height (often 100dvh); nav and header stay put while main scrolls.", "Pass a SideNav as nav: on wide layouts its own collapse to a rail applies.", "Below 640px of the shell's width, a menu button at the start of the header opens the nav as a drawer; Escape, the backdrop, tabbing out or following a link closes it.", "Renders header and main landmarks, plus the nav landmark from SideNav. Set landmarks={false} when embedding it inside a page that already has them."],
+    controls: { width: { type: "number", default: 900, min: 320, max: 1200, step: 10, doc: "Container width in px, to try the narrow layout. Or drag the corner." }, nav: { type: "boolean", default: true }, collapsible: { type: "boolean", default: true, doc: "SideNav's collapse-to-rail toggle." } },
+    states: [{ name: "Wide", props: {} }, { name: "Narrow", props: { width: 420 }, description: "The nav becomes a drawer behind the menu button." }],
+    extraProps: [{ name: "nav / header / children", type: "ReactNode", description: "Nav column, top area, main content." }, { name: "navOpen / onNavOpenChange", type: "boolean / (open) => void", description: "Controlled drawer state on narrow widths." }, { name: "menuLabel", type: "string", default: "\"Open navigation\"" }, { name: "landmarks", type: "boolean", default: "true", description: "false renders header and main as divs." }],
+    render: (p) => <AppShellDemo p={p} />,
+    code: (p) => `<div style={{ height: "100dvh" }}>\n  <AppShell\n    nav={<SideNav${p.collapsible ? " collapsible" : ""} header={<Text size="title">Acme</Text>}><List>…</List></SideNav>}\n    header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" /><span className="grow" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}\n  >\n    <PageHeader title="Overview" />\n    …\n  </AppShell>\n</div>`,
+    cssBlocks: ["App shell", "Side nav"], related: ["side-nav", "page-header", "settings-layout"], previewOn: "surface",
+  },
+  {
+    slug: "page-header", name: "PageHeader", group: "Layout", description: "The top of a page: breadcrumbs, title and description, page actions and an optional tabs row.",
+    usage: ["One per page; the title is an h1 unless you set titleAs.", "breadcrumbs is a slot, usually a Breadcrumbs.", "Actions wrap below the title when there is no room; keep them to one primary and a couple of secondary buttons."],
+    controls: { title: { type: "text", default: "Customers" }, description: { type: "text", default: "Everyone with an active subscription, across all plans." }, breadcrumbs: { type: "boolean", default: true }, actions: { type: "boolean", default: true }, tabs: { type: "boolean", default: true } },
+    states: [{ name: "Full", props: {} }, { name: "Simple", props: { breadcrumbs: false, tabs: false, description: "" } }],
+    extraProps: [{ name: "breadcrumbs / actions / tabs", type: "ReactNode" }, { name: "titleAs", type: "ElementType", default: "\"h1\"" }],
+    render: (p) => <div style={{ width: "100%" }}><PageHeader title={str(p.title)} description={str(p.description) || undefined} breadcrumbs={bool(p.breadcrumbs) ? <Breadcrumbs items={[{ label: "Workspace", href: "#workspace" }, { label: "Customers" }]} /> : undefined} actions={bool(p.actions) ? <><Button icon="download">Export</Button><Button variant="fill" color="primary" icon="plus">Add customer</Button></> : undefined} tabs={bool(p.tabs) ? <Tabs aria-label="Customer views" items={[{ value: "all", label: "All" }, { value: "active", label: "Active" }, { value: "churned", label: "Churned" }]} /> : undefined} /></div>,
+    code: (p) => jsx("PageHeader", { title: q(str(p.title)), description: p.description ? q(str(p.description)) : undefined, breadcrumbs: p.breadcrumbs ? '{<Breadcrumbs items={[{ label: "Workspace", href: "/workspace" }, { label: "Customers" }]} />}' : undefined, actions: p.actions ? '{<Button variant="fill" color="primary" icon="plus">Add customer</Button>}' : undefined, tabs: p.tabs ? "{<Tabs items={views} value={view} onChange={setView} />}" : undefined }),
+    cssBlocks: ["Page header"], related: ["app-shell", "breadcrumbs", "tabs"],
+  },
+  {
+    slug: "settings-layout", name: "SettingsLayout", group: "Layout", description: "A settings page: section nav at the side, sections with their explanation beside the fields, and a save bar for unsaved changes.",
+    usage: ["Each SettingsSection has a title and description on the start side and its fields on the end side; they stack below 720px.", "The nav links to section ids and marks the one being read as you scroll; on narrow widths it becomes a row on top.", "Pass dirty while the form differs from what is saved: the save bar slides up with Discard and Save. Set saving while the request runs.", "Edit a field in the preview to see the bar."],
+    controls: { nav: { type: "boolean", default: true, doc: "sections: the side nav. Leave out for a single-section page." }, dirty: { type: "boolean", doc: "Force the save bar on." } },
+    states: [{ name: "Default", props: {} }, { name: "Unsaved changes", props: { dirty: true } }],
+    extraProps: [{ name: "sections", type: "{ id, label, icon? }[]" }, { name: "dirty / saving", type: "boolean" }, { name: "onSave / onDiscard", type: "() => void" }, { name: "message / saveLabel / discardLabel", type: "ReactNode / string" }, { name: "SettingsSection", type: "{ id?, title, description?, children }" }],
+    render: (p) => <div style={{ width: "100%" }}><SettingsLayoutDemo p={p} /></div>,
+    code: (p) => `<SettingsLayout\n  ${p.nav ? 'sections={[{ id: "general", label: "General", icon: "building2" }, { id: "notifications", label: "Notifications", icon: "bell" }]}\n  ' : ""}dirty={!isEqual(draft, saved)}\n  saving={saving}\n  onSave={save}\n  onDiscard={() => setDraft(saved)}\n>\n  <SettingsSection id="general" title="General" description="How your workspace appears to members.">\n    <Field label="Workspace name"><Input value={draft.name} onChange={…} /></Field>\n  </SettingsSection>\n  <SettingsSection id="notifications" title="Notifications">\n    <Switch label="Weekly digest" checked={draft.digest} onChange={…} />\n  </SettingsSection>\n</SettingsLayout>`,
+    cssBlocks: ["Settings layout"], related: ["page-header", "field", "switch"],
+  },
+  {
+    slug: "stat-tile", name: "StatTile", group: "Data", description: "A KPI: label, big value, change against the last period colored by whether it is good, and an optional sparkline.",
+    usage: ["Format the value yourself; delta is a number whose sign sets the arrow.", "Set invert for metrics where lower is better (churn, latency, errors): a drop then shows green.", "Lay several out in a grid; they stretch to the column."],
+    controls: { label: { type: "text", default: "Monthly revenue" }, value: { type: "text", default: "$48,200" }, delta: { type: "number", default: 12.4, min: -100, max: 100, step: 0.1 }, invert: { type: "boolean", doc: "Lower is better." }, caption: { type: "text", default: "vs. last month" }, trend: { type: "boolean", default: true, doc: "number[] for the sparkline." } },
+    states: [{ name: "Growth", props: {} }, { name: "Lower is better", props: { label: "Churn", value: "3.2%", delta: -0.4, invert: true } }, { name: "Bad news", props: { label: "Active users", value: "1,284", delta: -8 } }],
+    extraProps: [{ name: "deltaSuffix", type: "string", default: "\"%\"" }, { name: "trendVariant", type: "\"line\" | \"area\"", default: "\"area\"" }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 280 }}><StatTile label={str(p.label)} value={str(p.value)} delta={num(p.delta, 0)} invert={bool(p.invert)} caption={str(p.caption) || undefined} trend={bool(p.trend) ? (num(p.delta, 0) * (p.invert ? -1 : 1) >= 0 ? saasStats.revenue : [...saasStats.revenue].reverse()) : undefined} /></div>,
+    code: (p) => jsx("StatTile", { label: q(str(p.label)), value: q(str(p.value)), delta: `{${num(p.delta, 0)}}`, invert: bool(p.invert), caption: p.caption ? q(str(p.caption)) : undefined, trend: p.trend ? "{[32, 34, 31, 38, 41, 40, 46, 48]}" : undefined }),
+    cssBlocks: ["Stat tile", "Sparkline"], related: ["sparkline", "card"],
+  },
+  {
+    slug: "sparkline", name: "Sparkline", group: "Data", description: "A tiny inline line or area chart from an array of numbers, for a trend next to a figure.",
+    usage: ["It stretches to its box; set the height with --sparkline-height or a class.", "Without color it uses the surrounding text color.", "Screen readers get one image labelled with the trend, e.g. \"Up from 32 to 48, low 31, high 48\"; pass label to say it your way."],
+    controls: { variant: { type: "select", options: ["line", "area"], default: "area" }, color: { type: "select", options: COLORS, default: "primary" }, data: { type: "text", default: "32 34 31 38 41 40 46 48", doc: "number[]. Space-separated here." } },
+    extraProps: [{ name: "label", type: "string", description: "Accessible name; defaults to a summary of the trend." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 240 }}><Sparkline data={str(p.data).split(/\s+/).map(Number).filter((n) => !Number.isNaN(n))} variant={opt(p.variant, "area")} color={opt(p.color, "default")} /></div>,
+    code: (p) => jsx("Sparkline", { data: `{[${str(p.data).split(/\s+/).filter(Boolean).join(", ")}]}`, variant: p.variant === "area" ? q("area") : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined }),
+    cssBlocks: ["Sparkline"], related: ["stat-tile", "progress"],
+  },
+  {
+    slug: "plan-card", name: "PlanCard", group: "Blocks", description: "A pricing plan: name, price and period, a call to action and the features it includes. Highlight one, mark the current one.",
+    usage: ["Wrap 2 to 4 in PlanCards: equal columns that wrap when the row gets narrow.", "Features are strings, or { label, included: false } for one the plan lacks.", "On the current plan, show a disabled action so the row keeps its rhythm."],
+    controls: { billing: { type: "select", options: ["monthly", "yearly"], default: "monthly", doc: "Demo: switches the prices." }, highlighted: { type: "boolean", default: true, doc: "On Pro." }, current: { type: "boolean", default: true, doc: "On Free." }, excluded: { type: "boolean", default: true, doc: "List missing features with a cross." } },
+    extraProps: [{ name: "name / description / price / period", type: "ReactNode" }, { name: "features", type: "(string | { label, included? })[]" }, { name: "action", type: "ReactNode" }, { name: "highlightLabel / currentLabel", type: "ReactNode", default: "\"Popular\" / \"Current plan\"" }],
+    render: (p) => {
+      const yearly = p.billing === "yearly";
+      const x = (label: string) => (bool(p.excluded) ? [{ label, included: false }] : []);
+      return (
+        <div style={{ width: "100%" }}>
+          <PlanCards>
+            <PlanCard name="Free" description="For trying things out." price="$0" period="forever" current={bool(p.current)} features={["3 projects", "1 GB storage", ...x("Custom domains"), ...x("SSO")]} action={<Button block disabled={bool(p.current)}>{p.current ? "Current plan" : "Downgrade"}</Button>} />
+            <PlanCard name="Pro" description="For small teams shipping every week." price={yearly ? "$10" : "$12"} period={yearly ? "/ month, billed yearly" : "/ month"} highlighted={bool(p.highlighted)} features={["Unlimited projects", "100 GB storage", "Custom domains", ...x("SSO")]} action={<Button block variant="fill" color="primary">Upgrade to Pro</Button>} />
+            <PlanCard name="Business" description="For companies with security needs." price={yearly ? "$32" : "$40"} period={yearly ? "/ month, billed yearly" : "/ month"} features={["Everything in Pro", "1 TB storage", "SSO and audit log", "Priority support"]} action={<Button block>Contact sales</Button>} />
+          </PlanCards>
+        </div>
+      );
+    },
+    code: (p) => `<PlanCards>\n  <PlanCard name="Free" price="$0" period="forever"${p.current ? " current" : ""} features={["3 projects", "1 GB storage"${p.excluded ? ', { label: "SSO", included: false }' : ""}]} action={<Button block disabled>Current plan</Button>} />\n  <PlanCard name="Pro" price="$12" period="/ month"${p.highlighted ? " highlighted" : ""} features={["Unlimited projects", "Custom domains"]} action={<Button block variant="fill" color="primary">Upgrade to Pro</Button>} />\n  <PlanCard name="Business" price="$40" period="/ month" features={["Everything in Pro", "SSO and audit log"]} action={<Button block>Contact sales</Button>} />\n</PlanCards>`,
+    cssBlocks: ["Plan card"], related: ["usage-meter", "card"], previewOn: "surface",
+  },
+  {
+    slug: "usage-meter", name: "UsageMeter", group: "Status", description: "A quota: label, used of limit with units, and a bar that turns warning near the limit and danger past it.",
+    usage: ["Built on Progress; the accessible name reads the numbers, e.g. \"Storage: 8.2 of 10 GB\".", "warnAt is the share of the limit where it turns warning (0.8 by default).", "Past the limit the bar stays full and a note says how far over it is."],
+    controls: { label: { type: "text", default: "Storage" }, used: { type: "number", default: 6.4, min: 0, max: 15, step: 0.1 }, limit: { type: "number", default: 10, min: 1, max: 100 }, unit: { type: "text", default: "GB" }, hint: { type: "text", default: "Resets on Jan 1" }, size: { type: "select", options: SIZES, default: "md" } },
+    states: [{ name: "Fine", props: {} }, { name: "Near the limit", props: { used: 8.7 } }, { name: "Over the limit", props: { used: 11.3 } }, { name: "Seats", props: { label: "Seats", used: 18, limit: 20, unit: "seats", hint: "" } }],
+    extraProps: [{ name: "warnAt", type: "number", default: "0.8" }, { name: "format", type: "(n: number) => string", description: "Formats used and limit." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 320 }}><UsageMeter label={str(p.label)} used={num(p.used, 0)} limit={num(p.limit, 10)} unit={str(p.unit) || undefined} hint={str(p.hint) || undefined} size={opt(p.size, "md")} /></div>,
+    code: (p) => jsx("UsageMeter", { label: q(str(p.label)), used: `{${num(p.used, 0)}}`, limit: `{${num(p.limit, 10)}}`, unit: p.unit ? q(str(p.unit)) : undefined, hint: p.hint ? q(str(p.hint)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined }),
+    cssBlocks: ["Usage meter", "Progress"], related: ["progress", "plan-card"],
+  },
+  {
+    slug: "filter-bar", name: "FilterBar", group: "Inputs", description: "Search plus filter chips for a list or table. Each chip opens a popover to edit it; add filters from a menu and clear them all.",
+    usage: ["Controlled: filters is an array of { field, values } and onChange gets the next array.", "Fields with options get a checkbox list; pass editor for anything else (dates, ranges, text).", "Adding a filter opens its editor right away; one left empty when the editor closes is dropped.", "The row is a search landmark, and the active count is announced as it changes."],
+    controls: { search: { type: "boolean", default: true }, preset: { type: "boolean", default: true, doc: "Start with two filters applied." }, trailing: { type: "boolean", doc: "ReactNode at the end of the row, e.g. a sort menu." } },
+    states: [{ name: "With filters", props: {} }, { name: "Empty", props: { preset: false } }],
+    extraProps: [{ name: "fields", type: "FilterField[]", description: "{ key, label, icon?, options?, editor?: (values, onChange, close) => ReactNode, summary?: (values) => ReactNode }" }, { name: "filters / onChange", type: "Filter[] / (filters) => void", description: "Filter: { field, values: string[] }." }, { name: "search / onSearchChange / searchPlaceholder", type: "string / (search) => void" }, { name: "size", type: "\"sm\" | \"md\"", default: "\"sm\"" }, { name: "addLabel", type: "string", default: "\"Filter\"" }],
+    render: (p) => <FilterBarDemo key={String(bool(p.preset))} p={p} />,
+    code: (p) => `const fields: FilterField[] = [\n  { key: "status", label: "Status", icon: "circleDashed", options: statuses },\n  { key: "assignee", label: "Assignee", icon: "user", options: people },\n  { key: "due", label: "Due", icon: "calendar", editor: (values, onChange) => <Input type="date" value={values[0] ?? ""} onChange={(e) => onChange([e.target.value])} /> },\n];\nconst [filters, setFilters] = useState<Filter[]>([]);\n\n` + jsx("FilterBar", { fields: "{fields}", filters: "{filters}", onChange: "{setFilters}", search: p.search ? "{search}" : undefined, onSearchChange: p.search ? "{setSearch}" : undefined, trailing: p.trailing ? "{<Dropdown size=\"sm\" variant=\"ghost\" label=\"Sort\">…</Dropdown>}" : undefined }),
+    cssBlocks: ["Filter bar"], related: ["popover", "token-input", "dropdown", "table"],
   },
 ];
 

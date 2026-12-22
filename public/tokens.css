@@ -193,6 +193,14 @@
   --notification-center-width: 380px;
   --notification-center-max-height: 420px;
   --unread-dot-size: calc(var(--space-unit) * 2);
+  /* SaaS page layouts. */
+  --app-shell-header-height: calc(var(--control-height) + var(--space-4));
+  --app-shell-nav-width: 280px;
+  --settings-nav-width: 200px;
+  --settings-label-width: 280px;
+  --sparkline-height: var(--space-8);
+  --sparkline-stroke-width: 1.5px;
+  --plan-card-min-width: 220px;
 
   /* ---- Borders ---- */
   --border-width: 0.5px;

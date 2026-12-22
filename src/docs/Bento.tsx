@@ -22,6 +22,9 @@ const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "col
 SPAN["activity-feed"] = 2;
 SPAN["member-list"] = 2;
 TALL.add("account-switcher").add("activity-feed").add("member-list");
+// SaaS pages.
+Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "page-header": 2, "settings-layout": 2, "filter-bar": 2 });
+for (const slug of ["app-shell", "settings-layout", "plan-card"]) TALL.add(slug);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
