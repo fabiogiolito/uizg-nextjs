@@ -337,9 +337,11 @@ body {
   .select__button { display: flex; align-items: center; min-width: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; }
   .select__selected { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
   /* The button shows only the icon and label of the chosen option. */
-  .select__selected .select__option-description { display: none; }
-  .select__selected .select__option-icon { color: var(--color-text-muted); }
-  .select__selected .select__option-label, .select__selected .select__option-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .select__selected .text-pair__description { display: none; }
+  .select__selected .button__icon { color: var(--color-text-muted); }
+  .select__selected .button__label, .select__selected .text-pair, .select__selected .text-pair__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Options carry ListItem markup; the title follows the select's size instead of the TextPair default. */
+  .select .text-pair__title { font-size: inherit; }
   .select__control::picker(select) {
     margin: 0;
     margin-block: var(--space-1);
@@ -373,14 +375,12 @@ body {
   .select__option:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
   /* Small selects get small options: the sm font and control height, with matching inset. */
   .select--sm .select__option { min-height: var(--control-height-sm); padding-inline: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
-  .select--sm .select__option-description { font-size: var(--font-size-xs); }
+  .select--sm .select__option .text-pair__description { font-size: var(--font-size-xs); }
   .select__option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: var(--space-3); font-size: var(--font-size-sm); }
-  .select__option-icon { color: var(--color-text-muted); }
+  .select__option .button__icon { color: var(--color-text-muted); }
   .select__option::checkmark { align-self: center; }
-  .select__option:checked .select__option-icon { color: currentColor; }
-  .select__option-text { display: flex; flex-direction: column; gap: var(--text-pair-gap); }
-  .select__option-description { font-size: var(--font-size-sm); font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
-  .select__option:checked .select__option-description { color: color-mix(in srgb, var(--color-primary) 70%, var(--color-text-muted)); }
+  .select__option:checked .button__icon { color: currentColor; }
+  .select__option:checked .text-pair__description { color: color-mix(in srgb, var(--color-primary) 70%, var(--color-text-muted)); }
 }
 
 /* ---- Checkbox ---- */

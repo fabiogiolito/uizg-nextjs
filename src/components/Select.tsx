@@ -14,11 +14,16 @@ const supportsRich = () => typeof CSS !== "undefined" && CSS.supports("appearanc
 const useRichOptions = () => useSyncExternalStore(subscribe, supportsRich, () => false);
 
 const escape = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+// Same markup as a ListItem (Button content + TextPair), so options share List's layout rules,
+// such as the icon centering on the first line when there is a description.
 const optionHtml = (o: SelectOption) =>
-  (o.icon ? iconSvg(o.icon, "select__option-icon") : "") +
-  `<span class="select__option-text"><span class="select__option-label">${escape(o.label)}</span>` +
-  (o.description ? `<span class="select__option-description">${escape(o.description)}</span>` : "") +
-  `</span>`;
+  `<span class="button__content">` +
+  (o.icon ? `<span class="button__icon">${iconSvg(o.icon)}</span>` : "") +
+  `<span class="button__label">` +
+  (o.description
+    ? `<span class="text-pair"><span class="text-pair__title">${escape(o.label)}</span><span class="text-pair__description">${escape(o.description)}</span></span>`
+    : escape(o.label)) +
+  `</span></span>`;
 
 export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> & {
   /** Options, or pass <option> elements as children. */
