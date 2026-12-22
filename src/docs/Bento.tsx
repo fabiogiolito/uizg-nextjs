@@ -22,6 +22,23 @@ const TALL = new Set(["side-nav", "split", "board", "chat", "list", "collapsible
 export function Bento() {
   return (
     <div className="bento">
+      <section className="bento__tile">
+        <Link href="/colors" className="bento__head">
+          <span className="bento__name">Colors</span>
+          <span className="bento__group">Foundations</span>
+          <Icon name="arrowUpRight" />
+        </Link>
+        <div className="bento__preview">
+          <div className="bento__swatches">
+            {["bg", "surface", "surface-hover"].map((n) => (
+              <div key={n} className="bento__swatch">
+                <span style={{ background: `var(--color-${n})` }} />
+                {n}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
       {registry.map((e) => (
         <section key={e.slug} data-slug={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall")}>
           <Link href={`/components/${e.slug}`} className="bento__head">
