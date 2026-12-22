@@ -332,7 +332,7 @@ export function Table<Row extends Record<string, unknown>>({
       <table
         ref={tableRef}
         className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact")}
-        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth }}
+        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
           {selectable && <col style={{ width: selectWidth }} />}
