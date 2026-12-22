@@ -16,7 +16,7 @@ const SPAN: Record<string, number> = {
   blockquote: 2, frame: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, "props-table": 3, table: 3, "vars-table": 3,
 };
-const TALL = new Set(["side-nav", "split", "board", "chat", "questionnaire", "list", "collapsible-group", "frame"]);
+const TALL = new Set(["side-nav", "split", "board", "chat", "list", "collapsible-group", "frame"]);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
