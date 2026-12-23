@@ -2274,6 +2274,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .plan-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-1) 0 0; }
 .plan-card__amount { line-height: var(--line-height-tight); }
 .plan-card__actions { display: flex; flex-direction: column; margin-block: var(--space-1); }
+/* Full-width action buttons centre their text, like a call to action, instead of starting it at the edge like a list row. */
+.plan-card__actions .button__content { justify-content: center; }
+.plan-card__actions .button__label { flex: none; }
 .plan-card__features { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-3) 0 0; list-style: none; font-size: var(--font-size-sm); border-top: var(--border-width) solid var(--color-border); }
 .plan-card__feature { display: flex; align-items: flex-start; gap: var(--inline-gap); line-height: var(--line-height-relaxed); }
 .plan-card__feature > .icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height-relaxed) - var(--icon-size)) / 2); color: var(--color-success); }
