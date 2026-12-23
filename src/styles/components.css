@@ -1989,7 +1989,9 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .document-tabs__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The close slot: a small ghost Button whose icon and unsaved dot are stacked, or a plain span holding just the dot. */
 span.document-tabs__close { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); }
-.document-tabs__close { flex: none; color: var(--color-text-subtle); border-radius: var(--radius-sm); }
+.document-tabs__close { flex: none; color: var(--color-text-subtle); }
+/* Capped at 30% of their size, so a large --radius doesn't make the close and add buttons circles. */
+:is(.document-tabs__close, .document-tabs__add).button { border-radius: min(var(--radius-sm), var(--control-height-sm) * 0.3); }
 .document-tabs__close > *, .document-tabs__close .button__content > * { grid-area: 1 / 1; }
 .document-tabs__close .button__content { display: grid; place-items: center; }
 .document-tabs__close.button:hover { color: var(--color-text); }
