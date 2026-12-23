@@ -2592,3 +2592,65 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .carousel__group[aria-hidden] { display: none; }
   .carousel__dot::before { transition: none; }
 }
+/* ---- Waveform ----
+   Two identical rows of bars: muted underneath, accent on top clipped to the played fraction
+   (--waveform-progress), so the boundary can fall inside a bar. Bars rise from flat once decoded. */
+.waveform { --waveform-color: var(--color-border-strong); --waveform-progress-color: var(--color-primary); position: relative; display: block; width: 100%; min-width: 0; height: var(--waveform-height); border-radius: var(--radius-sm); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.waveform:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.waveform--sm { height: var(--waveform-height-sm); }
+.waveform--lg { height: var(--waveform-height-lg); }
+.waveform__bars { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--waveform-bar-gap); pointer-events: none; }
+.waveform__bar { flex: 1; min-width: 1px; height: max(var(--waveform-bar-min-height), calc(var(--h) * 100%)); border-radius: var(--radius-full); background: var(--waveform-color); transition: height var(--ease-in-out-duration) var(--ease-in-out); }
+.waveform__bars--played { clip-path: inset(0 calc((1 - var(--waveform-progress)) * 100%) 0 0); }
+.waveform__bars--played:dir(rtl) { clip-path: inset(0 0 0 calc((1 - var(--waveform-progress)) * 100%)); }
+.waveform__bars--played .waveform__bar { background: var(--waveform-progress-color); }
+.waveform--loading .waveform__bars { animation: waveform-pulse 1s var(--ease-in-out) infinite alternate; }
+@keyframes waveform-pulse { to { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .waveform__bar { transition: none; } .waveform--loading .waveform__bars { animation: none; } }
+
+/* ---- Audio player ----
+   One row: round play button, the waveform (the scrubber), time, then optional speed and download.
+   No box of its own, so it sits in a chat bubble or a card as is. */
+.audio-player { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; }
+.audio-player__play { flex: none; border-radius: var(--radius-full); }
+/* A fixed width (not 100%) so a shrink-to-fit bubble has a size to fit; it grows into wider rows and shrinks in narrow ones. */
+.audio-player__waveform { flex: 1 1 auto; width: var(--audio-player-waveform-width); min-width: var(--space-12); }
+.audio-player__time { flex: none; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; color: var(--color-text-muted); white-space: nowrap; }
+.audio-player__speed { flex: none; font-variant-numeric: tabular-nums; }
+.audio-player .button--ghost { flex: none; }
+
+/* ---- Video player ----
+   The video fills a black box; controls sit over its bottom edge on a dark gradient and use the dark
+   palette in either theme. While playing they fade out once the pointer rests (--idle) unless
+   something inside has keyboard focus. Narrow players drop the volume slider and speed. */
+.video-player { position: relative; width: 100%; aspect-ratio: var(--video-player-aspect-ratio); overflow: hidden; background: hsl(0 0% 0%); border-radius: var(--radius-lg); container-type: inline-size; isolation: isolate; }
+.video-player:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.video-player:fullscreen { aspect-ratio: auto; border-radius: 0; }
+.video-player__video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.video-player__controls, .video-player__center {
+  color-scheme: dark;
+  --color-bg: var(--color-bg-dark-mode);
+  --color-text: hsl(0 0% 100%);
+  --color-text-muted: hsl(0 0% 100% / 0.8);
+  --color-border: hsl(0 0% 100% / 0.3);
+  --color-border-strong: hsl(0 0% 100% / 0.5);
+  color: var(--color-text);
+}
+.video-player__center { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.video-player__center > * { pointer-events: auto; }
+.button.video-player__big-play { width: calc(var(--control-height-lg) * 1.5); min-height: calc(var(--control-height-lg) * 1.5); font-size: var(--font-size-title); border-radius: var(--radius-full); }
+.video-player__controls { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-8) var(--space-2) var(--space-2); background: linear-gradient(hsl(0 0% 0% / 0), hsl(0 0% 0% / 0.65)); transition: opacity var(--ease-out-duration) var(--ease-out); }
+.video-player--idle:not(:has(:focus-visible)) { cursor: none; }
+.video-player--idle:not(:has(:focus-visible)) .video-player__controls { opacity: 0; pointer-events: none; }
+.video-player__seek { padding-inline: var(--space-2); }
+.video-player__bar { display: flex; align-items: center; gap: var(--space-1); }
+.video-player__bar .button[aria-pressed="true"] { background: hsl(0 0% 100% / 0.2); }
+.video-player__volume { flex: none; width: var(--video-player-volume-width); }
+.video-player__time { margin-inline-start: var(--space-2); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.video-player__spacer { flex: 1; }
+.video-player__speed { font-variant-numeric: tabular-nums; }
+/* Captions move up out from under the controls while they show (WebKit and Blink). */
+.video-player__video::-webkit-media-text-track-container { transition: translate var(--ease-out-duration) var(--ease-out); }
+.video-player:not(.video-player--idle) .video-player__video::-webkit-media-text-track-container { translate: 0 calc(var(--control-height-sm) * -2); }
+@container (width < 420px) { .video-player__volume, .video-player__speed { display: none; } }
+@media (prefers-reduced-motion: reduce) { .video-player__controls, .video-player__video::-webkit-media-text-track-container { transition: none; } }

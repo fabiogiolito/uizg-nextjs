@@ -38,6 +38,9 @@ for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TAL
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
+// Media.
+Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
+TALL.add("video-player");
 
 // Grid order: most common and simple first, composed layouts last. Slugs not listed keep registry order at the end.
 const ORDER = [
@@ -48,6 +51,10 @@ const ORDER = [
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
+  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "waveform", "audio-player", "data-list", "table", "attachment", "hover-card",
+  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
+  "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
+  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.

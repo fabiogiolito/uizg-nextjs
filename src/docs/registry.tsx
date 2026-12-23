@@ -35,6 +35,12 @@ const carouselSlides = [
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
 import { AreaChart, BarChart, DonutChart, LineChart } from "@/components";
 import { chartCountries, chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
+import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
+
+// Media samples, generated for these docs and served from public/media so the demos work offline.
+const SAMPLE_AUDIO = "/media/sample-audio.mp3";
+const SAMPLE_VIDEO = "/media/sample-video.mp4";
+const SAMPLE_PEAKS = [0.02, 0.83, 0.38, 0.73, 0.63, 0.46, 0.19, 0.1, 0.04, 0.02, 0.01, 0.02, 0.77, 0.35, 0.16, 0.07, 0.74, 0.44, 0.2, 0.09, 0.4, 0.18, 0.08, 0.72, 0.95, 0.44, 0.2, 1, 0.45, 0.2, 0.97, 0.43, 0.53, 0.24, 0.5, 0.23, 1, 0.45, 0.74, 0.34, 0.16, 0.4, 0.18, 0.9, 0.41, 0.18, 0.08, 0.04];
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -1144,6 +1150,38 @@ export const registry: DocEntry[] = [
       ? jsx("Carousel", { marquee: true, speed: num(p.speed, 50) !== 50 ? `{${num(p.speed, 50)}}` : undefined, direction: p.direction === "right" ? q("right") : undefined, "aria-label": q("Customers") }, ["{logos.map((logo) => <img key={logo.name} src={logo.src} alt={logo.name} />)}"])
       : jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
     cssBlocks: ["Carousel"], related: ["card", "steps", "pagination"],
+    slug: "waveform", name: "Waveform", group: "Media", description: "An audio waveform as rounded bars, the played part in the accent color. Seekable like a slider: click, drag or use the arrow keys.",
+    usage: ["Pass peaks (numbers from 0 to 1) when the server already has them; pass src to decode the file in the browser with the Web Audio API into bars bars.", "value and max are in any unit, usually seconds of a duration; formatValue tells screen readers the position, e.g. \"0:12 of 0:30\".", "AudioPlayer uses it as its scrubber; use it on its own for custom players or a static preview.", "Recolor with --waveform-color and --waveform-progress-color."],
+    controls: { source: { type: "select", options: ["peaks", "src"], default: "peaks", doc: "peaks: number[] (0 to 1). src: an audio URL decoded in the browser." }, bars: { type: "number", default: 48, min: 8, max: 160, doc: "Bars decoded from src." }, defaultValue: { type: "number", default: 0.35, min: 0, max: 1, step: 0.05 }, size: { type: "select", options: SIZES, default: "md" } },
+    states: [{ name: "Peaks", props: {} }, { name: "Decoded from src", props: { source: "src", bars: 64, size: "lg" } }, { name: "Small", props: { size: "sm" } }],
+    extraProps: [{ name: "peaks", type: "number[]", description: "Bar heights from 0 to 1, drawn as given. Wins over src." }, { name: "src", type: "string", description: "Audio file to fetch and decode." }, { name: "value / onChange", type: "number / (value: number) => void", description: "Controlled position; leave value out for uncontrolled." }, { name: "max", type: "number", default: "1" }, { name: "step", type: "number", default: "max / 20", description: "Arrow key step; Page Up and Down take two." }, { name: "formatValue", type: "(value: number) => string", description: "aria-valuetext. Defaults to a percentage." }, { name: "aria-label", type: "string", default: "\"Seek\"" }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 360 }}><Waveform key={`${p.source}${p.defaultValue}`} peaks={p.source === "src" ? undefined : SAMPLE_PEAKS} src={p.source === "src" ? SAMPLE_AUDIO : undefined} bars={num(p.bars, 48)} defaultValue={num(p.defaultValue, 0.35)} size={opt(p.size, "md")} /></div>,
+    code: (p) => jsx("Waveform", { peaks: p.source === "src" ? undefined : "{peaks}", src: p.source === "src" ? q("/voice-note.mp3") : undefined, bars: p.source === "src" && num(p.bars, 48) !== 48 ? `{${num(p.bars, 48)}}` : undefined, value: "{position}", onChange: "{setPosition}", size: p.size !== "md" ? q(str(p.size)) : undefined }),
+    cssBlocks: ["Waveform"], related: ["audio-player", "slider", "sparkline"],
+  },
+  {
+    slug: "audio-player", name: "AudioPlayer", group: "Media", description: "Play and pause, a Waveform to scrub, the time, and optional speed and download, on a native audio element. Small enough for a voice message.",
+    usage: ["The waveform previews the whole file before it plays: from peaks if you have them, otherwise decoded from src.", "Space plays and pauses while focus is in the player; on the waveform, arrows seek 5 seconds and Home and End jump to the ends.", "Only one player plays at a time: starting one pauses the others on the page.", "It has no box of its own, so it sits as is in a chat bubble, a card or a list row."],
+    controls: { size: { type: "select", options: SIZES, default: "md" }, speed: { type: "boolean", default: true, doc: "Button that cycles 1×, 1.5× and 2×." }, download: { type: "boolean", doc: "true, or a file name." }, peaks: { type: "boolean", doc: "Precomputed peaks instead of decoding the file." }, context: { type: "select", options: ["none", "message", "card"], default: "none", doc: "Demo only: where it sits." } },
+    states: [{ name: "Default", props: {} }, { name: "Voice message", props: { context: "message", size: "sm" } }, { name: "In a card", props: { context: "card", download: true } }],
+    extraProps: [{ name: "src", type: "string", description: "The audio file." }, { name: "peaks", type: "number[]", description: "Bar heights (0 to 1) for the preview." }, { name: "bars", type: "number", default: "40", description: "Bars decoded from src when there are no peaks." }, { name: "download", type: "boolean | string", description: "A string sets the file name." }, { name: "label", type: "string", default: "\"Audio\"", description: "Accessible name of the player." }],
+    render: (p) => {
+      const player = <AudioPlayer src={SAMPLE_AUDIO} peaks={bool(p.peaks) ? SAMPLE_PEAKS : undefined} size={opt(p.size, "md")} speed={bool(p.speed)} download={bool(p.download) ? "melody.mp3" : undefined} />;
+      if (p.context === "message") return <div style={{ width: "100%", display: "flex", flexDirection: "column" }}><Message direction="outgoing" time={new Date(2026, 8, 4, 9, 12)}>{player}</Message></div>;
+      if (p.context === "card") return <Card title="Interview recording" description="Ada Lovelace · Sep 4" style={{ width: "100%", maxWidth: 420 }}>{player}</Card>;
+      return <div style={{ width: "100%", maxWidth: 420 }}>{player}</div>;
+    },
+    code: (p) => jsx("AudioPlayer", { src: q("/voice-note.mp3"), peaks: bool(p.peaks) ? "{peaks}" : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, speed: bool(p.speed), download: bool(p.download) ? q("voice-note.mp3") : undefined }),
+    cssBlocks: ["Audio player", "Waveform"], related: ["waveform", "video-player", "message"],
+  },
+  {
+    slug: "video-player", name: "VideoPlayer", group: "Media", description: "A native video with custom controls over it: play, seek, time, volume, speed, captions, picture-in-picture and fullscreen. The controls fade while playing.",
+    usage: ["Click the video or press Space or K to play and pause. J and L jump 10 seconds, the arrows 5, M mutes, F goes fullscreen and C toggles captions, while focus is anywhere in the player.", "The controls fade after the pointer rests while playing and come back on movement or keyboard focus.", "Captions show a button when tracks has a WebVTT file; picture-in-picture and fullscreen only show where the browser supports them.", "It is 16:9 by default; set --video-player-aspect-ratio for other shapes."],
+    controls: { poster: { type: "boolean", default: true, doc: "Image shown before it plays." }, captions: { type: "boolean", default: true, doc: "A WebVTT captions track." } },
+    extraProps: [{ name: "src", type: "string", description: "The video file." }, { name: "poster", type: "string" }, { name: "tracks", type: "{ src, label, srcLang, default? }[]", description: "Captions files. The button toggles the default one, or the first." }, { name: "label", type: "string", default: "\"Video\"", description: "Accessible name of the player." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 640 }}><VideoPlayer src={SAMPLE_VIDEO} poster={bool(p.poster) ? "/media/sample-video-poster.jpg" : undefined} tracks={bool(p.captions) ? [{ src: "/media/sample-video.vtt", label: "English", srcLang: "en" }] : undefined} /></div>,
+    code: (p) => jsx("VideoPlayer", { src: q("/intro.mp4"), poster: bool(p.poster) ? q("/intro.jpg") : undefined, tracks: bool(p.captions) ? '{[{ src: "/intro.en.vtt", label: "English", srcLang: "en" }]}' : undefined }),
+    cssBlocks: ["Video player", "Slider"], related: ["audio-player", "slider", "spinner"],
   },
 ];
 
