@@ -224,7 +224,7 @@ export function DocumentTabsDemo({ p }: { p: Props }) {
   };
   const current = items.find((t) => t.value === active);
   return (
-    <div style={{ width: "100%", border: "var(--border-width) solid var(--color-border)", borderRadius: "var(--radius-lg)", overflow: "hidden", background: "var(--color-bg)" }}>
+    <div style={{ width: "100%", border: "var(--border-width) solid var(--color-border)", borderRadius: "min(var(--radius-lg), var(--radius-max))", overflow: "hidden", background: "var(--color-bg)" }}>
       <DocumentTabs
         id="docs-editor"
         aria-label="Open files"
