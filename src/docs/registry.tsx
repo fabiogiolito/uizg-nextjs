@@ -19,6 +19,7 @@ import type { DocEntry } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
+import { ImageViewer, type ImageViewerImage } from "@/components";
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -986,6 +987,24 @@ export const registry: DocEntry[] = [
     render: (p) => <FilterBarDemo key={String(bool(p.preset))} p={p} />,
     code: (p) => `const fields: FilterField[] = [\n  { key: "status", label: "Status", icon: "circleDashed", options: statuses },\n  { key: "assignee", label: "Assignee", icon: "user", options: people },\n  { key: "due", label: "Due", icon: "calendar", editor: (values, onChange, close) => <Calendar value={values[0] ? new Date(values[0]) : null} onChange={(d) => { onChange([toISODate(d)]); close(); }} /> },\n];\nconst [filters, setFilters] = useState<Filter[]>([]);\n\n` + jsx("FilterBar", { fields: "{fields}", filters: "{filters}", onChange: "{setFilters}", search: p.search !== "none" ? "{search}" : undefined, onSearchChange: p.search !== "none" ? "{setSearch}" : undefined, searchPosition: p.search === "trailing" ? "\"trailing\"" : undefined, trailing: p.trailing ? "{<Dropdown size=\"sm\" variant=\"ghost\" label=\"Sort\">…</Dropdown>}" : undefined }),
     cssBlocks: ["Filter bar"], related: ["popover", "token-input", "dropdown", "table"],
+  },
+  {
+    slug: "image-viewer", name: "ImageViewer", group: "Data", description: "Image thumbnails that open a lightbox: the image grows from its thumbnail to full size, with arrows, swipe and captions for a gallery.",
+    usage: ["One image or many: with several, the viewer adds previous and next arrows, the Left and Right keys, swipe on touch and an n / total counter.", "Escape, the close button or a click on the backdrop closes it, and the image shrinks back into its thumbnail; focus returns there too.", "aspect crops the thumbnails to one shape; auto keeps each image's own proportions, best for a single image.", "Pass a smaller thumbnail file for big photos; the full src loads when the viewer opens."],
+    controls: { gallery: { type: "boolean", default: true, doc: "Four images instead of one." }, size: { type: "select", options: ["sm", "md", "lg"], default: "md" }, aspect: { type: "select", options: ["square", "landscape", "portrait", "auto"], default: "square" }, captions: { type: "boolean", default: true, doc: "Captions under each image in the viewer." } },
+    states: [{ name: "Gallery", props: {} }, { name: "Single image", props: { gallery: false, size: "lg", aspect: "auto" } }, { name: "Landscape row", props: { aspect: "landscape", size: "sm" } }],
+    extraProps: [{ name: "images", type: "ImageViewerImage[]", description: "{ src, alt, thumbnail?, caption? }" }],
+    render: (p) => {
+      const images: ImageViewerImage[] = [
+        { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs under a blue sky", caption: "Preikestolen, above the Lysefjord" },
+        { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest and a still river", caption: "A quiet morning in the valley" },
+        { src: "/images/pug.jpg", alt: "A pug wrapped in a striped blanket on a forest path", caption: "Ready for the walk home" },
+        { src: "/images/strawberries.jpg", alt: "Rows of ripe strawberries", caption: "First harvest of the season" },
+      ];
+      return <ImageViewer images={(bool(p.gallery) ? images : images.slice(0, 1)).map((img) => (bool(p.captions) ? img : { ...img, caption: undefined }))} size={opt(p.size, "md")} aspect={opt(p.aspect, "square")} />;
+    },
+    code: (p) => `<ImageViewer\n  images={[\n    { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs"${p.captions ? ', caption: "Preikestolen, above the Lysefjord"' : ""} },${p.gallery ? `\n    { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest"${p.captions ? ', caption: "A quiet morning in the valley"' : ""} },\n    …` : ""}\n  ]}${p.size !== "md" ? `\n  size="${str(p.size)}"` : ""}${p.aspect !== "square" ? `\n  aspect="${str(p.aspect)}"` : ""}\n/>`,
+    cssBlocks: ["ImageViewer"], related: ["attachment", "modal"],
   },
 ];
 

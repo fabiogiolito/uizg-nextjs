@@ -1502,6 +1502,76 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .attachment .attachment__remove { position: absolute; top: var(--space-1); right: var(--space-1); min-height: 0; height: calc(var(--icon-size) + var(--space-1)); width: calc(var(--icon-size) + var(--space-1)); border-radius: var(--radius-full); color: var(--color-text); background: var(--color-raised); box-shadow: var(--shadow-sm); }
 .attachment .attachment__remove:hover { background: var(--color-surface-hover); }
 
+/* ---- ImageViewer ----
+   Thumbnails in a wrapping row, and a full-screen dialog that shows one image at a time over a dark backdrop. */
+.image-viewer { --image-viewer-thumb: var(--image-viewer-size); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.image-viewer--sm { --image-viewer-thumb: var(--image-viewer-size-sm); }
+.image-viewer--lg { --image-viewer-thumb: var(--image-viewer-size-lg); }
+.image-viewer__thumb {
+  position: relative;
+  flex: none;
+  height: var(--image-viewer-thumb);
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+/* A hairline inside the edge so photos close to the page color keep their shape. */
+.image-viewer__thumb::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--border-width) color-mix(in srgb, var(--color-text) 10%, transparent); pointer-events: none; }
+.image-viewer--landscape .image-viewer__thumb { aspect-ratio: 4 / 3; }
+.image-viewer--portrait .image-viewer__thumb { aspect-ratio: 3 / 4; }
+.image-viewer--auto .image-viewer__thumb { aspect-ratio: auto; }
+.image-viewer__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter var(--ease-out-duration) var(--ease-out); }
+.image-viewer--auto .image-viewer__thumb img { width: auto; }
+.image-viewer__thumb:hover img { filter: brightness(0.92); }
+.image-viewer__thumb:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* The open image's thumbnail is hidden: the image in the viewer stands in for it and returns to its place. */
+.image-viewer__thumb--open { opacity: 0; }
+.image-viewer__dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  color: hsl(0 0% 100%);
+  background: transparent;
+  border: 0;
+  overflow: hidden;
+}
+.image-viewer__dialog::backdrop { background: transparent; }
+html:has(.image-viewer__dialog:modal) { overflow: hidden; }
+.image-viewer__backdrop { position: absolute; inset: 0; background: var(--image-viewer-backdrop); }
+/* Room around the image for the close button above and the arrows at the sides. */
+.image-viewer__stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: calc(var(--control-height) + var(--space-6)) calc(var(--control-height) + var(--space-8));
+  touch-action: pan-y pinch-zoom;
+}
+.image-viewer__image { display: block; max-width: 100%; max-height: 100%; user-select: none; }
+.image-viewer__caption { max-width: 60ch; font-size: var(--font-size-sm); line-height: var(--line-height); text-align: center; color: hsl(0 0% 100% / 0.85); }
+.image-viewer__close { position: absolute; top: var(--space-4); inset-inline-end: var(--space-4); }
+.image-viewer__counter { position: absolute; top: var(--space-4); inset-inline-start: var(--space-4); display: flex; align-items: center; height: var(--control-height); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; color: hsl(0 0% 100% / 0.85); }
+.image-viewer__prev, .image-viewer__next { position: absolute; top: 50%; translate: 0 -50%; }
+.image-viewer__prev { inset-inline-start: var(--space-4); }
+.image-viewer__next { inset-inline-end: var(--space-4); }
+@media (max-width: 640px) {
+  .image-viewer__stage { padding-inline: 0; }
+  .image-viewer__prev, .image-viewer__next { top: auto; bottom: var(--space-4); translate: none; }
+}
+@media (prefers-reduced-motion: reduce) { .image-viewer__thumb img { transition: none; } }
+
 /* ---- Swatch ---- */
 .swatch { display: inline-flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .swatch__color { display: flex; align-items: flex-end; width: 100%; min-width: 96px; height: 56px; padding: var(--space-1); border-radius: min(var(--radius), var(--radius-max) * 0.75); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 12px 12px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }

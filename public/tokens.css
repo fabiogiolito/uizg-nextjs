@@ -166,6 +166,11 @@
   --chat-bubble-max-width: 75%;
   --attachment-size: 64px;
   --attachment-size-sm: 56px;
+  /* ImageViewer: thumbnail heights and the lightbox backdrop, dark in every theme so photos read the same. */
+  --image-viewer-size-sm: var(--attachment-size-sm);
+  --image-viewer-size: 96px;
+  --image-viewer-size-lg: 160px;
+  --image-viewer-backdrop: hsl(0 0% 0% / 0.85);
   --table-cell-h-padding: var(--space-3);
   --table-cell-v-padding: var(--space-2);
   --popover-max-width: 360px;
