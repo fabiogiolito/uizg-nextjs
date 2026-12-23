@@ -303,7 +303,11 @@ body {
   align-items: center;
   gap: var(--inline-gap);
   height: var(--control-height);
-  padding: 0 var(--input-h-padding);
+  /* Horizontal padding, and the gap around a button inside the field: the button sits as far from
+     the side it touches as from the top and bottom (field height minus button height, halved). */
+  --input-pad: var(--input-h-padding);
+  --input-button-inset: calc((var(--control-height) - var(--control-height-sm)) / 2 - var(--border-width));
+  padding: 0 var(--input-pad);
   font: inherit;
   color: var(--color-text-muted); /* icon, leading and trailing content; the control sets its own */
   background: var(--color-raised);
@@ -324,23 +328,23 @@ body {
   background: var(--color-surface);
   white-space: nowrap;
 }
-.input__addon--prepend { margin-inline-start: calc(var(--input-h-padding) * -1); border-inline-end: var(--border-width) solid var(--color-border); border-start-start-radius: inherit; border-end-start-radius: inherit; }
-.input__addon--append { margin-inline-end: calc(var(--input-h-padding) * -1); border-inline-start: var(--border-width) solid var(--color-border); border-start-end-radius: inherit; border-end-end-radius: inherit; }
+.input__addon--prepend { margin-inline-start: calc(var(--input-pad) * -1); border-inline-end: var(--border-width) solid var(--color-border); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+.input__addon--append { margin-inline-end: calc(var(--input-pad) * -1); border-inline-start: var(--border-width) solid var(--color-border); border-start-end-radius: inherit; border-end-end-radius: inherit; }
 .input__addon + .input__control, .input__addon + .input__icon { margin-inline-start: 0; }
 .input > .badge:last-child { margin-inline-end: var(--badge-end-inset); }
 /* Buttons inside a field pull into the field padding at either end, so they sit flush with the frame. */
-.input > .button:first-child, .input > .dropdown:first-child { margin-inline-start: calc(var(--input-h-padding) * -1 + var(--space-1)); }
-.input > .button:last-child, .input > .dropdown:last-child { margin-inline-end: calc(var(--input-h-padding) * -1 + var(--space-1)); }
+.input > .button:first-child, .input > .dropdown:first-child { margin-inline-start: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
+.input > .button:last-child, .input > .dropdown:last-child { margin-inline-end: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
 .input:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 .input__control { flex: 1; min-width: 0; font: inherit; color: var(--color-text); background: transparent; border: 0; outline: none; }
 .input__control::placeholder { color: var(--color-text-subtle); }
-.input--sm { height: var(--control-height-sm); font-size: var(--font-size-sm); }
+.input--sm { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
 .input--multiline { height: auto; align-items: flex-start; }
 .input--multiline .input__control { field-sizing: content; resize: none; padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
 .input--multiline.input--sm .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
 .input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
-.input--lg { height: var(--control-height-lg); padding-inline: calc(var(--input-h-padding) * 1.15); }
+.input--lg { height: var(--control-height-lg); --input-pad: calc(var(--input-h-padding) * 1.15); --input-button-inset: calc((var(--control-height-lg) - var(--control-height)) / 2 - var(--border-width)); }
 .input--mono .input__control { font-family: var(--font-secondary); }
 
 /* ---- Select ----
