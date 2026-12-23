@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { cx } from "./cx";
+import { useState, type CSSProperties } from "react";
 import { Button } from "./Button";
-import { Icon } from "./Icon";
-import { Input } from "./Input";
+import { cx } from "./cx";
+import { NumberInput } from "./NumberInput";
+import { Popover } from "./Popover";
 import { Slider } from "./Slider";
-import { useAnchoredMenu } from "./useSuggestions";
+import { Swatch } from "./Swatch";
+import { Text } from "./Text";
 
 export type HSLA = { h: number; s: number; l: number; a: number };
 
@@ -26,39 +27,18 @@ export type ColorPickerProps = {
   className?: string;
 };
 
-const clamp = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 const CHECKER = "repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px";
 
-/** Dropdown with a color preview and H, S, L and alpha sliders, each with a typed input. */
+/** A Popover with a color preview and H, S, L and alpha sliders, each with a typed NumberInput. */
 export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md", label, align = "left", disabled, className }: ColorPickerProps) {
   const [internal, setInternal] = useState<HSLA>(defaultValue ?? { h: 226, s: 100, l: 59, a: 100 });
   const color = value ?? internal;
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const { menuRef, anchorStyle, menuStyle } = useAnchoredMenu(open, triggerRef);
-  const id = useId();
 
   const set = (patch: Partial<HSLA>) => {
     const next = { ...color, ...patch };
     if (value === undefined) setInternal(next);
     onChange?.(next, toHsl(next));
   };
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!rootRef.current?.contains(t) && !menuRef.current?.contains(t)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, menuRef]);
 
   const css = toHsl(color);
   const opaque = toHsl({ ...color, a: 100 });
@@ -72,31 +52,30 @@ export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md
   ];
 
   return (
-    <div ref={rootRef} className={cx("color-picker", className)}>
-      <Button
-        ref={triggerRef}
-        size={size}
-        disabled={disabled}
-        style={anchorStyle}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((o) => !o)}
-        icon={undefined}
-      >
-        <span className="color-picker__swatch" style={{ "--swatch": css } as CSSProperties} aria-hidden />
-        <span className="color-picker__label">{label ?? css}</span>
-        <Icon name="chevronDown" className={cx("dropdown__chevron", open && "dropdown__chevron--open")} />
-      </Button>
-      {open && (
-        <div ref={menuRef} id={id} role="dialog" aria-label="Color picker" popover="manual" className={cx("dropdown__menu", "color-picker__panel", align === "right" && "dropdown__menu--right")} style={menuStyle}>
-          <div className="color-picker__preview" style={{ "--swatch": css } as CSSProperties}>
-            <span className="color-picker__value">{css}</span>
-          </div>
+    <Popover
+      className={cx("color-picker", className)}
+      panelClassName="color-picker__panel"
+      panelLabel="Color picker"
+      width={300}
+      align={align === "right" ? "end" : "start"}
+      trigger={(props) => (
+        <Button
+          {...props}
+          size={size}
+          disabled={disabled}
+          leading={<span className="color-picker__swatch" style={{ "--swatch": css } as CSSProperties} aria-hidden />}
+          trailingIcon="chevronDown"
+        >
+          <Text as="span" size="sm" mono className="color-picker__label">{label ?? css}</Text>
+        </Button>
+      )}
+      content={
+        <>
+          <Swatch color={css} />
           <div className="color-picker__channels">
             {channels.map((c) => (
               <div key={c.key} className="color-picker__channel">
-                <span className="color-picker__channel-label">{c.label}</span>
+                <Text as="span" size="label" tone="subtle" className="color-picker__channel-label">{c.label}</Text>
                 <Slider
                   size="sm"
                   min={0}
@@ -108,23 +87,22 @@ export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md
                   aria-label={c.label}
                   className="color-picker__slider"
                 />
-                <Input
+                <NumberInput
                   size="sm"
                   mono
-                  type="number"
+                  hideStepper
                   min={0}
                   max={c.max}
                   value={color[c.key]}
-                  onChange={(e) => set({ [c.key]: clamp(Number(e.target.value) || 0, 0, c.max) })}
-                  append={c.unit}
+                  onValueChange={(v) => set({ [c.key]: v ?? 0 })}
+                  unit={c.unit}
                   aria-label={`${c.label} value`}
-                  className="color-picker__input"
                 />
               </div>
             ))}
           </div>
-        </div>
-      )}
-    </div>
+        </>
+      }
+    />
   );
 }

@@ -665,10 +665,11 @@ body {
 .token:has(> .token__menu):not(:has(> .token__remove)) .token__body { padding-inline-end: var(--space-2); }
 /* The dropdown wrapper stretches to the chip so the body's hover fills its full height. */
 .token__menu { display: inline-flex; align-self: stretch; border-radius: inherit; }
-.token__body { display: inline-flex; align-items: center; gap: var(--space-1); align-self: stretch; padding-inline: var(--space-2) var(--space-1); font: inherit; color: inherit; background: none; border: 0; border-radius: inherit; cursor: pointer; transition: background var(--ease-out-duration) var(--ease-out); }
+/* The menu trigger is a ghost Button that fills the pill's height and takes its type size and corners. */
+.token__body { align-self: stretch; min-height: 0; padding-inline: var(--space-2) var(--space-1); font-size: inherit; border-width: 0; border-radius: inherit; }
+.token__body > .button__content, .token__body .button__label { gap: var(--space-1); }
 .token__body:hover, .token__body[aria-expanded="true"] { background: var(--color-surface-hover); }
-.token__body:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.token__chevron { color: var(--color-text-muted); }
+.token__body .button__icon--trailing { color: var(--color-text-muted); }
 .token__remove { min-height: 0; height: calc(var(--icon-size) + var(--space-1)); width: calc(var(--icon-size) + var(--space-1)); border-radius: var(--radius-full); color: var(--color-text-muted); }
 .token__remove { margin-inline-end: calc(var(--space-1) * -1); }
 .token__remove:hover { color: var(--color-danger); background: hsl(from var(--color-danger) h s l / 0.1); }
@@ -950,8 +951,6 @@ body {
 .dropdown__menu--top { position-area: block-start span-inline-end; }
 .dropdown__menu--top.dropdown__menu--right { position-area: block-start span-inline-start; }
 .dropdown > .button > .button__content > .button__label { flex: 1; }
-/* Chevrons always point down; the open state is shown by the menu itself. */
-.dropdown__chevron { transition: transform var(--ease-out-duration) var(--ease-out); }
 /* Every floating layer (menus, the select picker, popovers, tooltips, hover cards) enters the same way:
    a fade with a short drop, on --ease-out. Menus mount on open, so they use this keyframe; layers that
    stay mounted (tooltips, hover cards) transition the same two properties, which also plays it in reverse. */
@@ -1217,7 +1216,8 @@ body:has(.modal[open]) { overflow: hidden; }
    A modal near the top of the viewport (so it does not jump as results filter) holding a borderless
    search field and a scrolling list. The highlighted row follows the keyboard and the pointer. */
 .command-palette, .command-palette:modal { width: min(var(--command-palette-width), calc(100vw - var(--page-padding) * 2)); margin: 12vh auto auto; }
-.command-palette__panel { display: flex; flex-direction: column; }
+/* A Modal whose body is the search field and list, edge to edge. */
+.command-palette .modal__body { display: flex; flex-direction: column; padding: 0; overflow: visible; color: inherit; line-height: inherit; }
 .command-palette__search { height: var(--control-height-lg); padding-inline: var(--card-padding); background: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border); border-radius: 0; box-shadow: none; }
 .command-palette__search:hover { border-color: var(--color-border); }
 .command-palette__search:focus-within { border-color: var(--color-border); box-shadow: none; }
@@ -1430,26 +1430,29 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .attachment .attachment__remove { position: absolute; top: var(--space-1); right: var(--space-1); min-height: 0; height: calc(var(--icon-size) + var(--space-1)); width: calc(var(--icon-size) + var(--space-1)); border-radius: var(--radius-full); color: var(--color-text); background: var(--color-raised); box-shadow: var(--shadow-sm); }
 .attachment .attachment__remove:hover { background: var(--color-surface-hover); }
 
-/* ---- Color picker ---- */
-.color-picker { display: inline-flex; }
+/* ---- Swatch ---- */
+.swatch { display: inline-flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.swatch__color { display: flex; align-items: flex-end; width: 100%; min-width: 96px; height: 56px; padding: var(--space-1); border-radius: var(--radius); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 12px 12px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }
+.swatch--sm .swatch__color { min-width: var(--control-height-sm); width: var(--control-height-sm); height: var(--control-height-sm); padding: 0; border-radius: var(--radius-sm); }
+.swatch--sm .swatch__label { display: none; }
+.swatch--lg .swatch__color { height: 96px; }
+.swatch__label { max-width: 100%; padding: 0 var(--space-1); font-family: var(--font-secondary); font-size: var(--font-size-xs); color: var(--color-text); background: var(--color-raised); border-radius: var(--radius-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swatch__name { font-family: var(--font-secondary); font-size: var(--font-size-xs); color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Color picker ----
+   A Popover: the trigger is a Button with a small swatch, the panel a Swatch preview and one
+   Slider + NumberInput row per channel. */
 /* Given a width (or flex), the trigger fills it: label stretches, chevron sits at the far end. */
 .color-picker > .button { flex: 1; min-width: 0; }
 .color-picker > .button > .button__content, .color-picker > .button .button__label { flex: 1; }
-.color-picker__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
-.color-picker__swatch { width: var(--icon-size); height: var(--icon-size); border-radius: var(--radius-sm); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.15); }
-.color-picker__label { font-family: var(--font-secondary); font-size: var(--font-size-sm); }
-.color-picker__panel { width: 300px; padding: var(--space-3); margin: 0; inset: auto; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; margin-block: var(--space-1); display: flex; flex-direction: column; gap: var(--space-3); }
-.color-picker__panel:popover-open { display: flex; }
-.color-picker__preview { display: flex; align-items: flex-end; height: 56px; padding: var(--space-2); border-radius: var(--radius); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 12px 12px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }
-.color-picker__value { padding: 0 var(--space-1); font-family: var(--font-secondary); font-size: var(--font-size-xs); color: var(--color-text); background: var(--color-raised); border-radius: var(--radius-sm); }
+.color-picker__label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.color-picker__swatch { display: block; width: var(--icon-size); height: var(--icon-size); border-radius: var(--radius-sm); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.15); }
+.color-picker__panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); }
 .color-picker__channels { display: flex; flex-direction: column; gap: var(--space-2); }
 .color-picker__channel { display: grid; grid-template-columns: var(--space-4) 1fr 84px; align-items: center; gap: var(--space-2); }
-.color-picker__channel-label { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; }
+.color-picker__channel-label { text-align: center; }
+.color-picker__channel > .number-input { width: auto; min-width: 0; }
 .color-picker__slider .slider__track { box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }
-.color-picker__input .input__control { -moz-appearance: textfield; appearance: textfield; }
-/* Units line up across rows: a fixed-width, centered, monospace addon. */
-.color-picker__input .input__addon { width: var(--control-height-sm); padding-inline: 0; justify-content: center; font-family: var(--font-secondary); }
-.color-picker__input .input__control::-webkit-inner-spin-button, .color-picker__input .input__control::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
 /* ---- Hover card ----
    Opens after --hover-card-delay of hovering the trigger and stays while the pointer is over the
@@ -1471,7 +1474,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .hover-card__panel--hover { opacity: 1; translate: none; visibility: visible; transition-delay: var(--hover-card-delay); }
 /* Controlled: the parent decides, and it has usually applied its own delay. */
 .hover-card__panel--open { opacity: 1; translate: none; visibility: visible; transition-delay: 0s; }
-.hover-card__content { display: block; padding: var(--card-padding); color: var(--color-text); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--font-size-base); font-weight: var(--font-weight-regular); line-height: var(--line-height-relaxed); white-space: normal; }
+/* A Card with a floating shadow; the resets keep text styles of an inline trigger (a link, a bold cell) out. */
+.hover-card__content { color: var(--color-text); box-shadow: var(--shadow-lg); font-size: var(--font-size-base); font-weight: var(--font-weight-regular); white-space: normal; }
 .hover-card__panel--top { position-area: block-start; }
 .hover-card__panel--bottom { position-area: block-end; }
 .hover-card__panel--top.hover-card__panel--start { position-area: block-start span-inline-end; }

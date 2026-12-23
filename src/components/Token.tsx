@@ -41,7 +41,7 @@ export function Token({ label, meta, icon, variant = "badge", size = "md", onRem
       {...rest}
     >
       {menu ? (
-        <Dropdown className="token__menu" trigger={(t) => <button type="button" {...t} className="token__body">{content}<Icon name="chevronDown" className="token__chevron" /></button>}>
+        <Dropdown className="token__menu" trigger={(t) => <Button {...t} variant="ghost" trailingIcon="chevronDown" className="token__body">{content}</Button>}>
           {menu}
         </Dropdown>
       ) : (

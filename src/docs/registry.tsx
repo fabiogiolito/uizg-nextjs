@@ -463,7 +463,7 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Slider"], related: ["color-picker"],
   },
   {
-    slug: "color-picker", name: "ColorPicker", group: "Inputs", description: "Dropdown with a color preview and H, S, L and alpha sliders with typed inputs.",
+    slug: "color-picker", name: "ColorPicker", group: "Inputs", description: "Popover with a color preview and H, S, L and alpha sliders with typed inputs.",
     controls: { label: { type: "text" }, noAlpha: { type: "boolean" }, size: { type: "select", options: SIZES, default: "md" }, disabled: { type: "boolean" } },
     extraProps: [{"name": "value / defaultValue", "type": "{ h, s, l, a }", "description": "Hue 0–360, the rest 0–100."}, {"name": "onChange", "type": "(value: HSLA, css: string) => void", "description": "The object and a ready hsl() string."}, {"name": "align", "type": "\"left\" | \"right\""}],
     render: (p) => <ColorPicker defaultValue={{ h: 226, s: 100, l: 59, a: 100 }} label={str(p.label) || undefined} noAlpha={bool(p.noAlpha)} size={opt(p.size, "md")} disabled={bool(p.disabled)} />,
@@ -495,10 +495,10 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "token", name: "Token", group: "Inputs", description: "A chip for a selected item with remove and options slots.",
-    controls: { label: { type: "text", default: "Name" }, meta: { type: "text", default: "required" }, variant: { type: "select", options: ["badge", "default", "outline"], default: "badge" }, size: { type: "select", options: ["sm", "md"], default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "" }, icons: { type: "boolean", doc: "Several state icons before the label." }, removable: { type: "boolean", default: true }, menu: { type: "boolean" } },
+    controls: { label: { type: "text", default: "Name" }, meta: { type: "text", default: "required" }, variant: { type: "select", options: ["badge", "default", "outline"], default: "badge" }, size: { type: "select", options: ["sm", "md"], default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "", doc: "One or several icons before the label." }, icons: { type: "boolean", doc: "Several state icons before the label." }, removable: { type: "boolean", default: true }, menu: { type: "boolean", doc: "List items for a dropdown; the whole token opens it." } },
     render: (p) => <Token label={str(p.label)} meta={str(p.meta) || undefined} variant={opt(p.variant, "badge")} size={opt(p.size, "md")} icon={bool(p.icons) ? ["star", "eyeOff", "checkCheck"] : (opt(p.icon, undefined) as never)} onRemove={bool(p.removable) ? () => {} : undefined} menu={bool(p.menu) ? <ListItem label="Make optional" /> : undefined} />,
     code: (p) => jsx("Token", { label: q(str(p.label)), meta: str(p.meta) ? q(str(p.meta)) : undefined, variant: p.variant !== "badge" ? q(str(p.variant)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, icon: bool(p.icons) ? '{["star", "eyeOff", "checkCheck"]}' : str(p.icon) ? q(str(p.icon)) : undefined, onRemove: bool(p.removable) ? "{() => remove(item)}" : undefined, menu: bool(p.menu) ? '{<ListItem label="Make optional" onClick={() => update(item)} />}' : undefined }),
-    extraProps: [{ name: "onRemove", type: "() => void", description: "Shows the X button; called when it is clicked." }, { name: "menu", type: "ReactNode", description: "List items for a dropdown; the whole token opens it." }, { name: "icon", type: "IconName | IconName[]", description: "One or several icons before the label." }],
+    extraProps: [{ name: "onRemove", type: "() => void", description: "Shows the X button; called when it is clicked." }],
     cssBlocks: ["Token"], related: ["badge", "token-input"],
   },
   {
