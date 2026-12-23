@@ -581,3 +581,46 @@ export function ChatDemo({ p }: { p: Props }) {
     />
   );
 }
+
+/* Charts: realistic sample data for the chart docs pages and tiles. */
+export const chartRevenue = [
+  { month: "Jan", starter: 12400, pro: 28600, enterprise: 41000 },
+  { month: "Feb", starter: 13100, pro: 30200, enterprise: 41000 },
+  { month: "Mar", starter: 14800, pro: 33900, enterprise: 46500 },
+  { month: "Apr", starter: 14200, pro: 35100, enterprise: 46500 },
+  { month: "May", starter: 15900, pro: 38400, enterprise: 52000 },
+  { month: "Jun", starter: 17300, pro: 41800, enterprise: 58500 },
+];
+export const chartPlans = [{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }];
+export const chartCountries = [
+  { country: "United States", visitors: 48200 },
+  { country: "Germany", visitors: 21400 },
+  { country: "Brazil", visitors: 17800 },
+  { country: "India", visitors: 15300 },
+  { country: "Japan", visitors: 9600 },
+];
+export const chartUsers = [
+  { week: "W1", web: 3120, ios: 1840, android: 1210 },
+  { week: "W2", web: 3260, ios: 1910, android: 1290 },
+  { week: "W3", web: 3180, ios: 2050, android: 1380 },
+  { week: "W4", web: 3410, ios: 2120, android: 1350 },
+  { week: "W5", web: 3590, ios: 2240, android: 1470 },
+  { week: "W6", web: 3520, ios: 2390, android: 1560 },
+  { week: "W7", web: 3780, ios: 2460, android: 1610 },
+  { week: "W8", web: 3940, ios: 2610, android: 1720 },
+];
+export const chartPlatforms = [{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }];
+export const chartTraffic = [
+  { day: "Mon", organic: 4200, direct: 2100, referral: 980 },
+  { day: "Tue", organic: 4650, direct: 2380, referral: 1120 },
+  { day: "Wed", organic: 4910, direct: 2290, referral: 1340 },
+  { day: "Thu", organic: 4780, direct: 2510, referral: 1280 },
+  { day: "Fri", organic: 4320, direct: 2200, referral: 1060 },
+  { day: "Sat", organic: 3010, direct: 1540, referral: 720 },
+  { day: "Sun", organic: 2840, direct: 1420, referral: 690 },
+];
+export const chartSources = [{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }];
+export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
+export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
+export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
+export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);

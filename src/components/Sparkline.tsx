@@ -16,12 +16,12 @@ export type SparklineProps = {
 const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 /** "Up from 12 to 30, low 8, high 31": what a glance at the line tells a sighted reader. */
-export function describeTrend(data: number[]) {
-  if (data.length < 2) return data.length ? `Value ${fmt(data[0])}` : "No data";
+export function describeTrend(data: number[], format: (n: number) => string = fmt) {
+  if (data.length < 2) return data.length ? `Value ${format(data[0])}` : "No data";
   const first = data[0];
   const last = data[data.length - 1];
   const dir = last > first ? "Up" : last < first ? "Down" : "Flat";
-  return `${dir} from ${fmt(first)} to ${fmt(last)}, low ${fmt(Math.min(...data))}, high ${fmt(Math.max(...data))}`;
+  return `${dir} from ${format(first)} to ${format(last)}, low ${format(Math.min(...data))}, high ${format(Math.max(...data))}`;
 }
 
 /**

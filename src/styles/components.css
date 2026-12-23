@@ -2463,6 +2463,48 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .stat-tile__delta--bad { color: var(--color-danger); }
 .stat-tile__sparkline { margin-top: var(--space-2); }
 
+/* ---- Chart ----
+   BarChart, LineChart, AreaChart and DonutChart. Legend above, the SVG plot filling its box, a tooltip with the
+   Tooltip look. Marks grow from the baseline or sweep in on mount; reduced motion shows them at once. */
+.chart { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; font-size: var(--font-size-sm); line-height: var(--line-height); }
+.chart__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); }
+.chart--donut .chart__legend { justify-content: center; }
+.chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chart__key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
+.chart__key--line { width: 12px; height: var(--chart-stroke-width); border-radius: var(--radius-full); }
+.chart__plot { position: relative; height: var(--chart-height); min-height: 0; border-radius: var(--radius-sm); outline: none; touch-action: pan-y; }
+.chart__plot:focus-visible { box-shadow: var(--focus-ring); }
+.chart__plot > svg { position: absolute; inset: 0; overflow: visible; }
+.chart__tick { fill: var(--color-text-muted); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+.chart__grid { stroke: var(--chart-grid-color); stroke-width: 1px; shape-rendering: crispEdges; }
+.chart__band { fill: var(--color-text); opacity: 0.05; }
+.chart__crosshair { stroke: var(--color-border-strong); stroke-width: 1px; shape-rendering: crispEdges; }
+.chart__line { fill: none; stroke-width: var(--chart-stroke-width); stroke-linejoin: round; stroke-linecap: round; }
+.chart__area { fill-opacity: var(--chart-area-opacity); stroke: none; }
+.chart__point { stroke: var(--chart-surface); stroke-width: 2px; }
+.chart__slice { transition: opacity var(--ease-out-duration) var(--ease-out); animation: chart-arc var(--ease-in-out-duration) var(--ease-in-out) both; }
+.chart__slices--active .chart__slice:not(.chart__slice--active) { opacity: 0.4; }
+.chart__grow-y { animation: chart-grow-y var(--ease-in-out-duration) var(--ease-in-out) both; }
+.chart__grow-x { animation: chart-grow-x var(--ease-in-out-duration) var(--ease-in-out) both; }
+.chart__reveal { animation: chart-reveal var(--ease-in-out-duration) var(--ease-in-out) both; }
+@keyframes chart-grow-y { from { scale: 1 0; } }
+@keyframes chart-grow-x { from { scale: 0 1; } }
+@keyframes chart-reveal { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+@keyframes chart-arc { from { stroke-dasharray: 0 var(--chart-arc); } }
+.chart__tooltip { position: absolute; translate: var(--space-2) -50%; max-width: none; white-space: nowrap; pointer-events: none; transition: left var(--ease-out-duration) var(--ease-out), top var(--ease-out-duration) var(--ease-out); }
+.chart__tooltip--left { translate: calc(-100% - var(--space-2)) -50%; }
+.chart__tooltip-title { margin-bottom: 2px; opacity: 0.7; }
+.chart__tooltip-row { display: flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
+.chart__tooltip-row strong { font-weight: var(--font-weight-bold); }
+.chart__tooltip-row span:last-child { opacity: 0.7; }
+.chart__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; text-align: center; }
+.chart__center-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); }
+.chart__center-label { color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice { animation: none; }
+  .chart__tooltip { transition: none; }
+}
+
 /* ---- Plan card ----
    A pricing column: name and badge, price, the call to action, then the feature list. Highlighted
    plans get a primary border; PlanCards lays them out in equal columns that wrap when narrow. */

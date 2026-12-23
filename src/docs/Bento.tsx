@@ -32,6 +32,9 @@ SPAN.board = 3;
 SPAN.navbar = 3;
 SPAN["image-viewer"] = 2;
 SPAN.carousel = 2;
+// Charts: a dashboard row.
+Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2 });
+for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
@@ -41,7 +44,7 @@ const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "link", "text", "text-pair", "icon", "kbd", "code",
   "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "number-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "image-viewer", "hover-card",
+  "choice", "steps", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "donut-chart", "bar-chart", "line-chart", "area-chart", "data-list", "table", "attachment", "image-viewer", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
@@ -49,6 +52,7 @@ const ORDER = [
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.
 const GRID: Record<string, { props?: Props; panel?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true } };
+Object.assign(GRID, { "bar-chart": { props: { height: 340 } }, "line-chart": { props: { height: 340 } }, "area-chart": { props: { height: 340 } }, "donut-chart": { props: { height: 300 } } });
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
 
