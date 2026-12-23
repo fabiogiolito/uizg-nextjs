@@ -834,7 +834,7 @@ export const registry: DocEntry[] = [
     render: (p) => {
       const common = { months: num(p.months, 1), locale: str(p.locale) || undefined, weekStartsOn: weekStart(p.weekStartsOn), isDateDisabled: bool(p.disableWeekends) ? weekend : undefined, min: bool(p.future) ? today() : undefined };
       const key = JSON.stringify(p);
-      return <div dir={bool(p.rtl) ? "rtl" : undefined}>{bool(p.range) ? <Calendar key={key} range {...common} /> : <Calendar key={key} {...common} defaultValue={today()} />}</div>;
+      return <div dir={bool(p.rtl) ? "rtl" : undefined} style={{ display: "flex", justifyContent: "center" }}>{bool(p.range) ? <Calendar key={key} range {...common} /> : <Calendar key={key} {...common} defaultValue={today()} />}</div>;
     },
     code: (p) => jsx("Calendar", { range: bool(p.range), months: num(p.months, 1) > 1 ? `{${num(p.months, 1)}}` : undefined, value: "{value}", onChange: "{setValue}", locale: p.locale ? q(str(p.locale)) : undefined, weekStartsOn: p.weekStartsOn ? `{${str(p.weekStartsOn)}}` : undefined, min: p.future ? "{new Date()}" : undefined, isDateDisabled: p.disableWeekends ? "{(d) => d.getDay() % 6 === 0}" : undefined }),
     cssBlocks: ["Calendar"], related: ["date-picker", "date-range-picker"],
