@@ -2077,7 +2077,12 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .calendar { display: inline-flex; flex-wrap: wrap; gap: var(--calendar-month-gap); }
 .calendar__month { display: flex; flex-direction: column; gap: var(--space-2); }
 .calendar__header { display: grid; grid-template-columns: var(--calendar-cell-size) 1fr var(--calendar-cell-size); align-items: center; justify-items: center; }
-.calendar__title { white-space: nowrap; }
+.calendar__title { display: inline-flex; align-items: center; white-space: nowrap; }
+/* The month and year in the header are buttons that open a month or year grid. */
+.calendar__title-part.button { padding-inline: var(--space-1); font-weight: inherit; }
+.calendar__options { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); width: calc(var(--calendar-cell-size) * 7); }
+.calendar__option.calendar__day { width: auto; height: calc(var(--calendar-cell-size) * 1.25); }
+.calendar__option:disabled { color: var(--color-text-subtle); text-decoration: line-through; cursor: not-allowed; background: transparent; }
 :dir(rtl) .calendar__nav .icon { scale: -1 1; }
 .calendar__grid { border-collapse: separate; border-spacing: 0 calc(var(--space-unit) * 0.5); margin-block: calc(var(--space-unit) * -0.5); }
 .calendar__weekday { width: var(--calendar-cell-size); padding-block-end: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; }

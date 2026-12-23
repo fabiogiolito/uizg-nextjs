@@ -116,11 +116,47 @@ export function Calendar(props: CalendarProps) {
     setFocused(clamp(addMonths(focused, n)));
   };
 
+  // Clicking the month or year in a header swaps the day grid for a grid of months or years.
+  const [view, setView] = useState<"days" | "months" | "years">("days");
+  const [offset, setOffset] = useState(0); // which shown month the pick applies to, when several are shown
+  const [yearPage, setYearPage] = useState(0); // first year of the 12 in the year grid
+  const pickerFocus = useRef(false);
+  const shownMonth = addMonths(first, offset);
+  const openPicker = (v: "months" | "years", m: number) => {
+    setOffset(m);
+    const y = addMonths(first, m).getFullYear();
+    setYearPage(y - (((y % 12) + 12) % 12));
+    pickerFocus.current = true;
+    setView(v);
+  };
+  /** Shows the picked month (and keeps the focused day in it), then goes back to the day grid. */
+  const pickMonth = (year: number, monthNo: number) => {
+    const picked = new Date(year, monthNo, 1);
+    setMonth(addMonths(picked, -offset));
+    const last = new Date(year, monthNo + 1, 0).getDate();
+    focusPending.current = true;
+    setFocused(clamp(new Date(year, monthNo, Math.min(focused.getDate(), last))));
+    setView("days");
+  };
+  const pickYear = (year: number) => {
+    setMonth(addMonths(new Date(year, shownMonth.getMonth(), 1), -offset));
+    pickerFocus.current = true;
+    setView("months");
+  };
+  const monthOut = (y: number, mo: number) => (!!min && y * 12 + mo < monthIndex(min)) || (!!max && y * 12 + mo > monthIndex(max));
+  const yearOut = (y: number) => (!!min && y < min.getFullYear()) || (!!max && y > max.getFullYear());
+
+  useEffect(() => {
+    if (!pickerFocus.current || view === "days") return;
+    pickerFocus.current = false;
+    (rootRef.current?.querySelector<HTMLElement>(".calendar__option--selected:not(:disabled)") ?? rootRef.current?.querySelector<HTMLElement>(".calendar__option:not(:disabled)"))?.focus({ preventScroll: true });
+  }, [view]);
+
   useEffect(() => {
     if (!focusPending.current) return;
     focusPending.current = false;
     rootRef.current?.querySelector<HTMLElement>(`[data-date="${dayKey(focused)}"]`)?.focus({ preventScroll: true });
-  }, [focused]);
+  }, [focused, view]);
 
   const disabled = (d: Date) => (!!min && d < min) || (!!max && d > max) || !!isDateDisabled?.(d);
 
@@ -173,11 +209,73 @@ export function Calendar(props: CalendarProps) {
   const tabDay = visible(focused) ? focused : first;
 
   const title = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+  const monthName = new Intl.DateTimeFormat(locale, { month: "short" });
+  const yearName = new Intl.DateTimeFormat(locale, { year: "numeric" });
+  const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
   const full = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
   const weekdays = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + ((weekStart + i) % 7))); // Jan 1, 2023 was a Sunday
   const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const long = new Intl.DateTimeFormat(locale, { weekday: "long" });
   const dayNumber = new Intl.NumberFormat(locale); // the locale's digits, without the "日" a day format adds in Japanese
+
+  if (view !== "days") {
+    const years = view === "years";
+    const y = shownMonth.getFullYear();
+    const cells = years ? Array.from({ length: 12 }, (_, i) => yearPage + i) : Array.from({ length: 12 }, (_, i) => i);
+    const prevOut = years ? yearOut(yearPage - 1) : yearOut(y - 1);
+    const nextOut = years ? yearOut(yearPage + 12) : yearOut(y + 1);
+    return (
+      <div
+        ref={rootRef}
+        className={cx("calendar", className)}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return;
+          // Back to the days; a second Escape closes a surrounding popover.
+          e.preventDefault();
+          e.stopPropagation();
+          focusPending.current = true;
+          setView("days");
+        }}
+      >
+        <div className="calendar__month">
+          <div className="calendar__header">
+            <Button size="sm" variant="ghost" icon="chevronLeft" aria-label={years ? "Previous years" : "Previous year"} className="calendar__nav" disabled={prevOut} onClick={() => (years ? setYearPage(yearPage - 12) : setMonth(addMonths(first, -12)))} />
+            {years ? (
+              <Text as="span" weight="medium" aria-live="polite" className="calendar__title">
+                {yearName.format(new Date(yearPage, 0, 1))} – {yearName.format(new Date(yearPage + 11, 0, 1))}
+              </Text>
+            ) : (
+              <Text as="span" weight="medium" aria-live="polite" className="calendar__title">
+                <Button size="sm" variant="ghost" aria-label={`${yearName.format(shownMonth)}, choose a year`} className="calendar__title-part" onClick={() => openPicker("years", offset)}>
+                  {yearName.format(shownMonth)}
+                </Button>
+              </Text>
+            )}
+            <Button size="sm" variant="ghost" icon="chevronRight" aria-label={years ? "Next years" : "Next year"} className="calendar__nav" disabled={nextOut} onClick={() => (years ? setYearPage(yearPage + 12) : setMonth(addMonths(first, 12)))} />
+          </div>
+          <div role="group" aria-label={years ? "Years" : "Months"} className="calendar__options">
+            {cells.map((c) => {
+              const sel = years ? c === y : c === shownMonth.getMonth();
+              const out = years ? yearOut(c) : monthOut(y, c);
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={sel}
+                  aria-label={years ? undefined : monthLabel.format(new Date(y, c, 1))}
+                  disabled={out}
+                  className={cx("calendar__day", "calendar__option", sel && "calendar__day--selected calendar__option--selected", (years ? c === today.getFullYear() : y === today.getFullYear() && c === today.getMonth()) && "calendar__day--today")}
+                  onClick={() => (years ? pickYear(c) : pickMonth(y, c))}
+                >
+                  {years ? yearName.format(new Date(c, 0, 1)) : monthName.format(new Date(y, c, 1))}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div ref={rootRef} className={cx("calendar", range && "calendar--range", className)} onPointerLeave={() => setHover(null)}>
@@ -193,7 +291,15 @@ export function Calendar(props: CalendarProps) {
             <div className="calendar__header">
               {m === 0 ? <Button size="sm" variant="ghost" icon="chevronLeft" aria-label="Previous month" className="calendar__nav" disabled={!!min && monthIndex(addMonths(first, -1)) < monthIndex(min)} onClick={() => page(-1)} /> : <span />}
               <Text as="span" id={titleId} weight="medium" aria-live="polite" className="calendar__title">
-                {title.format(month)}
+                {title.formatToParts(month).map((part, i) =>
+                  part.type === "month" || part.type === "year" ? (
+                    <Button key={i} size="sm" variant="ghost" aria-label={`${part.value}, choose a ${part.type}`} className="calendar__title-part" onClick={() => openPicker(part.type === "month" ? "months" : "years", m)}>
+                      {part.value}
+                    </Button>
+                  ) : (
+                    <span key={i} className="calendar__title-literal">{part.value.trim() ? part.value : ""}</span>
+                  ),
+                )}
               </Text>
               {m === months - 1 ? <Button size="sm" variant="ghost" icon="chevronRight" aria-label="Next month" className="calendar__nav" disabled={!!max && monthIndex(addMonths(first, months)) > monthIndex(max)} onClick={() => page(1)} /> : <span />}
             </div>
