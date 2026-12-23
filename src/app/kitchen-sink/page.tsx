@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   Attachment,
+  Kbd,
   type AttachmentData,
   Autocomplete,
   Composer,
@@ -907,7 +908,7 @@ export default function Home() {
               <ListItem icon="user" label="Bob" description="Away for 2 hours" trailing={<Badge color="warning" dot>Away</Badge>} />
               <ListItem icon="settings" label="Integrations" trailing={<Badge color="primary">4</Badge>} />
             </List>
-            <Input icon="search" placeholder="Search…" trailing={<Badge>⌘K</Badge>} />
+            <Input icon="search" placeholder="Search…" trailing={<Kbd keys={["⌘", "K"]} />} />
             <Input prepend="@" placeholder="username" trailing={<Badge color="success" icon="check">Available</Badge>} />
           </div>
         </Section>
@@ -1399,11 +1400,11 @@ export default function Home() {
               menu={
                 <>
                   <ListSection title="File">
-                    <ListItem icon="copy" label="Duplicate" trailing="⌘D" />
-                    <ListItem icon="edit" label="Rename" trailing="↵" />
+                    <ListItem icon="copy" label="Duplicate" trailing={<Kbd keys={["⌘", "D"]} />} />
+                    <ListItem icon="edit" label="Rename" trailing={<Kbd keys={["↵"]} />} />
                   </ListSection>
                   <ListSection>
-                    <ListItem icon="trash" label="Delete" danger trailing="⌫" />
+                    <ListItem icon="trash" label="Delete" danger trailing={<Kbd keys={["⌫"]} />} />
                   </ListSection>
                 </>
               }
@@ -1438,9 +1439,9 @@ export default function Home() {
           <div className="stack">
             <List bordered>
               <ListSection title="Workspace">
-                <ListItem icon="user" label="Profile" trailing="⌘P" />
+                <ListItem icon="user" label="Profile" trailing={<Kbd keys={["⌘", "P"]} />} />
                 <ListItem icon="settings" label="Settings" description="Preferences, billing and team" selected />
-                <ListItem icon="copy" label="Duplicate" trailing="⌘D" />
+                <ListItem icon="copy" label="Duplicate" trailing={<Kbd keys={["⌘", "D"]} />} />
               </ListSection>
               <ListSection title="Danger zone">
                 <ListItem icon="trash" label="Delete workspace" danger />
@@ -1470,7 +1471,7 @@ export default function Home() {
             </List>
             <div className="row">
               <Dropdown label="Actions">
-                <ListItem icon="copy" label="Duplicate" trailing="⌘D" />
+                <ListItem icon="copy" label="Duplicate" trailing={<Kbd keys={["⌘", "D"]} />} />
                 <ListItem icon="settings" label="Settings" />
                 <ListDivider />
                 <ListItem icon="trash" label="Delete" danger />
