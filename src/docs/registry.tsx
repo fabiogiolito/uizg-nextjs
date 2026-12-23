@@ -823,7 +823,7 @@ export const registry: DocEntry[] = [
   {
     slug: "pagination", name: "Pagination", group: "Navigation", description: "Move through pages of results: previous and next with page numbers, or a compact “1–20 of 340”.",
     usage: ["Controlled: pass page and onPageChange. Pass href instead to render links.", "Give total and pageSize, or pageCount when the total is unknown.", "The compact variant suits tables and narrow panels."],
-    controls: { variant: { type: "select", options: ["full", "compact"], default: "full" }, total: { type: "number", default: 340, min: 0, max: 5000, step: 20 }, siblings: { type: "number", default: 1, min: 0, max: 3, doc: "Pages either side of the current one." }, size: { type: "select", options: ["sm", "md"], default: "md" } },
+    controls: { variant: { type: "select", options: ["full", "compact"], default: "full" }, total: { type: "number", default: 340, min: 0, max: 5000, step: 20 }, siblings: { type: "number", default: 1, min: 0, max: 3, doc: "Pages either side of the current one." }, size: { type: "select", options: ["sm", "md"], default: "sm" } },
     states: [{ name: "Full", props: {} }, { name: "Compact", props: { variant: "compact" } }, { name: "Few pages", props: { total: 90 } }],
     extraProps: [{ name: "page / onPageChange", type: "number / (page) => void", description: "Current page, from 1." }, { name: "pageCount", type: "number" }, { name: "pageSize", type: "number", default: "20" }, { name: "href", type: "(page) => string", description: "Render pages as links." }, { name: "aria-label", type: "string", default: "\"Pagination\"" }],
     render: (p) => <PaginationDemo key={`${p.total}`} p={p} />,

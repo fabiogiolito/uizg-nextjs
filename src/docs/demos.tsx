@@ -250,7 +250,7 @@ export function DocumentTabsDemo({ p }: { p: Props }) {
 export function PaginationDemo({ p }: { p: Props }) {
   const [page, setPage] = useState(1);
   const total = typeof p.total === "number" ? p.total : 340;
-  return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "md")} />;
+  return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "sm")} />;
 }
 
 /* People and activity: ActivityFeed, NotificationCenter, MemberList. */

@@ -39,7 +39,7 @@ export function pageRange(page: number, count: number, siblings = 1): (number | 
  * Previous and next buttons with page numbers, or a compact range label. Controlled with page and
  * onPageChange, or rendered as links with href. The current page carries aria-current="page".
  */
-export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20, variant = "full", siblings = 1, href, size = "md", "aria-label": ariaLabel = "Pagination", className }: PaginationProps) {
+export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20, variant = "full", siblings = 1, href, size = "sm", "aria-label": ariaLabel = "Pagination", className }: PaginationProps) {
   const locale = useLocale();
   const count = Math.max(1, pageCount ?? Math.ceil((total ?? 0) / pageSize));
   const go = (p: number) => ({ href: href?.(p), onClick: onPageChange ? () => onPageChange(p) : undefined });
