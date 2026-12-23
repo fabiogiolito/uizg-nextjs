@@ -2398,3 +2398,89 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .filter-bar__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 .popover__panel.filter-bar__menu { padding: 0; }
 .filter-bar__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; }
+
+/* ---- Time picker ----
+   An Input that takes a typed time, with a clock button that opens a scrolling list of times. The
+   same list (.time-list) sits beside the calendar in a DatePicker with `time`, as tall as the calendar. */
+.time-picker__field { width: var(--time-picker-width); }
+.time-picker--block { display: flex; }
+.time-picker--block .time-picker__field { flex: 1; width: auto; }
+.time-picker__field .input__control { font-variant-numeric: tabular-nums; }
+.time-picker__button { color: var(--color-text-muted); }
+.popover__panel.time-picker__panel { min-width: var(--time-list-width); padding: 0; }
+.time-list { position: relative; max-height: var(--time-list-max-height); overflow-y: auto; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+/* contain: size takes the list out of the row's height, so stretching makes it exactly as tall as the calendar. */
+.date-picker__times { contain: size; width: var(--time-list-width); max-height: none; padding-inline-start: var(--space-2); border-inline-start: var(--border-width) solid var(--color-border); }
+@media (max-width: 640px) {
+  .date-picker__times { contain: none; width: auto; max-height: var(--time-list-max-height); padding: var(--space-2) 0 0; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
+}
+
+/* ---- Password input ----
+   An Input with a show/hide ghost button at the end; under it a three-bar strength meter and a Caps Lock hint. */
+.password-input { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.password-input__toggle { color: var(--color-text-muted); }
+.password-input__status { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.password-input__status:empty { display: none; }
+.password-input__strength { display: flex; align-items: center; gap: var(--space-3); }
+.password-input__strength--1 { --password-strength-color: var(--color-danger); }
+.password-input__strength--2 { --password-strength-color: var(--color-warning); }
+.password-input__strength--3 { --password-strength-color: var(--color-success); }
+.password-input__bars { display: grid; flex: 1; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }
+.password-input__bars > span { height: var(--space-1); background: var(--color-surface-hover); border-radius: var(--radius-full); transition: background var(--ease-out-duration) var(--ease-out); }
+.password-input__strength--1 .password-input__bars > :nth-child(-n + 1),
+.password-input__strength--2 .password-input__bars > :nth-child(-n + 2),
+.password-input__strength--3 .password-input__bars > span { background: var(--password-strength-color); }
+.password-input__level { min-width: 6ch; }
+.password-input__caps { display: inline-flex; align-items: center; gap: var(--space-1); }
+.password-input__caps .icon { color: var(--color-warning); }
+
+/* ---- One-time code input ----
+   Boxes drawn over one transparent input that covers them all, so a click anywhere focuses it. The box
+   at the caret shows the focus ring, and a blinking caret while it is empty. */
+.otp { position: relative; display: inline-flex; align-items: center; gap: var(--otp-gap); --otp-box-size: var(--control-height); font-size: var(--font-size-lg); }
+.otp--sm { --otp-box-size: var(--control-height-sm); font-size: var(--font-size-base); }
+.otp--lg { --otp-box-size: var(--control-height-lg); font-size: var(--font-size-title); }
+.otp--error { --color-focus: var(--color-danger); }
+.otp--disabled { opacity: var(--opacity-disabled); }
+.otp__group { display: contents; }
+.otp__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--otp-box-size);
+  height: var(--otp-box-size);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--input-shadow);
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
+}
+.otp:not(.otp--disabled):hover .otp__box { border-color: var(--color-border-strong); }
+.otp--error .otp__box { border-color: var(--color-danger); }
+.otp:focus-within .otp__box--active { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
+.otp:focus-within .otp__box--active:not(.otp__box--filled)::after { content: ""; width: 1px; height: 1em; background: currentColor; animation: otp-caret 1s steps(1) infinite; }
+@keyframes otp-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .otp__box--active::after { animation: none; } }
+.otp__separator { width: var(--space-2); height: calc(var(--border-width) * 3); background: var(--color-border-strong); border-radius: var(--radius-full); }
+.otp__control { position: absolute; inset: 0; width: 100%; padding: 0; font: inherit; color: transparent; caret-color: transparent; background: transparent; border: 0; outline: none; cursor: text; }
+.otp__control::selection { background: transparent; }
+.otp__control:disabled { cursor: not-allowed; }
+
+/* ---- Rating ----
+   Each icon is drawn twice: a muted filled shape, and the accent copy on top clipped to --rating-fill
+   from the start side, so halves and partial values (4.3) show. */
+.rating { display: inline-flex; align-items: center; gap: var(--space-2); --icon-size: var(--rating-icon-size); border-radius: var(--radius-sm); }
+.rating--sm { --icon-size: calc(var(--rating-icon-size) * 0.8); font-size: var(--font-size-sm); }
+.rating--lg { --icon-size: calc(var(--rating-icon-size) * 1.3); font-size: var(--font-size-lg); }
+.rating--interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.rating--interactive .rating__icons { cursor: pointer; }
+.rating--disabled { opacity: var(--opacity-disabled); }
+.rating__icons { display: inline-flex; gap: calc(var(--space-unit) * 0.5); touch-action: manipulation; }
+.rating__item { position: relative; display: inline-flex; }
+.rating__empty { color: var(--color-border); fill: currentColor; }
+.rating__fill { position: absolute; inset-block: 0; inset-inline-start: 0; display: inline-flex; width: var(--rating-fill); overflow: hidden; color: var(--rating-color); }
+.rating__fill .icon { flex: none; max-width: none; fill: currentColor; }
+.rating__label { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

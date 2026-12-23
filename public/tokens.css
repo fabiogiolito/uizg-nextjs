@@ -207,6 +207,13 @@
   --sparkline-height: var(--space-8);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
+  /* Form inputs: time list, verification code boxes, rating icons. */
+  --time-picker-width: calc(var(--space-unit) * 36);
+  --time-list-width: calc(var(--space-unit) * 28);
+  --time-list-max-height: calc(var(--control-height-sm) * 7);
+  --otp-gap: var(--space-2);
+  --rating-color: var(--color-warning);
+  --rating-icon-size: calc(var(--control-height) * 0.625);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;
