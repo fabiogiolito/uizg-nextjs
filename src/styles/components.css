@@ -2647,7 +2647,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .video-player:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .video-player:fullscreen { aspect-ratio: auto; border-radius: 0; }
 .video-player__video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.video-player__controls, .video-player__center {
+.video-player__controls, .video-player__center, .video-player__corner {
   color-scheme: dark;
   --color-bg: var(--color-bg-dark-mode);
   --color-text: hsl(0 0% 100%);
@@ -2661,7 +2661,10 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .button.video-player__big-play { width: calc(var(--control-height-lg) * 1.5); min-height: calc(var(--control-height-lg) * 1.5); font-size: var(--font-size-title); border-radius: var(--radius-full); }
 .video-player__controls { position: absolute; inset-inline: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-8) var(--space-2) var(--space-2); background: linear-gradient(hsl(0 0% 0% / 0), hsl(0 0% 0% / 0.65)); transition: opacity var(--ease-out-duration) var(--ease-out); }
 .video-player--idle:not(:has(:focus-visible)) { cursor: none; }
-.video-player--idle:not(:has(:focus-visible)) .video-player__controls { opacity: 0; pointer-events: none; }
+.video-player--idle:not(:has(:focus-visible)) :is(.video-player__controls, .video-player__corner) { opacity: 0; pointer-events: none; }
+/* hideTrack: just a restart button in the top-left corner. */
+.video-player__corner { position: absolute; top: 0; left: 0; padding: var(--space-2); transition: opacity var(--ease-out-duration) var(--ease-out); }
+.video-player__corner .button { background: hsl(0 0% 0% / 0.45); }
 .video-player__seek { padding-inline: var(--space-2); }
 .video-player__bar { display: flex; align-items: center; gap: var(--space-1); }
 .video-player__bar .button[aria-pressed="true"] { background: hsl(0 0% 100% / 0.2); }
@@ -2673,7 +2676,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .video-player__video::-webkit-media-text-track-container { transition: translate var(--ease-out-duration) var(--ease-out); }
 .video-player:not(.video-player--idle) .video-player__video::-webkit-media-text-track-container { translate: 0 calc(var(--control-height-sm) * -2); }
 @container (width < 420px) { .video-player__volume, .video-player__speed { display: none; } }
-@media (prefers-reduced-motion: reduce) { .video-player__controls, .video-player__video::-webkit-media-text-track-container { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .video-player__controls, .video-player__corner, .video-player__video::-webkit-media-text-track-container { transition: none; } }
 /* ---- Time picker ----
    An Input that takes a typed time, with a clock button that opens a scrolling list of times. The
    same list (.time-list) sits beside the calendar in a DatePicker with `time`, as tall as the calendar. */

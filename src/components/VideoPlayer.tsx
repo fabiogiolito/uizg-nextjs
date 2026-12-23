@@ -17,6 +17,18 @@ export type VideoPlayerProps = {
   tracks?: VideoTrack[];
   /** Accessible name of the player. */
   label?: string;
+  /** Plays with no sound and hides the volume controls. */
+  muted?: boolean;
+  /** Plays muted while at least half the player is in view and pauses when it leaves. Off under prefers-reduced-motion. */
+  autoplay?: boolean;
+  /** No playback-speed button. */
+  hideSpeed?: boolean;
+  /** No picture-in-picture button. */
+  hidePip?: boolean;
+  /** No fullscreen button. */
+  hideFullscreen?: boolean;
+  /** No control bar: click the video or press Space or Enter to play and pause, with a restart button in the corner. */
+  hideTrack?: boolean;
   className?: string;
 };
 
@@ -32,7 +44,7 @@ const useSupported = (check: () => boolean) => useSyncExternalStore(noop, check,
  * movement or keyboard focus. Shortcuts while focus is in the player: Space or K play and pause,
  * J and L jump 10 seconds, arrows 5, M mutes, F goes fullscreen, C toggles captions.
  */
-export function VideoPlayer({ src, poster, tracks = [], label = "Video", className }: VideoPlayerProps) {
+export function VideoPlayer({ src, poster, tracks = [], label = "Video", muted: silent, autoplay, hideSpeed, hidePip, hideFullscreen, hideTrack, className }: VideoPlayerProps) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -74,6 +86,22 @@ export function VideoPlayer({ src, poster, tracks = [], label = "Video", classNa
     return () => { v.removeEventListener("enterpictureinpicture", on); v.removeEventListener("leavepictureinpicture", off); };
   }, []);
 
+  // Browsers only autoplay muted video; the user can unmute afterwards unless `muted` is set.
+  useEffect(() => {
+    if (silent || autoplay) video.current!.muted = true;
+  }, [silent, autoplay]);
+
+  useEffect(() => {
+    if (!autoplay) return;
+    const v = video.current!;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) v.pause();
+      else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+    }, { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [autoplay]);
+
   // While playing the controls fade after the pointer rests; paused, they stay.
   const wake = () => {
     setIdle(false);
@@ -107,13 +135,14 @@ export function VideoPlayer({ src, poster, tracks = [], label = "Video", classNa
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const actions: Record<string, (() => void) | undefined> = {
       " ": onButton ? undefined : toggle,
+      Enter: hideTrack && !onButton ? toggle : undefined,
       k: toggle,
       j: () => seek(el().currentTime - 10),
       l: () => seek(el().currentTime + 10),
       ArrowLeft: onVolume ? undefined : () => seek(el().currentTime - 5),
       ArrowRight: onVolume ? undefined : () => seek(el().currentTime + 5),
-      m: toggleMute,
-      f: canFullscreen ? toggleFullscreen : undefined,
+      m: silent ? undefined : toggleMute,
+      f: canFullscreen && !hideFullscreen ? toggleFullscreen : undefined,
       c: tracks.length ? () => setCaptions((c) => !c) : undefined,
     };
     const action = actions[key];
@@ -158,29 +187,35 @@ export function VideoPlayer({ src, poster, tracks = [], label = "Video", classNa
         {tracks.map((t) => <track key={t.src} kind="captions" src={t.src} label={t.label} srcLang={t.srcLang} />)}
       </video>
       {waiting && <div className="video-player__center"><Spinner size="lg" label="Buffering" /></div>}
-      {!started && !waiting && (
+      {(hideTrack ? paused : !started) && !waiting && (
         <div className="video-player__center">
           <Button className="video-player__big-play" variant="fill" color="primary" size="lg" icon="play" aria-label="Play" onClick={toggle} />
         </div>
       )}
-      <div className="video-player__controls">
+      {hideTrack ? (
+        <div className="video-player__corner">
+          <Button {...btn} icon="rotateCcw" aria-label="Restart" onClick={() => { seek(0); el().play().catch(() => {}); }} />
+        </div>
+      ) : <div className="video-player__controls">
         <div className="video-player__seek">
           <Slider size="sm" min={0} max={duration || 1} step={0.1} value={time} onChange={seek} formatValue={(t) => `${formatTime(t)} of ${formatTime(duration)}`} aria-label="Seek" />
         </div>
         <div className="video-player__bar">
           <Button {...btn} icon={paused ? "play" : "pause"} aria-label={paused ? "Play" : "Pause"} onClick={toggle} />
+          {!silent && <>
           <Button {...btn} icon={muted || volume === 0 ? "volumeX" : volume < 0.5 ? "volume1" : "volume2"} aria-label={muted ? "Unmute" : "Mute"} onClick={toggleMute} />
           <div className="video-player__volume">
             <Slider size="sm" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(v) => { el().volume = v; el().muted = v === 0; }} formatValue={(v) => `${Math.round(v * 100)}%`} aria-label="Volume" />
           </div>
+          </>}
           <span className="video-player__time">{formatTime(time)} / {formatTime(duration)}</span>
           <span className="video-player__spacer" />
           {tracks.length > 0 && <Button {...btn} icon="captions" aria-label="Captions" aria-pressed={captions} onClick={() => setCaptions((c) => !c)} />}
-          <Button {...btn} className="video-player__speed" aria-label={`Playback speed ${rate}×`} onClick={() => { el().playbackRate = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length]; }}>{rate}×</Button>
-          {canPip && <Button {...btn} icon="pictureInPicture2" aria-label="Picture in picture" aria-pressed={pip} onClick={togglePip} />}
-          {canFullscreen && <Button {...btn} icon={fullscreen ? "minimize" : "maximize"} aria-label={fullscreen ? "Exit full screen" : "Full screen"} onClick={toggleFullscreen} />}
+          {!hideSpeed && <Button {...btn} className="video-player__speed" aria-label={`Playback speed ${rate}×`} onClick={() => { el().playbackRate = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length]; }}>{rate}×</Button>}
+          {canPip && !hidePip && <Button {...btn} icon="pictureInPicture2" aria-label="Picture in picture" aria-pressed={pip} onClick={togglePip} />}
+          {canFullscreen && !hideFullscreen && <Button {...btn} icon={fullscreen ? "minimize" : "maximize"} aria-label={fullscreen ? "Exit full screen" : "Full screen"} onClick={toggleFullscreen} />}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
