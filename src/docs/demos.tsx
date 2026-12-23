@@ -461,8 +461,9 @@ export function FilterBarDemo({ p }: { p: Props }) {
         fields={demoFilterFields}
         filters={filters}
         onChange={setFilters}
-        search={bool(p.search) ? search : undefined}
-        onSearchChange={bool(p.search) ? setSearch : undefined}
+        search={p.search !== "none" ? search : undefined}
+        onSearchChange={p.search !== "none" ? setSearch : undefined}
+        searchPosition={p.search === "trailing" ? "trailing" : "leading"}
         searchPlaceholder="Search issues…"
         trailing={bool(p.trailing) ? <Dropdown size="sm" variant="ghost" icon="arrowDownUp" label="Sort"><ListItem label="Newest" selected /><ListItem label="Priority" /></Dropdown> : undefined}
       />

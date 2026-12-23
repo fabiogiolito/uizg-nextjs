@@ -37,6 +37,8 @@ export type FilterBarProps = {
   search?: string;
   onSearchChange?: (search: string) => void;
   searchPlaceholder?: string;
+  /** Search at the start of the row, before the Filter button, or at the end. */
+  searchPosition?: "leading" | "trailing";
   addLabel?: string;
   size?: "sm" | "md";
   /** Content at the end of the row, e.g. a sort Dropdown or a view switch. */
@@ -49,7 +51,7 @@ export type FilterBarProps = {
  * edit it and has its own remove button; "Filter" adds one and opens its editor right away. A filter
  * left empty when its editor closes is dropped. Shows how many filters are active and clears them all.
  */
-export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder = "Search…", addLabel = "Filter", size = "sm", trailing, className }: FilterBarProps) {
+export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder = "Search…", searchPosition = "leading", addLabel = "Filter", size = "sm", trailing, className }: FilterBarProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const fieldOf = (key: string) => fields.find((f) => f.key === key);
   const setValues = (key: string, values: string[]) => onChange(filters.map((f) => (f.field === key ? { ...f, values } : f)));
@@ -70,9 +72,28 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
     return labels.length > 2 ? `${labels.length} selected` : labels.join(", ");
   };
 
+  const searchField = onSearchChange && <Input size={size} icon="search" type="search" value={search ?? ""} onChange={(e) => onSearchChange(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/…$/, "")} className="filter-bar__search" />;
+  // The Filter button stays first so chips appear after it in the order they were added.
+  const addButton = available.length > 0 && (
+    <Dropdown size={size} variant="ghost" icon="listFilter" label={addLabel} className="filter-bar__add">
+      {available.map((f) => (
+        <ListItem
+          key={f.key}
+          icon={f.icon}
+          label={f.label}
+          onClick={() => {
+            onChange([...filters, { field: f.key, values: [] }]);
+            setEditing(f.key);
+          }}
+        />
+      ))}
+    </Dropdown>
+  );
+
   return (
     <div ref={root} role="search" className={cx("filter-bar", className)}>
-      {onSearchChange && <Input size={size} icon="search" type="search" value={search ?? ""} onChange={(e) => onSearchChange(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/…$/, "")} className="filter-bar__search" />}
+      {searchPosition === "leading" && searchField}
+      {addButton}
       {filters.map((filter) => {
         const field = fieldOf(filter.field);
         if (!field) return null;
@@ -108,21 +129,6 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
           </ButtonGroup>
         );
       })}
-      {available.length > 0 && (
-        <Dropdown size={size} variant="ghost" icon="listFilter" label={addLabel} className="filter-bar__add">
-          {available.map((f) => (
-            <ListItem
-              key={f.key}
-              icon={f.icon}
-              label={f.label}
-              onClick={() => {
-                onChange([...filters, { field: f.key, values: [] }]);
-                setEditing(f.key);
-              }}
-            />
-          ))}
-        </Dropdown>
-      )}
       {/* Always rendered so screen readers hear the count change. */}
       <Text as="span" role="status" size="sm" tone="muted" numeric className="filter-bar__count">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</Text>
       {(active > 0 || search) && (
@@ -138,7 +144,12 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
           Clear all
         </Button>
       )}
-      {trailing && <div className="filter-bar__trailing">{trailing}</div>}
+      {(trailing || (searchPosition === "trailing" && searchField)) && (
+        <div className="filter-bar__trailing">
+          {searchPosition === "trailing" && searchField}
+          {trailing}
+        </div>
+      )}
     </div>
   );
 }
