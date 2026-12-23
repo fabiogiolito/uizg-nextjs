@@ -20,24 +20,14 @@ export type CarouselProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   index?: number;
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
-  /** Continuous scrolling row (e.g. logos) instead of slides with controls. */
-  marquee?: boolean;
-  /** Marquee speed in px per second. */
-  speed?: number;
-  /** Direction the marquee moves. */
-  direction?: "left" | "right";
 };
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const subscribeReduced = (cb: () => void) => { const m = matchMedia(REDUCED); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 const useReducedMotion = () => useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
 
-/** Scrolls a row of any items: native scroll with snap, buttons, dots, mouse drag, arrows, loop, autoplay, or a marquee. */
-export function Carousel({ marquee, speed, direction, ...props }: CarouselProps) {
-  return marquee ? <Marquee speed={speed} direction={direction} {...props} /> : <Slides {...props} />;
-}
-
-function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
+/** Scrolls a row of any items: native scroll with snap, buttons, dots, mouse drag, arrows, loop and autoplay. */
+export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
   const items = Children.toArray(children);
   const count = items.length;
   const track = useRef<HTMLDivElement>(null);
@@ -53,7 +43,9 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const running = !!autoplay && playing && !reduced && !hovered && !focused && max > 0;
+  const autoplaying = !!autoplay && !reduced && max > 0;
+  const running = autoplaying && playing && !hovered && !focused;
+  const dots = useRef<HTMLDivElement>(null);
 
   // Distance between slide starts, and +1 / -1 for the scroll direction (scrollLeft is negative in RTL).
   const metrics = useCallback(() => {
@@ -69,8 +61,6 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
   }, [metrics]);
 
   const go = (i: number) => scrollToIndex(loop ? (i > max ? 0 : i < 0 ? max : i) : Math.max(0, Math.min(max, i)));
-  const goRef = useRef(go);
-  useEffect(() => { goRef.current = go; });
 
   // Report the index once scrolling stops, so a smooth scroll across several slides fires once.
   const settle = useCallback(() => {
@@ -84,6 +74,15 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
     onIndexChange?.(i);
   }, [metrics, max, onIndexChange]);
   const queueSettle = () => { clearTimeout(settleTimer.current); settleTimer.current = window.setTimeout(settle, 100); };
+
+  // The active dot follows the scroll position, so it moves with the scroll instead of after it.
+  const trackDots = useCallback(() => {
+    if (!dots.current) return;
+    const { el, step, sign } = metrics();
+    const pos = (el.scrollLeft * sign) / step;
+    for (const [i, dot] of [...dots.current.children].entries()) (dot as HTMLElement).style.setProperty("--carousel-dot-active", String(Math.max(0, 1 - Math.abs(pos - i))));
+  }, [metrics]);
+  useEffect(trackDots);
 
   // Count that fits when minItemWidth is set.
   useEffect(() => {
@@ -104,12 +103,6 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
     if (target !== undefined && (target !== currentRef.current || !mounted.current)) scrollToIndex(target, !mounted.current);
     mounted.current = true;
   }, [index, defaultIndex, scrollToIndex]);
-
-  useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => goRef.current(currentRef.current >= max ? 0 : currentRef.current + 1), interval);
-    return () => clearInterval(t);
-  }, [running, interval, max]);
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
@@ -162,8 +155,8 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className={cx("carousel", className)}
-      style={{ "--carousel-per-view": n, ...style } as CSSProperties}
+      className={cx("carousel", autoplaying && "carousel--autoplay", autoplaying && !running && "carousel--paused", className)}
+      style={{ "--carousel-per-view": n, "--carousel-interval": `${interval}ms`, ...style } as CSSProperties}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -174,7 +167,7 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
         ref={track}
         className="carousel__track"
         tabIndex={0}
-        onScroll={queueSettle}
+        onScroll={() => { trackDots(); queueSettle(); }}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onClickCapture={(e) => { if (suppressClick.current) { e.preventDefault(); e.stopPropagation(); suppressClick.current = false; } }}
@@ -186,7 +179,8 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
       </div>
       {max > 0 && (
         <div className="carousel__controls">
-          <div className="carousel__dots">
+          {/* Autoplay advances when the current dot's fill animation ends, so pausing the fill pauses the timer. */}
+          <div ref={dots} className="carousel__dots" onAnimationEnd={(e) => { if (e.animationName === "carousel-dot-fill") go(current >= max ? 0 : current + 1); }}>
             {Array.from({ length: max + 1 }, (_, i) => (
               <button key={i} type="button" className="carousel__dot" aria-label={`Go to slide ${i + 1}`} aria-current={i === current || undefined} onClick={() => go(i)} />
             ))}
@@ -199,41 +193,6 @@ function Slides({ children, perView = 1, minItemWidth, loop, autoplay, interval 
       <span className="visually-hidden" aria-live={running ? "off" : "polite"} aria-atomic="true">
         {n > 1 ? `Slides ${current + 1} to ${last} of ${count}` : `Slide ${current + 1} of ${count}`}
       </span>
-    </section>
-  );
-}
-
-function Marquee({ children, speed = 50, direction = "left", className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
-  const items = Children.toArray(children);
-  const viewport = useRef<HTMLDivElement>(null);
-  const [{ copies, width }, setSize] = useState({ copies: 2, width: 0 });
-
-  // Enough copies to cover the viewport plus one, so the loop never shows a gap.
-  useEffect(() => {
-    const el = viewport.current!;
-    const group = el.querySelector<HTMLElement>(".carousel__group")!;
-    const ro = new ResizeObserver(() => {
-      const w = group.offsetWidth;
-      if (w) setSize({ width: w, copies: Math.max(2, Math.ceil(el.clientWidth / w) + 1) });
-    });
-    ro.observe(el);
-    ro.observe(group);
-    return () => ro.disconnect();
-  }, []);
-
-  return (
-    <section aria-roledescription="carousel" aria-label={label} className={cx("carousel", "carousel--marquee", direction === "right" && "carousel--reverse", className)} style={style} {...rest}>
-      <div ref={viewport} className="carousel__viewport">
-        <div className="carousel__marquee" style={{ "--carousel-shift": `${width}px`, "--carousel-duration": `${width / speed}s` } as CSSProperties}>
-          {Array.from({ length: copies }, (_, c) => (
-            <div key={c} className="carousel__group" aria-hidden={c > 0 || undefined} inert={c > 0}>
-              {items.map((child, i) => (
-                <div key={i} className="carousel__slide" role={c ? undefined : "group"} aria-roledescription={c ? undefined : "slide"} aria-label={c ? undefined : `${i + 1} of ${items.length}`}>{child}</div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
     </section>
   );
 }
