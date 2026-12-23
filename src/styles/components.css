@@ -118,6 +118,13 @@ body {
 .progress--ring.progress--indeterminate .progress__ring { animation: spin 0.9s linear infinite; }
 @keyframes progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
 @media (prefers-reduced-motion: reduce) { .progress--indeterminate .progress__indicator, .progress--indeterminate .progress__ring { animation: none; } }
+/* Segments: separate pills, on ones in the accent, off ones in the track color. Each keeps a minimum
+   width so the meter has a size in a shrink-to-fit slot like a list row's trailing. */
+.progress__segments { flex: 1; display: flex; gap: calc(var(--progress-height) / 2); }
+.progress__segment { flex: 1; min-width: var(--space-3); height: var(--progress-height); background: var(--color-surface-hover); border-radius: var(--radius-full); transition: background-color var(--ease-in-out-duration) var(--ease-in-out); }
+.progress--sm .progress__segment { height: var(--progress-height-sm); }
+.progress--lg .progress__segment { height: var(--progress-height-lg); }
+.progress__segment--on { background: var(--progress-accent); }
 
 /* ---- Icon ---- */
 .icon { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -2330,6 +2337,15 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .app-shell--nav-open .app-shell__backdrop { opacity: 1; pointer-events: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .app-shell__nav, .app-shell__backdrop { transition: none; } }
+/* Inset: nav and header are chrome on the surface; main is a raised panel like a Card, inset from the
+   shell edge by the Frame padding. Panes inside it run flush to the panel edges. */
+.app-shell--inset { background: var(--color-surface); }
+.app-shell--inset .app-shell__header { border-bottom: 0; }
+.app-shell--inset .app-shell__nav :is(.side-nav__panel, .side-nav__header, .side-nav__footer) { border-color: transparent; }
+.app-shell--inset .app-shell__main { margin: 0 var(--frame-padding) var(--frame-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: 0; }
+.app-shell--inset .app-shell__main:has(> .panes) { padding: 0; overflow: hidden; }
+@container app-shell (max-width: 639px) { .app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: var(--frame-padding); } }
 
 /* ---- Sparkline ----
    Stretches to its box; the stroke keeps its width (non-scaling-stroke). Colors set currentColor. */

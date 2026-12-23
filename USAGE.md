@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- AppShell `inset`: nav and header sit on the surface and main becomes a raised, rounded panel inset by `--frame-padding`; Panes directly inside it run flush to the panel edges. Progress `segments`: the bar as that many separate pills, filled by value rounded to whole segments, for status meters.
 - New `Message`: one chat message with `avatar`, `name`, `variant` (bubble or plain), `direction`, and `time` and `actions` on hover, plus `attachments`, `citations`, `tasks` and a `typing` indicator as tall as a small avatar. Chat renders its messages with it, so every `ChatMessage` takes the same options. `author` is deprecated in favor of `name`, which shows above the message, or with `namePosition="bottom"` in light text below it next to the hover actions, always visible.
 - Chat groups consecutive messages from the same sender (`groupMessages`, on by default) (same direction and name): the name and avatar show once per group, on the first message (or the last with `namePosition="bottom"`), and the other messages keep the avatar's space so the group stays aligned.
 - Chat: `hideActions`, `hideTime`, `hideNames` and `hideAvatars` turn those parts off for every message; `namePosition` and `variant` set the default for every message, and a message's own value wins.
