@@ -1,0 +1,68 @@
+"use client";
+
+import type { CSSProperties, ReactNode } from "react";
+import { cx } from "./cx";
+import { ChartFrame, defaultFormat, GAP, seriesColor, useChart, value, type ChartProps } from "./chart";
+
+export type DonutChartProps = ChartProps & {
+  /** donut: a ring with room for a centre label. pie: a full disc. */
+  variant?: "donut" | "pie";
+  /** Large figure in the middle of the donut, e.g. the formatted total. */
+  centerValue?: ReactNode;
+  /** Caption under centerValue. */
+  centerLabel?: ReactNode;
+};
+
+/** Share of each series in the whole, as a donut or pie. Each slice is a series summed over every datum, so one datum works as well as many. */
+export function DonutChart(props: DonutChartProps) {
+  const { data, series, formatter = defaultFormat, variant = "donut", centerValue, centerLabel, className } = props;
+  const chart = useChart(series.length);
+  const totals = series.map((s) => data.reduce((a, d) => a + Math.max(0, value(d, s.key)), 0));
+  const total = totals.reduce((a, b) => a + b, 0) || 1;
+  const pct = (v: number) => `${Math.round((v / total) * 100)}%`;
+  const { width, height, active } = chart;
+  const mx = width / 2;
+  const my = height / 2;
+  const R = Math.max(0, Math.min(width, height) / 2 - 2);
+  const thick = variant === "pie" ? R : Math.max(8, R * 0.28);
+  const r = R - thick / 2;
+  const C = 2 * Math.PI * r;
+  const starts = totals.map((_, i) => totals.slice(0, i).reduce((a, b) => a + b, 0) / total);
+  const mid = (i: number) => (starts[i] + totals[i] / total / 2) * 2 * Math.PI - Math.PI / 2;
+  const at = (i: number): [number, number] => [mx + Math.cos(mid(i)) * r, my + Math.sin(mid(i)) * r];
+  const a = active?.i;
+
+  return (
+    <ChartFrame chart={chart} props={props} name={variant === "pie" ? "Pie chart" : "Donut chart"} swatch="rect" className={cx("chart--donut", className)}
+      summary={`${variant === "pie" ? "Pie" : "Donut"} chart. ${series.map((s, i) => `${s.label} ${pct(totals[i])} (${formatter(totals[i])})`).join(", ")}`}
+      tipAt={a === undefined ? undefined : at(a)}
+      tip={a === undefined ? undefined : { title: series[a].label, rows: [{ label: pct(totals[a]), value: formatter(totals[a]), color: seriesColor(series[a], a) }] }}
+      onPoint={(x, y) => {
+        const d = Math.hypot(x - mx, y - my);
+        if (d > R || d < R - thick) return null;
+        const turn = ((Math.atan2(y - my, x - mx) + Math.PI / 2) / (2 * Math.PI) + 1) % 1;
+        const i = starts.findIndex((s, j) => turn >= s && turn < s + totals[j] / total);
+        return i < 0 ? null : i;
+      }}>
+      <svg width={width} height={height} aria-hidden="true" className={a === undefined ? undefined : "chart__slices--active"}>
+        <g transform={`rotate(-90 ${mx} ${my})`}>
+          {series.map((s, i) => {
+            if (!totals[i]) return null;
+            // A slice is a dash of the ring's stroke; the gap shows the surface between slices.
+            const len = Math.max(0.5, (totals[i] / total) * C - (totals.filter(Boolean).length > 1 ? GAP : 0));
+            return (
+              <circle key={s.key} className={i === a ? "chart__slice chart__slice--active" : "chart__slice"} cx={mx} cy={my} r={r} fill="none" stroke={seriesColor(s, i)} strokeWidth={thick}
+                strokeDasharray={`${len} ${C}`} strokeDashoffset={-starts[i] * C} style={{ "--chart-arc": `${C}px` } as CSSProperties} />
+            );
+          })}
+        </g>
+      </svg>
+      {variant === "donut" && (centerValue || centerLabel) && (
+        <div className="chart__center" aria-hidden="true">
+          {centerValue && <span className="chart__center-value">{centerValue}</span>}
+          {centerLabel && <span className="chart__center-label">{centerLabel}</span>}
+        </div>
+      )}
+    </ChartFrame>
+  );
+}

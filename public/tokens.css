@@ -207,6 +207,22 @@
   --sparkline-height: var(--space-8);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
+  /* Charts. A categorical palette in fixed order (series 1 takes --chart-1 and so on), each hue stepped
+     for its mode through light-dark() and checked for colorblind separation between neighbours in both. */
+  --chart-1: light-dark(hsl(212 75% 51%), hsl(212 84% 56%));
+  --chart-2: light-dark(hsl(20 90% 57%), hsl(20 80% 52%));
+  --chart-3: light-dark(hsl(168 100% 36%), hsl(168 100% 33%));
+  --chart-4: light-dark(hsl(41 100% 47%), hsl(39 95% 42%));
+  --chart-5: light-dark(hsl(336 77% 71%), hsl(335 72% 59%));
+  --chart-6: light-dark(hsl(129 100% 27%), hsl(129 89% 36%));
+  --chart-7: light-dark(hsl(252 72% 59%), hsl(250 75% 73%));
+  --chart-8: light-dark(hsl(0 81% 60%), hsl(0 78% 65%));
+  --chart-height: 240px;
+  --chart-stroke-width: 2px;
+  --chart-area-opacity: 0.16;
+  --chart-grid-color: var(--color-border);
+  /* Ring around points so they read where they cross a line; match it to what the chart sits on. */
+  --chart-surface: var(--color-raised);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;
