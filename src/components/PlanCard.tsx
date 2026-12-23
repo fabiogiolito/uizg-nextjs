@@ -1,7 +1,9 @@
 import { useId, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Badge } from "./Badge";
+import { Card } from "./Card";
 import { Icon } from "./Icon";
+import { Text } from "./Text";
 
 export type PlanFeature = string | { label: ReactNode; included?: boolean };
 
@@ -30,16 +32,16 @@ export type PlanCardProps = {
 export function PlanCard({ name, description, price, period, features, action, highlighted, highlightLabel = "Popular", current, currentLabel = "Current plan", className }: PlanCardProps) {
   const id = useId();
   return (
-    <article aria-labelledby={id} className={cx("plan-card", highlighted && "plan-card--highlighted", current && "plan-card--current", className)}>
+    <Card role="article" aria-labelledby={id} sizeY="lg" className={cx("plan-card", highlighted && "plan-card--highlighted", current && "plan-card--current", className)}>
       <div className="plan-card__head">
-        <h3 id={id} className="plan-card__name">{name}</h3>
+        <Text as="h3" id={id} size="lg" weight="bold">{name}</Text>
         {current ? <Badge>{currentLabel}</Badge> : highlighted && <Badge variant="fill" color="primary">{highlightLabel}</Badge>}
       </div>
       {/* Always rendered, even empty, so cards in PlanCards keep the same rows. */}
-      <p className="plan-card__description">{description}</p>
+      <Text size="sm" tone="muted" relaxed className="plan-card__description">{description}</Text>
       <p className="plan-card__price">
-        <span className="plan-card__amount">{price}</span>
-        {period && <span className="plan-card__period">{period}</span>}
+        <Text as="span" size="display" numeric className="plan-card__amount">{price}</Text>
+        {period && <Text as="span" size="sm" tone="muted">{period}</Text>}
       </p>
       <div className="plan-card__action">{action}</div>
       {features && features.length > 0 ? (
@@ -49,7 +51,7 @@ export function PlanCard({ name, description, price, period, features, action, h
             return (
               <li key={i} className={cx("plan-card__feature", !included && "plan-card__feature--excluded")}>
                 <Icon name={included ? "check" : "x"} />
-                {!included && <span className="plan-card__sr">Not included: </span>}
+                {!included && <span className="visually-hidden">Not included: </span>}
                 {label}
               </li>
             );
@@ -58,7 +60,7 @@ export function PlanCard({ name, description, price, period, features, action, h
       ) : (
         <div />
       )}
-    </article>
+    </Card>
   );
 }
 

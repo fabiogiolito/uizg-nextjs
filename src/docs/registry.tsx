@@ -98,9 +98,9 @@ export const registry: DocEntry[] = [
   {
     slug: "text", name: "Text", group: "Typography", description: "Body, headings and labels from the type scale, all driven by --font-size-base.",
     usage: ["Use size for hierarchy, tone for emphasis; avoid custom font sizes.", "mono switches to the secondary font for code-like values."],
-    controls: { children: { type: "text", default: "The quick brown fox jumps over the lazy dog" }, size: { type: "select", options: ["display", "title", "lg", "body", "sm", "label"], default: "body" }, tone: { type: "select", options: ["default", "muted", "subtle"], default: "default" }, weight: { type: "select", options: ["regular", "medium", "bold"], default: "regular" }, mono: { type: "boolean" }, relaxed: { type: "boolean" } },
-    extraProps: [{"name": "as", "type": "ElementType", "description": "Tag to render; defaults per size (h1 for display, h2 for title, p otherwise)."}, {"name": "className", "type": "string"}],
-    render: (p) => <Text size={opt(p.size, "body")} tone={opt(p.tone, "default")} weight={opt(p.weight, "regular")} mono={bool(p.mono)} relaxed={bool(p.relaxed)}>{str(p.children)}</Text>,
+    controls: { children: { type: "text", default: "The quick brown fox jumps over the lazy dog" }, size: { type: "select", options: ["display", "title", "lg", "body", "sm", "label"], default: "body" }, tone: { type: "select", options: ["default", "muted", "subtle"], default: "default" }, weight: { type: "select", options: ["regular", "medium", "bold"], default: "regular" }, mono: { type: "boolean" }, relaxed: { type: "boolean" }, numeric: { type: "boolean" } },
+    extraProps: [{"name": "as", "type": "ElementType", "description": "Tag to render; defaults per size (h1 for display, h2 for title, p otherwise)."}, {"name": "...rest", "type": "HTMLAttributes", "description": "id, aria-* and other attributes go to the element."}, {"name": "className", "type": "string"}],
+    render: (p) => <Text size={opt(p.size, "body")} tone={opt(p.tone, "default")} weight={opt(p.weight, "regular")} mono={bool(p.mono)} relaxed={bool(p.relaxed)} numeric={bool(p.numeric)}>{str(p.children)}</Text>,
     cssBlocks: ["Text"], related: ["text-pair", "blockquote"],
   },
   {

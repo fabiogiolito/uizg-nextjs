@@ -1,13 +1,15 @@
-import type { ElementType, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
 
-export type TextProps = {
+export type TextProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   as?: ElementType;
   size?: "display" | "title" | "lg" | "body" | "sm" | "label";
   tone?: "default" | "muted" | "subtle";
   mono?: boolean;
   relaxed?: boolean;
   weight?: "regular" | "medium" | "bold";
+  /** Tabular figures, so numbers line up and don't shift width as they change. */
+  numeric?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -28,12 +30,15 @@ export function Text({
   mono,
   relaxed,
   weight,
+  numeric,
   className,
   children,
+  ...rest
 }: TextProps) {
   const Tag = as ?? defaultTag[size];
   return (
     <Tag
+      {...rest}
       className={cx(
         "text",
         `text--${size}`,
@@ -41,6 +46,7 @@ export function Text({
         mono && "text--mono",
         relaxed && "text--relaxed",
         weight && weight !== "regular" && `text--${weight}`,
+        numeric && "text--numeric",
         className,
       )}
     >

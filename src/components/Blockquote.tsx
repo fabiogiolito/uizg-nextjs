@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { Text } from "./Text";
 
 export type BlockquoteProps = {
   /** Who said it, shown under the quote. */
@@ -19,13 +20,13 @@ export function Blockquote({ cite, href, size = "md", className, children }: Blo
         {children}
       </blockquote>
       {cite && (
-        <figcaption className="blockquote__cite">
+        <Text as="figcaption" size="sm" tone="muted">
           {href ? (
             <a href={href} target="_blank" rel="noreferrer" className="blockquote__link">{cite}</a>
           ) : (
             cite
           )}
-        </figcaption>
+        </Text>
       )}
     </figure>
   );

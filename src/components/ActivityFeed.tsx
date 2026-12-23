@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Avatar } from "./Avatar";
 import { Icon, type IconType } from "./Icon";
+import { Text } from "./Text";
 
 export type ActivityActor = { name: string; avatar?: string };
 
@@ -106,10 +107,10 @@ export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, 
             <p className="activity-feed__line">
               {e.actor && <span className="activity-feed__actor">{e.actor.name}</span>} {e.action}
               {e.target && <> {e.target}</>}
-              <span className="activity-feed__time">
+              <Text as="span" size="sm" tone="subtle" className="activity-feed__time">
                 <span aria-hidden> · </span>
                 <RelativeTime time={e.time} now={now} locale={locale} />
-              </span>
+              </Text>
             </p>
             {e.content && <div className="activity-feed__content">{e.content}</div>}
           </div>
@@ -123,7 +124,7 @@ export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, 
       {groupByDay
         ? groups.map((g) => (
             <section key={g.key} className="activity-feed__group">
-              <h3 className="activity-feed__day" suppressHydrationWarning>{g.label}</h3>
+              <Text as="h3" size="label" tone="subtle" suppressHydrationWarning>{g.label}</Text>
               {list(g.events)}
             </section>
           ))

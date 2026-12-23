@@ -10,6 +10,7 @@ import { Field } from "./Input";
 import { ListItem } from "./List";
 import { Modal } from "./Modal";
 import { Select, type SelectOption } from "./Select";
+import { Text } from "./Text";
 import { TextPair } from "./TextPair";
 import { TokenInput, type TokenItem } from "./TokenInput";
 
@@ -98,9 +99,9 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
       )}
 
       <section className="member-list__section">
-        <h3 className="member-list__heading">
+        <Text as="h3" size="label" tone="subtle" className="member-list__heading">
           Members <span className="member-list__count">{active.length}</span>
-        </h3>
+        </Text>
         <ul ref={listRef} className="member-list__list">
           {active.map((m) => {
             const you = m.id === currentUserId;
@@ -112,7 +113,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
                 {onRoleChange && !you ? (
                   <Select size="sm" look="button" block options={roles} value={m.role} onChange={(e) => onRoleChange(m.id, e.target.value)} aria-label={`Role for ${name}`} className="member-list__role" />
                 ) : (
-                  <span className="member-list__role member-list__role--text">{roleLabel(m.role)}</span>
+                  <Text as="span" size="sm" tone="muted" className="member-list__role member-list__role--text">{roleLabel(m.role)}</Text>
                 )}
                 {onRemove && !you && (
                   <Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel={`Actions for ${name}`} align="right">
@@ -127,9 +128,9 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
 
       {pending.length > 0 && (
         <section className="member-list__section">
-          <h3 className="member-list__heading">
+          <Text as="h3" size="label" tone="subtle" className="member-list__heading">
             Pending invites <span className="member-list__count">{pending.length}</span>
-          </h3>
+          </Text>
           <ul className="member-list__list">
             {pending.map((m) => (
               <li key={m.id} className="member-list__row member-list__row--pending">
