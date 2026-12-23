@@ -207,6 +207,16 @@
   --sparkline-height: var(--space-8);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
+  /* Media. Waveform bars fill the height; silent stretches keep a minimum so the timeline stays visible. */
+  --waveform-height: var(--control-height);
+  --waveform-height-sm: var(--control-height-sm);
+  --waveform-height-lg: calc(var(--control-height) * 2);
+  --waveform-bar-gap: calc(var(--space-unit) * 0.5);
+  --waveform-bar-min-height: calc(var(--space-unit) * 0.5);
+  /* Starting width of the waveform in an AudioPlayer: what it takes in a shrink-to-fit chat bubble; it grows to fill wider rows. */
+  --audio-player-waveform-width: calc(var(--space-unit) * 40);
+  --video-player-aspect-ratio: 16 / 9;
+  --video-player-volume-width: calc(var(--space-unit) * 20);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;

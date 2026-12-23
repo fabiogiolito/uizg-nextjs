@@ -64,6 +64,9 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `VideoPlayer`: a native video with custom controls (play, seek, time, volume, speed, captions, picture-in-picture, fullscreen) that fade while playing, keyboard shortcuts (Space/K, J/L, arrows, M, F, C) and a buffering Spinner.
+- New `AudioPlayer`: play/pause, a `Waveform` scrubber, time, optional `speed` and `download`; compact enough for a voice message, and only one plays at a time.
+- New `Waveform`: audio peaks as rounded bars with the played part in the accent color, seekable as a slider; takes `peaks` or decodes `src` into `bars`.
 - New `Message`: one chat message with `avatar`, `name`, `variant` (bubble or plain), `direction`, and `time` and `actions` on hover, plus `attachments`, `citations`, `tasks` and a `typing` indicator as tall as a small avatar. Chat renders its messages with it, so every `ChatMessage` takes the same options. `author` is deprecated in favor of `name`, which shows above the message, or with `namePosition="bottom"` in light text below it next to the hover actions, always visible.
 - Chat groups consecutive messages from the same sender (`groupMessages`, on by default) (same direction and name): the name and avatar show once per group, on the first message (or the last with `namePosition="bottom"`), and the other messages keep the avatar's space so the group stays aligned.
 - Chat: `hideActions`, `hideTime`, `hideNames` and `hideAvatars` turn those parts off for every message; `namePosition` and `variant` set the default for every message, and a message's own value wins.

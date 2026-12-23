@@ -33,15 +33,18 @@ SPAN.navbar = 3;
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
+// Media.
+Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
+TALL.add("video-player");
 
 // Grid order: most common and simple first, composed layouts last. Slugs not listed keep registry order at the end.
 const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "link", "text", "text-pair", "icon", "kbd", "code",
   "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "number-input", "segmented", "tabs", "button-group", "copy-button",
   "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
+  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "waveform", "audio-player", "data-list", "table", "attachment", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
-  "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
+  "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
