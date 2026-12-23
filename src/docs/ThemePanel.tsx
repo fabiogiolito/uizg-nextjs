@@ -153,10 +153,9 @@ const setPanelOpen = (open: boolean) => {
 
 /** Opens the theme editor; shown in the top bar while the editor is minimized. */
 export function ThemePanelButton() {
-  const themes = useThemes();
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
   if (open) return null;
-  return <Button variant="ghost" icon="paintbrush" onClick={() => setPanelOpen(true)}>{activeTheme(themes).name}</Button>;
+  return <Button variant="ghost" icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>;
 }
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */

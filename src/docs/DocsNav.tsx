@@ -11,7 +11,7 @@ const pages = [{ href: "/install", label: "Install" }, { href: "/tokens", label:
 export function DocsNav() {
   const path = usePathname();
   return (
-    <Navbar aria-label="Documentation" brand={<Link href="/">uizg</Link>} actions={<ThemePanelButton />}>
+    <Navbar sticky aria-label="Documentation" brand={<Link href="/">uizg</Link>} actions={<ThemePanelButton />}>
       {pages.map((p) => <NavbarLink key={p.href} as={Link} href={p.href} current={path.startsWith(p.href)}>{p.label}</NavbarLink>)}
     </Navbar>
   );
