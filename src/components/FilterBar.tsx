@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Badge } from "./Badge";
 import { ButtonGroup } from "./ButtonGroup";
 import { Checkbox } from "./Checkbox";
 import { Dropdown } from "./Dropdown";
@@ -73,9 +74,17 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
   };
 
   const searchField = onSearchChange && <Input size={size} icon="search" type="search" value={search ?? ""} onChange={(e) => onSearchChange(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/…$/, "")} className="filter-bar__search" />;
-  // The Filter button stays first so chips appear after it in the order they were added.
-  const addButton = available.length > 0 && (
-    <Dropdown size={size} variant="ghost" icon="listFilter" label={addLabel} className="filter-bar__add">
+  // The Filter button stays first so chips appear after it in the order they were added. Its badge
+  // counts the active filters; the count is announced by the status region below.
+  const addButton = (
+    <Dropdown
+      size={size}
+      variant="ghost"
+      icon="listFilter"
+      label={<>{addLabel}{active > 0 && <Badge variant="flat" color="primary" aria-hidden className="filter-bar__badge">{active}</Badge>}</>}
+      className="filter-bar__add"
+    >
+      {available.length === 0 && <ListItem label="All filters are in use" disabled />}
       {available.map((f) => (
         <ListItem
           key={f.key}
@@ -130,7 +139,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
         );
       })}
       {/* Always rendered so screen readers hear the count change. */}
-      <Text as="span" role="status" size="sm" tone="muted" numeric className="filter-bar__count">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</Text>
+      <Text as="span" role="status" className="visually-hidden">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</Text>
       {(active > 0 || search) && (
         <Button
           size={size}

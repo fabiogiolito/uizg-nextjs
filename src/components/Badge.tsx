@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
 
-export type BadgeProps = {
+export type BadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "color" | "children"> & {
   /**
    * Style, same axis as Button. default: page background with a neutral border. fill: solid color
    * with contrasting text. flat: tinted background, no border. outline: colored border on a
@@ -16,9 +16,9 @@ export type BadgeProps = {
   children: ReactNode;
 };
 
-export function Badge({ variant = "default", color = "default", dot, icon, className, children }: BadgeProps) {
+export function Badge({ variant = "default", color = "default", dot, icon, className, children, ...rest }: BadgeProps) {
   return (
-    <span className={cx("badge", variant !== "default" && `badge--${variant}`, color !== "default" && `badge--${color}`, className)}>
+    <span {...rest} className={cx("badge", variant !== "default" && `badge--${variant}`, color !== "default" && `badge--${color}`, className)}>
       {dot && <span className="badge__dot" />}
       {icon && <Icon name={icon} />}
       {children}
