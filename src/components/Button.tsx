@@ -16,7 +16,8 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">
   variant?: "default" | "fill" | "outline" | "flat" | "ghost";
   /** Accent color. On the default variant it colors the label; other variants use it for fill, border or tint. */
   color?: "default" | "primary" | "success" | "warning" | "danger";
-  size?: "sm" | "md" | "lg";
+  /** xs is sm's height with smaller text, for dense panels like an Inspector. */
+  size?: "xs" | "sm" | "md" | "lg";
   /** Icon shown before the label, centered on its first line. */
   icon?: IconType;
   /** Any element before the label, e.g. an Avatar. */

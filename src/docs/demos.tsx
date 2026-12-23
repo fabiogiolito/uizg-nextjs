@@ -320,27 +320,27 @@ export function InspectorDemo({ p }: { p: Props }) {
     <Inspector aria-label="Properties" className="inspector-demo">
       <InspectorSection title={mixed ? "3 layers" : "Frame"} actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>
         <InspectorRow label="Position">
-          <NumberInput size="sm" hideStepper leading="X" value={frame.x} onValueChange={setN("x")} mixed={mixed} />
-          <NumberInput size="sm" hideStepper leading="Y" value={frame.y} onValueChange={setN("y")} />
+          <NumberInput size="xs" hideStepper leading="X" value={frame.x} onValueChange={setN("x")} mixed={mixed} />
+          <NumberInput size="xs" hideStepper leading="Y" value={frame.y} onValueChange={setN("y")} />
         </InspectorRow>
         <InspectorRow label="Size">
-          <NumberInput size="sm" hideStepper leading="W" value={frame.w} onValueChange={setN("w")} min={0} mixed={mixed} />
-          <NumberInput size="sm" hideStepper leading="H" value={frame.h} onValueChange={setN("h")} min={0} />
+          <NumberInput size="xs" hideStepper leading="W" value={frame.w} onValueChange={setN("w")} min={0} mixed={mixed} />
+          <NumberInput size="xs" hideStepper leading="H" value={frame.h} onValueChange={setN("h")} min={0} />
         </InspectorRow>
         <InspectorRow label="Rotation">
-          <NumberInput size="sm" hideStepper icon="rotateCw" aria-label="Rotation" value={frame.r} onValueChange={setN("r")} unit="°" min={-360} max={360} />
-          <NumberInput size="sm" hideStepper icon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onValueChange={setN("radius")} min={0} />
+          <NumberInput size="xs" hideStepper icon="rotateCw" aria-label="Rotation" value={frame.r} onValueChange={setN("r")} unit="°" min={-360} max={360} />
+          <NumberInput size="xs" hideStepper icon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onValueChange={setN("radius")} min={0} />
         </InspectorRow>
         <InspectorRow label="Align">
-          <Segmented size="sm" block aria-label="Align" defaultValue="left" items={[{ value: "left", icon: "alignLeft", title: "Left" }, { value: "center", icon: "alignCenter", title: "Center" }, { value: "right", icon: "alignRight", title: "Right" }]} />
+          <Segmented size="xs" block aria-label="Align" defaultValue="left" items={[{ value: "left", icon: "alignLeft", title: "Left" }, { value: "center", icon: "alignCenter", title: "Center" }, { value: "right", icon: "alignRight", title: "Right" }]} />
         </InspectorRow>
       </InspectorSection>
       <InspectorSection title="Layer">
         <InspectorRow label="Blend">
-          <Select size="sm" placeholder={mixed ? "Mixed" : undefined} defaultValue={mixed ? "" : "normal"} options={["normal", "multiply", "screen", "overlay"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
+          <Select size="xs" placeholder={mixed ? "Mixed" : undefined} defaultValue={mixed ? "" : "normal"} options={["normal", "multiply", "screen", "overlay"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
         </InspectorRow>
         <InspectorRow label="Opacity">
-          <NumberInput size="sm" hideStepper icon="blend" aria-label="Opacity" value={opacity} onValueChange={(v) => v !== null && setOpacity(v)} min={0} max={100} unit="%" />
+          <NumberInput size="xs" hideStepper icon="blend" aria-label="Opacity" value={opacity} onValueChange={(v) => v !== null && setOpacity(v)} min={0} max={100} unit="%" />
         </InspectorRow>
         <InspectorRow label="Visible">
           <div><Switch size="sm" defaultChecked aria-label="Visible" /></div>
@@ -351,7 +351,7 @@ export function InspectorDemo({ p }: { p: Props }) {
       </InspectorSection>
       <InspectorSection title="Fill" actions={<Button size="sm" variant="ghost" icon="plus" aria-label="Add fill" />}>
         <InspectorRow>
-          <ColorPicker size="sm" defaultValue={{ h: 226, s: 100, l: 59, a: 100 }} />
+          <ColorPicker size="xs" defaultValue={{ h: 226, s: 100, l: 59, a: 100 }} />
         </InspectorRow>
       </InspectorSection>
       <InspectorSection title="Export" defaultOpen={false} actions={<Button size="sm" variant="ghost" icon="plus" aria-label="Add export" />} />

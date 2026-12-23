@@ -23,7 +23,8 @@ export type SegmentedProps = {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
-  size?: "sm" | "md" | "lg";
+  /** xs is sm's height with smaller text. */
+  size?: "xs" | "sm" | "md" | "lg";
   block?: boolean;
   className?: string;
   /** Names the group for screen readers, e.g. "View". */

@@ -30,7 +30,8 @@ export type SelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "size"> 
   options?: SelectOption[];
   /** Shown as a disabled first option when no value is selected. */
   placeholder?: string;
-  size?: "sm" | "md" | "lg";
+  /** xs is sm's height with smaller text. */
+  size?: "xs" | "sm" | "md" | "lg";
   icon?: IconType;
   /** Label inside the control before the value, like Input's prepend. */
   prepend?: ReactNode;

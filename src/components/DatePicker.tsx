@@ -17,7 +17,7 @@ type PickerBase = {
   weekStartsOn?: number;
   /** How the value is written in the field. */
   format?: Intl.DateTimeFormatOptions;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   icon?: IconType;
   disabled?: boolean;
   block?: boolean;

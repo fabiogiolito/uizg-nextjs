@@ -107,7 +107,7 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
 
   const atMin = value !== null && min !== undefined && value <= min;
   const atMax = value !== null && max !== undefined && value >= max;
-  const btn = size === "lg" ? "md" : "sm";
+  const btn = size === "lg" ? "md" : size === "xs" ? "xs" : "sm";
 
   return (
     <Input

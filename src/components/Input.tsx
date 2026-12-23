@@ -6,7 +6,8 @@ import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
 
 export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
-  size?: "sm" | "md" | "lg";
+  /** xs is sm's height with smaller text, for dense panels like an Inspector. */
+  size?: "xs" | "sm" | "md" | "lg";
   icon?: IconType;
   /** Text shown before the control, e.g. "https://". */
   prepend?: ReactNode;

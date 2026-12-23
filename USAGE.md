@@ -74,6 +74,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Kbd keys use xs text (the key size is unchanged), in menus too.
 - FilterBar keeps a filter when its editor sets a value and closes in the same click (a Calendar pick), or when a click outside closes it. Popover now calls the current `onOpenChange`, not the one from when it opened. Option popovers are a small List like the menus (each row toggles its option, with a checkbox shown in front). `.checkbox__box--checked` draws a checked box without an input.
 - Calendar: the month and year in the header are buttons that open a month grid or a year grid (12 at a time, paged with the arrows) to jump straight to a date; min/max disable what's out of range, Escape goes back to the days.
+- `xs` size on Button, Dropdown, Input, NumberInput, Select, Segmented, ColorPicker and DatePicker: the same height as sm, with xs text. The Inspector example uses it.
 - Calendar: day numbers use the small text size.
 - FilterBar: the active count is a Badge on the Filter button (the "1 filter" text is gone; it is still announced). Badge passes HTML attributes through.
 - FilterBar: the Filter button comes first and chips follow it; `searchPosition="trailing"` moves search to the end of the row (leave out `onSearchChange` for none).

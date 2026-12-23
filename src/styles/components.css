@@ -193,10 +193,12 @@ body {
 .button--ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .button--ghost:hover { background: color-mix(in srgb, var(--button-accent, var(--color-text)) 8%, transparent); border-color: transparent; }
 
-.button--sm { --button-height: var(--control-height-sm); --button-pad: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+.button--sm, .button--xs { --button-height: var(--control-height-sm); --button-pad: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+/* xs: sm's height with smaller text, for dense panels like an Inspector. */
+.button--xs { font-size: var(--font-size-xs); }
 .button--lg { --button-height: var(--control-height-lg); --button-pad: calc(var(--button-h-padding) * 1.15); }
 .button--icon-only { padding-inline: 0; width: var(--control-height); }
-.button--sm.button--icon-only { width: var(--control-height-sm); }
+.button--sm.button--icon-only, .button--xs.button--icon-only { width: var(--control-height-sm); }
 .button--lg.button--icon-only { width: var(--control-height-lg); }
 .button--block { display: flex; width: 100%; justify-content: flex-start; }
 .button--block .button__content { flex: 1; }
@@ -354,11 +356,12 @@ body {
 .input:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 .input__control { flex: 1; min-width: 0; font: inherit; color: var(--color-text); background: transparent; border: 0; outline: none; }
 .input__control::placeholder { color: var(--color-text-subtle); }
-.input--sm { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
+.input--sm, .input--xs { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
+.input--xs { font-size: var(--font-size-xs); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
 .input--multiline { height: auto; align-items: flex-start; }
 .input--multiline .input__control { field-sizing: content; resize: none; padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
-.input--multiline.input--sm .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
+.input--multiline:is(.input--sm, .input--xs) .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
 .input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
 .input--lg { height: var(--control-height-lg); --button-height: var(--control-height-lg); --input-pad: calc(var(--input-h-padding) * 1.15); --input-button-inset: calc((var(--control-height-lg) - var(--control-height)) / 2 - var(--border-width)); }
 .input--mono .input__control { font-family: var(--font-secondary); }
@@ -400,7 +403,8 @@ body {
 .select--button .select__chevron { color: currentColor; }
 /* Font size on the wrapper so the icon and chevron (sized in em) shrink with the text. */
 .select--sm { font-size: var(--font-size-sm); }
-.select--sm .select__control { height: var(--control-height-sm); }
+.select--xs { font-size: var(--font-size-xs); }
+:is(.select--sm, .select--xs) .select__control { height: var(--control-height-sm); }
 .select--lg .select__control { height: var(--control-height-lg); padding-inline: calc(var(--input-h-padding) * 1.15) calc(var(--input-h-padding) * 1.15 + var(--icon-size) + var(--space-2)); }
 .select--lg .select__chevron { right: calc(var(--input-h-padding) * 1.15); }
 
@@ -450,7 +454,7 @@ body {
   .select__option:checked { color: var(--color-primary); background: var(--color-primary-soft); }
   .select__option:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
   /* Small selects get small options: the sm font and control height, with matching inset. */
-  .select--sm .select__option { min-height: var(--control-height-sm); padding-inline: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+  :is(.select--sm, .select--xs) .select__option { min-height: var(--control-height-sm); padding-inline: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
   .select--sm .select__option .text-pair__description { font-size: var(--font-size-xs); }
   .select__option::checkmark { order: 1; margin-inline-start: auto; padding-inline-start: var(--space-3); font-size: var(--font-size-sm); }
   .select__option .button__icon { color: var(--color-text-muted); }
@@ -1019,7 +1023,7 @@ body {
 .segmented--block { display: flex; }
 .segmented--block .segmented__option { flex: 1; }
 .segmented__option { min-height: calc(var(--control-height) - var(--segmented-padding) * 2 - var(--border-width) * 2); color: var(--color-text-muted); }
-.segmented--sm .segmented__option { min-height: calc(var(--control-height-sm) - var(--segmented-padding) * 2 - var(--border-width) * 2); }
+:is(.segmented--sm, .segmented--xs) .segmented__option { min-height: calc(var(--control-height-sm) - var(--segmented-padding) * 2 - var(--border-width) * 2); }
 .segmented--lg .segmented__option { min-height: calc(var(--control-height-lg) - var(--segmented-padding) * 2 - var(--border-width) * 2); }
 .segmented__option--active { color: var(--color-text); }
 

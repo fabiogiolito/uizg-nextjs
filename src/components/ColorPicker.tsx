@@ -19,7 +19,7 @@ export type ColorPickerProps = {
   onChange?: (value: HSLA, css: string) => void;
   /** Hide the alpha slider. */
   noAlpha?: boolean;
-  size?: "sm" | "md" | "lg";
+  size?: "xs" | "sm" | "md" | "lg";
   /** Trigger label. Defaults to the hsl string. */
   label?: string;
   align?: "left" | "right";
@@ -66,7 +66,7 @@ export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md
           leading={<span className="color-picker__swatch" style={{ "--swatch": css } as CSSProperties} aria-hidden />}
           trailingIcon="chevronDown"
         >
-          <Text as="span" size="sm" mono className="color-picker__label">{label ?? css}</Text>
+          <Text as="span" size={size === "xs" ? "xs" : "sm"} mono className="color-picker__label">{label ?? css}</Text>
         </Button>
       )}
       content={
