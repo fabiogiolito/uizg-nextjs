@@ -26,6 +26,8 @@ type CalendarBase = {
   weekStartsOn?: number;
   /** Focus the selected date (or today) on mount, e.g. when opened in a popover. */
   autoFocus?: boolean;
+  /** Text size of the day numbers: md (body) or sm. */
+  size?: "sm" | "md";
   className?: string;
 };
 
@@ -74,7 +76,7 @@ function localeWeekStart(locale: string) {
  * between them. Month and weekday names and the first day of the week come from Intl.
  */
 export function Calendar(props: CalendarProps) {
-  const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
+  const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, size = "md", className } = props;
   const range = !!props.range;
   const locale = useLocale(localeProp);
   const weekStart = weekStartsOn ?? localeWeekStart(locale);
@@ -180,7 +182,7 @@ export function Calendar(props: CalendarProps) {
   const dayNumber = new Intl.NumberFormat(locale); // the locale's digits, without the "日" a day format adds in Japanese
 
   return (
-    <div ref={rootRef} className={cx("calendar", range && "calendar--range", className)} onPointerLeave={() => setHover(null)}>
+    <div ref={rootRef} className={cx("calendar", size === "sm" && "calendar--sm", range && "calendar--range", className)} onPointerLeave={() => setHover(null)}>
       {Array.from({ length: months }, (_, m) => {
         const month = addMonths(first, m);
         const titleId = `${id}-title-${m}`;
