@@ -135,7 +135,7 @@ const chartNote = (p: Record<string, unknown>) => ({ ...(p.legend === false ? { 
 const chartHeaderControls = (title: string, description: string): Record<string, Control> => ({
   title: { type: "text", default: title, tsType: "ReactNode", doc: "Heading above the chart; also its accessible name." },
   description: { type: "text", default: description, tsType: "ReactNode", doc: "Muted line under the title." },
-  trailing: { type: "select", options: ["none", "figure", "actions"], default: "none", tsType: "ReactNode", doc: "Any content at the top right, above the legend. Demo: a headline figure or a menu button." },
+  trailing: { type: "select", options: ["none", "figure", "actions"], default: "none", tsType: "ReactNode", doc: "Any content at the top right, on the title row. Demo: a headline figure or a menu button." },
 });
 const chartTrailing = (p: Props) =>
   p.trailing === "figure" ? <div><Text as="div" size="title" numeric>90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>

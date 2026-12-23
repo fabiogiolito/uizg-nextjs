@@ -18,7 +18,7 @@ export type ChartProps = {
   series: ChartSeries[];
   /** Formats values on the axis, in the tooltip and in the data table. */
   formatter?: (value: number) => string;
-  /** Legend at the top right, on the title row. Defaults to on for two or more series. */
+  /** Legend below the plot, at the bottom left. Defaults to on for two or more series. */
   legend?: boolean;
   /** Visually hidden table of every value, for screen readers. */
   table?: boolean;
@@ -26,7 +26,7 @@ export type ChartProps = {
   title?: ReactNode;
   /** Muted line under the title. */
   description?: ReactNode;
-  /** Any content at the top right, above the legend: a headline figure, a status word, actions. */
+  /** Any content at the top right, on the title row: a headline figure, a status word, actions. */
   trailing?: ReactNode;
   /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
@@ -212,24 +212,13 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
     : { "aria-label": label ?? summaryText };
   return (
     <div className={cx("chart", className)}>
-      {(title || description || legend || trailing) && (
+      {(title || description || trailing) && (
         <div className="chart__header">
           <div className="chart__heading">
             {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
             {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
           </div>
-          {(legend || trailing) && (
-            <div className="chart__trailing">
-              {trailing}
-              {legend && (
-                <ul className="chart__legend">
-                  {series.map((s, i) => (
-                    <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          {trailing && <div className="chart__trailing">{trailing}</div>}
         </div>
       )}
       <div ref={setPlot} role="img" {...a11y} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
@@ -243,6 +232,13 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
           </div>
         )}
       </div>
+      {legend && (
+        <ul className="chart__legend">
+          {series.map((s, i) => (
+            <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
+          ))}
+        </ul>
+      )}
       {title && <span id={`${id}-summary`} className="visually-hidden">{summaryText}</span>}
       {/* Announces the tooltip while stepping through with the keyboard. */}
       <div className="visually-hidden" aria-live="polite">{focused && content ? `${content.title}: ${content.rows.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</div>
