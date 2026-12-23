@@ -12,10 +12,14 @@ import { TextPair } from "./TextPair";
 
 /** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
 const ListRoleContext = createContext<ListProps["role"]>(undefined);
+/** Item size of the enclosing List; items are Buttons of this size. */
+const ListSizeContext = createContext<ListProps["size"]>("md");
 
 export type ListProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
   /** Draw a border and raised background around the list. */
   bordered?: boolean;
+  /** Size of every item, as Button sizes. Defaults to the enclosing List's size (so submenus match), else md. */
+  size?: "sm" | "md" | "lg";
   /** menu and listbox make the items menuitems or options, reached with arrow keys instead of Tab. */
   role?: "menu" | "listbox";
   /**
@@ -32,7 +36,8 @@ const ITEM = ".list__item";
 const reachable = (root: HTMLElement) => navItems(root, ITEM).filter((el) => !el.closest("[inert]"));
 
 /** Vertical list of ghost-button items. Used standalone or inside a Dropdown. */
-export function List({ bordered, role, navigable, className, children, onKeyDown, onFocus, ref, ...rest }: ListProps) {
+export function List({ bordered, size, role, navigable, className, children, onKeyDown, onFocus, ref, ...rest }: ListProps) {
+  const inherited = useContext(ListSizeContext);
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current!, []);
   const last = useRef<HTMLElement | null>(null);
@@ -56,6 +61,7 @@ export function List({ bordered, role, navigable, className, children, onKeyDown
   useLayoutEffect(sync);
   return (
     <ListRoleContext.Provider value={role}>
+      <ListSizeContext.Provider value={size ?? inherited}>
       <div
         ref={rootRef}
         role={role}
@@ -79,6 +85,7 @@ export function List({ bordered, role, navigable, className, children, onKeyDown
       >
         {children}
       </div>
+      </ListSizeContext.Provider>
     </ListRoleContext.Provider>
   );
 }
@@ -110,11 +117,13 @@ export type ListItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "child
 export function ListItem({ icon, leading, label, description, trailing, trailingIcon, selected, color, danger, children, collapsible, defaultExpanded = true, href, className, onClick, ...rest }: ListItemProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const listRole = useContext(ListRoleContext);
+  const size = useContext(ListSizeContext);
   const hasChildren = children !== undefined && children !== null && children !== false;
   const item = (
     <Button
       variant="ghost"
       block
+      size={size}
       icon={icon}
       leading={leading}
       trailingIcon={trailingIcon}

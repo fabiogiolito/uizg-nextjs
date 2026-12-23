@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import { Button, type ButtonProps } from "./Button";
 import { Icon } from "./Icon";
-import { List } from "./List";
+import { List, type ListProps } from "./List";
 import { navItems, navTarget } from "./keyboard";
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
@@ -90,6 +90,8 @@ export type DropdownProps = {
   className?: string;
   /** Class for the portaled menu, which the wrapper's className does not reach. */
   menuClassName?: string;
+  /** Size of the menu items. Nested menus inherit it. */
+  menuSize?: ListProps["size"];
   /** Controlled visibility, e.g. for a MenuBar that switches between menus. Leave undefined for uncontrolled. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -117,6 +119,7 @@ export function Dropdown({
   trigger,
   className,
   menuClassName,
+  menuSize,
   open: openProp,
   onOpenChange,
   children,
@@ -261,7 +264,7 @@ export function Dropdown({
         }}
         onKeyDown={(e) => menuKeyDown(e, close, side === "right" ? close : undefined)}
       >
-        <List role="menu" id={menuId} ref={listRef} tabIndex={-1} aria-labelledby={triggerId} className="dropdown__list">
+        <List role="menu" size={menuSize} id={menuId} ref={listRef} tabIndex={-1} aria-labelledby={triggerId} className="dropdown__list">
           {children}
         </List>
       </div>
