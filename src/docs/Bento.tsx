@@ -17,7 +17,7 @@ const SPAN: Record<string, number> = {
   icon: 3, table: 3, 
   pagination: 2, skeleton: 2, breadcrumbs: 2,
 };
-const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar"]);
+const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar", "empty-state"]);
 // People and activity.
 SPAN["activity-feed"] = 2;
 SPAN["member-list"] = 2;
