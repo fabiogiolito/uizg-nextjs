@@ -183,9 +183,6 @@
   --status-bar-height: calc(var(--control-height) * 0.75);
   /* Desktop app panels. */
   --inspector-label-width: calc(var(--space-unit) * 18);
-  /* Small controls inside an Inspector are compact: shorter, with smaller text. */
-  --inspector-control-height: calc(var(--control-height-sm) - var(--space-1));
-  --inspector-font-size: round(calc(var(--font-size-base) * 0.79), 1px);
   --document-tabs-height: calc(var(--control-height) + var(--space-1));
   --document-tab-min-width: calc(var(--space-unit) * 20);
   --document-tab-max-width: 200px;

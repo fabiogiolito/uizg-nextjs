@@ -2018,8 +2018,6 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .inspector__body { row-gap: var(--space-2); padding: var(--space-1) var(--space-3) 0; }
 /* Rows are a DataList with a fixed label column; labels stay one line and truncate. */
 .inspector .data-list__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Small controls in the rows take the compact size; the section titles and labels keep theirs. */
-.inspector .data-list__content { --control-height-sm: var(--inspector-control-height); --font-size-sm: var(--inspector-font-size); }
 .inspector .data-list__content > :is(.input, .number-input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
 
 /* ---- Skeleton ----
