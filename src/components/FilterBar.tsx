@@ -6,11 +6,10 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Badge } from "./Badge";
 import { ButtonGroup } from "./ButtonGroup";
-import { Checkbox } from "./Checkbox";
 import { Dropdown } from "./Dropdown";
-import type { IconType } from "./Icon";
+import { Icon, type IconType } from "./Icon";
 import { Input } from "./Input";
-import { ListItem } from "./List";
+import { List, ListItem } from "./List";
 import { Popover } from "./Popover";
 import type { Option } from "./useSuggestions";
 
@@ -127,6 +126,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
               }}
               // Checkbox lists get a fixed width; a custom editor (a Calendar, a range) sizes the panel itself.
               width={field.editor ? undefined : 240}
+              panelClassName={field.editor ? undefined : "filter-bar__menu"}
               trigger={(props) => (
                 <Button {...props} size={size} icon={field.icon}>
                   <span className="filter-bar__field">{field.label}</span>
@@ -137,11 +137,28 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
                 field.editor ? (
                   field.editor(filter.values, onValues, close)
                 ) : (
-                  <div role="group" aria-label={field.label} className="filter-bar__options">
-                    {field.options?.map((o) => (
-                      <Checkbox key={o.value} size={size} label={o.label} checked={filter.values.includes(o.value)} onChange={(e) => onValues(e.target.checked ? [...filter.values, o.value] : filter.values.filter((v) => v !== o.value))} />
-                    ))}
-                  </div>
+                  // A small List like the menus; each row toggles its option and shows a checkbox for it.
+                  <List aria-label={field.label} navigable>
+                    {field.options?.map((o) => {
+                      const on = filter.values.includes(o.value);
+                      return (
+                        <ListItem
+                          key={o.value}
+                          aria-pressed={on}
+                          leading={
+                            <span className="checkbox checkbox--bare checkbox--sm" aria-hidden>
+                              <span className={cx("checkbox__box", on && "checkbox__box--checked")}>
+                                <Icon name="check" className="checkbox__icon" />
+                              </span>
+                            </span>
+                          }
+                          icon={o.icon}
+                          label={o.label}
+                          onClick={() => onValues(on ? filter.values.filter((v) => v !== o.value) : [...filter.values, o.value])}
+                        />
+                      );
+                    })}
+                  </List>
                 )
               }
             />
