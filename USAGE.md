@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Reactions: `size` "sm" | "md" (default md); sm uses xs chips and a smaller emoji.
 - New `Marquee`, split out of Carousel: a seamless, continuously moving row with `speed` and `direction`, paused on hover and focus, copies hidden from assistive tech and no motion under reduced motion. Carousel drops `marquee`, `speed` and `direction`; its active dot now moves with the scroll, and with `autoplay` it fills over the interval like a story bar and pauses with it.
 - Charts: BarChart, LineChart, AreaChart and DonutChart take `title` (also the accessible name), `description` and a right-aligned `caption` (ReactNode, e.g. a headline figure) in a header above the plot; every legend uses square keys. DonutChart `gap` (default on) draws the space between slices as a surface-coloured stroke of one width along each edge, so thin slices keep an even gap.
 - AppShell `inset`: nav and header sit on the surface and main becomes a raised, rounded panel inset by `--frame-padding`; Panes directly inside it run flush to the panel edges. Progress `segments`: the bar as that many separate pills, filled by value rounded to whole segments, for status meters.
