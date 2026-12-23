@@ -70,7 +70,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Desktop components: `Inspector` (properties panel: `InspectorSection`, `InspectorRow`), `Panes` / `Pane` (any number of resizable panes with min/max, collapsing, nesting, keyboard separators and stored sizes; Split is unchanged), `DocumentTabs` (close button, middle-click and Delete, drag or Alt+Arrow to reorder, unsaved dot, overflow scrolling, add button), `MenuBar` (in-window File/Edit/View menubar on Dropdown, fits in TitleBar).
 - `PropsTable` is no longer exported: it and VarsTable were docs-site tables and now live in the docs app, built on Table.
 - Pagination: `size` defaults to sm.
-- Badges inside buttons (and tabs, list items, menus) are compact: xs text, `--badge-in-button-inset` from the button's top and bottom (and end edge when last), with a radius concentric to the button's. Buttons expose `--button-height` and `--button-pad`.
+- Badges inside buttons (and tabs, list items, menus) are compact: xs text, `--badge-in-button-inset` (3px) from the button's top and bottom (and end edge when last), with a radius concentric to the button's. Buttons expose `--button-height` and `--button-pad`.
 - Calendar: day numbers use the small text size.
 - FilterBar: the active count is a Badge on the Filter button (the "1 filter" text is gone; it is still announced). Badge passes HTML attributes through.
 - FilterBar: the Filter button comes first and chips follow it; `searchPosition="trailing"` moves search to the end of the row (leave out `onSearchChange` for none).
