@@ -614,11 +614,11 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "drawer", name: "Drawer", group: "Overlays", description: "A Modal that slides in from an edge at full height, for detail views, filters and settings.",
-    usage: ["Same props as Modal, plus side and size; focus trapping, Escape and returning focus come from the native dialog.", "The body scrolls between a fixed header and footer."],
-    controls: { title: { type: "text", default: "Acme Inc." }, description: { type: "text", default: "Workspace details" }, side: { type: "select", options: ["right", "left", "bottom"], default: "right" }, size: { type: "select", options: SIZES, default: "md" } },
-    extraProps: [{ name: "open / onClose", type: "boolean / () => void" }, { name: "footer", type: "ReactNode" }, { name: "hideClose / dismissible", type: "boolean", description: "As on Modal." }],
+    usage: ["Same props as Modal, plus side and size; focus trapping, Escape and returning focus come from the native dialog.", "resizable puts a handle on the free edge: drag it, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets. inset floats the panel --layout-gap off the edges.", "The body scrolls between a fixed header and footer."],
+    controls: { title: { type: "text", default: "Acme Inc." }, description: { type: "text", default: "Workspace details" }, side: { type: "select", options: ["right", "left", "bottom"], default: "right" }, size: { type: "select", options: SIZES, default: "md" }, resizable: { type: "boolean", doc: "Drag the free edge, or focus it and use the arrow keys, to resize. Double-click resets." }, inset: { type: "boolean", doc: "Float --layout-gap off the viewport edges, rounded all round." } },
+    extraProps: [{ name: "minSize", type: "number", default: "240 (160 at the bottom)", description: "Smallest width (or height) in px when resizing." }, { name: "open / onClose", type: "boolean / () => void" }, { name: "footer", type: "ReactNode" }, { name: "hideClose / dismissible", type: "boolean", description: "As on Modal." }],
     render: (p) => <DrawerDemo p={p} />,
-    code: (p) => `<Drawer open={open} onClose={() => setOpen(false)}${p.side !== "right" ? ` side="${str(p.side)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""} title="${str(p.title)}" description="${str(p.description)}" footer={<Button variant="fill" color="primary">Edit</Button>}>\n  …\n</Drawer>`,
+    code: (p) => `<Drawer open={open} onClose={() => setOpen(false)}${p.side !== "right" ? ` side="${str(p.side)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.resizable ? " resizable" : ""}${p.inset ? " inset" : ""} title="${str(p.title)}" description="${str(p.description)}" footer={<Button variant="fill" color="primary">Edit</Button>}>\n  …\n</Drawer>`,
     cssBlocks: ["Drawer"], related: ["modal", "split"],
   },
   {

@@ -173,7 +173,7 @@ export function DrawerDemo({ p }: { p: Props }) {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open drawer</Button>
-      <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} title={str(p.title)} description={str(p.description) || undefined} footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></>}>
+      <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} resizable={bool(p.resizable)} inset={bool(p.inset)} title={str(p.title)} description={str(p.description) || undefined} footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></>}>
         <DataList items={[{ label: "Owner", value: "Ada Lovelace" }, { label: "Created", value: "March 2, 2021" }, { label: "Plan", value: "Team" }, { label: "Seats", value: "12 of 20" }]} />
       </Drawer>
     </>

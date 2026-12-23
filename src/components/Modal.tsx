@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { TextPair } from "./TextPair";
@@ -26,6 +26,9 @@ export type ModalProps = {
   /** Accessible name when there is no title, e.g. for a dialog that is only a search field. */
   "aria-label"?: string;
   className?: string;
+  style?: CSSProperties;
+  /** Rendered on the dialog itself, outside the scrolling panel, e.g. a Drawer's resize handle. */
+  edge?: ReactNode;
   children?: ReactNode;
 };
 
@@ -45,6 +48,8 @@ export function Modal({
   dismissible = true,
   "aria-label": ariaLabel,
   className,
+  style,
+  edge,
   children,
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -64,11 +69,13 @@ export function Modal({
       aria-labelledby={title ? `${id}-title` : undefined}
       aria-describedby={title && description ? `${id}-description` : undefined}
       className={cx("modal", size !== "md" && `modal--${size}`, className)}
+      style={style}
       onClose={onClose}
       onClick={(e) => {
         if (dismissible && e.target === e.currentTarget) onClose();
       }}
     >
+      {edge}
       <div className="modal__panel">
         {(title || !hideClose) && (
           <div className="modal__header">

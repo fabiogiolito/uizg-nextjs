@@ -1206,23 +1206,40 @@ body:has(.modal[open]) { overflow: hidden; }
 /* ---- Drawer ----
    A Modal pinned to one edge at full height. Same header, body and footer; the body scrolls between
    divider lines like a large modal. Slides in from its edge instead of rising. */
-.drawer, .drawer:modal { margin: 0; max-height: 100vh; border-radius: 0; }
-.drawer--left, .drawer--right { width: min(var(--drawer-width), 100vw); height: 100vh; inset-block: 0; }
-.drawer--right { inset-inline: auto 0; border-block: 0; border-inline-end: 0; }
-.drawer--left { inset-inline: 0 auto; border-block: 0; border-inline-start: 0; }
-.drawer--sm { width: min(var(--drawer-width-sm), 100vw); }
-.drawer--lg { width: min(var(--drawer-width-lg), 100vw); }
-.drawer--bottom { width: 100vw; max-width: 100vw; max-height: 85vh; inset: auto 0 0; border-inline: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+/* --drawer-inset is 0, or --layout-gap for an inset drawer floating off the edges. --drawer-size is set
+   while resizing; until then the size prop's width (or, at the bottom, the content's height) applies. */
+.drawer, .drawer:modal { --drawer-inset: 0px; --drawer-w: var(--drawer-width); margin: 0; max-height: calc(100vh - var(--drawer-inset) * 2); border-radius: 0; }
+.drawer--sm { --drawer-w: var(--drawer-width-sm); }
+.drawer--lg { --drawer-w: var(--drawer-width-lg); }
+.drawer--left, .drawer--right { width: min(var(--drawer-size, var(--drawer-w)), calc(100vw - var(--drawer-inset) * 2)); height: calc(100vh - var(--drawer-inset) * 2); inset-block: var(--drawer-inset); }
+.drawer--right { inset-inline: auto var(--drawer-inset); border-block: 0; border-inline-end: 0; }
+.drawer--left { inset-inline: var(--drawer-inset) auto; border-block: 0; border-inline-start: 0; }
+.drawer--bottom { width: calc(100vw - var(--drawer-inset) * 2); max-width: none; height: var(--drawer-size, auto); max-height: 85vh; inset: auto var(--drawer-inset) var(--drawer-inset); border-inline: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.drawer--bottom.drawer--resizable { max-height: calc(100vh - var(--drawer-inset) * 2); }
+/* Inset: off the edges by the layout gap, bordered and rounded all round like a modal. */
+.drawer--inset, .drawer--inset:modal { --drawer-inset: var(--layout-gap); border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius) + var(--card-padding)); }
 .drawer .modal__body { border-block: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
 .drawer .modal__footer { padding-top: var(--card-padding); }
 .drawer--right[open] { animation: drawer-in-end var(--ease-out-duration) var(--ease-out); }
 .drawer--left[open] { animation: drawer-in-start var(--ease-out-duration) var(--ease-out); }
 .drawer--bottom[open] { animation: drawer-in-bottom var(--ease-out-duration) var(--ease-out); }
-@keyframes drawer-in-end { from { translate: 100% 0; } }
-@keyframes drawer-in-start { from { translate: -100% 0; } }
-@keyframes drawer-in-bottom { from { translate: 0 100%; } }
+@keyframes drawer-in-end { from { translate: calc(100% + var(--drawer-inset)) 0; } }
+@keyframes drawer-in-start { from { translate: calc(-100% - var(--drawer-inset)) 0; } }
+@keyframes drawer-in-bottom { from { translate: 0 calc(100% + var(--drawer-inset)); } }
 :dir(rtl) .drawer--right[open] { animation-name: drawer-in-start; }
 :dir(rtl) .drawer--left[open] { animation-name: drawer-in-end; }
+/* The resize handle runs along the free edge: a strip that shows a line on hover, drag and focus. */
+.drawer--resizable { overflow: visible; }
+.drawer__resize { position: absolute; z-index: 1; touch-action: none; }
+.drawer__resize::after { content: ""; position: absolute; background: var(--color-primary); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
+.drawer__resize:hover::after, .drawer__resize:active::after, .drawer__resize:focus-visible::after { opacity: 1; }
+.drawer__resize:focus-visible { outline: none; }
+.drawer--left .drawer__resize, .drawer--right .drawer__resize { inset-block: 0; width: var(--space-2); cursor: col-resize; }
+.drawer--right .drawer__resize { inset-inline-start: calc(var(--space-1) * -1); }
+.drawer--left .drawer__resize { inset-inline-end: calc(var(--space-1) * -1); }
+.drawer--left .drawer__resize::after, .drawer--right .drawer__resize::after { inset-block: var(--radius); inset-inline: calc(var(--space-1) - 1px); }
+.drawer--bottom .drawer__resize { inset-inline: 0; top: calc(var(--space-1) * -1); height: var(--space-2); cursor: row-resize; }
+.drawer--bottom .drawer__resize::after { inset-inline: var(--radius-lg); inset-block: calc(var(--space-1) - 1px); }
 
 /* ---- Command palette ----
    A modal near the top of the viewport (so it does not jump as results filter) holding a borderless
