@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Card } from "@/components/Card";
+import { Frame } from "@/components/Frame";
 import { Icon } from "@/components/Icon";
 import { cx } from "@/components/cx";
 import { registry } from "./registry";
@@ -45,7 +46,7 @@ const ORDER = [
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
-// Grid-only tweaks: props over the defaults, and a surface Card panel around the preview.
+// Grid-only tweaks: props over the defaults, and a Frame around the preview.
 const GRID: Record<string, { props?: Props; panel?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true } };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
@@ -81,7 +82,7 @@ export function Bento() {
           <div className={cx("bento__preview", e.previewFlush && "bento__preview--flush", e.previewOn === "surface" && "bento__preview--surface")}>
             <div className="bento__stage">
               {GRID[e.slug]?.panel
-                ? <Card variant="surface" style={{ width: "100%" }}>{e.render({ ...defaults(e), ...GRID[e.slug].props })}</Card>
+                ? <Frame><Card variant="ghost">{e.render({ ...defaults(e), ...GRID[e.slug].props })}</Card></Frame>
                 : e.render({ ...defaults(e), ...GRID[e.slug]?.props })}
             </div>
           </div>
