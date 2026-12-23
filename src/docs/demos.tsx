@@ -481,7 +481,9 @@ export function FilterBarDemo({ p }: { p: Props }) {
 
 const chatStart: ChatMessage[] = [
   { id: "1", direction: "outgoing", name: "You", time: new Date(2026, 8, 4, 9, 12), content: "Why does my pour-over taste sour?" },
-  { id: "2", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 12), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
+  { id: "2", direction: "outgoing", name: "You", time: new Date(2026, 8, 4, 9, 12), content: "Medium roast, 1:16 ratio." },
+  { id: "3", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
+  { id: "4", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 13), content: "If it's still sour, brew a little hotter, around 94 °C." },
 ];
 
 /** Chat with state, so sending and inline edits stick. */

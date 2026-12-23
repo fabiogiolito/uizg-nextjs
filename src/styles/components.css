@@ -1335,6 +1335,8 @@ body:has(.modal:modal) { overflow: hidden; }
 .message--new { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
 .message__avatar { flex: none; display: flex; }
+/* Chat groups messages by sender: later avatars keep their space but are hidden. */
+.message__avatar-space { display: flex; visibility: hidden; }
 .message__body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .message--outgoing .message__body { align-items: flex-end; }
 .message__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); line-height: var(--control-height-sm); }

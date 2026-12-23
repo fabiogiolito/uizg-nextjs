@@ -53,6 +53,12 @@ export type ChatProps = {
   className?: string;
 };
 
+// Who sent a message, for grouping: its direction plus its name when the name is text.
+const senderOf = (m: ChatMessage) => {
+  const name = m.name ?? m.author;
+  return `${m.direction}|${typeof name === "string" ? name : name ? m.id : ""}`;
+};
+
 export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
@@ -90,9 +96,17 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
   return (
     <div className={cx("chat", grow && "chat--grow", className)}>
       <div ref={listRef} className="chat__messages" style={maxHeight !== undefined ? { maxHeight } : undefined}>
-        {messages.map(({ id, content, author, name, ...m }) =>
-          editing?.id === id ? (
-            <Message key={id} {...m} name={name ?? author} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} className="message--editing">
+        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, ...m }, i) => {
+          // Consecutive messages from the same sender form a group: the name shows once (first, or last when
+          // it sits below), and the avatar once (same message), with its space kept so the group stays aligned.
+          const name = ownName ?? author;
+          const below = m.namePosition === "bottom";
+          const isFirst = i === 0 || senderOf(messages[i - 1]) !== senderOf(messages[i]);
+          const isLast = i === messages.length - 1 || senderOf(messages[i + 1]) !== senderOf(messages[i]);
+          const lead = below ? isLast : isFirst;
+          const avatar = ownAvatar && (lead ? ownAvatar : <span className="message__avatar-space">{ownAvatar}</span>);
+          return editing?.id === id ? (
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} className="message--editing">
               <form className="message__edit" onSubmit={(e) => { e.preventDefault(); saveEdit({ id, content, ...m }); }}>
                 <Textarea
                   autoFocus
@@ -111,11 +125,11 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
               </form>
             </Message>
           ) : (
-            <Message key={id} {...m} name={name ?? author} actions={actionsFor({ id, content, ...m })} animate={!initialIds.has(id)}>
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={actionsFor({ id, content, name, ...m })} animate={!initialIds.has(id)}>
               {content}
             </Message>
-          ),
-        )}
+          );
+        })}
         {typing && <Message typing animate />}
       </div>
       {panel && <div className="chat__panel">{panel}</div>}
