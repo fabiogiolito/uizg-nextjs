@@ -165,9 +165,9 @@ export function TokenEditor() {
                   <Input size="sm" mono id={token.name} value={value} onChange={(e) => update(token.name, e.target.value)} spellCheck={false} containerStyle={{ flex: 1 }} />
                 </div>
                 {showHint && (
-                  <span className="token-editor__computed" title={info.computed}>
+                  <Text as="span" size="sm" tone="subtle" mono className="token-editor__computed" title={info.computed}>
                     = {hint}
-                  </span>
+                  </Text>
                 )}
               </div>
             );

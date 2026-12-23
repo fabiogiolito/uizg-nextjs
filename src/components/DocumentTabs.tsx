@@ -174,7 +174,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
             >
               {tab.icon && <Icon name={tab.icon} className="document-tabs__icon" />}
               <span className="document-tabs__label">{tab.label}</span>
-              {tab.dirty && <span className="document-tabs__status">, unsaved</span>}
+              {tab.dirty && <span className="visually-hidden">, unsaved</span>}
               {closable ? (
                 <Button
                   variant="ghost"

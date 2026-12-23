@@ -244,10 +244,10 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
       onFocus={open}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(); }}
     >
-      <div className="toaster__announcer" aria-live="polite" aria-atomic>
+      <div className="visually-hidden" aria-live="polite" aria-atomic>
         {announcement && !isUrgent(announcement) && <Announcement key={announcement.id} t={announcement} />}
       </div>
-      <div className="toaster__announcer" aria-live="assertive" aria-atomic>
+      <div className="visually-hidden" aria-live="assertive" aria-atomic>
         {announcement && isUrgent(announcement) && <Announcement key={announcement.id} t={announcement} />}
       </div>
       {top && urgent.map((t) => <ToastItem key={t.id} t={t} index={0} />)}

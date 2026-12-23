@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
 
@@ -191,9 +192,9 @@ export function Calendar(props: CalendarProps) {
           <div key={m} className="calendar__month">
             <div className="calendar__header">
               {m === 0 ? <Button size="sm" variant="ghost" icon="chevronLeft" aria-label="Previous month" className="calendar__nav" disabled={!!min && monthIndex(addMonths(first, -1)) < monthIndex(min)} onClick={() => page(-1)} /> : <span />}
-              <span id={titleId} className="calendar__title" aria-live="polite">
+              <Text as="span" id={titleId} weight="medium" aria-live="polite" className="calendar__title">
                 {title.format(month)}
-              </span>
+              </Text>
               {m === months - 1 ? <Button size="sm" variant="ghost" icon="chevronRight" aria-label="Next month" className="calendar__nav" disabled={!!max && monthIndex(addMonths(first, months)) > monthIndex(max)} onClick={() => page(1)} /> : <span />}
             </div>
             <table role="grid" aria-labelledby={titleId} className="calendar__grid">

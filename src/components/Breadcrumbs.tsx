@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Dropdown } from "./Dropdown";
@@ -53,10 +54,10 @@ export function Breadcrumbs({ items, maxItems = 4, separator, "aria-label": aria
                   ))}
                 </Dropdown>
               ) : last || (!item.href && !item.onClick) ? (
-                <span className={cx("breadcrumbs__text", last && "breadcrumbs__text--current")} aria-current={last ? "page" : undefined}>
+                <Text as="span" size="sm" tone={last ? "default" : "muted"} weight={last ? "medium" : undefined} className="breadcrumbs__text" aria-current={last ? "page" : undefined}>
                   {item.icon && <Icon name={item.icon} />}
                   {item.label}
-                </span>
+                </Text>
               ) : (
                 <Button size="sm" variant="ghost" icon={item.icon} href={item.href} onClick={item.onClick} className="breadcrumbs__link">
                   {item.label}

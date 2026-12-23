@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { Divider } from "./Divider";
 import { cx } from "./cx";
 import { navTarget } from "./keyboard";
 
@@ -80,5 +81,5 @@ export function ToolbarGroup({ end, className, children }: ToolbarGroupProps) {
 
 /** Explicit separator, for use inside a group. Groups already get one between them. */
 export function ToolbarSeparator() {
-  return <span role="separator" aria-orientation="vertical" className="toolbar__separator" />;
+  return <Divider orientation="vertical" className="toolbar__separator" />;
 }

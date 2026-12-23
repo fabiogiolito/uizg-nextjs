@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { ButtonGroup } from "./ButtonGroup";
@@ -123,7 +124,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
         </Dropdown>
       )}
       {/* Always rendered so screen readers hear the count change. */}
-      <span role="status" className="filter-bar__count">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</span>
+      <Text as="span" role="status" size="sm" tone="muted" numeric className="filter-bar__count">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</Text>
       {(active > 0 || search) && (
         <Button
           size={size}

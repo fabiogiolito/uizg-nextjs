@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { Text } from "./Text";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
 
@@ -94,9 +95,9 @@ export function Field({ label, hint, error, children }: FieldProps) {
         )}
         {children}
         {hint && (
-          <span id={hintId} className="field__hint">
+          <Text as="span" id={hintId} size="sm" tone="subtle" className="field__hint">
             {hint}
-          </span>
+          </Text>
         )}
       </div>
     </FieldContext.Provider>
