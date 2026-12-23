@@ -27,6 +27,9 @@ Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "filter-bar": 2 });
 for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 // Desktop apps.
 Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
+SPAN.board = 3;
+// Rows a tall tile spans beyond the default 2.
+const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector"]) TALL.add(slug);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
@@ -51,7 +54,7 @@ export function Bento() {
         </div>
       </section>
       {registry.map((e) => (
-        <section key={e.slug} data-slug={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall")}>
+        <section key={e.slug} data-slug={e.slug} className={cx("bento__tile", SPAN[e.slug] > 1 && `bento__tile--span-${SPAN[e.slug]}`, TALL.has(e.slug) && "bento__tile--tall", ROWS[e.slug] === 3 && "bento__tile--rows-3")}>
           <Link href={`/components/${e.slug}`} className="bento__head">
             <span className="bento__name">{e.name}</span>
             <span className="bento__group">{e.group}</span>
