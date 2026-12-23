@@ -130,8 +130,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--control-height);
-  padding: 0 var(--button-h-padding);
+  --button-height: var(--control-height);
+  --button-pad: var(--button-h-padding);
+  min-height: var(--button-height);
+  padding: 0 var(--button-pad);
   font: inherit;
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height);
@@ -159,8 +161,18 @@ body {
 .button__content:has(.text-pair) > .button__leading { align-self: center; }
 .button__label { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; white-space: nowrap; }
 .button__trailing { display: flex; align-items: center; margin-inline-start: auto; padding-inline-start: var(--space-3); font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
-/* A pill at the end of a button reads as extra right padding, pull it in. */
-.button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: var(--badge-end-inset); }
+/* A badge inside a button is a compact counter: --badge-in-button-inset from the button's top and bottom,
+   with a radius concentric to the button's (the button radius minus that inset). At the end of the
+   button it sits the same inset from the side edge too. */
+.button .badge {
+  height: calc(var(--button-height) - var(--badge-in-button-inset) * 2);
+  min-width: calc(var(--button-height) - var(--badge-in-button-inset) * 2);
+  justify-content: center;
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+  border-radius: max(calc(var(--radius) - var(--badge-in-button-inset)), 2px);
+}
+.button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: calc(var(--badge-in-button-inset) - var(--button-pad)); }
 
 /* Colors set the accent; variants decide where it goes. Without a color, the accent is the text color
    and --button-accent-set is unset so outline and flat fall back to neutral borders and tints. */
@@ -178,8 +190,8 @@ body {
 .button--ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .button--ghost:hover { background: color-mix(in srgb, var(--button-accent, var(--color-text)) 8%, transparent); border-color: transparent; }
 
-.button--sm { min-height: var(--control-height-sm); font-size: var(--font-size-sm); padding-inline: calc(var(--button-h-padding) * 0.86); }
-.button--lg { min-height: var(--control-height-lg); padding-inline: calc(var(--button-h-padding) * 1.15); }
+.button--sm { --button-height: var(--control-height-sm); --button-pad: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+.button--lg { --button-height: var(--control-height-lg); --button-pad: calc(var(--button-h-padding) * 1.15); }
 .button--icon-only { padding-inline: 0; width: var(--control-height); }
 .button--sm.button--icon-only { width: var(--control-height-sm); }
 .button--lg.button--icon-only { width: var(--control-height-lg); }
