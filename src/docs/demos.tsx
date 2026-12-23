@@ -460,7 +460,7 @@ export const demoFilterFields: FilterField[] = [
   },
 ];
 export function FilterBarDemo({ p }: { p: Props }) {
-  const [filters, setFilters] = useState<Filter[]>(bool(p.preset) ? [{ field: "status", values: ["open", "progress"] }, { field: "assignee", values: ["ada-lovelace"] }] : []);
+  const [filters, setFilters] = useState<Filter[]>(bool(p.preset) ? [{ field: "status", values: ["open"] }, { field: "assignee", values: ["ada-lovelace"] }] : []);
   const [search, setSearch] = useState("");
   return (
     <div style={{ width: "100%" }}>
