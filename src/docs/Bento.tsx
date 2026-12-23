@@ -30,6 +30,7 @@ for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
 SPAN.board = 3;
 SPAN.navbar = 3;
+SPAN.carousel = 2;
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
@@ -39,7 +40,7 @@ const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "link", "text", "text-pair", "icon", "kbd", "code",
   "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "number-input", "segmented", "tabs", "button-group", "copy-button",
   "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
+  "choice", "steps", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",

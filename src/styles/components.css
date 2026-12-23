@@ -2398,3 +2398,42 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .filter-bar__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 .popover__panel.filter-bar__menu { padding: 0; }
 .filter-bar__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; }
+
+/* ---- Carousel ----
+   A native scroll row with snap: each slide is 1/n of the width minus the gaps. Controls sit below:
+   dots at the start, the buttons at the end. The marquee moves a row of copies by one copy's width
+   and starts again, so the loop is seamless. */
+.carousel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.carousel__track {
+  display: flex; gap: var(--carousel-gap); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--carousel-radius);
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__track:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.carousel__track--dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.carousel__slide { flex: 0 0 calc((100% - (var(--carousel-per-view) - 1) * var(--carousel-gap)) / var(--carousel-per-view)); min-width: 0; scroll-snap-align: start; }
+.carousel__controls { display: flex; align-items: center; gap: var(--space-1); }
+.carousel__dots { display: flex; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
+.carousel__dot { display: grid; place-items: center; padding: var(--space-1); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer; }
+.carousel__dot::before { content: ""; width: var(--carousel-dot-size); height: var(--carousel-dot-size); border-radius: var(--radius-full); background: var(--color-border-strong); transition: width var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out); }
+.carousel__dot:hover::before { background: var(--color-text-subtle); }
+.carousel__dot[aria-current]::before { width: calc(var(--carousel-dot-size) * 2.5); background: var(--color-primary); }
+.carousel__dot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+:dir(rtl) .carousel__step .icon { scale: -1 1; }
+
+.carousel__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent); }
+.carousel__marquee { display: flex; width: max-content; animation: carousel-marquee var(--carousel-duration) linear infinite; }
+.carousel--reverse .carousel__marquee { animation-direction: reverse; }
+.carousel--marquee:hover .carousel__marquee, .carousel--marquee:focus-within .carousel__marquee { animation-play-state: paused; }
+.carousel__group { display: flex; gap: var(--carousel-gap); padding-inline-end: var(--carousel-gap); }
+.carousel__group > .carousel__slide { flex: none; }
+@keyframes carousel-marquee { to { transform: translateX(calc(var(--carousel-shift) * -1)); } }
+:dir(rtl) .carousel__marquee { animation-name: carousel-marquee-rtl; }
+@keyframes carousel-marquee-rtl { to { transform: translateX(var(--carousel-shift)); } }
+/* No motion: the marquee becomes a plain scrolling row without the copies. */
+@media (prefers-reduced-motion: reduce) {
+  .carousel__marquee { animation: none; }
+  .carousel__viewport { overflow-x: auto; }
+  .carousel__group[aria-hidden] { display: none; }
+  .carousel__dot::before { transition: none; }
+}

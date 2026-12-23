@@ -207,6 +207,10 @@
   --sparkline-height: var(--space-8);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
+  /* Carousel: space between slides, corner of the scroll area (so the focus ring follows rounded cards), dot size. */
+  --carousel-gap: var(--space-4);
+  --carousel-radius: var(--radius-lg);
+  --carousel-dot-size: calc(var(--space-unit) * 2);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;
