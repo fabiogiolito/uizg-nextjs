@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
+import { Text } from "./Text";
 
 export type DataItem = { label: ReactNode; value: ReactNode; icon?: IconType };
 
@@ -25,23 +26,28 @@ export type DataListProps = {
   children?: ReactNode;
 };
 
+/** Labels are a step smaller than values: sm for md lists, xs for sm lists. */
+const LabelSize = createContext<"sm" | "xs">("sm");
+
 /**
  * Label and value pairs in a grid. The label column is as wide as the longest label, up to
  * --data-label-max-width, or fixed with labelWidth; values take the remaining space.
  */
 export function DataList({ items, align = "start", size = "md", gap = "md", divided, even, labelWidth, className, children }: DataListProps) {
   return (
-    <dl
-      className={cx("data-list", align === "end" && "data-list--end", size === "sm" && "data-list--sm", gap !== "md" && `data-list--gap-${gap}`, divided && "data-list--divided", even && "data-list--even", labelWidth && "data-list--fixed", className)}
-      style={labelWidth ? ({ "--data-label-width": labelWidth } as CSSProperties) : undefined}
-    >
-      {items?.map((item, i) => (
-        <DataListItem key={i} label={item.label} icon={item.icon}>
-          {item.value}
-        </DataListItem>
-      ))}
-      {children}
-    </dl>
+    <LabelSize.Provider value={size === "sm" ? "xs" : "sm"}>
+      <dl
+        className={cx("data-list", align === "end" && "data-list--end", size === "sm" && "data-list--sm", gap !== "md" && `data-list--gap-${gap}`, divided && "data-list--divided", even && "data-list--even", labelWidth && "data-list--fixed", className)}
+        style={labelWidth ? ({ "--data-label-width": labelWidth } as CSSProperties) : undefined}
+      >
+        {items?.map((item, i) => (
+          <DataListItem key={i} label={item.label} icon={item.icon}>
+            {item.value}
+          </DataListItem>
+        ))}
+        {children}
+      </dl>
+    </LabelSize.Provider>
   );
 }
 
@@ -63,6 +69,7 @@ const CONTROLS = "input:not([type=hidden]), select, textarea";
  */
 export function DataListItem({ label, icon, className, children }: DataListItemProps) {
   const id = useId();
+  const labelSize = useContext(LabelSize);
   const valueRef = useRef<HTMLDivElement>(null);
   const [control, setControl] = useState<{ for?: string; group: boolean }>({ group: false });
   // Runs after every render, since the controls inside can change with the children; setControl only fires on a change.
@@ -79,9 +86,9 @@ export function DataListItem({ label, icon, className, children }: DataListItemP
       {hasLabel && (
         <dt className="data-list__label">
           {icon && <Icon name={icon} className="data-list__icon" />}
-          <label id={id} htmlFor={control.for} className="data-list__text">
+          <Text as="label" id={id} htmlFor={control.for} size={labelSize} weight="medium" tone="muted" className="data-list__text">
             {label}
-          </label>
+          </Text>
         </dt>
       )}
       <dd className="data-list__value">

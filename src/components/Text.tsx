@@ -1,9 +1,9 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { AllHTMLAttributes, ElementType, ReactNode } from "react";
 import { cx } from "./cx";
 
-export type TextProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+export type TextProps = Omit<AllHTMLAttributes<HTMLElement>, "children" | "size" | "as"> & {
   as?: ElementType;
-  size?: "display" | "title" | "lg" | "body" | "sm" | "label";
+  size?: "display" | "title" | "lg" | "body" | "sm" | "xs" | "label";
   tone?: "default" | "muted" | "subtle";
   mono?: boolean;
   relaxed?: boolean;
@@ -20,6 +20,7 @@ const defaultTag: Record<NonNullable<TextProps["size"]>, ElementType> = {
   lg: "p",
   body: "p",
   sm: "p",
+  xs: "p",
   label: "span",
 };
 
