@@ -12,6 +12,7 @@ export { Button } from "./Button";
 export { ButtonGroup } from "./ButtonGroup";
 export { Card } from "./Card";
 export { Chat, type ChatMessage } from "./Chat";
+export { Message, type MessageProps, type MessageAction } from "./Message";
 export { CodeBlock } from "./CodeBlock";
 export { Checkbox } from "./Checkbox";
 export { Cite, Citations, type CitationData } from "./Citation";

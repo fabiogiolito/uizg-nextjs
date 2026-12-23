@@ -819,8 +819,8 @@ body {
 .blockquote--sm .blockquote__text { font-size: var(--font-size-base); }
 .blockquote--lg .blockquote__text { font-size: var(--font-size-title); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height); }
 /* Inside chat bubbles the quote keeps the body size. */
-.chat__bubble .blockquote { margin-block: var(--space-2); }
-.chat__bubble .blockquote__text { font-size: var(--font-size-base); }
+.message__bubble .blockquote { margin-block: var(--space-2); }
+.message__bubble .blockquote__text { font-size: var(--font-size-base); }
 
 /* ---- Frame ----
    A surface with a small inset; its radius is the card radius plus that inset, so corners stay
@@ -1325,30 +1325,42 @@ body:has(.modal:modal) { overflow: hidden; }
 .chat--grow { height: 100%; min-height: 0; }
 .chat--grow .chat__messages { flex: 1; min-height: 0; }
 .chat__messages { display: flex; flex-direction: column; gap: var(--space-1); overflow-y: auto; padding: var(--space-2) var(--space-3); }
-.chat__message { display: flex; flex-direction: column; max-width: var(--chat-bubble-max-width); }
-.chat__message--outgoing { align-self: flex-end; align-items: flex-end; }
-.chat__message--incoming { align-self: flex-start; align-items: flex-start; }
-.chat__message--new { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
-@keyframes chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
-.chat__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
-.chat__message--outgoing .chat__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
-.chat__message--incoming .chat__bubble { padding: var(--space-1) 0; }
-.chat__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
-/* Meta row: space is always reserved so nothing jumps, content fades in on hover or focus. */
-.chat__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
-.chat__message:hover .chat__meta, .chat__message:focus-within .chat__meta { opacity: 1; }
-.chat__message--outgoing .chat__meta { flex-direction: row; }
-.chat__message--incoming .chat__meta { flex-direction: row-reverse; }
-.chat__actions { display: flex; gap: var(--space-1); }
-.chat__action { color: var(--color-text-subtle); }
-/* Typing indicator */
-.chat__typing { display: flex; gap: var(--space-1); align-items: center; }
-.chat__typing-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-text-subtle); animation: chat-typing 1.2s var(--ease-in-out) infinite; }
-.chat__typing-dot:nth-child(2) { animation-delay: 0.2s; }
-.chat__typing-dot:nth-child(3) { animation-delay: 0.4s; }
-@keyframes chat-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
-
 .chat__panel { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
+
+/* ---- Message ----
+   Used by Chat: optional avatar (size sm, so the name line centers on it) beside a body of name, content, extras and a hover meta row. */
+.message { display: flex; align-items: flex-start; gap: var(--space-2); max-width: var(--chat-bubble-max-width); counter-reset: citation; }
+.message--outgoing { align-self: flex-end; flex-direction: row-reverse; }
+.message--incoming { align-self: flex-start; }
+.message--new { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
+.message__avatar { flex: none; display: flex; }
+.message__body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.message--outgoing .message__body { align-items: flex-end; }
+.message__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); line-height: var(--control-height-sm); }
+.message__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
+.message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
+.message--plain .message__bubble { padding: var(--space-1) 0; }
+.message__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
+.message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
+.message:hover .message__meta, .message:focus-within .message__meta { opacity: 1; }
+.message--incoming .message__meta { flex-direction: row-reverse; }
+.message__actions { display: flex; gap: var(--space-1); }
+.message__action { color: var(--color-text-subtle); }
+
+/* Inline edit (Chat): the message widens to the max width and the textarea fills it. */
+.message--editing { width: var(--chat-bubble-max-width); }
+.message--editing .message__body { flex: 1; align-items: stretch; }
+.message--editing .message__bubble { white-space: normal; }
+.message__edit { display: flex; flex-direction: column; gap: var(--space-2); }
+.message__edit-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+/* Same height as a sm avatar, with or without one, so the row doesn't jump when the reply replaces it. */
+.message__typing.message__bubble { display: flex; gap: var(--space-1); align-items: center; height: var(--control-height-sm); padding-block: 0; }
+.message__typing-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-text-subtle); animation: chat-typing 1.2s var(--ease-in-out) infinite; }
+.message__typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.message__typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chat-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 
 /* ---- Questionnaire ---- */
 /* Stronger border so the box stands out from the chat. */
@@ -1374,13 +1386,12 @@ body:has(.modal:modal) { overflow: hidden; }
 
 /* ---- Citations ----
    Inline markers and the list share one CSS counter, reset per message, so the numbers match. */
-.chat__message { counter-reset: citation; }
 .cite { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); margin-inline: 2px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); vertical-align: super; cursor: default; transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
 .cite::before { counter-increment: citation; content: counter(citation); }
 .tooltip:hover .cite, .cite__link:hover .cite { color: var(--color-primary-contrast); background: var(--color-primary); }
 .cite__link { text-decoration: none; }
 .citations__row { display: flex; align-items: center; gap: var(--space-3); }
-.citations__row > .chat__meta { flex: 0 1 auto; }
+.citations__row > .message__meta { flex: 0 1 auto; }
 /* A small ghost Button, pulled back by its padding so the label lines up with the message text. */
 .citations__toggle { margin-inline-start: calc(var(--button-h-padding) * -0.86); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
 .citations__toggle:hover { color: var(--color-text-muted); }
@@ -1394,7 +1405,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .citations__title { color: var(--color-text); text-decoration: none; }
 a.citations__title:hover { text-decoration: underline; text-underline-offset: 2px; }
 .citations__separator, .citations__source { color: var(--color-text-subtle); }
-.chat__citations { align-self: stretch; }
+.message__citations { align-self: stretch; }
 /* The list resets the counter so it starts at 1 independently of the inline markers. */
 .citations__list { counter-reset: citation; }
 
@@ -1428,7 +1439,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .task-list__item--done .task-list__icon { color: var(--color-text-subtle); }
 .task-list__item--active .task-list__icon { color: var(--color-text); }
 .task-list__item--pending .task-list__label, .task-list__item--pending .task-list__icon { color: var(--color-text-subtle); }
-.chat__tasks { max-width: 100%; }
+.message__tasks { max-width: 100%; }
 
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */

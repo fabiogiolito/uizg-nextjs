@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { scrollIntoNearest } from "./scroll";
 import { type IconType } from "./Icon";
 import { Input } from "./Input";
 import { Kbd } from "./Kbd";
@@ -80,7 +81,7 @@ export function CommandPalette({ open, onClose, onOpen, commands, placeholder = 
   const groups = [...new Set(results.map((c) => c.group))];
 
   useEffect(() => {
-    if (activeCommand) document.getElementById(`${listId}-${activeCommand.id}`)?.scrollIntoView({ block: "nearest" });
+    if (activeCommand) scrollIntoNearest(document.getElementById(`${listId}-${activeCommand.id}`));
   }, [listId, activeCommand]);
 
   const run = (c: Command) => {

@@ -2,31 +2,23 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Attachment, type AttachmentData } from "./Attachment";
+import type { AttachmentData } from "./Attachment";
 import { Button } from "./Button";
-import { Citations, type CitationData } from "./Citation";
 import { Composer } from "./Composer";
-import { TaskList, type Task } from "./TaskList";
-import type { IconType } from "./Icon";
-import { Tooltip } from "./Tooltip";
+import { Textarea } from "./Textarea";
+import { Message, type MessageAction, type MessageProps } from "./Message";
 
-export type ChatAction = { icon: IconType; label: string; onClick?: () => void };
+export type ChatAction = MessageAction;
 
-export type ChatMessage = {
+/** A Message's options (avatar, name, variant, time, attachments, citations, tasks…) plus an id and its content. */
+export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" | "className" | "direction"> & {
   id: string;
-  /** "outgoing" renders as a bubble on the end side, "incoming" as plain text on the start side. */
   direction: "incoming" | "outgoing";
   content: ReactNode;
+  /** @deprecated Use name. */
   author?: string;
-  time?: Date;
   /** Hover actions. Defaults to copy, plus edit for outgoing and retry for incoming. */
   actions?: ChatAction[];
-  /** Images and files shown in a row below the message. */
-  attachments?: AttachmentData[];
-  /** Sources referenced by <Cite> markers in the content, in reading order. */
-  citations?: CitationData[];
-  /** A task breakdown shown as a collapsed summary below the content. */
-  tasks?: { title: string; items: Task[] };
 };
 
 export type ChatProps = {
@@ -47,7 +39,8 @@ export type ChatProps = {
   grow?: boolean;
   /** Called for the default copy action. */
   onCopy?: (message: ChatMessage) => void;
-  onEdit?: (message: ChatMessage) => void;
+  /** Edit opens the message inline; called with the new text on save. Update the message's content in messages. */
+  onEdit?: (message: ChatMessage, text: string) => void;
   onRetry?: (message: ChatMessage) => void;
   /** Composer "+" button. */
   onAttach?: () => void;
@@ -60,15 +53,13 @@ export type ChatProps = {
   className?: string;
 };
 
-// Fixed locale so server and client render the same text (avoids a hydration mismatch).
-const formatTime = (d: Date) =>
-  new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
-
 export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
   const [initialIds] = useState(() => new Set(messages.map((m) => m.id)));
+  // The message being edited inline, and its draft text.
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
 
   useEffect(() => {
     const el = listRef.current;
@@ -80,65 +71,52 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
     setDraft("");
   };
 
+  // Rendered text of a message, so JSX content copies and edits as plain text too.
+  const textOf = (el: Element) => (el.closest(".message")?.querySelector<HTMLElement>(".message__bubble")?.innerText ?? "").trim();
+
+  const saveEdit = (m: ChatMessage) => {
+    if (editing && editing.text.trim()) onEdit?.(m, editing.text.trim());
+    setEditing(null);
+  };
+
   const actionsFor = (m: ChatMessage): ChatAction[] =>
     m.actions ?? [
-      { icon: "copy", label: "Copy", onClick: () => (onCopy ? onCopy(m) : typeof m.content === "string" && navigator.clipboard.writeText(m.content)) },
+      { icon: "copy", label: "Copy", onClick: (e) => (onCopy ? onCopy(m) : navigator.clipboard.writeText(textOf(e.currentTarget))) },
       m.direction === "outgoing"
-        ? { icon: "edit", label: "Edit", onClick: () => onEdit?.(m) }
+        ? { icon: "edit", label: "Edit", onClick: (e) => setEditing({ id: m.id, text: typeof m.content === "string" ? m.content : textOf(e.currentTarget) }) }
         : { icon: "refresh", label: "Retry", onClick: () => onRetry?.(m) },
     ];
-
-  const meta = (m: ChatMessage) => (
-    <div className="chat__meta">
-      {(m.author || m.time) && (
-        <span className="chat__meta-text">
-          {m.author && <span className="chat__author">{m.author}</span>}
-          {m.author && m.time && " · "}
-          {m.time && <time dateTime={m.time.toISOString()}>{formatTime(m.time)}</time>}
-        </span>
-      )}
-      <span className="chat__actions">
-        {actionsFor(m).map((a) => (
-          <Tooltip key={a.label} content={a.label} side="bottom">
-            <Button size="sm" variant="ghost" icon={a.icon} aria-label={a.label} onClick={a.onClick} className="chat__action" />
-          </Tooltip>
-        ))}
-      </span>
-    </div>
-  );
 
   return (
     <div className={cx("chat", grow && "chat--grow", className)}>
       <div ref={listRef} className="chat__messages" style={maxHeight !== undefined ? { maxHeight } : undefined}>
-        {messages.map((m) => (
-          <div key={m.id} className={cx("chat__message", `chat__message--${m.direction}`, !initialIds.has(m.id) && "chat__message--new")}>
-            {m.content && <div className="chat__bubble">{m.content}</div>}
-            {m.tasks && <TaskList title={m.tasks.title} tasks={m.tasks.items} className="chat__tasks" />}
-            {m.attachments && m.attachments.length > 0 && (
-              <div className="chat__attachments">
-                {m.attachments.map((a) => (
-                  <Attachment key={a.id} attachment={a} size="sm" />
-                ))}
-              </div>
-            )}
-            {/* Meta row always takes its space; it only becomes visible on hover or focus.
-                With citations it shares a row with the citations toggle, and the list expands below. */}
-            {m.citations && m.citations.length > 0 ? (
-              <Citations items={m.citations} className="chat__citations" trailing={meta(m)} />
-            ) : (
-              meta(m)
-            )}
-          </div>
-        ))}
-        {typing && (
-          <div className="chat__message chat__message--incoming chat__message--new" aria-live="polite" aria-label="Typing">
-            <div className="chat__bubble chat__typing">
-              <span className="chat__typing-dot" />
-              <span className="chat__typing-dot" />
-              <span className="chat__typing-dot" />
-            </div>
-          </div>
+        {messages.map(({ id, content, author, name, ...m }) =>
+          editing?.id === id ? (
+            <Message key={id} {...m} name={name ?? author} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} className="message--editing">
+              <form className="message__edit" onSubmit={(e) => { e.preventDefault(); saveEdit({ id, content, ...m }); }}>
+                <Textarea
+                  autoFocus
+                  aria-label="Edit message"
+                  value={editing.text}
+                  onChange={(e) => setEditing({ id, text: e.target.value })}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setEditing(null);
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); saveEdit({ id, content, ...m }); }
+                  }}
+                />
+                <div className="message__edit-actions">
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
+                  <Button size="sm" variant="fill" color="primary" type="submit" disabled={!editing.text.trim()}>Save</Button>
+                </div>
+              </form>
+            </Message>
+          ) : (
+            <Message key={id} {...m} name={name ?? author} actions={actionsFor({ id, content, ...m })} animate={!initialIds.has(id)}>
+              {content}
+            </Message>
+          ),
         )}
+        {typing && <Message typing animate />}
       </div>
       {panel && <div className="chat__panel">{panel}</div>}
       {onSend && (

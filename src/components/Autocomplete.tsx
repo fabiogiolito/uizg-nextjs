@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { scrollIntoNearest } from "./scroll";
 import { Input, type InputProps } from "./Input";
 import { List, ListItem } from "./List";
 import { Text } from "./Text";
@@ -42,7 +43,7 @@ export type SuggestionMenuProps = {
 export function SuggestionMenu({ id, results, active, loading, canCreate, query, createLabel, isSelected, onPick, onCreate, onHover, emptyText = "No results" }: SuggestionMenuProps) {
   // Focus stays in the input, so the active option is scrolled into view by hand.
   useEffect(() => {
-    document.getElementById(suggestionId(id, active))?.scrollIntoView({ block: "nearest" });
+    scrollIntoNearest(document.getElementById(suggestionId(id, active)));
   }, [id, active]);
   return (
     <List role="listbox" id={id} aria-busy={loading || undefined} className="autocomplete__list">

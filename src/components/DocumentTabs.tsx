@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { scrollIntoNearest } from "./scroll";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
@@ -63,7 +64,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
   const tabEl = (v: string) => listRef.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(v)}"]`);
 
   useEffect(() => {
-    if (active) tabEl(active)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (active) scrollIntoNearest(tabEl(active));
   }, [active]);
   useEffect(() => {
     if (!refocus.current) return;

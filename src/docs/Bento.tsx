@@ -16,7 +16,7 @@ const SPAN: Record<string, number> = {
   split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
   blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, table: 3, 
-  pagination: 2, skeleton: 2, breadcrumbs: 2,
+  pagination: 2, skeleton: 2, breadcrumbs: 2, message: 2,
 };
 const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar", "empty-state"]);
 // People and activity.
@@ -42,7 +42,7 @@ const ORDER = [
   "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
-  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "composer",
+  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.

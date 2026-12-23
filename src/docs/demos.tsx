@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
+import { Chat, Cite, type ChatMessage } from "@/components";
 import { AppShell, Calendar, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
@@ -475,5 +476,29 @@ export function FilterBarDemo({ p }: { p: Props }) {
         trailing={bool(p.trailing) ? <Dropdown size="sm" variant="ghost" icon="arrowDownUp" label="Sort"><ListItem label="Newest" selected /><ListItem label="Priority" /></Dropdown> : undefined}
       />
     </div>
+  );
+}
+
+const chatStart: ChatMessage[] = [
+  { id: "1", direction: "outgoing", name: "You", time: new Date(2026, 8, 4, 9, 12), content: "Why does my pour-over taste sour?" },
+  { id: "2", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 12), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
+];
+
+/** Chat with state, so sending and inline edits stick. */
+export function ChatDemo({ p }: { p: Props }) {
+  const [messages, setMessages] = useState(chatStart);
+  const shown = messages.map((m) => ({
+    ...m,
+    name: bool(p.names) ? m.name : undefined,
+    avatar: bool(p.avatars) ? <Avatar size="sm" name={String(m.name)} /> : undefined,
+  }));
+  return (
+    <Chat
+      messages={shown}
+      typing={bool(p.typing)}
+      maxHeight={320}
+      onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
+      onSend={bool(p.composer) ? (text) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text }]) : undefined}
+    />
   );
 }

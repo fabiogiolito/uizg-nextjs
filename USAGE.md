@@ -64,6 +64,9 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `Message`: one chat message with `avatar`, `name`, `variant` (bubble or plain), `direction`, and `time` and `actions` on hover, plus `attachments`, `citations`, `tasks` and a `typing` indicator as tall as a small avatar. Chat renders its messages with it, so every `ChatMessage` takes the same options. `author` is deprecated in favor of `name`, which now shows above the message.
+- Chat: Copy copies the message's rendered text, JSX included. Edit opens the message inline (Enter or Save, Escape to cancel) and calls `onEdit(message, text)`.
+- DocumentTabs, CommandPalette and Autocomplete no longer scroll the page when they mount or move the active item; only their own list scrolls.
 - Textarea: `minHeight` (default `5em`) sets the starting height. `rows` had no effect since the textarea grows with its content, and is now just the native attribute.
 - Modal and Drawer: `modal={false}` opens beside the page with no backdrop, focus trap or scroll lock, for tool panels. The docs theme editor is now an inset non-modal Drawer.
 - `Navbar` and `NavbarLink`: top bar with brand, links (current page marked, `as` for a router link) and actions; `sticky` option. The docs site uses it, and the minimized theme editor opens from its top-right button.

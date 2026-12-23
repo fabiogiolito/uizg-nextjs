@@ -1,0 +1,90 @@
+"use client";
+
+import type { MouseEvent, ReactNode } from "react";
+import { cx } from "./cx";
+import { Attachment, type AttachmentData } from "./Attachment";
+import { Button } from "./Button";
+import { Citations, type CitationData } from "./Citation";
+import { TaskList, type Task } from "./TaskList";
+import type { IconType } from "./Icon";
+import { Tooltip } from "./Tooltip";
+
+export type MessageAction = { icon: IconType; label: string; onClick?: (e: MouseEvent<HTMLButtonElement>) => void };
+
+export type MessageProps = {
+  /** "outgoing" sits on the end side, "incoming" on the start side. */
+  direction?: "incoming" | "outgoing";
+  /** bubble: on a surface background; plain: text straight on the page. Defaults to bubble for outgoing, plain for incoming. */
+  variant?: "bubble" | "plain";
+  /** Shown beside the message, e.g. <Avatar size="sm" name="Ada" />. */
+  avatar?: ReactNode;
+  /** Sender name above the content. */
+  name?: ReactNode;
+  /** Shown with the actions on hover or focus. */
+  time?: Date;
+  /** Buttons shown on hover or focus. */
+  actions?: MessageAction[];
+  /** Images and files shown in a row below the message. */
+  attachments?: AttachmentData[];
+  /** Sources referenced by <Cite> markers in the content, in reading order. */
+  citations?: CitationData[];
+  /** A task breakdown shown as a collapsed summary below the content. */
+  tasks?: { title: string; items: Task[] };
+  /** Shows a typing indicator instead of the content. */
+  typing?: boolean;
+  /** Animate in, for messages that arrive after the list renders. */
+  animate?: boolean;
+  className?: string;
+  children?: ReactNode;
+};
+
+// Fixed locale so server and client render the same text (avoids a hydration mismatch).
+const formatTime = (d: Date) =>
+  new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
+
+/** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
+export function Message({ direction = "incoming", variant, avatar, name, time, actions = [], attachments, citations, tasks, typing, animate, className, children }: MessageProps) {
+  const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
+  // The meta row always takes its space when present; it only becomes visible on hover or focus.
+  const meta = (time || actions.length > 0) && (
+    <div className="message__meta">
+      {time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
+      {actions.length > 0 && (
+        <span className="message__actions">
+          {actions.map((a) => (
+            <Tooltip key={a.label} content={a.label} side="bottom">
+              <Button size="sm" variant="ghost" icon={a.icon} aria-label={a.label} onClick={a.onClick} className="message__action" />
+            </Tooltip>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+  return (
+    <div className={cx("message", `message--${direction}`, `message--${style}`, animate && "message--new", className)} {...(typing && { "aria-live": "polite" as const, "aria-label": "Typing" })}>
+      {avatar && <div className="message__avatar">{avatar}</div>}
+      <div className="message__body">
+        {name && <div className="message__name">{name}</div>}
+        {typing ? (
+          <div className="message__bubble message__typing">
+            <span className="message__typing-dot" />
+            <span className="message__typing-dot" />
+            <span className="message__typing-dot" />
+          </div>
+        ) : (
+          children && <div className="message__bubble">{children}</div>
+        )}
+        {tasks && <TaskList title={tasks.title} tasks={tasks.items} className="message__tasks" />}
+        {attachments && attachments.length > 0 && (
+          <div className="message__attachments">
+            {attachments.map((a) => (
+              <Attachment key={a.id} attachment={a} size="sm" />
+            ))}
+          </div>
+        )}
+        {/* With citations the meta shares a row with the citations toggle, and the list expands below. */}
+        {citations && citations.length > 0 ? <Citations items={citations} className="message__citations" trailing={meta || undefined} /> : meta}
+      </div>
+    </div>
+  );
+}
