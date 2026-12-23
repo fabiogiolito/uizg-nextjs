@@ -13,6 +13,7 @@ import {
 } from "@/components";
 import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
+import { Navbar, NavbarLink } from "@/components";
 import { iconNames } from "@/components/Icon";
 import type { DocEntry } from "./types";
 import { jsx, q } from "./code";
@@ -126,6 +127,21 @@ export const registry: DocEntry[] = [
     extraProps: [{"name": "children", "type": "ReactNode", "description": "The quoted text."}],
     render: (p) => <Blockquote cite={str(p.cite) || undefined} href={str(p.href) || undefined} size={opt(p.size, "md")}>{str(p.children)}</Blockquote>,
     cssBlocks: ["Blockquote"],
+  },
+  {
+    slug: "navbar", name: "Navbar", group: "Layout", description: "Top navigation bar: brand, page links and actions in one row.",
+    usage: ["Mark the page being shown with current; it gets aria-current.", "Pass your router's link component with as, e.g. as={Link} for Next.", "Links scroll sideways when there isn't room; a ghost button at the end lines up with the page edge."],
+    controls: { brand: { type: "text", default: "Acme" }, actions: { type: "boolean", default: true }, sticky: { type: "boolean", doc: "Sticks to the top with a bottom border." } },
+    extraProps: [{ name: "children", type: "ReactNode", description: "NavbarLinks: { href, current?, as?, children }." }, { name: "aria-label", type: "string", description: "Defaults to Main." }],
+    render: (p) => (
+      <Navbar brand={str(p.brand) || undefined} sticky={bool(p.sticky)} actions={bool(p.actions) ? <><Button variant="ghost" icon="search" aria-label="Search" /><Button variant="fill" color="primary">Sign up</Button></> : undefined}>
+        <NavbarLink href="#" current>Product</NavbarLink>
+        <NavbarLink href="#">Pricing</NavbarLink>
+        <NavbarLink href="#">Docs</NavbarLink>
+      </Navbar>
+    ),
+    code: (p) => `<Navbar${p.brand ? ` brand="${str(p.brand)}"` : ""}${p.sticky ? " sticky" : ""}${p.actions ? '\n  actions={<Button variant="fill" color="primary">Sign up</Button>}' : ""}>\n  <NavbarLink href="/" current>Product</NavbarLink>\n  <NavbarLink href="/pricing">Pricing</NavbarLink>\n  <NavbarLink href="/docs">Docs</NavbarLink>\n</Navbar>`,
+    cssBlocks: ["Navbar"], related: ["side-nav", "app-shell"],
   },
   {
     slug: "side-nav", name: "SideNav", group: "Layout", description: "App navigation column: sticky header and footer, a scrolling middle, collapsible and resizable.",

@@ -151,6 +151,14 @@ const setPanelOpen = (open: boolean) => {
   window.dispatchEvent(new Event(panelKey));
 };
 
+/** Opens the theme editor; shown in the top bar while the editor is minimized. */
+export function ThemePanelButton() {
+  const themes = useThemes();
+  const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
+  if (open) return null;
+  return <Button variant="ghost" icon="paintbrush" onClick={() => setPanelOpen(true)}>{activeTheme(themes).name}</Button>;
+}
+
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
 /** Tokens built from `name` whose override no longer references it, so editing `name` changes nothing. */
 const pinned = (name: string, allTokens: TokenInfo[]) =>
@@ -179,13 +187,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
     document.documentElement.dataset.panel = open ? "open" : "closed";
   }, [open]);
 
-  if (!open) {
-    return (
-      <Button className="tp-fab tp-theme" icon="paintbrush" onClick={() => setPanelOpen(true)}>
-        {theme.name}
-      </Button>
-    );
-  }
+  if (!open) return null;
 
   const current = [...SECTIONS, ...COMPONENTS].find((s) => s.id === section);
   const inSection = current ? tokens.filter((t) => sectionOf(t) === current) : [];

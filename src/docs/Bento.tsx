@@ -28,6 +28,7 @@ for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 // Desktop apps.
 Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
 SPAN.board = 3;
+SPAN.navbar = 3;
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);

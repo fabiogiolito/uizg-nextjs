@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- `Navbar` and `NavbarLink`: top bar with brand, links (current page marked, `as` for a router link) and actions; `sticky` option. The docs site uses it, and the minimized theme editor opens from its top-right button.
 - Board: the focused column is centered in the board, capped by `focusWidth`.
 - List: `bleed` pulls the list outward so item content lines up with the surrounding text, with the hover and selected backgrounds in the margin.
 - TextPair: `leading` slot. An Avatar there is sized to the text's height (title + description) so the two balance; MemberList, BoardItem and ListItems with a description use the same look. A Badge in the title is compact so it fits the line.

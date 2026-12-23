@@ -40,6 +40,7 @@ export { Steps, type StepsProps } from "./Steps";
 export { Select, type SelectOption } from "./Select";
 export { Shimmer } from "./Shimmer";
 export { SideNav, type SideNavProps } from "./SideNav";
+export { Navbar, NavbarLink, type NavbarProps, type NavbarLinkProps } from "./Navbar";
 export { Slider } from "./Slider";
 export { Spinner } from "./Spinner";
 export { SubMenu } from "./SubMenu";
