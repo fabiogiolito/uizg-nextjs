@@ -211,6 +211,9 @@
   --radius-sm: round(calc(var(--radius) * 0.67), 1px);
   --radius-lg: round(calc(var(--radius) * 1.67), 1px);
   --radius-full: 9999px;
+  /* Most rounding for menus, tables and swatches, so a large --radius doesn't turn them into pills. Small boxes
+     (checkboxes, keys, small swatches) instead cap at 30% of their own size, so they never turn into circles. */
+  --radius-max: 16px;
 
   /* ---- Layers ----
      Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
