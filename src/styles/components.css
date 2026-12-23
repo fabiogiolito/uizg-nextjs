@@ -57,11 +57,11 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: calc(1em + var(--space-2));
-  height: calc(1em + var(--space-2));
+  min-width: calc(var(--font-size-sm) + var(--space-2));
+  height: calc(var(--font-size-sm) + var(--space-2));
   padding-inline: var(--space-1);
   font-family: var(--font-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-tight);
   color: var(--color-text-muted);
@@ -72,7 +72,7 @@ body {
   white-space: nowrap;
 }
 /* In a button or menu row's trailing slot the keys follow its smaller, subtle text. */
-.button__trailing .kbd__key { font-size: inherit; color: inherit; }
+.button__trailing .kbd__key { color: inherit; }
 
 /* ---- Shimmer ----
    A light band sweeps across the text. The text color is the gradient's base; the band is

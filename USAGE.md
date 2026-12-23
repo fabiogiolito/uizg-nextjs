@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - `PropsTable` is no longer exported: it and VarsTable were docs-site tables and now live in the docs app, built on Table.
 - Pagination: `size` defaults to sm.
 - Badges inside buttons and inputs (and tabs, list items, menus) are compact: xs text, a fixed `--badge-in-button-height` (about 22px), centred with the same gap to the end edge as to top and bottom, and a radius concentric to the button's. Buttons expose `--button-height` and `--button-pad`. `--badge-end-inset` is gone.
+- Kbd keys use xs text (the key size is unchanged), in menus too.
 - Calendar: day numbers use the small text size.
 - FilterBar: the active count is a Badge on the Filter button (the "1 filter" text is gone; it is still announced). Badge passes HTML attributes through.
 - FilterBar: the Filter button comes first and chips follow it; `searchPosition="trailing"` moves search to the end of the row (leave out `onSearchChange` for none).
