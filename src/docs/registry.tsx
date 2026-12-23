@@ -422,11 +422,11 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Input"], related: ["select", "autocomplete", "token-input"],
   },
   {
-    slug: "textarea", name: "Textarea", group: "Inputs", description: "Multi-line Input in the same field frame; grows with content from rows up to a max height.",
-    controls: { placeholder: { type: "text", default: "Describe the ideal candidate…" }, rows: { type: "number", default: 3, min: 1, max: 10 }, size: { type: "select", options: SIZES, default: "md" }, mono: { type: "boolean" } },
+    slug: "textarea", name: "Textarea", group: "Inputs", description: "Multi-line Input in the same field frame; grows with content from a min height up to a max height.",
+    controls: { placeholder: { type: "text", default: "Describe the ideal candidate…" }, minHeight: { type: "text", default: "3em", doc: "Starting height before content grows it. Any CSS length." }, size: { type: "select", options: SIZES, default: "md" }, mono: { type: "boolean" } },
     extraProps: [{ name: "maxHeight", type: "string | number", default: "240", description: "Stops growing here and scrolls." }, { name: "...textarea props", type: "TextareaHTMLAttributes", description: "value, onChange, disabled and the rest." }],
-    render: (p) => <Textarea placeholder={str(p.placeholder)} rows={Number(p.rows)} size={opt(p.size, "md")} mono={bool(p.mono)} />,
-    code: (p) => jsx("Textarea", { placeholder: q(str(p.placeholder)), rows: p.rows !== 3 ? `{${Number(p.rows)}}` : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, mono: bool(p.mono) }),
+    render: (p) => <Textarea placeholder={str(p.placeholder)} minHeight={str(p.minHeight) || undefined} size={opt(p.size, "md")} mono={bool(p.mono)} />,
+    code: (p) => jsx("Textarea", { placeholder: q(str(p.placeholder)), minHeight: str(p.minHeight) && p.minHeight !== "3em" ? q(str(p.minHeight)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, mono: bool(p.mono) }),
     cssBlocks: ["Input"], related: ["input", "composer"],
   },
   {
