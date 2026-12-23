@@ -171,8 +171,7 @@ export function BoardItem({ id, leading, label, description, trailing, note, acc
       onDragEnd={() => setDrag(null)}
     >
       <div className="board__item-row">
-        {leading}
-        <TextPair title={label} description={description} className="board__item-text" />
+        <TextPair leading={leading} title={label} description={description} className="board__item-text" />
         {trailing && <div className="board__item-trailing">{trailing}</div>}
       </div>
       {note && <Text as="div" size="sm" tone="muted" className="board__note">{note}</Text>}

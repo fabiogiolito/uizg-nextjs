@@ -108,8 +108,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
             const name = m.name ?? m.email;
             return (
               <li key={m.id} className="member-list__row">
-                <Avatar name={name} src={m.avatar} />
-                <TextPair title={<>{name}{you && <Badge variant="flat">You</Badge>}</>} description={m.email} className="member-list__who" />
+                <TextPair leading={<Avatar name={name} src={m.avatar} />} title={<>{name}{you && <Badge variant="flat">You</Badge>}</>} description={m.email} className="member-list__who" />
                 {onRoleChange && !you ? (
                   <Select size="sm" look="button" block options={roles} value={m.role} onChange={(e) => onRoleChange(m.id, e.target.value)} aria-label={`Role for ${name}`} className="member-list__role" />
                 ) : (
@@ -134,8 +133,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
           <ul className="member-list__list">
             {pending.map((m) => (
               <li key={m.id} className="member-list__row member-list__row--pending">
-                <Avatar name={m.name ?? m.email} src={m.avatar} />
-                <TextPair title={m.name ?? m.email} description={m.name ? m.email : <>Invited as {roleLabel(m.role)}</>} className="member-list__who" />
+                <TextPair leading={<Avatar name={m.name ?? m.email} src={m.avatar} />} title={m.name ?? m.email} description={m.name ? m.email : <>Invited as {roleLabel(m.role)}</>} className="member-list__who" />
                 <Badge variant="flat" color="warning" dot>Pending</Badge>
                 {(onResend || onRevoke) && (
                   <span className="member-list__actions">

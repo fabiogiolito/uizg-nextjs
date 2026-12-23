@@ -96,6 +96,9 @@
   --section-gap: calc(var(--layout-gap) * 2);
   --text-pair-gap: calc(var(--space-unit) * 0.5);
   --text-pair-gap-lg: var(--space-1);
+  /* Height of a TextPair (title + gap + description) at sm and md; avatars beside one match it. */
+  --text-pair-height-sm: calc(var(--font-size-sm) * var(--line-height) + var(--text-pair-gap) + var(--font-size-sm) * var(--line-height-relaxed));
+  --text-pair-height: calc(var(--font-size-base) * var(--line-height) + var(--text-pair-gap) + var(--font-size-sm) * var(--line-height-relaxed));
   --list-gap: 2px;
   /* Indent of nested list items. */
   --list-indent: var(--space-1);

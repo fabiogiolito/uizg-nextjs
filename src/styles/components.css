@@ -915,6 +915,19 @@ body {
 .text-pair--title .text-pair__title { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); }
 .text-pair--title .text-pair__description { font-size: var(--font-size-base); }
 .text-pair--center { align-items: center; text-align: center; }
+/* TextPair with leading: an Avatar (or icon) beside the text, as tall as the two lines so they balance.
+   --text-pair-height (tokens.css) is the title line + gap + description line at each size. */
+.text-pair-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.text-pair-row--sm { --text-pair-height: var(--text-pair-height-sm); gap: var(--inline-gap); }
+.text-pair-row--lg { --text-pair-height: calc(var(--font-size-lg) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); }
+.text-pair-row--title { --text-pair-height: calc(var(--font-size-title) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); gap: var(--space-4); }
+/* Title only: the avatar matches that one line, but never smaller than the xs avatar. */
+.text-pair-row--single { --text-pair-height: max(var(--avatar-size-xs), 1em * var(--line-height)); }
+.text-pair-row > .text-pair { flex: 1; }
+.text-pair-row__leading { display: flex; flex: none; }
+.text-pair-row__leading > .avatar { --avatar-size: round(var(--text-pair-height), 1px); }
+/* Same in a ListItem with a description: its avatar matches the sm TextPair beside it. */
+.button__leading:has(> .avatar:only-child):has(+ .button__label .text-pair__description) > .avatar { --avatar-size: round(var(--text-pair-height-sm), 1px); }
 
 /* ---- List (also used as dropdown menu) ---- */
 .list { display: flex; flex-direction: column; gap: var(--list-gap); padding: var(--list-padding); margin: 0; }
@@ -1700,7 +1713,7 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .board__item--dragging { opacity: 0.4; }
 .board__item--accent::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-1) * -1); width: 2px; border-radius: var(--radius-full); background: var(--color-primary); }
 .board__item-row { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
-.board__item-text { flex: 1; }
+.board__item-text { flex: 1; min-width: 0; }
 /* Both lines truncate; the note below may wrap. */
 .board__item-text .text-pair__title, .board__item-text .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board__item-trailing { flex: none; display: flex; align-items: center; color: var(--color-text-subtle); font-size: var(--font-size-sm); }
@@ -2227,7 +2240,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .member-list__heading { display: flex; align-items: baseline; gap: var(--space-2); }
 .member-list__count { font-weight: var(--font-weight-regular); letter-spacing: normal; font-variant-numeric: tabular-nums; }
 /* Rows share the list's columns through subgrid, so roles and actions line up whatever their width. */
-.member-list__list { display: grid; grid-template-columns: auto 1fr auto auto; column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.member-list__list { display: grid; grid-template-columns: 1fr auto auto; column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .member-list__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: calc(var(--control-height) + var(--space-4)); padding-block: var(--space-2); }
 .member-list__role { justify-self: stretch; }
 .member-list__row > .badge { justify-self: start; }

@@ -36,7 +36,7 @@ export function TableDemo({ p }: { p: Props }) {
   const [rows, setRows] = useState<Person[]>(people.map((x, i) => ({ id: x.value, name: x.label, email: `${x.value}@example.com`, role: ["Engineer", "Researcher", "Lead"][i % 3], commits: 120 * (i + 1) })));
   // With row anchors, the name cell's hover panel aligns to the row's right edge and opens below the row.
   const cols = bool(p.rowAnchors)
-    ? columns.map((c) => (c.key === "name" ? { ...c, editable: false, render: (row: Person, _i: number, { anchor }: { anchor?: string }) => <HoverCard anchor={anchor} side="bottom" align="end" content={<div className="row"><Avatar name={row.name} /><TextPair title={row.name} description={`${row.role} · ${row.commits} commits`} className="grow" /></div>}><a className="link" href="#">{row.name}</a></HoverCard> } : c))
+    ? columns.map((c) => (c.key === "name" ? { ...c, editable: false, render: (row: Person, _i: number, { anchor }: { anchor?: string }) => <HoverCard anchor={anchor} side="bottom" align="end" content={<TextPair leading={<Avatar name={row.name} />} title={row.name} description={`${row.role} · ${row.commits} commits`} />}><a className="link" href="#">{row.name}</a></HoverCard> } : c))
     : columns;
   return <Table columns={cols} rowAnchors={bool(p.rowAnchors)} rows={rows} rowKey={(r) => r.id} editable={bool(p.editable)} selectable={bool(p.selectable)} reorderable={bool(p.reorderable)} resizable={bool(p.resizable)} fill={bool(p.fill)} columnMenu={bool(p.columnMenu)} bordered={bool(p.bordered)} compact={bool(p.compact)} maxHeight={280} onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))} />;
 }
@@ -107,7 +107,7 @@ export function BoardDemo({ p }: { p: Props }) {
       onClose={close}
       pane={current ? (
         <div className="stack" style={{ padding: "var(--space-4)", minHeight: "100%", background: "var(--color-raised)" }}>
-          <div className="row"><Avatar name={current.name} size="lg" shape="square" /><TextPair size="lg" title={current.name} description={current.role} className="grow" /><Button size="sm" variant="ghost" icon="x" aria-label="Close" onClick={close} /></div>
+          <div className="row"><TextPair size="lg" leading={<Avatar name={current.name} shape="square" />} title={current.name} description={current.role} className="grow" /><Button size="sm" variant="ghost" icon="x" aria-label="Close" onClick={close} /></div>
           {current.note && <Text>{current.note}</Text>}
           <Text tone="muted">Click another card in this column to switch; Escape or the X closes the details.</Text>
         </div>
@@ -174,7 +174,7 @@ export function DrawerDemo({ p }: { p: Props }) {
     <>
       <Button onClick={() => setOpen(true)}>Open drawer</Button>
       <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} resizable={bool(p.resizable)} inset={bool(p.inset)} title={str(p.title) || undefined} description={str(p.description) || undefined}
-        header={bool(p.header) ? <div className="row"><Avatar name={str(p.title) || "Acme Inc."} shape="square" /><TextPair title={str(p.title) || "Acme Inc."} description="Team plan" /></div> : undefined}
+        header={bool(p.header) ? <TextPair leading={<Avatar name={str(p.title) || "Acme Inc."} shape="square" />} title={str(p.title) || "Acme Inc."} description="Team plan" /> : undefined}
         footer={bool(p.footer) ? <><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></> : undefined}>
         <DataList items={[{ label: "Owner", value: "Ada Lovelace" }, { label: "Created", value: "March 2, 2021" }, { label: "Plan", value: "Team" }, { label: "Seats", value: "12 of 20" }]} />
       </Drawer>

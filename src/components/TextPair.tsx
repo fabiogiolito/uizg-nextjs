@@ -12,18 +12,25 @@ export type TextPairProps = {
   /** Ids for the two lines, so a dialog or region can point aria-labelledby/aria-describedby at them. */
   titleId?: string;
   descriptionId?: string;
+  /** An Avatar (or icon) before the text, sized to the text's height so the two look balanced. */
+  leading?: ReactNode;
   className?: string;
 };
 
 /** Title + description with a tighter gap than regular stack spacing. */
-export function TextPair({ title, description, size = "md", align = "start", titleAs, titleId, descriptionId, className }: TextPairProps) {
+export function TextPair({ title, description, size = "md", align = "start", titleAs, titleId, descriptionId, leading, className }: TextPairProps) {
   const Title = titleAs ?? "p";
-  return (
-    <div
-      className={cx("text-pair", size !== "md" && `text-pair--${size}`, align === "center" && "text-pair--center", className)}
-    >
+  const text = (
+    <div className={cx("text-pair", size !== "md" && `text-pair--${size}`, align === "center" && "text-pair--center", !leading && className)}>
       <Title id={titleId} className="text-pair__title">{title}</Title>
       {description && <p id={descriptionId} className="text-pair__description">{description}</p>}
+    </div>
+  );
+  if (!leading) return text;
+  return (
+    <div className={cx("text-pair-row", size !== "md" && `text-pair-row--${size}`, !description && "text-pair-row--single", className)}>
+      <span className="text-pair-row__leading">{leading}</span>
+      {text}
     </div>
   );
 }
