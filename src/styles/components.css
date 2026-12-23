@@ -431,7 +431,7 @@ body {
     color: var(--color-text);
     background: var(--color-raised);
     border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-lg);
+    border-radius: calc(var(--menu-item-radius) + var(--list-padding));
     box-shadow: var(--shadow-lg);
     position-area: block-end span-inline-end;
     position-try-fallbacks: flip-block;
@@ -446,7 +446,7 @@ body {
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height);
-    border-radius: var(--radius);
+    border-radius: var(--menu-item-radius);
     cursor: pointer;
   }
   .select__option + .select__option { margin-top: var(--list-gap); }
@@ -1178,7 +1178,6 @@ html:has(.modal[open]) { overflow: hidden; }
 /* Menus of items (dropdowns, the command palette): items cap their radius so a large --radius doesn't make them
    pills, and the container is exactly concentric around them (item radius + list padding), so its corners
    never clip the first or last item. */
-.dropdown__menu, .command-palette { --menu-item-radius: min(var(--radius), max(min(var(--radius-lg), var(--radius-max)) - var(--list-padding), 2px)); }
 .dropdown__list .list__item, .command-palette__item.button { border-radius: var(--menu-item-radius); }
 /* showModal() already makes the rest of the page inert; this stops it scrolling behind the modal. */
 body:has(.modal[open]) { overflow: hidden; }
