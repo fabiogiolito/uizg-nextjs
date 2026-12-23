@@ -109,8 +109,8 @@
   --input-v-padding: var(--inline-v-padding);
   --input-h-padding: var(--inline-h-padding);
   --badge-h-padding: var(--space-2);
-  /* Gap between a badge inside a button or input and its edges (top, bottom, and the end it sits at). */
-  --badge-in-button-inset: calc(var(--space-unit) * 0.75);
+  /* Height of a badge inside a button or input; centred, with the same gap to the end edge as to top and bottom. */
+  --badge-in-button-height: calc(var(--control-height-sm) - var(--space-unit) * 1.5);
   /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
   --card-padding-scale: 1;
   --card-padding: calc(var(--space-4) * var(--card-padding-scale));

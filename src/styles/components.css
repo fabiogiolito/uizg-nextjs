@@ -161,19 +161,21 @@ body {
 .button__content:has(.text-pair) > .button__leading { align-self: center; }
 .button__label { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; white-space: nowrap; }
 .button__trailing { display: flex; align-items: center; margin-inline-start: auto; padding-inline-start: var(--space-3); font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
-/* A badge inside a button is a compact counter: --badge-in-button-inset from the button's top and bottom,
-   with a radius concentric to the button's (the button radius minus that inset). At the end of the
-   button it sits the same inset from the side edge too. */
+/* A badge inside a button is a compact counter of a fixed height (--badge-in-button-height), centred, so
+   its gap to the button's top and bottom is (button height - badge height) / 2. Its radius is concentric
+   to the button's (the button radius minus that gap), and at the end of the button it sits the same gap
+   from the side edge too. */
+.button, .input { --badge-inset: calc((var(--button-height) - var(--badge-in-button-height)) / 2); }
 .button .badge, .input .badge {
-  height: calc(var(--button-height) - var(--badge-in-button-inset) * 2);
-  min-width: calc(var(--button-height) - var(--badge-in-button-inset) * 2);
+  height: var(--badge-in-button-height);
+  min-width: var(--badge-in-button-height);
   justify-content: center;
   padding-inline: var(--space-1);
   font-size: var(--font-size-xs);
-  border-radius: max(calc(var(--radius) - var(--badge-in-button-inset)), 2px);
+  border-radius: max(calc(var(--radius) - var(--badge-inset)), 2px);
 }
 /* The side gap counts from the outer edge like the top and bottom ones, so the border is taken off too. */
-.button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: calc(var(--badge-in-button-inset) - var(--button-pad) - var(--border-width)); }
+.button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--button-pad) - var(--border-width)); }
 
 /* Colors set the accent; variants decide where it goes. Without a color, the accent is the text color
    and --button-accent-set is unset so outline and flat fall back to neutral borders and tints. */
@@ -345,7 +347,7 @@ body {
 .input__addon--prepend { margin-inline-start: calc(var(--input-pad) * -1); border-inline-end: var(--border-width) solid var(--color-border); border-start-start-radius: inherit; border-end-start-radius: inherit; }
 .input__addon--append { margin-inline-end: calc(var(--input-pad) * -1); border-inline-start: var(--border-width) solid var(--color-border); border-start-end-radius: inherit; border-end-end-radius: inherit; }
 .input__addon + .input__control, .input__addon + .input__icon { margin-inline-start: 0; }
-.input > .badge:last-child { margin-inline-end: calc(var(--badge-in-button-inset) - var(--input-pad) - var(--border-width)); }
+.input > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--input-pad) - var(--border-width)); }
 /* Buttons inside a field pull into the field padding at either end, so they sit flush with the frame. */
 .input > .button:first-child, .input > .dropdown:first-child { margin-inline-start: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
 .input > .button:last-child, .input > .dropdown:last-child { margin-inline-end: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
