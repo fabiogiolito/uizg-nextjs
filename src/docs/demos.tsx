@@ -490,6 +490,7 @@ export function ChatDemo({ p }: { p: Props }) {
   const shown = messages.map((m) => ({
     ...m,
     name: bool(p.names) ? m.name : undefined,
+    namePosition: p.namePosition === "bottom" ? ("bottom" as const) : undefined,
     avatar: bool(p.avatars) ? <Avatar size="sm" name={String(m.name)} /> : undefined,
   }));
   return (

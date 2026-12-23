@@ -1342,8 +1342,11 @@ body:has(.modal:modal) { overflow: hidden; }
 .message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
 .message--plain .message__bubble { padding: var(--space-1) 0; }
 .message__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
-.message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
-.message:hover .message__meta, .message:focus-within .message__meta { opacity: 1; }
+.message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
+.message__time, .message__actions { opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
+/* Name below the content: light and always visible, on the bubble's outer edge (order works with the incoming row-reverse too). */
+.message__meta-name { order: 1; }
+.message:is(:hover, :focus-within) :is(.message__time, .message__actions) { opacity: 1; }
 .message--incoming .message__meta { flex-direction: row-reverse; }
 .message__actions { display: flex; gap: var(--space-1); }
 .message__action { color: var(--color-text-subtle); }

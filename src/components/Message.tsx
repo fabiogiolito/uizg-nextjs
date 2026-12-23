@@ -18,8 +18,10 @@ export type MessageProps = {
   variant?: "bubble" | "plain";
   /** Shown beside the message, e.g. <Avatar size="sm" name="Ada" />. */
   avatar?: ReactNode;
-  /** Sender name above the content. */
+  /** Sender name. */
   name?: ReactNode;
+  /** top: above the content; bottom: in light text below it, next to the hover actions, always visible. */
+  namePosition?: "top" | "bottom";
   /** Shown with the actions on hover or focus. */
   time?: Date;
   /** Buttons shown on hover or focus. */
@@ -43,13 +45,16 @@ const formatTime = (d: Date) =>
   new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
 
 /** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
-export function Message({ direction = "incoming", variant, avatar, name, time, actions = [], attachments, citations, tasks, typing, animate, className, children }: MessageProps) {
+export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, typing, animate, className, children }: MessageProps) {
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
-  // The meta row always takes its space when present; it only becomes visible on hover or focus.
-  const meta = !typing && (time || actions.length > 0) && (
+  const nameBelow = name && namePosition === "bottom";
+  const showMeta = !typing && (time || actions.length > 0);
+  // The meta row always takes its space when present; time and actions only show on hover or focus.
+  const meta = (showMeta || nameBelow) && (
     <div className="message__meta">
-      {time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
-      {actions.length > 0 && (
+      {nameBelow && <span className="message__meta-name">{name}</span>}
+      {showMeta && time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
+      {showMeta && actions.length > 0 && (
         <span className="message__actions">
           {actions.map((a) => (
             <Tooltip key={a.label} content={a.label} side="bottom">
@@ -64,7 +69,7 @@ export function Message({ direction = "incoming", variant, avatar, name, time, a
     <div className={cx("message", `message--${direction}`, `message--${style}`, animate && "message--new", className)} {...(typing && { "aria-live": "polite" as const, "aria-label": "Typing" })}>
       {avatar && <div className="message__avatar">{avatar}</div>}
       <div className="message__body">
-        {name && <div className="message__name">{name}</div>}
+        {name && !nameBelow && <div className="message__name">{name}</div>}
         {typing ? (
           <div className="message__bubble message__typing">
             <span className="message__typing-dot" />
