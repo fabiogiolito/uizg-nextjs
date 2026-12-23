@@ -15,7 +15,7 @@ import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
 import { iconNames } from "@/components/Icon";
-import type { DocEntry } from "./types";
+import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { WithReactions } from "./demos";
@@ -130,6 +130,20 @@ const chartShared = [
 const chartUsage = ["Fills its container's width; set height or --chart-height for the plot.", "Hover or tab to the plot and use the arrow keys for a tooltip with every series at that point.", "Screen readers get one image with a summary of each series, plus a hidden table of the values."];
 // legend off only when switched off, so it keeps its own default otherwise; height comes from the home grid tiles.
 const chartNote = (p: Record<string, unknown>) => ({ ...(p.legend === false ? { legend: false } : {}), ...(typeof p.height === "number" ? { height: p.height } : {}) });
+// Header shared by every chart: title, muted description and a right-aligned caption, here a headline figure with a note under it.
+const chartHeaderControls = (title: string, description: string, caption: string, captionNote: string): Record<string, Control> => ({
+  title: { type: "text", default: title, tsType: "ReactNode", doc: "Heading above the chart; also its accessible name." },
+  description: { type: "text", default: description, tsType: "ReactNode", doc: "Muted line under the title." },
+  caption: { type: "text", default: caption, tsType: "ReactNode", doc: "Right-aligned on the title row, e.g. a headline figure or a word." },
+  captionNote: { type: "text", default: captionNote, doc: "Demo: small line under the caption." },
+});
+const chartCaption = (p: Props) => (p.caption ? <><Text as="div" size="title" numeric>{str(p.caption)}</Text>{p.captionNote ? <Text as="div" size="xs" tone="muted">{str(p.captionNote)}</Text> : null}</> : undefined);
+const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, caption: chartCaption(p) });
+const chartHeaderCode = (p: Props) => ({
+  title: p.title ? q(str(p.title)) : undefined,
+  description: p.description ? q(str(p.description)) : undefined,
+  caption: p.caption ? `{${p.captionNote ? `<><Text as="div" size="title">${str(p.caption)}</Text><Text as="div" size="xs" tone="muted">${str(p.captionNote)}</Text></>` : q(str(p.caption))}}` : undefined,
+});
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
   {
@@ -1049,45 +1063,45 @@ export const registry: DocEntry[] = [
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
-    controls: { orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Ranking", props: { orientation: "horizontal", stacked: false } }],
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan", "$117.6K", "in June"), orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Ranking", props: { orientation: "horizontal", stacked: false, title: "Top countries", description: "Visitors this month", caption: "48.2K", captionNote: "United States" } }, { name: "No header", props: { title: "", description: "", caption: "" } }],
     extraProps: chartShared,
     render: (p) => p.orientation === "horizontal"
-      ? <BarChart data={chartCountries} index="country" series={[{ key: "visitors", label: "Visitors" }]} orientation="horizontal" formatter={compact} {...chartNote(p)} />
-      : <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} formatter={usdCompact} {...chartNote(p)} />,
+      ? <BarChart data={chartCountries} index="country" series={[{ key: "visitors", label: "Visitors" }]} orientation="horizontal" formatter={compact} {...chartHeader(p)} {...chartNote(p)} />
+      : <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} formatter={usdCompact} {...chartHeader(p)} {...chartNote(p)} />,
     code: (p) => p.orientation === "horizontal"
-      ? jsx("BarChart", { data: "{countries}", index: q("country"), series: '{[{ key: "visitors", label: "Visitors" }]}', orientation: q("horizontal") })
-      : jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined }),
+      ? jsx("BarChart", { data: "{countries}", index: q("country"), series: '{[{ key: "visitors", label: "Visitors" }]}', orientation: q("horizontal"), ...chartHeaderCode(p) })
+      : jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {
     slug: "line-chart", name: "LineChart", group: "Data", description: "One or more series as lines over shared categories, usually time, curved or straight.",
     usage: [...chartUsage, "Lines suit change over time; for parts of a total use a stacked AreaChart or BarChart."],
-    controls: { curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks", "+34%", "since W1"), curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Curved", props: {} }, { name: "Straight with points", props: { curved: false, points: true } }],
     extraProps: chartShared,
-    render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartNote(p)} />,
-    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined }),
+    render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "sparkline"],
   },
   {
     slug: "area-chart", name: "AreaChart", group: "Data", description: "Filled areas over shared categories, a single series or stacked into a total.",
     usage: [...chartUsage, "Stack when the series add up to a whole, like traffic by source; overlapping areas get hard to read past two."],
-    controls: { stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Traffic", "Sessions by source this week", "50.3K", "sessions"), stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Stacked", props: {} }, { name: "Single", props: { single: true } }],
     extraProps: chartShared,
-    render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartNote(p)} />,
-    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined }),
+    render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "bar-chart"],
   },
   {
     slug: "donut-chart", name: "DonutChart", group: "Data", description: "Each series' share of the whole as a donut or pie, with an optional figure in the centre.",
     usage: ["Each slice is a series summed over every datum, so it takes the same data and series as the other charts.", "Keep it to a handful of slices; past five or six a bar chart reads better.", "Hover or tab to it and use the arrow keys to step through slices."],
-    controls: { variant: { type: "select", options: ["donut", "pie"], default: "donut" }, centerValue: { type: "text", default: "10.9K" }, centerLabel: { type: "text", default: "Sessions" }, legend: { type: "boolean", default: true } },
-    states: [{ name: "Donut", props: {} }, { name: "Pie", props: { variant: "pie" } }],
+    controls: { ...chartHeaderControls("Devices", "Sessions by device", "Strong", "mobile growth"), variant: { type: "select", options: ["donut", "pie"], default: "donut" }, gap: { type: "boolean", default: true, doc: "A thin line of the surface colour between slices." }, centerValue: { type: "text", default: "10.9K" }, centerLabel: { type: "text", default: "Sessions" }, legend: { type: "boolean", default: true } },
+    states: [{ name: "Donut", props: {} }, { name: "Pie", props: { variant: "pie" } }, { name: "No gap", props: { gap: false } }],
     extraProps: chartShared.filter((x) => x.name !== "index").concat({ name: "index", type: "string", description: "Labels the rows of the data table." }),
-    render: (p) => <DonutChart data={chartDevices} index="period" series={chartDeviceSeries} variant={opt(p.variant, "donut")} centerValue={str(p.centerValue) || undefined} centerLabel={str(p.centerLabel) || undefined} formatter={compact} height={200} {...chartNote(p)} />,
-    code: (p) => jsx("DonutChart", { data: "{[{ desktop: 5840, mobile: 4120, tablet: 960 }]}", index: q("period"), series: '{[{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }]}', variant: p.variant === "pie" ? q("pie") : undefined, centerValue: p.centerValue ? q(str(p.centerValue)) : undefined, centerLabel: p.centerLabel ? q(str(p.centerLabel)) : undefined }),
+    render: (p) => <DonutChart data={chartDevices} index="period" series={chartDeviceSeries} variant={opt(p.variant, "donut")} gap={bool(p.gap)} centerValue={str(p.centerValue) || undefined} centerLabel={str(p.centerLabel) || undefined} formatter={compact} height={200} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("DonutChart", { data: "{[{ desktop: 5840, mobile: 4120, tablet: 960 }]}", index: q("period"), series: '{[{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }]}', variant: p.variant === "pie" ? q("pie") : undefined, centerValue: p.centerValue ? q(str(p.centerValue)) : undefined, centerLabel: p.centerLabel ? q(str(p.centerLabel)) : undefined, gap: p.gap === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["bar-chart", "stat-tile"],
   },
   {

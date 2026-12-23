@@ -34,7 +34,7 @@ export function BarChart(props: BarChartProps) {
   const tipAt: [number, number] | undefined = a ? (horizontal ? [x1, mid(a.i)] : [mid(a.i) + (mid(a.i) > chart.width / 2 ? -group / 2 : group / 2), a.y ?? (y0 + y1) / 2]) : undefined;
 
   return (
-    <ChartFrame chart={chart} props={props} name={`${stacked ? "Stacked bar" : "Bar"} chart`} swatch="rect" className={className} tipAt={tipAt}
+    <ChartFrame chart={chart} props={props} name={`${stacked ? "Stacked bar" : "Bar"} chart`} className={className} tipAt={tipAt}
       onPoint={(x, y) => { const i = Math.floor(((horizontal ? y : x) - bandStart) / band); return i >= 0 && i < data.length ? i : null; }}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
         {a && (horizontal
