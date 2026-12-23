@@ -966,7 +966,7 @@ body {
   min-width: var(--dropdown-min-width);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: min(var(--radius-lg), var(--radius-max));
+  border-radius: calc(var(--menu-item-radius) + var(--list-padding));
   box-shadow: var(--shadow-lg);
   animation: float-in var(--ease-out-duration) var(--ease-out);
 }
@@ -1163,7 +1163,8 @@ body {
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  /* At most concentric around its contents: a control's radius plus the padding around it. */
+  border-radius: min(var(--radius-lg), var(--radius) + var(--card-padding));
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -1174,8 +1175,11 @@ body {
 html:has(.modal[open]) { overflow: hidden; }
 /* Menus and lists take focus as a whole when opened with the pointer; items show the focus ring. */
 .dropdown__list:focus { outline: none; }
-/* Items sit concentric inside the capped menu radius, so a large --radius doesn't make them pills. */
-.dropdown__list .list__item { border-radius: min(var(--radius), max(min(var(--radius-lg), var(--radius-max)) - var(--list-padding), 2px)); }
+/* Menus of items (dropdowns, the command palette): items cap their radius so a large --radius doesn't make them
+   pills, and the container is exactly concentric around them (item radius + list padding), so its corners
+   never clip the first or last item. */
+.dropdown__menu, .command-palette { --menu-item-radius: min(var(--radius), max(min(var(--radius-lg), var(--radius-max)) - var(--list-padding), 2px)); }
+.dropdown__list .list__item, .command-palette__item.button { border-radius: var(--menu-item-radius); }
 /* showModal() already makes the rest of the page inert; this stops it scrolling behind the modal. */
 body:has(.modal[open]) { overflow: hidden; }
 .modal--sm { width: min(var(--modal-width-sm), calc(100vw - var(--page-padding) * 2)); }
@@ -1224,7 +1228,7 @@ body:has(.modal[open]) { overflow: hidden; }
 /* ---- Command palette ----
    A modal near the top of the viewport (so it does not jump as results filter) holding a borderless
    search field and a scrolling list. The highlighted row follows the keyboard and the pointer. */
-.command-palette, .command-palette:modal { width: min(var(--command-palette-width), calc(100vw - var(--page-padding) * 2)); margin: 12vh auto auto; }
+.command-palette, .command-palette:modal { width: min(var(--command-palette-width), calc(100vw - var(--page-padding) * 2)); margin: 12vh auto auto; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); }
 /* A Modal whose body is the search field and list, edge to edge. */
 .command-palette .modal__body { display: flex; flex-direction: column; padding: 0; overflow: visible; color: inherit; line-height: inherit; }
 .command-palette__search { height: var(--control-height-lg); padding-inline: var(--card-padding); background: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border); border-radius: 0; box-shadow: none; }
