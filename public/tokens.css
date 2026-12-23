@@ -162,7 +162,7 @@
   --toast-width: 360px;
   --toast-offset: var(--space-4);
   --data-label-max-width: 160px;
-  --hover-card-delay: 500ms;
+  --hover-card-delay: 250ms;
   --chat-bubble-max-width: 75%;
   --reactions-chip-radius: var(--radius-full);
   --reactions-emoji-size: var(--font-size-base);
