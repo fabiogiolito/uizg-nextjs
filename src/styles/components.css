@@ -1189,6 +1189,9 @@ body:has(.modal[open]) { overflow: hidden; }
 .modal__header { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--card-padding) var(--card-padding) 0; }
 .modal__title { flex: 1; }
 .modal__close { margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+/* No header: the close button floats where it would sit in one, over the body. */
+.modal__close--floating { position: absolute; z-index: 1; top: calc(var(--card-padding) - var(--space-1)); inset-inline-end: calc(var(--card-padding) - var(--space-2)); margin: 0; }
+.modal__header .modal__close { flex: none; margin-inline-start: auto; }
 .modal__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--card-padding); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
 /* sm/md: body and footer are one visual block, so the footer gets extra space above the actions. */
 .modal__footer { display: flex; justify-content: flex-end; gap: var(--inline-gap); padding: var(--space-2) var(--card-padding) var(--card-padding); }
@@ -1218,7 +1221,9 @@ body:has(.modal[open]) { overflow: hidden; }
 .drawer--bottom.drawer--resizable { max-height: calc(100vh - var(--drawer-inset) * 2); }
 /* Inset: off the edges by the layout gap, bordered and rounded all round like a modal. */
 .drawer--inset, .drawer--inset:modal { --drawer-inset: var(--layout-gap); border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius) + var(--card-padding)); }
-.drawer .modal__body { border-block: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
+/* Dividers only between the parts that are there: under a header, above a footer. */
+.drawer .modal__header + .modal__body { border-top: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
+.drawer .modal__body:has(+ .modal__footer) { border-bottom: var(--border-width) solid var(--color-border); }
 .drawer .modal__footer { padding-top: var(--card-padding); }
 .drawer--right[open] { animation: drawer-in-end var(--ease-out-duration) var(--ease-out); }
 .drawer--left[open] { animation: drawer-in-start var(--ease-out-duration) var(--ease-out); }

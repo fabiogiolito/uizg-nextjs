@@ -173,7 +173,9 @@ export function DrawerDemo({ p }: { p: Props }) {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Open drawer</Button>
-      <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} resizable={bool(p.resizable)} inset={bool(p.inset)} title={str(p.title)} description={str(p.description) || undefined} footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></>}>
+      <Drawer open={open} onClose={() => setOpen(false)} side={opt(p.side, "right")} size={opt(p.size, "md")} resizable={bool(p.resizable)} inset={bool(p.inset)} title={str(p.title) || undefined} description={str(p.description) || undefined}
+        header={bool(p.header) ? <div className="row"><Avatar name={str(p.title) || "Acme Inc."} shape="square" /><TextPair title={str(p.title) || "Acme Inc."} description="Team plan" /></div> : undefined}
+        footer={bool(p.footer) ? <><Button variant="ghost" onClick={() => setOpen(false)}>Close</Button><Button variant="fill" color="primary" onClick={() => setOpen(false)}>Edit</Button></> : undefined}>
         <DataList items={[{ label: "Owner", value: "Ada Lovelace" }, { label: "Created", value: "March 2, 2021" }, { label: "Plan", value: "Team" }, { label: "Seats", value: "12 of 20" }]} />
       </Drawer>
     </>

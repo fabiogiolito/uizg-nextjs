@@ -10,6 +10,8 @@ export type ModalProps = {
   onClose: () => void;
   title?: ReactNode;
   description?: ReactNode;
+  /** Custom header content in place of title and description; the close button stays at its end. Without a header, title or description the close button floats in the top corner. */
+  header?: ReactNode;
   /**
    * sm: quick alerts and confirmations.
    * md: forms and short content.
@@ -42,6 +44,7 @@ export function Modal({
   onClose,
   title,
   description,
+  header,
   size = "md",
   footer,
   hideClose,
@@ -62,6 +65,9 @@ export function Modal({
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // A header row only when there's something to put in it; otherwise the close button floats in the corner.
+  const hasHeader = !!(header || title || description);
+  const close = !hideClose && <Button variant="ghost" size="sm" icon="x" aria-label="Close" onClick={onClose} className={cx("modal__close", !hasHeader && "modal__close--floating")} />;
   return (
     <dialog
       ref={ref}
@@ -77,11 +83,13 @@ export function Modal({
     >
       {edge}
       <div className="modal__panel">
-        {(title || !hideClose) && (
+        {hasHeader ? (
           <div className="modal__header">
-            {title && <TextPair size="lg" titleAs="h2" title={title} description={description} titleId={`${id}-title`} descriptionId={`${id}-description`} className="modal__title" />}
-            {!hideClose && <Button variant="ghost" size="sm" icon="x" aria-label="Close" onClick={onClose} className="modal__close" />}
+            {header ?? <TextPair size="lg" titleAs="h2" title={title} description={description} titleId={`${id}-title`} descriptionId={`${id}-description`} className="modal__title" />}
+            {close}
           </div>
+        ) : (
+          close
         )}
         {children && <div className="modal__body">{children}</div>}
         {footer && <div className="modal__footer">{footer}</div>}
