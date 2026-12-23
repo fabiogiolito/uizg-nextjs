@@ -3,6 +3,7 @@
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { useLocale } from "./Calendar";
+import { Text } from "./Text";
 
 export type PaginationProps = {
   /** Current page, starting at 1. */
@@ -54,7 +55,9 @@ export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20
         {variant === "full" ? "Previous" : undefined}
       </Button>
       {variant === "compact" ? (
-        <span className="pagination__label">{label}</span>
+        <Text as="span" size="sm" tone="muted" className="pagination__label">
+          {label}
+        </Text>
       ) : (
         <ul className="pagination__pages">
           {pageRange(page, count, siblings).map((p, i) =>

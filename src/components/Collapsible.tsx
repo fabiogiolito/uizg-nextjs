@@ -2,7 +2,8 @@
 
 import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Icon, type IconType } from "./Icon";
+import { Button } from "./Button";
+import type { IconType } from "./Icon";
 import { TextPair } from "./TextPair";
 
 export type CollapsibleTriggerProps = {
@@ -120,11 +121,9 @@ export function Collapsible({
       {trigger ? (
         trigger({ open: isOpen, toggle, triggerProps })
       ) : (
-        <button type="button" className="collapsible__trigger" {...triggerProps}>
-          {icon && <Icon name={icon} className="collapsible__icon" />}
+        <Button variant="ghost" block icon={icon} trailingIcon="chevronDown" className="collapsible__trigger" {...triggerProps}>
           <TextPair title={title} description={description} className="collapsible__summary" />
-          <Icon name="chevronDown" className="collapsible__chevron" />
-        </button>
+        </Button>
       )}
       <Reveal id={contentId} open={isOpen} className="collapsible__content">
         {children}

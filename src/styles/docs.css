@@ -37,6 +37,7 @@
 .playground__stage > * + * { margin-top: var(--space-3); }
 .playground__states { display: flex; flex-direction: column; gap: var(--space-2); }
 .playground__controls { position: sticky; top: var(--page-padding); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-padding); background: var(--color-surface); border-radius: var(--radius-lg); }
+.playground__controls .number-input { width: 100%; }
 @media (max-width: 1100px) { .playground { grid-template-columns: 1fr; } .playground__controls { position: static; } }
 
 /* ---- Props and vars tables ---- */

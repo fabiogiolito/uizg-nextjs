@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { Input } from "./Input";
+import { Text } from "./Text";
 import { hexToHsl, resolveTokenColor } from "./color";
 
 type Token = { name: string; value: string };
@@ -118,7 +120,7 @@ export function TokenEditor() {
   return (
     <div className="token-editor">
       <div className="token-editor__header">
-        <h2 className="text text--title">Tokens</h2>
+        <Text size="title">Tokens</Text>
         <div className="row">
           <Button size="sm" variant={showDerived ? "default" : "outline"} onClick={() => setShowDerived((v) => !v)} aria-pressed={showDerived}>
             {showDerived ? "All" : "Base only"}
@@ -132,7 +134,9 @@ export function TokenEditor() {
 
       {grouped.map((group) => (
         <div key={group.title} className="token-editor__group">
-          <h3 className="token-editor__group-title">{group.title}</h3>
+          <Text as="h3" size="label" tone="subtle" className="token-editor__group-title">
+            {group.title}
+          </Text>
           {group.items.map((token) => {
             const value = overrides[token.name] ?? token.value;
             const info = values[token.name];
@@ -158,15 +162,7 @@ export function TokenEditor() {
                       aria-label={`${token.name} color`}
                     />
                   )}
-                  <label className="input input--sm input--mono" style={{ flex: 1 }}>
-                    <input
-                      id={token.name}
-                      className="input__control"
-                      value={value}
-                      onChange={(e) => update(token.name, e.target.value)}
-                      spellCheck={false}
-                    />
-                  </label>
+                  <Input size="sm" mono id={token.name} value={value} onChange={(e) => update(token.name, e.target.value)} spellCheck={false} containerStyle={{ flex: 1 }} />
                 </div>
                 {showHint && (
                   <span className="token-editor__computed" title={info.computed}>

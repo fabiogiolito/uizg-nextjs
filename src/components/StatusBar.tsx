@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
+import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 
 export type StatusBarProps = {
@@ -27,20 +28,17 @@ export type StatusBarItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   children?: ReactNode;
 };
 
-/** One status item. With onClick it is a button that highlights on hover; otherwise plain text. */
+/** One status item. With onClick it is a small ghost Button; otherwise plain text. */
 export function StatusBarItem({ icon, color = "default", className, children, onClick, ...rest }: StatusBarItemProps) {
-  const classes = cx("status-bar__item", onClick && "status-bar__item--button", color !== "default" && `status-bar__item--${color}`, className);
-  const content = (
-    <>
+  const classes = cx("status-bar__item", color !== "default" && `status-bar__item--${color}`, className);
+  return onClick ? (
+    <Button variant="ghost" size="sm" color={color} icon={icon} className={classes} onClick={onClick} {...rest}>
+      {children}
+    </Button>
+  ) : (
+    <span className={classes}>
       {icon && <Icon name={icon} />}
       {children}
-    </>
-  );
-  return onClick ? (
-    <button type="button" className={classes} onClick={onClick} {...rest}>
-      {content}
-    </button>
-  ) : (
-    <span className={classes}>{content}</span>
+    </span>
   );
 }

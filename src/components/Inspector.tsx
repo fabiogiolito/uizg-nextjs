@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Collapsible } from "./Collapsible";
 import { Button } from "./Button";
+import { DataList, DataListItem, type DataListItemProps } from "./DataList";
+import { Text } from "./Text";
 
 export type InspectorProps = {
   /** Names the panel for screen readers, e.g. "Properties". */
@@ -36,12 +38,18 @@ export type InspectorSectionProps = {
 };
 
 export function InspectorSection({ title, actions, collapsible = true, open, defaultOpen = true, onOpenChange, className, children }: InspectorSectionProps) {
-  const body = children ? <div className="inspector__body">{children}</div> : null;
+  const body = children ? (
+    <DataList size="sm" even labelWidth="calc(var(--inspector-label-width) + var(--space-2))" className="inspector__body">
+      {children}
+    </DataList>
+  ) : null;
   if (!collapsible) {
     return (
       <section className={cx("inspector__section", className)}>
         <div className="inspector__header">
-          <h3 className="inspector__title">{title}</h3>
+          <Text as="h3" size="sm" weight="medium" className="inspector__title">
+            {title}
+          </Text>
           {actions && <div className="inspector__actions">{actions}</div>}
         </div>
         {body}
@@ -56,11 +64,11 @@ export function InspectorSection({ title, actions, collapsible = true, open, def
       className={cx("inspector__section", className)}
       trigger={({ triggerProps }) => (
         <div className="inspector__header">
-          <h3 className="inspector__title">
+          <Text as="h3" size="sm" weight="medium" className="inspector__title">
             <Button variant="ghost" size="sm" block icon="chevronDown" className="inspector__toggle" {...triggerProps}>
               {title}
             </Button>
-          </h3>
+          </Text>
           {actions && <div className="inspector__actions">{actions}</div>}
         </div>
       )}
@@ -70,34 +78,13 @@ export function InspectorSection({ title, actions, collapsible = true, open, def
   );
 }
 
-export type InspectorRowProps = {
-  /** Short label in the left column. Leave out to let the controls take the full width. */
-  label?: ReactNode;
-  className?: string;
-  /** One control, or two or more shared equally, e.g. X and Y. */
-  children: ReactNode;
-};
+export type InspectorRowProps = DataListItemProps;
 
 /**
- * A label and its controls. The row is a group named by the label; with a single native control
- * the label is also that control's label, so clicking it focuses the control.
+ * A label and its controls: a DataListItem. With a single control the label is that control's
+ * label, so clicking it focuses the control; with several (X and Y) the row is a group named by the
+ * label and the controls share the width equally. Leave out the label to let the controls take the full width.
  */
-export function InspectorRow({ label, className, children }: InspectorRowProps) {
-  const id = useId();
-  const ref = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLLabelElement>(null);
-  useEffect(() => {
-    const controls = ref.current?.querySelectorAll<HTMLElement>("input:not([type=hidden]), select, textarea") ?? [];
-    if (labelRef.current) labelRef.current.htmlFor = controls.length === 1 ? controls[0].id : "";
-  });
-  return (
-    <div ref={ref} role="group" aria-labelledby={label ? id : undefined} className={cx("inspector__row", !label && "inspector__row--full", className)}>
-      {label && (
-        <label ref={labelRef} id={id} className="inspector__label">
-          {label}
-        </label>
-      )}
-      <div className="inspector__controls">{children}</div>
-    </div>
-  );
+export function InspectorRow(props: InspectorRowProps) {
+  return <DataListItem {...props} />;
 }

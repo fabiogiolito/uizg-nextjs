@@ -26,7 +26,7 @@ export { Field, Input } from "./Input";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { List, ListDivider, ListHeading, ListItem, ListSection, ListText } from "./List";
 export { CopyButton } from "./CopyButton";
-export { DataList, type DataItem } from "./DataList";
+export { DataList, DataListItem, type DataItem } from "./DataList";
 export { Modal } from "./Modal";
 export { PropsTable, type PropRow } from "./PropsTable";
 export { Questionnaire, type Question, type Answers } from "./Questionnaire";

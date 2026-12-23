@@ -917,14 +917,14 @@ export default function Home() {
         <Section title="Collapsible">
           <div className="stack">
             <Collapsible title="Inline collapsible" description="Click the row to expand" icon="settings">
-              <p className="collapsible__body">
+              <Text tone="muted" relaxed>
                 Content slides open below the trigger row. The trigger is the built-in button with a
                 text pair and chevron.
-              </p>
+              </Text>
             </Collapsible>
             <Collapsible variant="panel" title="Panel collapsible" description="The whole header is the target" defaultOpen>
               <div className="stack stack--tight">
-                <p className="collapsible__body">Details live inside the bordered panel and expand in place.</p>
+                <Text tone="muted" relaxed>Details live inside the bordered panel and expand in place.</Text>
                 <div className="row">
                   <Badge color="success" dot>Healthy</Badge>
                   <Badge>3 checks</Badge>
@@ -934,7 +934,7 @@ export default function Home() {
             <TextPair title="Accordion" description="A group where only one item is open at a time." />
             <CollapsibleGroup defaultValue="billing">
               <Collapsible value="account" title="Account" description="Name, email and password">
-                <p className="collapsible__body">Only one section of the group can be open. Opening another closes this one.</p>
+                <Text tone="muted" relaxed>Only one section of the group can be open. Opening another closes this one.</Text>
               </Collapsible>
               <Collapsible value="billing" title="Billing" description="Plan, invoices and payment method">
                 <div className="row"><Badge color="primary">Pro</Badge><Badge>Renews Oct 1</Badge></div>
@@ -948,10 +948,10 @@ export default function Home() {
             </CollapsibleGroup>
             <CollapsibleGroup layout="stack" defaultValue="one" allowNone={false}>
               <Collapsible value="one" variant="panel" title="Panel one" description="Panels in a stack layout, one always open">
-                <p className="collapsible__body">First panel content.</p>
+                <Text tone="muted" relaxed>First panel content.</Text>
               </Collapsible>
               <Collapsible value="two" variant="panel" title="Panel two" description="Click to switch">
-                <p className="collapsible__body">Second panel content.</p>
+                <Text tone="muted" relaxed>Second panel content.</Text>
               </Collapsible>
             </CollapsibleGroup>
             <Collapsible
