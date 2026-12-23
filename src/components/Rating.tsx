@@ -94,6 +94,7 @@ export function Rating({ value: valueProp, defaultValue = 0, onChange, max = 5, 
             <span className="rating__fill">
               <Icon name={icon} />
             </span>
+            {hover !== null && Math.ceil(hover) - 1 === i && <span className="tooltip__content tooltip__content--visible rating__tip">{hover}</span>}
           </span>
         ))}
       </span>

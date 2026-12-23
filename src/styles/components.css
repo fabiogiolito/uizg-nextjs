@@ -1746,9 +1746,9 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 /* Inner padding as large as the shadow spread, so the scroll box never clips it. */
 .toaster__stack { --toast-shadow-room: var(--space-8); overflow: visible; margin: calc(var(--toast-shadow-room) * -1); padding: var(--toast-shadow-room); }
 .toaster--expanded .toaster__stack { overflow-y: auto; max-height: min(60vh, 480px); overscroll-behavior: contain; }
-.toaster__rail { position: relative; transition: height var(--ease-in-out-duration) var(--ease-in-out); }
+.toaster__rail { position: relative; transition: height var(--ease-out-duration) var(--ease-out); }
 /* --inset narrows each toast behind the front one on both sides, keeping them centered. */
-.toaster__rail > .toast { --inset: 0px; position: absolute; left: var(--inset); right: var(--inset); z-index: calc(100 - var(--i)); overflow: hidden; transition: transform var(--ease-in-out-duration) var(--ease-in-out), height var(--ease-in-out-duration) var(--ease-in-out), left var(--ease-in-out-duration) var(--ease-in-out), right var(--ease-in-out-duration) var(--ease-in-out), opacity var(--ease-in-out-duration) var(--ease-in-out), background var(--ease-in-out-duration) var(--ease-in-out); }
+.toaster__rail > .toast { --inset: 0px; position: absolute; left: var(--inset); right: var(--inset); z-index: calc(100 - var(--i)); overflow: hidden; transition: transform var(--ease-out-duration) var(--ease-out), height var(--ease-out-duration) var(--ease-out), left var(--ease-out-duration) var(--ease-out), right var(--ease-out-duration) var(--ease-out), opacity var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out); }
 .toaster:not(.toaster--expanded) .toast--behind { --inset: calc(var(--i) * var(--space-2)); }
 /* The corner close button hangs outside the frame, so the front toast must not clip. */
 .toaster__rail > .toast:not(.toast--behind), .toaster--expanded .toaster__rail > .toast { overflow: visible; }
@@ -1775,7 +1775,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  animation: toast-in var(--ease-in-out-spring-duration) var(--ease-in-out-spring);
+  animation: toast-in var(--ease-out-duration) var(--ease-out);
 }
 .toast--primary { --toast-accent: var(--color-primary); }
 .toast--success { --toast-accent: var(--color-success); }
@@ -2730,6 +2730,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .rating { display: inline-flex; align-items: center; gap: var(--space-2); --icon-size: var(--rating-icon-size); border-radius: var(--radius-sm); }
 .rating--sm { --icon-size: calc(var(--rating-icon-size) * 0.8); font-size: var(--font-size-sm); }
 .rating--lg { --icon-size: calc(var(--rating-icon-size) * 1.3); font-size: var(--font-size-lg); }
+/* The hovered value, in the Tooltip bubble, centred over the icon under the pointer. */
+.rating__tip.tooltip__content { position: absolute; bottom: 100%; left: 50%; translate: -50% calc(var(--space-1) * -1); font-variant-numeric: tabular-nums; }
 .rating--interactive:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .rating--interactive .rating__icons { cursor: pointer; }
 .rating--disabled { opacity: var(--opacity-disabled); }
