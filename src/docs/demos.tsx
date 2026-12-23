@@ -5,7 +5,7 @@ import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorR
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, type ChatMessage } from "@/components";
-import { AppShell, Calendar, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
+import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -402,15 +402,17 @@ export function PanesDemo({ p }: { p: Props }) {
 
 /* ---- SaaS page components ---- */
 
-const saasNav = (collapsible: boolean) => (
+const saasNav = (collapsible: boolean, rail = false) => (
   <SideNav
+    key={rail ? "rail" : "full"}
     collapsible={collapsible}
+    defaultCollapsed={rail}
     header={<Text size="title">Acme</Text>}
     footer={<Button variant="ghost" block leading={<Avatar name="Ada Lovelace" size="sm" />}>Ada Lovelace</Button>}
   >
     <List>
-      <ListItem icon="home" label="Overview" href="#overview" selected />
-      <ListItem icon="users" label="Customers" href="#customers" />
+      <ListItem icon="home" label="Overview" href="#overview" selected={!rail} />
+      <ListItem icon="users" label="Customers" href="#customers" selected={rail} />
       <ListItem icon="chartPie" label="Reports" href="#reports" />
       <ListItem icon="settings" label="Settings" href="#settings" />
     </List>
@@ -418,21 +420,60 @@ const saasNav = (collapsible: boolean) => (
 );
 export const saasStats = { revenue: [32, 34, 31, 38, 41, 40, 46, 48], churn: [4.1, 3.9, 4.2, 3.8, 3.6, 3.7, 3.4, 3.2] };
 
+/* Contacts with a 3-segment relationship meter: 3 green strong, 2 blue medium, 1 yellow weak. */
+const strength = { 3: { color: "success", label: "Strong" }, 2: { color: "primary", label: "Medium" }, 1: { color: "warning", label: "Weak" } } as const;
+const contacts = [
+  { section: "Customers", name: "Ada Lovelace", company: "Analytical Engines", level: 3 },
+  { section: "Customers", name: "Grace Hopper", company: "Compiler Co.", level: 2 },
+  { section: "Customers", name: "Alan Turing", company: "Bletchley Labs", level: 1 },
+  { section: "Leads", name: "Katherine Johnson", company: "Orbit Analytics", level: 2 },
+  { section: "Leads", name: "Edsger Dijkstra", company: "Shortest Path Ltd", level: 1 },
+] as const;
+
+function ContactsPanes() {
+  const [selected, setSelected] = useState<string>(contacts[0].name);
+  const c = contacts.find((x) => x.name === selected)!;
+  const meter = (level: 1 | 2 | 3) => <Progress segments={3} size="sm" value={level} max={3} color={strength[level].color} label={`Relationship: ${strength[level].label}`} />;
+  return (
+    <Panes>
+      <Pane id="contacts" label="Contacts" defaultSize={42} min={180}>
+        <List aria-label="Contacts">
+          {["Customers", "Leads"].map((section) => (
+            <ListSection key={section} title={section}>
+              {contacts.filter((x) => x.section === section).map((x) => (
+                <ListItem key={x.name} leading={<Avatar name={x.name} size="sm" />} label={x.name} description={x.company} trailing={meter(x.level)} selected={x.name === selected} onClick={() => setSelected(x.name)} />
+              ))}
+            </ListSection>
+          ))}
+        </List>
+      </Pane>
+      <Pane id="detail" label="Contact" min={160}>
+        <div className="stack" style={{ padding: "var(--page-padding)" }}>
+          <div className="row"><Avatar name={c.name} size="lg" /><TextPair size="title" title={c.name} description={c.company} /></div>
+          <DataList items={[{ label: "Relationship", value: <span className="row"><span style={{ width: 64 }}>{meter(c.level)}</span><Text size="sm" tone="muted">{strength[c.level].label}</Text></span> }, { label: "List", value: c.section }, { label: "Owner", value: "Ada Lovelace" }]} />
+        </div>
+      </Pane>
+    </Panes>
+  );
+}
+
 export function AppShellDemo({ p }: { p: Props }) {
+  const contactsView = p.content === "contacts";
   return (
     <div style={{ width: Number(p.width) || undefined, maxWidth: "100%", height: 460, resize: "horizontal", overflow: "hidden", border: "1px dashed var(--color-border-strong)" }} title="Drag the corner to resize">
       <AppShell
         landmarks={false}
-        nav={bool(p.nav) ? saasNav(bool(p.collapsible)) : undefined}
+        inset={bool(p.inset)}
+        nav={bool(p.nav) ? saasNav(bool(p.collapsible), contactsView) : undefined}
         header={<><Input size="sm" icon="search" placeholder="Search" aria-label="Search" containerStyle={{ maxWidth: 240 }} /><span className="grow" /><Button size="sm" variant="ghost" icon="bell" aria-label="Notifications" /><Button size="sm" variant="fill" color="primary" icon="plus">New</Button></>}
       >
-        <div className="stack">
+        {contactsView ? <ContactsPanes /> : <div className="stack">
           <TextPair size="title" titleAs="h1" title="Overview" description="How the workspace did this month." />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "var(--layout-gap)" }}>
             <StatTile label="Revenue" value="$48,200" delta={12.4} caption="vs. last month" trend={saasStats.revenue} />
             <StatTile label="Churn" value="3.2%" delta={-0.4} deltaSuffix=" pts" invert caption="vs. last month" trend={saasStats.churn} />
           </div>
-        </div>
+        </div>}
       </AppShell>
     </div>
   );

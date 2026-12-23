@@ -18,6 +18,8 @@ export type AppShellProps = {
   menuLabel?: string;
   /** Render header and main as plain divs, for a shell embedded inside another page's landmarks (a docs preview). */
   landmarks?: boolean;
+  /** Nav and header sit on the surface; main becomes a raised, rounded panel inset from the shell edge. */
+  inset?: boolean;
   className?: string;
 };
 
@@ -27,7 +29,7 @@ export type AppShellProps = {
  * the layout and opens as a drawer from a menu button at the start of the header; Escape, the
  * backdrop or following a link closes it. On wide layouts the SideNav's own rail collapse applies.
  */
-export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpenChange, menuLabel = "Open navigation", landmarks = true, className }: AppShellProps) {
+export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpenChange, menuLabel = "Open navigation", landmarks = true, inset, className }: AppShellProps) {
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
   const navId = useId();
@@ -57,7 +59,7 @@ export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpe
   }, [navOpen]);
 
   return (
-    <div className={cx("app-shell", navOpen && "app-shell--nav-open", !nav && "app-shell--no-nav", className)}>
+    <div className={cx("app-shell", navOpen && "app-shell--nav-open", !nav && "app-shell--no-nav", inset && "app-shell--inset", className)}>
       {nav && (
         <>
           <div
