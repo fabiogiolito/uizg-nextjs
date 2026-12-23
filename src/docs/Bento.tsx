@@ -30,7 +30,7 @@ Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
 SPAN.board = 3;
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3 };
-for (const slug of ["panes", "inspector"]) TALL.add(slug);
+for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
 
 /** Every component rendered live with its default props. The preview stays interactive; the title opens the docs page. */
 export function Bento() {
