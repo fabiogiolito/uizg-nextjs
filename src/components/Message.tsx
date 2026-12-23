@@ -30,7 +30,7 @@ export type MessageProps = {
   citations?: CitationData[];
   /** A task breakdown shown as a collapsed summary below the content. */
   tasks?: { title: string; items: Task[] };
-  /** Shows a typing indicator instead of the content. */
+  /** Shows a typing indicator instead of the content, without time or actions. */
   typing?: boolean;
   /** Animate in, for messages that arrive after the list renders. */
   animate?: boolean;
@@ -46,7 +46,7 @@ const formatTime = (d: Date) =>
 export function Message({ direction = "incoming", variant, avatar, name, time, actions = [], attachments, citations, tasks, typing, animate, className, children }: MessageProps) {
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
   // The meta row always takes its space when present; it only becomes visible on hover or focus.
-  const meta = (time || actions.length > 0) && (
+  const meta = !typing && (time || actions.length > 0) && (
     <div className="message__meta">
       {time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
       {actions.length > 0 && (
