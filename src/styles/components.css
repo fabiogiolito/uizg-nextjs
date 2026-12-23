@@ -917,6 +917,8 @@ body {
 .text-pair--center { align-items: center; text-align: center; }
 /* TextPair with leading: an Avatar (or icon) beside the text, as tall as the two lines so they balance.
    --text-pair-height (tokens.css) is the title line + gap + description line at each size. */
+/* A badge in the title (e.g. "You") fits inside the title's line, so it doesn't make the pair taller. */
+.text-pair__title .badge { height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: calc(var(--space-unit) * 1.5); font-size: var(--font-size-xs); vertical-align: middle; }
 .text-pair-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .text-pair-row--sm { --text-pair-height: var(--text-pair-height-sm); gap: var(--inline-gap); }
 .text-pair-row--lg { --text-pair-height: calc(var(--font-size-lg) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); }
