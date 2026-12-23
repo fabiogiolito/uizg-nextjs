@@ -18,7 +18,7 @@ export type BoardProps = {
   draggable?: boolean;
   /** Show only this column; the others animate away. Null shows all. */
   focus?: string | null;
-  /** Cap on the focused column's width, so it does not stretch across a wide board. Any CSS length or px. */
+  /** Max width of the focused column, which is centered in the board, so it does not stretch across a wide one. Any CSS length or px. */
   focusWidth?: number | string;
   className?: string;
   /** BoardColumn children. */

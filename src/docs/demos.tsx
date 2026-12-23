@@ -114,9 +114,9 @@ export function BoardDemo({ p }: { p: Props }) {
       ) : null}
     >
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", height: "100%", paddingInlineEnd: current ? "var(--layout-gap)" : undefined }}>
-        {focusColumn && <div><Button variant="ghost" icon="arrowLeft" onClick={close}>All columns</Button></div>}
+        {focusColumn && <div style={{ width: "100%", maxWidth: 480, marginInline: "auto" }}><Button variant="ghost" icon="arrowLeft" onClick={close}>All columns</Button></div>}
         <div style={{ flex: 1, minHeight: 0 }}>
-    <Board onMove={move} draggable={bool(p.draggable)} focus={focusColumn}>
+    <Board onMove={move} draggable={bool(p.draggable)} focus={focusColumn} focusWidth={480}>
       <BoardColumn id="inbox" icon="inbox" title="Inbox" count={columns.inbox.length} actions={more} collapsible={bool(p.collapsible)} header={bool(p.header) ? <Input size="sm" icon="search" placeholder="Filter" aria-label="Filter inbox" /> : undefined}>
         <List>{columns.inbox.map(item)}</List>
       </BoardColumn>

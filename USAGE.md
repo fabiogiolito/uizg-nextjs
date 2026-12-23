@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Board: the focused column is centered in the board, capped by `focusWidth`.
 - List: `bleed` pulls the list outward so item content lines up with the surrounding text, with the hover and selected backgrounds in the margin.
 - TextPair: `leading` slot. An Avatar there is sized to the text's height (title + description) so the two balance; MemberList, BoardItem and ListItems with a description use the same look. A Badge in the title is compact so it fits the line.
 - General components: `Skeleton` (text lines, circle and block loading placeholders; the sweep respects reduced motion), `Breadcrumbs` (nav landmark, `aria-current`, middle items fold into a Dropdown past `maxItems`), `Pagination` (page numbers with ellipses or a compact "1–20 of 340"; controlled with `page`/`onPageChange` or links with `href`), `NumberInput` (spinbutton with − and + buttons, min/max/step, arrow, PageUp/PageDown and Home/End keys, optional unit, clamps on blur, Escape reverts; a `leading` label or `icon` scrubs the value when dragged, `mixed` shows a Mixed placeholder), `Calendar` (WAI-ARIA date grid, single or range selection, `min`/`max`/`isDateDisabled`, several months, locale-aware names and week start via Intl), `DatePicker` and `DateRangePicker` (an input-style trigger that opens the Calendar in a Popover; the range picker shows two months and optional `dateRangePresets`).

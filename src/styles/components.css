@@ -1704,8 +1704,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .board__column-title--vertical { margin-top: auto; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
 /* Focused board: every other column shrinks to nothing and fades, collapsed or not, and the gap goes
    with them, so the focused column is pulled into place with no stray space. After the collapsed rules
-   so hidden always wins. Set --board-focus-width to stop the focused column stretching on wide screens. */
-.board--focused { gap: 0; overflow-x: hidden; padding-bottom: 0; margin-bottom: 0; }
+   so hidden always wins. focusWidth (--board-focus-width) caps the focused column, centered in the space. */
+.board--focused { gap: 0; justify-content: center; overflow-x: hidden; padding-bottom: 0; margin-bottom: 0; }
 .board--focused > .board__column:not(.board__column--hidden) { flex: 0 1 var(--board-focus-width, 100%); }
 .board__column--hidden, .board__column--hidden.board__column--collapsed { flex: 0 0 0px; min-width: 0; width: 0; padding: 0; border-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 /* Items: one padded block covering the row and the note, so hover, selection and the accent bar span all of it. */
