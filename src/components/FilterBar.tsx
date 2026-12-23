@@ -115,7 +115,8 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
                 setEditing(open ? field.key : null);
                 if (!open && !filter.values.length) remove(field.key);
               }}
-              width={240}
+              // Checkbox lists get a fixed width; a custom editor (a Calendar, a range) sizes the panel itself.
+              width={field.editor ? undefined : 240}
               trigger={(props) => (
                 <Button {...props} size={size} icon={field.icon}>
                   <span className="filter-bar__field">{field.label}</span>

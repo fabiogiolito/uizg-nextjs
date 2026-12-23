@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
-import { AppShell, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
+import { AppShell, Calendar, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
@@ -443,12 +443,17 @@ export const demoFilterFields: FilterField[] = [
   { key: "priority", label: "Priority", icon: "signal", options: priorities },
   {
     key: "due", label: "Due", icon: "calendar",
-    summary: (v) => (v[0] ? `before ${v[0]}` : "any"),
+    summary: (v) => (v[0] ? `before ${new Date(`${v[0]}T00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}` : "any"),
+    // Picking a day sets the filter and closes the popover. Values are YYYY-MM-DD strings.
     editor: (values, onChange, close) => (
-      <div className="stack">
-        <Field label="Due before"><Input type="date" value={values[0] ?? ""} onChange={(e) => onChange(e.target.value ? [e.target.value] : [])} /></Field>
-        <div className="row" style={{ justifyContent: "flex-end" }}><Button variant="fill" color="primary" onClick={close}>Done</Button></div>
-      </div>
+      <Calendar
+        autoFocus
+        value={values[0] ? new Date(`${values[0]}T00:00`) : null}
+        onChange={(d) => {
+          onChange([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`]);
+          close();
+        }}
+      />
     ),
   },
 ];
