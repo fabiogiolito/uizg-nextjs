@@ -90,3 +90,4 @@ export { UsageMeter, type UsageMeterProps } from "./UsageMeter";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";
 export { ToggleButton, type ToggleButtonProps } from "./ToggleButton";
 export { Reactions, ReactionPicker, defaultReactionEmojis, type ReactionData } from "./Reactions";
+export { Carousel, type CarouselProps } from "./Carousel";

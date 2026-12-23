@@ -22,6 +22,17 @@ import { WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 import { ImageViewer, type ImageViewerImage } from "@/components";
+import { Carousel } from "@/components";
+
+const carouselSlides = [
+  { title: "Mountains", description: "Above the tree line by noon.", hue: 210 },
+  { title: "Coast", description: "Cliffs, coves and cold water.", hue: 180 },
+  { title: "Desert", description: "Dunes that move overnight.", hue: 35 },
+  { title: "Forest", description: "Moss, ferns and old trees.", hue: 140 },
+  { title: "Lakes", description: "Still mornings, paddle by eight.", hue: 250 },
+  { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
+];
+const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -1032,6 +1043,49 @@ export const registry: DocEntry[] = [
     },
     code: (p) => `<ImageViewer\n  images={[\n    { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs"${p.captions ? ', caption: "Preikestolen, above the Lysefjord"' : ""} },${p.gallery ? `\n    { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest"${p.captions ? ', caption: "A quiet morning in the valley"' : ""} },\n    …` : ""}\n  ]}${p.size !== "md" ? `\n  size="${str(p.size)}"` : ""}${p.aspect !== "square" ? `\n  aspect="${str(p.aspect)}"` : ""}\n/>`,
     cssBlocks: ["ImageViewer"], related: ["attachment", "modal"],
+  },
+  {
+    slug: "carousel", name: "Carousel", group: "Blocks", description: "Scrolls a row of any items, one or several at a time, with buttons, dots, mouse drag and arrow keys. Or a marquee: a seamless, continuously moving row.",
+    usage: ["Each child is a slide. Native scroll with snap, so touch swipe and trackpads just work; mouse users can drag with a throw.", "perView shows n slides at once; minItemWidth fits as many as the width allows instead.", "Focus the row and use Left and Right, Home and End. Dots and buttons step one slide.", "Autoplay pauses on hover and focus, has a stop button, and never runs under reduced motion. The live region announces changes only while it is not playing.", "Marquee duplicates the items for the loop; the copies are hidden from assistive tech. It pauses on hover and stands still under reduced motion, where the row scrolls instead."],
+    controls: {
+      perView: { type: "number", default: 1, min: 1, max: 4, doc: "Slides visible at once." },
+      minItemWidth: { type: "number", default: 0, min: 0, max: 400, step: 20, doc: "px. Fit as many slides as possible this wide; overrides perView." },
+      loop: { type: "boolean", doc: "Wrap from the last slide to the first and back." },
+      autoplay: { type: "boolean", doc: "Advance every interval ms." },
+      interval: { type: "number", default: 5000, min: 1000, max: 10000, step: 500 },
+      marquee: { type: "boolean", doc: "Continuous scrolling row instead of slides." },
+      speed: { type: "number", default: 50, min: 10, max: 200, step: 10, doc: "Marquee speed in px per second." },
+      direction: { type: "select", options: ["left", "right"], default: "left", doc: "Marquee direction." },
+    },
+    states: [
+      { name: "One at a time", props: {} },
+      { name: "Several at a time", props: { perView: 3 } },
+      { name: "Responsive", props: { minItemWidth: 180 }, description: "As many slides at least 180px wide as fit." },
+      { name: "Autoplay", props: { autoplay: true, loop: true } },
+      { name: "Marquee", props: { marquee: true }, description: "A logo row; hover to pause." },
+    ],
+    extraProps: [{ name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
+    render: (p) => (
+      <div style={{ width: "100%", maxWidth: 560 }}>
+        {bool(p.marquee) ? (
+          <Carousel marquee speed={num(p.speed, 50)} direction={opt(p.direction, "left")} aria-label="Customers">
+            {carouselLogos.map(([icon, name]) => <span key={name} className="row" style={{ color: "var(--color-text-muted)" }}><Icon name={icon} /><Text size="lg" weight="medium">{name}</Text></span>)}
+          </Carousel>
+        ) : (
+          <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={bool(p.loop)} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} aria-label="Destinations">
+            {carouselSlides.map((s) => (
+              <Card key={s.title} title={s.title} description={s.description} titleSize="md">
+                <div style={{ height: 48, borderRadius: "var(--radius)", background: `linear-gradient(135deg, hsl(${s.hue} 70% 60%), hsl(${s.hue + 40} 70% 45%))` }} />
+              </Card>
+            ))}
+          </Carousel>
+        )}
+      </div>
+    ),
+    code: (p) => bool(p.marquee)
+      ? jsx("Carousel", { marquee: true, speed: num(p.speed, 50) !== 50 ? `{${num(p.speed, 50)}}` : undefined, direction: p.direction === "right" ? q("right") : undefined, "aria-label": q("Customers") }, ["{logos.map((logo) => <img key={logo.name} src={logo.src} alt={logo.name} />)}"])
+      : jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
+    cssBlocks: ["Carousel"], related: ["card", "steps", "pagination"],
   },
 ];
 
