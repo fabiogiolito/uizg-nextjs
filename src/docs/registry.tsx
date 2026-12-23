@@ -7,13 +7,12 @@ import {
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
-  Textarea, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, PropsTable, SideNav, type Option,
+  Textarea, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
 import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
-import { VarsTable } from "@/components/VarsTable";
 import { iconNames } from "@/components/Icon";
 import type { DocEntry } from "./types";
 import { jsx, q } from "./code";
@@ -728,22 +727,6 @@ export const registry: DocEntry[] = [
     render: (p) => <Text>Run <code className="code">{str(p.children)}</code> to get started.</Text>,
     code: (p) => `<code className="code">${str(p.children)}</code>`,
     cssBlocks: ["Code"], related: ["code-block"],
-  },
-  {
-    slug: "props-table", name: "PropsTable", group: "Docs", description: "Documentation table of a component's props.",
-    controls: {},
-    extraProps: [{"name": "rows", "type": "{ name, type, default?, description? }[]"}],
-    render: () => <PropsTable rows={[{ name: "variant", type: '"default" | "fill" | "outline"', default: '"default"', description: "Style of the button." }, { name: "color", type: '"primary" | "danger"', description: "Accent color." }]} />,
-    code: () => `<PropsTable rows={[{ name: "variant", type: '"default" | "fill"', default: '"default"', description: "Style" }]} />`,
-    cssBlocks: ["Table"], related: ["table", "vars-table"],
-  },
-  {
-    slug: "vars-table", name: "VarsTable", group: "Docs", description: "Tokens a component reads, with the declared value and the live resolved value.",
-    controls: {},
-    extraProps: [{"name": "rows", "type": "{ name, value }[]", "description": "Declared values; resolved values are read live."}],
-    render: () => <VarsTable rows={[{ name: "--color-primary", value: "hsl(226 100% 59%)" }, { name: "--control-height", value: "var(--space-8)" }]} />,
-    code: () => `<VarsTable rows={[{ name: "--color-primary", value: "hsl(226 100% 59%)" }]} />`,
-    cssBlocks: ["Table"], related: ["props-table", "swatch"],
   },
   {
     slug: "code-block", name: "CodeBlock", group: "Docs", description: "Monospace code with light highlighting and a copy button.",

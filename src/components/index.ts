@@ -28,7 +28,6 @@ export { List, ListDivider, ListHeading, ListItem, ListSection, ListText } from 
 export { CopyButton } from "./CopyButton";
 export { DataList, DataListItem, type DataItem } from "./DataList";
 export { Modal } from "./Modal";
-export { PropsTable, type PropRow } from "./PropsTable";
 export { Questionnaire, type Question, type Answers } from "./Questionnaire";
 export { Radio } from "./Radio";
 export { cx } from "./cx";

@@ -42,7 +42,7 @@
 
 /* ---- Props and vars tables ---- */
 .props-table, .vars-table { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; }
-.props-table .table__cell, .vars-table .table__cell { white-space: normal; }
+.docs-table .table__cell { white-space: normal; overflow-wrap: anywhere; }
 .props-table__type { color: var(--color-primary); }
 .props-table__desc { color: var(--color-text-muted); }
 .vars-table__value { color: var(--color-text-muted); }
@@ -81,7 +81,6 @@
 .bento__tile--span-2 { grid-column: span 2; }
 .bento__tile--span-3 { grid-column: span 3; }
 /* Laptop screens: the docs tables take two columns instead of three. */
-@media (max-width: 1512px) { .bento__tile:is([data-slug="props-table"], [data-slug="vars-table"]) { grid-column: span 2; } }
 /* Never span more columns than fit, or the grid grows extra columns and overflows. Breakpoints are where
    260px columns plus the default 16px layout gap drop from 3 to 2 and 1 column. */
 @container bento (max-width: 811px) { .bento__tile--span-3 { grid-column: span 2; } }
