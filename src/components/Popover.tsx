@@ -76,9 +76,14 @@ export function Popover({ content, side = "bottom", align = "start", width, open
   const triggerId = `${id}-trigger`;
   const anchorName = `--popover-${id.replace(/[^a-zA-Z0-9]/g, "")}`;
 
+  // The click-outside listener lives as long as the panel is open; it reads the current callback, not the one from when it opened.
+  const onOpenChangeRef = useRef(onOpenChange);
+  useLayoutEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  });
   const setOpen = (v: boolean) => {
     setOpenState(v);
-    onOpenChange?.(v);
+    onOpenChangeRef.current?.(v);
   };
   /** Closes; focus returns to the trigger when it was inside the panel, so it is never lost. */
   const close = () => {
@@ -111,7 +116,6 @@ export function Popover({ content, side = "bottom", align = "start", width, open
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

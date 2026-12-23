@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
@@ -55,12 +55,22 @@ export type FilterBarProps = {
 export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder = "Search…", searchPosition = "leading", addLabel = "Filter", size = "sm", trailing, className }: FilterBarProps) {
   const [editing, setEditing] = useState<string | null>(null);
   const fieldOf = (key: string) => fields.find((f) => f.key === key);
-  const setValues = (key: string, values: string[]) => onChange(filters.map((f) => (f.field === key ? { ...f, values } : f)));
+  // An editor can set a value and close in the same click, before the new filters come back as props;
+  // reading the latest ones keeps the close from dropping the filter it just set.
+  const latest = useRef(filters);
+  useLayoutEffect(() => {
+    latest.current = filters;
+  });
+  const emit = (next: Filter[]) => {
+    latest.current = next;
+    onChange(next);
+  };
+  const setValues = (key: string, values: string[]) => emit(latest.current.map((f) => (f.field === key ? { ...f, values } : f)));
   const root = useRef<HTMLDivElement>(null);
   // A removed chip takes focus with it; hand it to the add button (or the search) instead of the page.
   const refocus = () => requestAnimationFrame(() => (root.current?.querySelector<HTMLElement>(".filter-bar__add button") ?? root.current?.querySelector<HTMLElement>(".filter-bar__search input"))?.focus());
   const remove = (key: string) => {
-    onChange(filters.filter((f) => f.field !== key));
+    emit(latest.current.filter((f) => f.field !== key));
     refocus();
   };
   const active = filters.filter((f) => f.values.length > 0).length;
@@ -113,7 +123,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
               open={editing === field.key}
               onOpenChange={(open) => {
                 setEditing(open ? field.key : null);
-                if (!open && !filter.values.length) remove(field.key);
+                if (!open && !latest.current.find((f) => f.field === field.key)?.values.length) remove(field.key);
               }}
               // Checkbox lists get a fixed width; a custom editor (a Calendar, a range) sizes the panel itself.
               width={field.editor ? undefined : 240}
@@ -129,7 +139,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
                 ) : (
                   <div role="group" aria-label={field.label} className="filter-bar__options">
                     {field.options?.map((o) => (
-                      <Checkbox key={o.value} label={o.label} checked={filter.values.includes(o.value)} onChange={(e) => onValues(e.target.checked ? [...filter.values, o.value] : filter.values.filter((v) => v !== o.value))} />
+                      <Checkbox key={o.value} size={size} label={o.label} checked={filter.values.includes(o.value)} onChange={(e) => onValues(e.target.checked ? [...filter.values, o.value] : filter.values.filter((v) => v !== o.value))} />
                     ))}
                   </div>
                 )
