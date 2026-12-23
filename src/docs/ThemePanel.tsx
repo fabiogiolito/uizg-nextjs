@@ -156,7 +156,7 @@ const setPanelOpen = (open: boolean) => {
 export function ThemePanelButton() {
   const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
   if (open) return null;
-  return <Button variant="ghost" icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>;
+  return <Button className="tp-theme" icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>;
 }
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
