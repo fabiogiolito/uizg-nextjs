@@ -1393,6 +1393,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions__chip:disabled { opacity: 1; cursor: default; }
 .reactions__emoji, .reactions__option { font-size: var(--reactions-emoji-size); }
 .reactions__add { color: var(--color-text-subtle); }
+.reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
 .reactions__picker { display: grid; grid-template-columns: repeat(4, var(--control-height-sm)); gap: var(--space-1); min-width: 0; padding: var(--space-1); }
 .reactions__option { width: var(--control-height-sm); padding: 0; justify-content: center; }
 .reactions__option[aria-pressed="true"] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); }

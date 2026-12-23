@@ -23,11 +23,12 @@ export type ReactionPickerProps = {
   emojis?: string[];
   /** Marks the emojis the current user already reacted with. */
   reactions?: ReactionData[];
+  size?: "sm" | "md";
   className?: string;
 };
 
 /** A small ghost button that opens a grid of emojis in a Popover; picking one calls onReact and closes. */
-export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reactions, className }: ReactionPickerProps) {
+export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reactions, size = "md", className }: ReactionPickerProps) {
   return (
     <Popover
       className={className}
@@ -35,7 +36,7 @@ export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reacti
       panelLabel="Add reaction"
       trigger={(props) => (
         <Tooltip content="Add reaction" side="bottom">
-          <Button {...props} size="sm" variant="ghost" icon="smilePlus" aria-label="Add reaction" className="reactions__add" />
+          <Button {...props} size={size === "sm" ? "xs" : "sm"} variant="ghost" icon="smilePlus" aria-label="Add reaction" className="reactions__add" />
         </Tooltip>
       )}
       content={(close) =>
@@ -67,20 +68,21 @@ export type ReactionsProps = {
   emojis?: string[];
   /** Show the add-reaction button (needs onReact). On by default. */
   picker?: boolean;
+  size?: "sm" | "md";
   className?: string;
 };
 
 /** Emoji chips with counts, highlighted when you reacted; clicking one toggles your reaction. Ends with an add-reaction button. */
-export function Reactions({ reactions, onReact, emojis, picker = true, className }: ReactionsProps) {
+export function Reactions({ reactions, onReact, emojis, picker = true, size = "md", className }: ReactionsProps) {
   const shown = reactions.filter((r) => r.count > 0);
   if (!shown.length && !(onReact && picker)) return null;
   return (
-    <div className={cx("reactions", className)}>
+    <div className={cx("reactions", size === "sm" && "reactions--sm", className)}>
       {shown.map((r) => {
         const chip = (
           <Button
             key={r.emoji}
-            size="sm"
+            size={size === "sm" ? "xs" : "sm"}
             variant="flat"
             color={r.reacted ? "primary" : "default"}
             aria-pressed={onReact ? !!r.reacted : undefined}
@@ -95,7 +97,7 @@ export function Reactions({ reactions, onReact, emojis, picker = true, className
         );
         return r.users?.length ? <Tooltip key={r.emoji} content={r.users.join(", ")}>{chip}</Tooltip> : chip;
       })}
-      {onReact && picker && <ReactionPicker onReact={onReact} emojis={emojis} reactions={reactions} />}
+      {onReact && picker && <ReactionPicker onReact={onReact} emojis={emojis} reactions={reactions} size={size} />}
     </div>
   );
 }
