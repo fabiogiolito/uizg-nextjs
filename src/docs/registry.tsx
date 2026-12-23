@@ -7,7 +7,7 @@ import {
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
-  Textarea, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
+  Textarea, ToggleButton, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
@@ -340,11 +340,27 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Action bar"], related: ["button", "dropdown", "toolbar"],
   },
   {
+    slug: "toggle-button", name: "ToggleButton", group: "Actions", description: "A Button that stays pressed. Same variants, colors, sizes and icons as Button.",
+    usage: ["For a setting that is on or off, like Bold in an editor or a sidebar toggle. For one choice out of several, use Segmented or inline radio Choices.", "Keep the label the same in both states; the pressed look and aria-pressed say whether it is on.", "Pressed shows the button's color on a soft tint (primary by default). The fill variant is flat while off and solid while on.", "Icon-only toggles need an aria-label. Join related toggles in a ButtonGroup or a Toolbar."],
+    controls: { children: { type: "text", default: "Bold" }, variant: { type: "select", options: VARIANTS, default: "default" }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: CONTROL_SIZES, default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "bold" }, trailingIcon: { type: "select", options: ["", ...ICONS], default: "" }, defaultPressed: { type: "boolean", doc: "Initial state when uncontrolled." }, disabled: { type: "boolean" } },
+    states: [{ name: "In a ButtonGroup", props: { kind: "group" } }, { name: "Off", props: {} }, { name: "On", props: { defaultPressed: true } }, { name: "Icon only", props: { children: "", defaultPressed: true } }, { name: "Ghost", props: { variant: "ghost", defaultPressed: true } }, { name: "Fill", props: { variant: "fill", color: "primary", defaultPressed: true } }, { name: "Disabled", props: { disabled: true, defaultPressed: true } }],
+    extraProps: [{ name: "pressed", type: "boolean", description: "Controlled pressed state." }, { name: "onPressedChange", type: "(pressed: boolean) => void" }, { name: "…", type: "Every Button prop except href and active, plus native button attributes." }],
+    render: (p) => {
+      const shared = { variant: opt(p.variant, "default"), color: opt(p.color, "default"), size: opt(p.size, "md"), disabled: bool(p.disabled) } as const;
+      if (p.kind === "group") return <ButtonGroup>{(["bold", "italic", "underline"] as const).map((i) => <ToggleButton key={i} {...shared} icon={i} aria-label={i[0].toUpperCase() + i.slice(1)} defaultPressed={i === "bold"} />)}</ButtonGroup>;
+      return <ToggleButton key={String(bool(p.defaultPressed))} {...shared} icon={opt(p.icon, undefined) as never} trailingIcon={opt(p.trailingIcon, undefined) as never} defaultPressed={bool(p.defaultPressed)} aria-label={str(p.children) ? undefined : "Bold"}>{str(p.children) || undefined}</ToggleButton>;
+    },
+    code: (p) => p.kind === "group"
+      ? `<ButtonGroup>\n  <ToggleButton icon="bold" aria-label="Bold" pressed={bold} onPressedChange={setBold} />\n  <ToggleButton icon="italic" aria-label="Italic" pressed={italic} onPressedChange={setItalic} />\n  <ToggleButton icon="underline" aria-label="Underline" pressed={underline} onPressedChange={setUnderline} />\n</ButtonGroup>`
+      : jsx("ToggleButton", { variant: p.variant && p.variant !== "default" ? q(p.variant) : undefined, color: p.color && p.color !== "default" ? q(p.color) : undefined, size: p.size && p.size !== "md" ? q(p.size) : undefined, icon: p.icon ? q(p.icon) : undefined, trailingIcon: p.trailingIcon ? q(p.trailingIcon) : undefined, "aria-label": str(p.children) ? undefined : q("Bold"), defaultPressed: bool(p.defaultPressed), disabled: bool(p.disabled) }, str(p.children) || undefined),
+    cssBlocks: ["Button", "Toggle button"], related: ["button", "button-group", "toolbar", "segmented"],
+  },
+  {
     slug: "toolbar", name: "Toolbar", group: "Actions", description: "A raised bar of grouped controls with separators. Members keep their own styles.",
     controls: { variant: { type: "select", options: ["default", "ghost"], default: "default" }, block: { type: "boolean" } },
     extraProps: [{"name": "children", "type": "ReactNode", "description": "ToolbarGroup elements; groups get a separator between them. ToolbarGroup accepts end to push it to the far side; ToolbarSeparator adds a line inside a group."}, {"name": "aria-label", "type": "string"}],
-    render: (p) => <Toolbar variant={opt(p.variant, "default")} block={bool(p.block)} aria-label="Formatting"><ToolbarGroup>{(["alignLeft", "alignCenter", "alignRight"] as const).map((i, n) => <Choice key={i} inline hideControl type="radio" name="pg-align" value={i} icon={i} title="" aria-label={i} defaultChecked={n === 0} />)}</ToolbarGroup><ToolbarGroup><Button variant="ghost" icon="dollar" aria-label="Currency" /><Button variant="ghost" icon="percent" aria-label="Percent" /></ToolbarGroup><ToolbarGroup end><Button variant="fill">Save</Button></ToolbarGroup></Toolbar>,
-    code: (p) => `<Toolbar${p.variant === "ghost" ? ' variant="ghost"' : ""}${p.block ? " block" : ""} aria-label="Formatting">\n  <ToolbarGroup>\n    <Choice inline hideControl type="radio" name="align" value="left" icon="alignLeft" title="" aria-label="Align left" />\n    …\n  </ToolbarGroup>\n  <ToolbarGroup>\n    <Button variant="ghost" icon="dollar" aria-label="Currency" />\n  </ToolbarGroup>\n  <ToolbarGroup end>\n    <Button variant="fill">Save</Button>\n  </ToolbarGroup>\n</Toolbar>`,
+    render: (p) => <Toolbar variant={opt(p.variant, "default")} block={bool(p.block)} aria-label="Formatting"><ToolbarGroup>{(["alignLeft", "alignCenter", "alignRight"] as const).map((i, n) => <Choice key={i} inline hideControl type="radio" name="pg-align" value={i} icon={i} title="" aria-label={i} defaultChecked={n === 0} />)}</ToolbarGroup><ToolbarGroup><ToggleButton variant="ghost" icon="dollar" aria-label="Currency" /><ToggleButton variant="ghost" icon="percent" aria-label="Percent" /></ToolbarGroup><ToolbarGroup end><Button variant="fill">Save</Button></ToolbarGroup></Toolbar>,
+    code: (p) => `<Toolbar${p.variant === "ghost" ? ' variant="ghost"' : ""}${p.block ? " block" : ""} aria-label="Formatting">\n  <ToolbarGroup>\n    <Choice inline hideControl type="radio" name="align" value="left" icon="alignLeft" title="" aria-label="Align left" />\n    …\n  </ToolbarGroup>\n  <ToolbarGroup>\n    <ToggleButton variant="ghost" icon="dollar" aria-label="Currency" />\n  </ToolbarGroup>\n  <ToolbarGroup end>\n    <Button variant="fill">Save</Button>\n  </ToolbarGroup>\n</Toolbar>`,
     cssBlocks: ["Toolbar"], related: ["button-group", "composer"],
   },
   /* ---------------- Status ---------------- */

@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { ToggleButton } from "./ToggleButton";
 import { Input } from "./Input";
 import { Text } from "./Text";
 import { hexToHsl, resolveTokenColor } from "./color";
@@ -122,9 +123,9 @@ export function TokenEditor() {
       <div className="token-editor__header">
         <Text size="title">Tokens</Text>
         <div className="row">
-          <Button size="sm" variant={showDerived ? "default" : "outline"} onClick={() => setShowDerived((v) => !v)} aria-pressed={showDerived}>
-            {showDerived ? "All" : "Base only"}
-          </Button>
+          <ToggleButton size="sm" pressed={showDerived} onPressedChange={setShowDerived}>
+            Derived
+          </ToggleButton>
           <Button size="sm" icon={isDark ? "sun" : "moon"} onClick={toggleTheme} aria-label="Toggle theme" />
           <Button size="sm" icon="x" onClick={reset} disabled={!changedCount}>
             Reset{changedCount ? ` (${changedCount})` : ""}
