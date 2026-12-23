@@ -62,6 +62,7 @@ import {
   toast,
   type ToastPosition,
   Toolbar,
+  ToggleButton,
   ToolbarGroup,
   ToolbarSeparator,
   TokenEditor,
@@ -441,8 +442,8 @@ export default function Home() {
               ))}
             </ToolbarGroup>
             <ToolbarGroup>
-              <Button variant="ghost" icon="dollar" aria-label="Currency" />
-              <Button variant="ghost" icon="percent" aria-label="Percent" />
+              <ToggleButton variant="ghost" icon="dollar" aria-label="Currency" />
+              <ToggleButton variant="ghost" icon="percent" aria-label="Percent" />
             </ToolbarGroup>
             <ToolbarGroup>
               <Select look="button" defaultValue="helvetica" options={[{ value: "helvetica", label: "Helvetica" }, { value: "inter", label: "Inter" }, { value: "georgia", label: "Georgia" }]} />
@@ -453,8 +454,8 @@ export default function Home() {
           </Toolbar>
           <Toolbar block aria-label="Editor">
             <ToolbarGroup>
-              <Choice inline hideControl type="checkbox" name="bold" icon="bold" title="" aria-label="Bold" defaultChecked />
-              <Choice inline hideControl type="checkbox" name="italic" icon="italic" title="" aria-label="Italic" />
+              <ToggleButton variant="ghost" icon="bold" aria-label="Bold" defaultPressed />
+              <ToggleButton variant="ghost" icon="italic" aria-label="Italic" />
               <ToolbarSeparator />
               <Button variant="ghost" icon="image" aria-label="Insert image" />
               <Button variant="ghost" icon="file" aria-label="Attach file" />

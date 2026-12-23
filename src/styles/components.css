@@ -234,6 +234,16 @@ body {
 .button-group > * + .button--flat, .button-group > * + * > .button--flat { box-shadow: inset var(--border-width) 0 0 color-mix(in srgb, var(--color-text) 15%, transparent); }
 .button-group > .dropdown { display: inline-flex; }
 
+/* ---- Toggle button ----
+   Pressed looks selected, like a checked Choice or a selected ListItem: accent text on a soft tint,
+   plus an accent border on bordered variants. The accent is the button's color, primary by default.
+   Fill stays solid; ToggleButton renders it flat while off. */
+.button--pressed:not(.button--fill) { --toggle-accent: var(--button-accent, var(--color-primary)); color: var(--toggle-accent); background: color-mix(in srgb, var(--toggle-accent) 10%, var(--color-bg)); border-color: var(--toggle-accent); }
+.button--pressed:not(.button--fill):hover { background: color-mix(in srgb, var(--toggle-accent) 16%, var(--color-bg)); border-color: var(--toggle-accent); }
+.button--pressed:is(.button--flat, .button--ghost), .button--pressed:is(.button--flat, .button--ghost):hover { border-color: transparent; }
+/* In a ButtonGroup a pressed member paints above its neighbours so its accent border stays whole. */
+.button-group > .button--pressed { position: relative; z-index: 2; }
+
 /* ---- Action bar ----
    Buttons in a row that overflow into a "more" menu. A hidden copy of the full row provides the
    widths; the visible row never wraps, so anything that does not fit is in the menu. */

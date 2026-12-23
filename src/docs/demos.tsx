@@ -7,6 +7,7 @@ import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type 
 import { Chat, Cite, type ChatMessage } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
+import { ToggleButton } from "@/components";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -372,7 +373,7 @@ export function PanesDemo({ p }: { p: Props }) {
   return (
     <div className="split-demo" style={{ display: "flex", flexDirection: "column", width: "100%", background: "var(--color-bg)" }}>
       <div className="row" style={{ ...pad, borderBottom: "var(--border-width) solid var(--color-border)" }}>
-        <Button size="sm" variant="ghost" icon="panelLeft" aria-label={sidebar ? "Show sidebar" : "Hide sidebar"} aria-pressed={!sidebar} onClick={() => setSidebar(!sidebar)} />
+        <ToggleButton size="sm" variant="ghost" icon="panelLeft" aria-label="Sidebar" pressed={!sidebar} onPressedChange={(on) => setSidebar(!on)} />
         <Text size="sm" tone="muted">Drag or focus a divider and use the arrows; Enter collapses</Text>
       </div>
       <div style={{ flex: 1, minHeight: 0 }}>
