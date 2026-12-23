@@ -45,20 +45,12 @@ TALL.add("video-player");
 // Grid order: most common and simple first, composed layouts last. Slugs not listed keep registry order at the end.
 const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "link", "text", "text-pair", "icon", "kbd", "code",
-  "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "number-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
+  "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "donut-chart", "bar-chart", "line-chart", "area-chart", "data-list", "table", "attachment", "image-viewer", "hover-card",
-  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
-  "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "copy-button",
-  "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
+  "choice", "steps", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "donut-chart", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "image-viewer", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
-  "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
-  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
-  "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "waveform", "audio-player", "data-list", "table", "attachment", "hover-card",
-  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
-  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",
+  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.
