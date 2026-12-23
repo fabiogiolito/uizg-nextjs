@@ -1,8 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { describeTrend } from "./Sparkline";
+import { Text } from "./Text";
 
 /* Shared pieces of BarChart, LineChart, AreaChart and DonutChart: props, scales, axes, the frame with legend, tooltip and data table. */
 
@@ -21,7 +22,13 @@ export type ChartProps = {
   legend?: boolean;
   /** Visually hidden table of every value, for screen readers. */
   table?: boolean;
-  /** Accessible name. Defaults to a summary of each series. */
+  /** Heading above the chart. Also its accessible name, in place of label. */
+  title?: ReactNode;
+  /** Muted line under the title. */
+  description?: ReactNode;
+  /** Right-aligned on the title row, e.g. a headline figure or a word like "Strong". */
+  caption?: ReactNode;
+  /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
   /** Plot height in px or any CSS length. Defaults to --chart-height. */
   height?: number | string;
@@ -174,8 +181,8 @@ export function summarize(name: string, { data, index, series, formatter = defau
  * Legend, the focusable plot with its tooltip, and the hidden data table. The plot is one image to
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
  */
-export function ChartFrame({ chart, props, name, swatch, tipAt, tip, summary, onPoint, className, children }: {
-  chart: ChartState; props: ChartProps; name: string; swatch: "rect" | "line";
+export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, className, children }: {
+  chart: ChartState; props: ChartProps; name: string;
   /** Where the tooltip points at for the active index. */
   tipAt?: [number, number];
   /** Tooltip content; defaults to the active category with every series. */
@@ -186,7 +193,8 @@ export function ChartFrame({ chart, props, name, swatch, tipAt, tip, summary, on
   className?: string;
   children: ReactNode;
 }) {
-  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height } = props;
+  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description, caption } = props;
+  const id = useId();
   const { setPlot, plotProps, setActive, active, width, height: plotHeight, focused } = chart;
   const d = active ? data[active.i] : undefined;
   const content = tip ?? (d && { title: String(d[index]), rows: series.map((s, i) => ({ label: s.label, value: formatter(value(d, s.key)), color: seriesColor(s, i) })) });
@@ -197,16 +205,30 @@ export function ChartFrame({ chart, props, name, swatch, tipAt, tip, summary, on
     setActive(i === null ? null : { i, y });
   };
   const left = tipAt ? tipAt[0] > width / 2 : false;
+  const summaryText = summary ?? summarize(name, props);
+  // With a title, the title names the plot and the description and series summary describe it.
+  const a11y = title
+    ? { "aria-labelledby": `${id}-title`, "aria-describedby": cx(!!description && `${id}-desc`, `${id}-summary`) }
+    : { "aria-label": label ?? summaryText };
   return (
     <div className={cx("chart", className)}>
+      {(title || description || caption) && (
+        <div className="chart__header">
+          <div className="chart__heading">
+            {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
+            {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
+          </div>
+          {caption && <div className="chart__caption">{caption}</div>}
+        </div>
+      )}
       {legend && (
         <ul className="chart__legend">
           {series.map((s, i) => (
-            <li key={s.key}><span className={`chart__key chart__key--${swatch}`} style={{ background: seriesColor(s, i) }} />{s.label}</li>
+            <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
           ))}
         </ul>
       )}
-      <div ref={setPlot} role="img" aria-label={label ?? summary ?? summarize(name, props)} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
+      <div ref={setPlot} role="img" {...a11y} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
         {width > 0 && children}
         {content && tipAt && (
           <div className={cx("tooltip__content tooltip__content--visible chart__tooltip", left && "chart__tooltip--left")} style={{ left: tipAt[0], top: Math.max(0, Math.min(plotHeight, tipAt[1])) }}>
@@ -217,6 +239,7 @@ export function ChartFrame({ chart, props, name, swatch, tipAt, tip, summary, on
           </div>
         )}
       </div>
+      {title && <span id={`${id}-summary`} className="visually-hidden">{summaryText}</span>}
       {/* Announces the tooltip while stepping through with the keyboard. */}
       <div className="visually-hidden" aria-live="polite">{focused && content ? `${content.title}: ${content.rows.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</div>
       {table && (
@@ -252,7 +275,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
   const y = (v: number) => y1 - (v / top) * (y1 - y0);
   const a = chart.active;
   return (
-    <ChartFrame chart={chart} props={props} name={name} swatch={area ? "rect" : "line"} className={className}
+    <ChartFrame chart={chart} props={props} name={name} className={className}
       tipAt={a ? [x(a.i), a.y ?? (y0 + y1) / 2] : undefined}
       onPoint={(px) => (data.length ? Math.max(0, Math.min(data.length - 1, Math.round(step ? (px - x0) / step : 0))) : null)}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
