@@ -90,7 +90,7 @@ export type DropdownProps = {
   className?: string;
   /** Class for the portaled menu, which the wrapper's className does not reach. */
   menuClassName?: string;
-  /** Size of the menu items. Nested menus inherit it. */
+  /** Size of the menu items; sm by default. Nested menus inherit it. */
   menuSize?: ListProps["size"];
   /** Controlled visibility, e.g. for a MenuBar that switches between menus. Leave undefined for uncontrolled. */
   open?: boolean;

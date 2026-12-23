@@ -76,7 +76,6 @@ export function MenuBar({ menus, "aria-label": ariaLabel, className }: MenuBarPr
       {menus.map((menu, i) => (
         <Dropdown
           key={menu.label}
-          menuSize="sm"
           open={open === i}
           onOpenChange={(next) => {
             if (next) setStop(i);

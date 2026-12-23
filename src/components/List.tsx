@@ -13,12 +13,12 @@ import { TextPair } from "./TextPair";
 /** The role of the enclosing List, so items take the matching role: menuitem in a menu, option in a listbox. */
 const ListRoleContext = createContext<ListProps["role"]>(undefined);
 /** Item size of the enclosing List; items are Buttons of this size. */
-const ListSizeContext = createContext<ListProps["size"]>("md");
+const ListSizeContext = createContext<ListProps["size"]>("sm");
 
 export type ListProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
   /** Draw a border and raised background around the list. */
   bordered?: boolean;
-  /** Size of every item, as Button sizes. Defaults to the enclosing List's size (so submenus match), else md. */
+  /** Size of every item, as Button sizes. Defaults to the enclosing List's size (so submenus match), else sm. */
   size?: "sm" | "md" | "lg";
   /** menu and listbox make the items menuitems or options, reached with arrow keys instead of Tab. */
   role?: "menu" | "listbox";
@@ -150,7 +150,7 @@ export function ListItem({ icon, leading, label, description, trailing, trailing
       }}
       {...rest}
     >
-      {description ? <TextPair title={label} description={description} /> : label}
+      {description ? <TextPair size={size === "sm" ? "sm" : "md"} title={label} description={description} /> : label}
     </Button>
   );
   if (!hasChildren) return item;
