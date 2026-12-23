@@ -113,7 +113,7 @@ export function BoardDemo({ p }: { p: Props }) {
         </div>
       ) : null}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", height: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", height: "100%", paddingInlineEnd: current ? "var(--layout-gap)" : undefined }}>
         {focusColumn && <div><Button variant="ghost" icon="arrowLeft" onClick={close}>All columns</Button></div>}
         <div style={{ flex: 1, minHeight: 0 }}>
     <Board onMove={move} draggable={bool(p.draggable)} focus={focusColumn}>
