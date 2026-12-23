@@ -2074,6 +2074,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   height: var(--calendar-cell-size);
   padding: 0;
   font: inherit;
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   background: transparent;
@@ -2084,7 +2085,6 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 }
 .calendar__day:hover { background: var(--color-surface-hover); }
 .calendar__day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.calendar--sm .calendar__day { font-size: var(--font-size-sm); }
 .calendar__day--today { font-weight: var(--font-weight-bold); color: var(--color-primary); }
 .calendar__day--disabled { color: var(--color-text-subtle); text-decoration: line-through; cursor: not-allowed; }
 .calendar__day--disabled:hover { background: transparent; }

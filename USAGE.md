@@ -70,7 +70,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Desktop components: `Inspector` (properties panel: `InspectorSection`, `InspectorRow`), `Panes` / `Pane` (any number of resizable panes with min/max, collapsing, nesting, keyboard separators and stored sizes; Split is unchanged), `DocumentTabs` (close button, middle-click and Delete, drag or Alt+Arrow to reorder, unsaved dot, overflow scrolling, add button), `MenuBar` (in-window File/Edit/View menubar on Dropdown, fits in TitleBar).
 - `PropsTable` is no longer exported: it and VarsTable were docs-site tables and now live in the docs app, built on Table.
 - Pagination: `size` defaults to sm.
-- Calendar: `size="sm"` sets the day numbers in the small text size (md, the body size, by default).
+- Calendar: day numbers use the small text size.
 - FilterBar: the Filter button comes first and chips follow it; `searchPosition="trailing"` moves search to the end of the row (leave out `onSearchChange` for none).
 - List: `size` (sm, md, lg) sizes every item, sm by default, so lists, menus, selects and pickers are compact unless you ask for more; lists inside, such as submenus, inherit it. Dropdown: `menuSize` for its items (`size` stays the trigger's).
 - List: opt-in `navigable` gives a list one Tab stop with arrows, Home/End and typeahead.
