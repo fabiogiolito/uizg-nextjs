@@ -50,6 +50,18 @@ export type ChatProps = {
   onRecord?: () => void;
   /** Content shown between the messages and the composer, e.g. a Questionnaire. */
   panel?: ReactNode;
+  /** For every message: no hover actions. */
+  hideActions?: boolean;
+  /** For every message: no time. */
+  hideTime?: boolean;
+  /** For every message: no names. */
+  hideNames?: boolean;
+  /** For every message: no avatars. */
+  hideAvatars?: boolean;
+  /** Default for every message; a message's own value wins. */
+  namePosition?: MessageProps["namePosition"];
+  /** Default for every message; a message's own value wins. */
+  variant?: MessageProps["variant"];
   className?: string;
 };
 
@@ -59,7 +71,7 @@ const senderOf = (m: ChatMessage) => {
   return `${m.direction}|${typeof name === "string" ? name : name ? m.id : ""}`;
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
+export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, hideActions, hideTime, hideNames, hideAvatars, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -96,15 +108,16 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
   return (
     <div className={cx("chat", grow && "chat--grow", className)}>
       <div ref={listRef} className="chat__messages" style={maxHeight !== undefined ? { maxHeight } : undefined}>
-        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, ...m }, i) => {
+        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, time, ...rest }, i) => {
+          const m = { ...rest, time: hideTime ? undefined : time, namePosition: rest.namePosition ?? namePosition, variant: rest.variant ?? variant };
           // Consecutive messages from the same sender form a group: the name shows once (first, or last when
           // it sits below), and the avatar once (same message), with its space kept so the group stays aligned.
-          const name = ownName ?? author;
+          const name = hideNames ? undefined : (ownName ?? author);
           const below = m.namePosition === "bottom";
           const isFirst = i === 0 || senderOf(messages[i - 1]) !== senderOf(messages[i]);
           const isLast = i === messages.length - 1 || senderOf(messages[i + 1]) !== senderOf(messages[i]);
           const lead = below ? isLast : isFirst;
-          const avatar = ownAvatar && (lead ? ownAvatar : <span className="message__avatar-space">{ownAvatar}</span>);
+          const avatar = !hideAvatars && ownAvatar && (lead ? ownAvatar : <span className="message__avatar-space">{ownAvatar}</span>);
           return editing?.id === id ? (
             <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} className="message--editing">
               <form className="message__edit" onSubmit={(e) => { e.preventDefault(); saveEdit({ id, content, ...m }); }}>
@@ -125,7 +138,7 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
               </form>
             </Message>
           ) : (
-            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={actionsFor({ id, content, name, ...m })} animate={!initialIds.has(id)}>
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={hideActions ? [] : actionsFor({ id, content, name, ...m })} animate={!initialIds.has(id)}>
               {content}
             </Message>
           );

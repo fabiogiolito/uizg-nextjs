@@ -489,15 +489,15 @@ const chatStart: ChatMessage[] = [
 /** Chat with state, so sending and inline edits stick. */
 export function ChatDemo({ p }: { p: Props }) {
   const [messages, setMessages] = useState(chatStart);
-  const shown = messages.map((m) => ({
-    ...m,
-    name: bool(p.names) ? m.name : undefined,
-    namePosition: p.namePosition === "bottom" ? ("bottom" as const) : undefined,
-    avatar: bool(p.avatars) ? <Avatar size="sm" name={String(m.name)} /> : undefined,
-  }));
+  const shown = messages.map((m) => ({ ...m, avatar: <Avatar size="sm" name={String(m.name)} /> }));
   return (
     <Chat
       messages={shown}
+      hideAvatars={!bool(p.avatars)}
+      hideNames={!bool(p.names)}
+      hideTime={!bool(p.time)}
+      hideActions={!bool(p.actions)}
+      namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}
       onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}

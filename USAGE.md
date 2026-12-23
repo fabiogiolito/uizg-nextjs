@@ -66,6 +66,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ### 0.11.0
 - New `Message`: one chat message with `avatar`, `name`, `variant` (bubble or plain), `direction`, and `time` and `actions` on hover, plus `attachments`, `citations`, `tasks` and a `typing` indicator as tall as a small avatar. Chat renders its messages with it, so every `ChatMessage` takes the same options. `author` is deprecated in favor of `name`, which shows above the message, or with `namePosition="bottom"` in light text below it next to the hover actions, always visible.
 - Chat groups consecutive messages from the same sender (same direction and name): the name and avatar show once per group, on the first message (or the last with `namePosition="bottom"`), and the other messages keep the avatar's space so the group stays aligned.
+- Chat: `hideActions`, `hideTime`, `hideNames` and `hideAvatars` turn those parts off for every message; `namePosition` and `variant` set the default for every message, and a message's own value wins.
 - Chat: Copy copies the message's rendered text, JSX included. Edit opens the message inline (Enter or Save, Escape to cancel) and calls `onEdit(message, text)`.
 - DocumentTabs, CommandPalette and Autocomplete no longer scroll the page when they mount or move the active item; only their own list scrolls.
 - Textarea: `minHeight` (default `5em`) sets the starting height. `rows` had no effect since the textarea grows with its content, and is now just the native attribute.
