@@ -493,6 +493,7 @@ export function ChatDemo({ p }: { p: Props }) {
   return (
     <Chat
       messages={shown}
+      groupMessages={p.groupMessages !== false}
       hideAvatars={!bool(p.avatars)}
       hideNames={!bool(p.names)}
       hideTime={!bool(p.time)}

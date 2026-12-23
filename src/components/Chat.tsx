@@ -50,6 +50,8 @@ export type ChatProps = {
   onRecord?: () => void;
   /** Content shown between the messages and the composer, e.g. a Questionnaire. */
   panel?: ReactNode;
+  /** Consecutive messages from the same sender show the name and avatar once. On by default. */
+  groupMessages?: boolean;
   /** For every message: no hover actions. */
   hideActions?: boolean;
   /** For every message: no time. */
@@ -71,7 +73,7 @@ const senderOf = (m: ChatMessage) => {
   return `${m.direction}|${typeof name === "string" ? name : name ? m.id : ""}`;
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, hideActions, hideTime, hideNames, hideAvatars, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
+export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -114,8 +116,8 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
           // it sits below), and the avatar once (same message), with its space kept so the group stays aligned.
           const name = hideNames ? undefined : (ownName ?? author);
           const below = m.namePosition === "bottom";
-          const isFirst = i === 0 || senderOf(messages[i - 1]) !== senderOf(messages[i]);
-          const isLast = i === messages.length - 1 || senderOf(messages[i + 1]) !== senderOf(messages[i]);
+          const isFirst = !groupMessages || i === 0 || senderOf(messages[i - 1]) !== senderOf(messages[i]);
+          const isLast = !groupMessages || i === messages.length - 1 || senderOf(messages[i + 1]) !== senderOf(messages[i]);
           const lead = below ? isLast : isFirst;
           const avatar = !hideAvatars && ownAvatar && (lead ? ownAvatar : <span className="message__avatar-space">{ownAvatar}</span>);
           return editing?.id === id ? (
