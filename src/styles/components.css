@@ -2487,6 +2487,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__slice-gap { stroke: var(--chart-surface); }
 .chart__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .chart__heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.chart__trailing { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); min-width: 0; text-align: end; }
 .chart__grow-y { animation: chart-grow-y var(--ease-in-out-duration) var(--ease-in-out) both; }
 .chart__grow-x { animation: chart-grow-x var(--ease-in-out-duration) var(--ease-in-out) both; }
 .chart__reveal { animation: chart-reveal var(--ease-in-out-duration) var(--ease-in-out) both; }

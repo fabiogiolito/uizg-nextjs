@@ -135,11 +135,18 @@ const chartNote = (p: Record<string, unknown>) => ({ ...(p.legend === false ? { 
 const chartHeaderControls = (title: string, description: string): Record<string, Control> => ({
   title: { type: "text", default: title, tsType: "ReactNode", doc: "Heading above the chart; also its accessible name." },
   description: { type: "text", default: description, tsType: "ReactNode", doc: "Muted line under the title." },
+  trailing: { type: "select", options: ["none", "figure", "actions"], default: "none", tsType: "ReactNode", doc: "Any content at the top right, above the legend. Demo: a headline figure or a menu button." },
 });
-const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined });
+const chartTrailing = (p: Props) =>
+  p.trailing === "figure" ? <div><Text as="div" size="title" numeric>90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>
+  : p.trailing === "actions" ? <Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />
+  : undefined;
+const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, trailing: chartTrailing(p) });
 const chartHeaderCode = (p: Props) => ({
   title: p.title ? q(str(p.title)) : undefined,
   description: p.description ? q(str(p.description)) : undefined,
+  trailing: p.trailing === "figure" ? '{<div><Text as="div" size="title">90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>}'
+    : p.trailing === "actions" ? '{<Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />}' : undefined,
 });
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */

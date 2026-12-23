@@ -26,6 +26,8 @@ export type ChartProps = {
   title?: ReactNode;
   /** Muted line under the title. */
   description?: ReactNode;
+  /** Any content at the top right, above the legend: a headline figure, a status word, actions. */
+  trailing?: ReactNode;
   /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
   /** Plot height in px or any CSS length. Defaults to --chart-height. */
@@ -191,7 +193,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
   className?: string;
   children: ReactNode;
 }) {
-  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description } = props;
+  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description, trailing } = props;
   const id = useId();
   const { setPlot, plotProps, setActive, active, width, height: plotHeight, focused } = chart;
   const d = active ? data[active.i] : undefined;
@@ -210,18 +212,23 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
     : { "aria-label": label ?? summaryText };
   return (
     <div className={cx("chart", className)}>
-      {(title || description || legend) && (
+      {(title || description || legend || trailing) && (
         <div className="chart__header">
           <div className="chart__heading">
             {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
             {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
           </div>
-          {legend && (
-            <ul className="chart__legend">
-              {series.map((s, i) => (
-                <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
-              ))}
-            </ul>
+          {(legend || trailing) && (
+            <div className="chart__trailing">
+              {trailing}
+              {legend && (
+                <ul className="chart__legend">
+                  {series.map((s, i) => (
+                    <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           )}
         </div>
       )}
