@@ -815,7 +815,7 @@ export default function Home() {
             <Card
               title="Default card"
               description="Cards have a header, body and footer slot. Each is optional."
-              action={<Badge color="success" dot>Live</Badge>}
+              trailing={<Badge color="success" dot>Live</Badge>}
             />
             <Card
               variant="surface"
@@ -1260,7 +1260,7 @@ export default function Home() {
             <TextPair title="Any element as the target" description="Wrap an element and it becomes the drop target with an overlay while dragging. Images only here." />
             <DropZone accept="image/*" onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files)])}>
               {({ open }) => (
-                <Card title="Cover image" description="Drop an image onto this card, or use the button." action={<Button size="sm" icon="image" onClick={open}>Choose</Button>} />
+                <Card title="Cover image" description="Drop an image onto this card, or use the button." trailing={<Button size="sm" icon="image" onClick={open}>Choose</Button>} />
               )}
             </DropZone>
             <Text size="sm" tone="subtle">The chat composer and the standalone composer below are drop targets too.</Text>

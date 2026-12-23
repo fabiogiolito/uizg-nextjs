@@ -20,15 +20,15 @@ export type CardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   titleSize?: TextPairProps["size"];
   /** Shown directly under the title as a text pair. */
   description?: ReactNode;
-  /** Rendered on the right side of the header. */
-  action?: ReactNode;
+  /** Content at the end of the header row, e.g. a Button or a Badge. */
+  trailing?: ReactNode;
   footer?: ReactNode;
   className?: string;
   children?: ReactNode;
 };
 
 /** A box with optional header, body and footer. Also the building block inside a Frame. */
-export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sections, title, titleSize = "lg", description, action, footer, className, children, ...rest }: CardProps) {
+export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sections, title, titleSize = "lg", description, trailing, footer, className, children, ...rest }: CardProps) {
   return (
     <div
       {...rest}
@@ -44,10 +44,10 @@ export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sec
         className,
       )}
     >
-      {(title || action) && (
+      {(title || trailing) && (
         <div className="card__header">
           {title && <TextPair size={titleSize} titleAs="h3" title={title} description={description} className="card__title" />}
-          {action}
+          {trailing}
         </div>
       )}
       {sections ? children : children && <div className="card__body">{children}</div>}

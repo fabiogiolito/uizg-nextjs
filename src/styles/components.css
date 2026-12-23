@@ -305,7 +305,7 @@ body {
   height: var(--control-height);
   padding: 0 var(--input-h-padding);
   font: inherit;
-  color: var(--color-text);
+  color: var(--color-text-muted); /* icon, leading and trailing content; the control sets its own */
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
@@ -332,9 +332,8 @@ body {
 .input > .button:first-child, .input > .dropdown:first-child { margin-inline-start: calc(var(--input-h-padding) * -1 + var(--space-1)); }
 .input > .button:last-child, .input > .dropdown:last-child { margin-inline-end: calc(var(--input-h-padding) * -1 + var(--space-1)); }
 .input:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
-.input__control { flex: 1; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; outline: none; }
+.input__control { flex: 1; min-width: 0; font: inherit; color: var(--color-text); background: transparent; border: 0; outline: none; }
 .input__control::placeholder { color: var(--color-text-subtle); }
-.input__icon { color: var(--color-text-muted); }
 .input--sm { height: var(--control-height-sm); font-size: var(--font-size-sm); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
 .input--multiline { height: auto; align-items: flex-start; }
@@ -2046,11 +2045,11 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .number-input { width: var(--number-input-width); }
 .number-input .input__control { text-align: center; font-variant-numeric: tabular-nums; }
 .number-input:has(.number-input__unit) .input__control { text-align: end; }
-.number-input__unit { color: var(--color-text-muted); white-space: nowrap; }
+.number-input__unit { white-space: nowrap; }
 .number-input__step { color: var(--color-text-muted); }
-.number-input__prefix { display: flex; align-items: center; align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); color: var(--color-text-subtle); cursor: ew-resize; user-select: none; touch-action: none; }
-.number-input__prefix:hover { color: var(--color-text); }
-.number-input:has(.number-input__prefix) .input__control { text-align: start; }
+.number-input__scrub { display: flex; align-items: center; gap: var(--space-1); align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); cursor: ew-resize; user-select: none; touch-action: none; }
+.number-input__scrub:hover { color: var(--color-text); }
+.number-input:has(.number-input__scrub) .input__control { text-align: start; }
 
 /* ---- Calendar ----
    One table per month. Days are round-cornered buttons; a range paints a soft band behind the cells,
@@ -2097,7 +2096,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .date-picker__trigger { cursor: pointer; text-align: start; }
 .date-picker--block .date-picker__trigger { flex: 1; }
 .date-picker__trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
-.date-picker__value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.date-picker__value { flex: 1; color: var(--color-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .date-picker__value--placeholder { color: var(--color-text-subtle); }
 .date-picker__panel { max-width: calc(100vw - var(--space-4)); }
 .date-picker__layout { display: flex; gap: var(--space-4); }
@@ -2247,7 +2246,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .plan-card__head { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); min-height: calc(var(--font-size-sm) * var(--line-height) + var(--space-2)); }
 .plan-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: var(--space-1) 0 0; }
 .plan-card__amount { line-height: var(--line-height-tight); }
-.plan-card__action { display: flex; flex-direction: column; margin-block: var(--space-1); }
+.plan-card__actions { display: flex; flex-direction: column; margin-block: var(--space-1); }
 .plan-card__features { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-3) 0 0; list-style: none; font-size: var(--font-size-sm); border-top: var(--border-width) solid var(--color-border); }
 .plan-card__feature { display: flex; align-items: flex-start; gap: var(--inline-gap); line-height: var(--line-height-relaxed); }
 .plan-card__feature > .icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height-relaxed) - var(--icon-size)) / 2); color: var(--color-success); }

@@ -13,6 +13,7 @@ export type SegmentedItem = {
   label?: ReactNode;
   icon?: IconType;
   title?: string;
+  /** Content after the label, e.g. a count. */
   trailing?: ReactNode;
   disabled?: boolean;
 };

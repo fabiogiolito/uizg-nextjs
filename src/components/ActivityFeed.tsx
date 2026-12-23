@@ -15,8 +15,8 @@ export type ActivityEvent = {
   /** Tints the icon marker. */
   color?: "primary" | "success" | "warning" | "danger";
   /** What happened, after the actor: "commented on", "moved the issue to". */
-  action: ReactNode;
-  /** What it happened to, after the action. Usually a link. */
+  verb: ReactNode;
+  /** What it happened to, after the verb. Usually a link. */
   target?: ReactNode;
   time: Date | string | number;
   /** Attached content under the line: a comment, a diff, attachments. */
@@ -82,7 +82,7 @@ function dayLabel(d: Date, now: Date, locale?: string) {
 
 /**
  * A vertical timeline of events: a marker (the actor's avatar or an icon) on a connecting line,
- * actor + action + target, a relative timestamp and optional attached content. Events are shown in
+ * actor + verb + target, a relative timestamp and optional attached content. Events are shown in
  * the order given and can be grouped under a heading per day.
  */
 export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, "aria-label": ariaLabel = "Activity", className }: ActivityFeedProps) {
@@ -105,7 +105,7 @@ export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, 
           </span>
           <div className="activity-feed__body">
             <p className="activity-feed__line">
-              {e.actor && <span className="activity-feed__actor">{e.actor.name}</span>} {e.action}
+              {e.actor && <span className="activity-feed__actor">{e.actor.name}</span>} {e.verb}
               {e.target && <> {e.target}</>}
               <Text as="span" size="sm" tone="subtle" className="activity-feed__time">
                 <span aria-hidden> · </span>

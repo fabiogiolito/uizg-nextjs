@@ -17,19 +17,19 @@ export type PlanCardProps = {
   /** Strings are included features; { label, included: false } shows one the plan lacks. */
   features?: PlanFeature[];
   /** The call to action, usually a block Button. */
-  action?: ReactNode;
+  actions?: ReactNode;
   /** The plan to steer people to: primary border and a badge. */
   highlighted?: boolean;
   /** Text of the highlighted badge. */
   highlightLabel?: ReactNode;
-  /** The plan the account is on: shows a "Current plan" badge. Pair it with a disabled action. */
+  /** The plan the account is on: shows a "Current plan" badge. Pair it with a disabled button. */
   current?: boolean;
   currentLabel?: ReactNode;
   className?: string;
 };
 
 /** A pricing plan: name, price, what is included and a call to action. Lay 2 to 4 out in a row with PlanCards. */
-export function PlanCard({ name, description, price, period, features, action, highlighted, highlightLabel = "Popular", current, currentLabel = "Current plan", className }: PlanCardProps) {
+export function PlanCard({ name, description, price, period, features, actions, highlighted, highlightLabel = "Popular", current, currentLabel = "Current plan", className }: PlanCardProps) {
   const id = useId();
   return (
     <Card role="article" aria-labelledby={id} sizeY="lg" className={cx("plan-card", highlighted && "plan-card--highlighted", current && "plan-card--current", className)}>
@@ -43,7 +43,7 @@ export function PlanCard({ name, description, price, period, features, action, h
         <Text as="span" size="display" numeric className="plan-card__amount">{price}</Text>
         {period && <Text as="span" size="sm" tone="muted">{period}</Text>}
       </p>
-      <div className="plan-card__action">{action}</div>
+      <div className="plan-card__actions">{actions}</div>
       {features && features.length > 0 ? (
         <ul className="plan-card__features">
           {features.map((f, i) => {

@@ -57,6 +57,7 @@ Rules:
 - Import components from "uizg". Don't create a new component when a uizg one fits.
 - Style with uizg's CSS variables from node_modules/uizg/public/tokens.css (--space-*, --color-*, --font-size-*, --radius-*). No hardcoded colors, sizes or spacing, and no Tailwind.
 - Icons: pass a Lucide icon name in camelCase to the icon prop (e.g. "circlePlus").
+- Prop names mean the same thing on every component: icon / trailingIcon take an icon; leading / trailing take any content at the start or end inside the component; prepend / append are boxed addons joined to a field; actions holds buttons; description is secondary text under a title, hint is help text under a field.
 - Lay out pages with Frame, Card, Split and SideNav before reaching for custom CSS.`,
   },
   {
@@ -77,6 +78,7 @@ This project uses the uizg design system (package "uizg").
 - Components: import from "uizg". The full list is in node_modules/uizg/src/components/index.ts; read a component's file for its props before using it.
 - Styling: use the CSS variables from node_modules/uizg/public/tokens.css. Never hardcode colors, spacing, radii or font sizes.
 - Icons: any Lucide icon name in camelCase on the icon prop.
+- Prop names mean the same thing on every component: icon / trailingIcon take an icon; leading / trailing take any content at the start or end inside the component; prepend / append are boxed addons joined to a field; actions holds buttons; description is secondary text under a title, hint is help text under a field.
 - Prefer composing uizg components over writing new ones. If something is missing, say so rather than building a lookalike.`,
   },
 ];

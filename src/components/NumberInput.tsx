@@ -6,7 +6,7 @@ import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 import { Input, type InputProps } from "./Input";
 
-export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "prepend" | "append" | "trailing" | "leading"> & {
+export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "prepend" | "append" | "trailing" | "leading" | "icon"> & {
   /** Controlled value; null when empty. */
   value?: number | null;
   defaultValue?: number | null;
@@ -20,10 +20,10 @@ export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onCh
   unit?: ReactNode;
   /** Hide the − and + buttons. Keys still step the value. */
   hideStepper?: boolean;
-  /** Short text prefix inside the field, e.g. "X" or "W". Drag it sideways to scrub the value. */
-  prefix?: string;
-  /** Icon prefix instead of text, e.g. a rotation glyph. Also scrubs. */
-  prefixIcon?: IconType;
+  /** Short label at the start inside the field, e.g. "X" or "W". Drag it sideways to scrub the value. A string also names the field. */
+  leading?: ReactNode;
+  /** Icon at the start inside the field, e.g. a rotation glyph. Also scrubs. */
+  icon?: IconType;
   /** Several selected objects disagree: the field is empty with a "Mixed" placeholder until edited. */
   mixed?: boolean;
 };
@@ -36,9 +36,9 @@ const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
  * A number field with − and + buttons. The input is a spinbutton: ArrowUp/Down step by step,
  * Shift+ArrowUp/Down and PageUp/Down by largeStep, Escape reverts what was typed, Home/End jump to min and max. Typing is free; the value is parsed,
  * clamped and rounded to the step's decimals on blur or Enter. The buttons stay out of the tab order.
- * A prefix (text or icon) scrubs the value when dragged, as in design-tool inspectors.
+ * The leading label or icon scrubs the value when dragged, as in design-tool inspectors.
  */
-export function NumberInput({ value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, largeStep = step * 10, unit, hideStepper, prefix, prefixIcon, mixed, size, disabled, placeholder, className, onBlur, onKeyDown, "aria-label": ariaLabel, ...rest }: NumberInputProps) {
+export function NumberInput({ value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, largeStep = step * 10, unit, hideStepper, leading, icon, mixed, size, disabled, placeholder, className, onBlur, onKeyDown, "aria-label": ariaLabel, ...rest }: NumberInputProps) {
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const [draft, setDraft] = useState<string | null>(null);
@@ -82,7 +82,7 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
     }
   };
 
-  // Dragging the prefix sideways scrubs: one step per 2px, Shift for largeStep.
+  // Dragging the leading label or icon sideways scrubs: one step per 2px, Shift for largeStep.
   const scrub = (e: PointerEvent<HTMLSpanElement>) => {
     if (disabled || e.button !== 0) return;
     e.preventDefault();
@@ -98,9 +98,10 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
   };
-  const prefixEl = (prefix || prefixIcon) && (
-    <span className="number-input__prefix" onPointerDown={scrub} aria-hidden>
-      {prefixIcon ? <Icon name={prefixIcon} /> : prefix}
+  const scrubEl = (leading || icon) && (
+    <span className="number-input__scrub" onPointerDown={scrub} aria-hidden>
+      {icon && <Icon name={icon} />}
+      {leading}
     </span>
   );
 
@@ -118,7 +119,7 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
       inputMode={decimals(step) ? "decimal" : "numeric"}
       autoComplete="off"
       role="spinbutton"
-      aria-label={ariaLabel ?? prefix}
+      aria-label={ariaLabel ?? (typeof leading === "string" ? leading : undefined)}
       aria-valuenow={mixed ? undefined : (value ?? undefined)}
       aria-valuetext={mixed ? "Mixed" : undefined}
       placeholder={mixed ? "Mixed" : placeholder}
@@ -131,7 +132,7 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
         if (draft !== null) commit(parse(draft));
         onBlur?.(e);
       }}
-      leading={hideStepper ? prefixEl || undefined : <>{prefixEl}<Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label="Decrease" disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" /></>}
+      leading={hideStepper ? scrubEl || undefined : <>{scrubEl}<Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label="Decrease" disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" /></>}
       trailing={
         <>
           {unit && <span className="number-input__unit">{unit}</span>}

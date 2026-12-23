@@ -44,6 +44,19 @@ Tokens expect the Inter and IBM Plex Mono variables that `src/app/layout.tsx` se
 import { Board, BoardColumn, BoardItem, SideNav, Split } from "uizg";
 ```
 
+## Prop names
+
+Every component uses these names with one meaning:
+
+| Prop | Means |
+|---|---|
+| `icon` / `trailingIcon` | An icon at the start or end |
+| `leading` / `trailing` | Any content at the start or end inside the component (an Avatar, a Badge, a shortcut, a unit). Plain text in an Input is muted |
+| `prepend` / `append` | A boxed addon joined to a field, with a border between ("https://", ".com") |
+| `unit` | The unit of a number ("kg", "GB") |
+| `actions` | Buttons for the component |
+| `description` / `hint` | Secondary text under a title / help text under a field or meter |
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -51,7 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
-- General components: `Skeleton` (text lines, circle and block loading placeholders; the sweep respects reduced motion), `Breadcrumbs` (nav landmark, `aria-current`, middle items fold into a Dropdown past `maxItems`), `Pagination` (page numbers with ellipses or a compact "1–20 of 340"; controlled with `page`/`onPageChange` or links with `href`), `NumberInput` (spinbutton with − and + buttons, min/max/step, arrow, PageUp/PageDown and Home/End keys, optional unit, clamps on blur, Escape reverts; `prefix` / `prefixIcon` scrub the value when dragged, `mixed` shows a Mixed placeholder), `Calendar` (WAI-ARIA date grid, single or range selection, `min`/`max`/`isDateDisabled`, several months, locale-aware names and week start via Intl), `DatePicker` and `DateRangePicker` (an input-style trigger that opens the Calendar in a Popover; the range picker shows two months and optional `dateRangePresets`).
+- General components: `Skeleton` (text lines, circle and block loading placeholders; the sweep respects reduced motion), `Breadcrumbs` (nav landmark, `aria-current`, middle items fold into a Dropdown past `maxItems`), `Pagination` (page numbers with ellipses or a compact "1–20 of 340"; controlled with `page`/`onPageChange` or links with `href`), `NumberInput` (spinbutton with − and + buttons, min/max/step, arrow, PageUp/PageDown and Home/End keys, optional unit, clamps on blur, Escape reverts; a `leading` label or `icon` scrubs the value when dragged, `mixed` shows a Mixed placeholder), `Calendar` (WAI-ARIA date grid, single or range selection, `min`/`max`/`isDateDisabled`, several months, locale-aware names and week start via Intl), `DatePicker` and `DateRangePicker` (an input-style trigger that opens the Calendar in a Popover; the range picker shows two months and optional `dateRangePresets`).
 - SaaS page components: `AppShell` (page frame with SideNav, header and main; the nav becomes a drawer below 640px; `landmarks={false}` when nested in another `<main>`), `StatTile` (KPI with good/bad delta and sparkline), `Sparkline` (inline SVG line/area chart labelled with its trend; `describeTrend`), `PlanCard` / `PlanCards` (pricing cards with highlighted and current-plan states, 2–4 in matching rows), `UsageMeter` (quota on Progress with warning and over-limit states), `FilterBar` (search, filter chips with Popover editors, add-filter menu, active count, clear all).
 - People and activity: `ActivityFeed` (timeline with avatar or icon markers, relative `<time>`, attached content, grouping by day; also exports `RelativeTime` and `formatRelative`), `NotificationCenter` (bell with unread Badge opening a Popover: All/Unread tabs, mark all as read, per-item read and remove, EmptyState), `MemberList` (role per member, pending invites with Resend/Revoke, confirmed removal, invite form with TokenInput emails).
 - Desktop components: `Inspector` (properties panel: `InspectorSection`, `InspectorRow`), `Panes` / `Pane` (any number of resizable panes with min/max, collapsing, nesting, keyboard separators and stored sizes; Split is unchanged), `DocumentTabs` (close button, middle-click and Delete, drag or Alt+Arrow to reorder, unsaved dot, overflow scrolling, add button), `MenuBar` (in-window File/Edit/View menubar on Dropdown, fits in TitleBar).
@@ -59,7 +72,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Dropdown: optional controlled `open` / `onOpenChange`; navigates `menuitemradio` and `menuitemcheckbox` items. Popover: initial focus and Tab wrapping skip items reached with arrow keys (calendar days, tree rows, notification rows).
 - Components are built from other components wherever one applies. StatTile, PlanCard and Banner are Cards; HoverCard's panel is a Card; CommandPalette is a Modal; ColorPicker opens in a Popover with a Swatch preview and NumberInput fields; Collapsible's trigger, clickable StatusBar items, the DocumentTabs close control, Token's menu trigger and the Citations toggle are ghost Buttons; ListDivider and ToolbarSeparator are Dividers; labels, captions, headings and counts across components use Text.
 - Inspector rows are DataList rows. DataList: `labelWidth` fixes the label column so several lists line up; rows can be written as `DataListItem` children; a row's label labels its single control, or names the group when it holds several. Labels are Text a step smaller than the values: sm in a default list, xs in `size="sm"` (the Inspector uses DataList sm as is).
-- NumberInput: `prefix` / `prefixIcon` scrub the value when dragged, `mixed` shows a Mixed placeholder, Shift+Arrow steps by `largeStep`, Escape reverts typing. InspectorNumber is gone; use `NumberInput size="sm" hideStepper prefix="X"`.
+- NumberInput: a `leading` label or `icon` scrubs the value when dragged, `mixed` shows a Mixed placeholder, Shift+Arrow steps by `largeStep`, Escape reverts typing. InspectorNumber is gone; use `NumberInput size="sm" hideStepper leading="X"`.
+- Prop names now mean one thing everywhere (see Prop names above). Breaking renames: Card `action` → `trailing`; PlanCard `action` → `actions`; ActivityFeed event `action` → `verb`. Input's `icon`, `leading` and `trailing` content is muted by default, the same colour as before for icons; the typed value keeps the text colour.
 - Text: `size="xs"` (plain --font-size-xs, unlike the uppercase `label`); `numeric` for aligned figures; HTML attributes (`id`, `role`, `aria-*`, `title`) pass through. Divider: `orientation="vertical"`. Popover: `panelLabel`. Modal: `aria-label`. New `.visually-hidden` utility class.
 - Swatch styles ship in components.css (they were only in the docs stylesheet, so Swatch was unstyled in other apps).
 - Tokens: `--skeleton-line-scale`, `--number-input-width`, `--calendar-cell-size`, `--calendar-month-gap`, `--app-shell-header-height`, `--app-shell-nav-width`, `--sparkline-height`, `--sparkline-stroke-width`, `--plan-card-min-width`, `--activity-feed-marker-size`, `--activity-feed-gap`, `--notification-center-width`, `--notification-center-max-height`, `--unread-dot-size`, `--inspector-label-width`, `--document-tabs-height`, `--document-tab-min-width`, `--document-tab-max-width`.

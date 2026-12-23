@@ -256,11 +256,11 @@ export function PaginationDemo({ p }: { p: Props }) {
 /* People and activity: ActivityFeed, NotificationCenter, MemberList. */
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60000);
 export const demoActivity: ActivityEvent[] = [
-  { id: "1", actor: { name: "Ada Lovelace" }, action: "commented on", target: <a className="link" href="#">Onboarding redesign</a>, time: ago(12), content: <Card size="sm"><Text size="sm">Looks great. Can we keep the progress bar on the last step too?</Text></Card> },
-  { id: "2", icon: "arrowRight", color: "primary", actor: { name: "Grace Hopper" }, action: "moved", target: <><a className="link" href="#">Billing page</a> to <Badge variant="flat" color="primary">In review</Badge></>, time: ago(95) },
-  { id: "3", actor: { name: "Alan Turing" }, action: "attached 2 files to", target: <a className="link" href="#">Q3 report</a>, time: ago(60 * 26), content: <div className="row"><Attachment attachment={{ id: "a", type: "file", name: "forecast.xlsx", size: "84 KB" }} size="sm" /><Attachment attachment={{ id: "b", type: "file", name: "summary.pdf", size: "1.2 MB" }} size="sm" /></div> },
-  { id: "4", icon: "checkCircle", color: "success", action: "Deploy to production succeeded", time: ago(60 * 28) },
-  { id: "5", actor: { name: "Katherine Johnson" }, action: "renamed the project", target: <><del>Atlas</del> → <strong>Atlas 2</strong></>, time: ago(60 * 24 * 4) },
+  { id: "1", actor: { name: "Ada Lovelace" }, verb: "commented on", target: <a className="link" href="#">Onboarding redesign</a>, time: ago(12), content: <Card size="sm"><Text size="sm">Looks great. Can we keep the progress bar on the last step too?</Text></Card> },
+  { id: "2", icon: "arrowRight", color: "primary", actor: { name: "Grace Hopper" }, verb: "moved", target: <><a className="link" href="#">Billing page</a> to <Badge variant="flat" color="primary">In review</Badge></>, time: ago(95) },
+  { id: "3", actor: { name: "Alan Turing" }, verb: "attached 2 files to", target: <a className="link" href="#">Q3 report</a>, time: ago(60 * 26), content: <div className="row"><Attachment attachment={{ id: "a", type: "file", name: "forecast.xlsx", size: "84 KB" }} size="sm" /><Attachment attachment={{ id: "b", type: "file", name: "summary.pdf", size: "1.2 MB" }} size="sm" /></div> },
+  { id: "4", icon: "checkCircle", color: "success", verb: "Deploy to production succeeded", time: ago(60 * 28) },
+  { id: "5", actor: { name: "Katherine Johnson" }, verb: "renamed the project", target: <><del>Atlas</del> → <strong>Atlas 2</strong></>, time: ago(60 * 24 * 4) },
 ];
 
 const demoNotifications: NotificationItem[] = [
@@ -320,16 +320,16 @@ export function InspectorDemo({ p }: { p: Props }) {
     <Inspector aria-label="Properties" className="inspector-demo">
       <InspectorSection title={mixed ? "3 layers" : "Frame"} actions={<Button size="sm" variant="ghost" icon="more" aria-label="Frame options" />}>
         <InspectorRow label="Position">
-          <NumberInput size="sm" hideStepper prefix="X" value={frame.x} onValueChange={setN("x")} mixed={mixed} />
-          <NumberInput size="sm" hideStepper prefix="Y" value={frame.y} onValueChange={setN("y")} />
+          <NumberInput size="sm" hideStepper leading="X" value={frame.x} onValueChange={setN("x")} mixed={mixed} />
+          <NumberInput size="sm" hideStepper leading="Y" value={frame.y} onValueChange={setN("y")} />
         </InspectorRow>
         <InspectorRow label="Size">
-          <NumberInput size="sm" hideStepper prefix="W" value={frame.w} onValueChange={setN("w")} min={0} mixed={mixed} />
-          <NumberInput size="sm" hideStepper prefix="H" value={frame.h} onValueChange={setN("h")} min={0} />
+          <NumberInput size="sm" hideStepper leading="W" value={frame.w} onValueChange={setN("w")} min={0} mixed={mixed} />
+          <NumberInput size="sm" hideStepper leading="H" value={frame.h} onValueChange={setN("h")} min={0} />
         </InspectorRow>
         <InspectorRow label="Rotation">
-          <NumberInput size="sm" hideStepper prefixIcon="rotateCw" aria-label="Rotation" value={frame.r} onValueChange={setN("r")} unit="°" min={-360} max={360} />
-          <NumberInput size="sm" hideStepper prefixIcon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onValueChange={setN("radius")} min={0} />
+          <NumberInput size="sm" hideStepper icon="rotateCw" aria-label="Rotation" value={frame.r} onValueChange={setN("r")} unit="°" min={-360} max={360} />
+          <NumberInput size="sm" hideStepper icon="squareRoundCorner" aria-label="Corner radius" value={frame.radius} onValueChange={setN("radius")} min={0} />
         </InspectorRow>
         <InspectorRow label="Align">
           <Segmented size="sm" block aria-label="Align" defaultValue="left" items={[{ value: "left", icon: "alignLeft", title: "Left" }, { value: "center", icon: "alignCenter", title: "Center" }, { value: "right", icon: "alignRight", title: "Right" }]} />
@@ -340,7 +340,7 @@ export function InspectorDemo({ p }: { p: Props }) {
           <Select size="sm" placeholder={mixed ? "Mixed" : undefined} defaultValue={mixed ? "" : "normal"} options={["normal", "multiply", "screen", "overlay"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }))} />
         </InspectorRow>
         <InspectorRow label="Opacity">
-          <NumberInput size="sm" hideStepper prefixIcon="blend" aria-label="Opacity" value={opacity} onValueChange={(v) => v !== null && setOpacity(v)} min={0} max={100} unit="%" />
+          <NumberInput size="sm" hideStepper icon="blend" aria-label="Opacity" value={opacity} onValueChange={(v) => v !== null && setOpacity(v)} min={0} max={100} unit="%" />
         </InspectorRow>
         <InspectorRow label="Visible">
           <div><Switch size="sm" defaultChecked aria-label="Visible" /></div>
