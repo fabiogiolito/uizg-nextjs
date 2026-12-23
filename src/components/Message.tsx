@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Attachment, type AttachmentData } from "./Attachment";
 import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
+import { ReactionPicker, Reactions, type ReactionData } from "./Reactions";
 import { TaskList, type Task } from "./TaskList";
 import type { IconType } from "./Icon";
 import { Tooltip } from "./Tooltip";
@@ -32,6 +33,12 @@ export type MessageProps = {
   citations?: CitationData[];
   /** A task breakdown shown as a collapsed summary below the content. */
   tasks?: { title: string; items: Task[] };
+  /** Emoji reactions shown below the content, on the message's side. */
+  reactions?: ReactionData[];
+  /** Toggles the current user's reaction; makes the chips clickable and adds an add-reaction button to the hover actions. */
+  onReact?: (emoji: string) => void;
+  /** Emojis in the add-reaction picker. */
+  reactionEmojis?: string[];
   /** Shows a typing indicator instead of the content, without time or actions. */
   typing?: boolean;
   /** Animate in, for messages that arrive after the list renders. */
@@ -45,17 +52,18 @@ const formatTime = (d: Date) =>
   new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
 
 /** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
-export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, typing, animate, className, children }: MessageProps) {
+export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, reactionEmojis, typing, animate, className, children }: MessageProps) {
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
   const nameBelow = name && namePosition === "bottom";
-  const showMeta = !typing && (time || actions.length > 0);
+  const showMeta = !typing && (time || actions.length > 0 || onReact);
   // The meta row always takes its space when present; time and actions only show on hover or focus.
   const meta = (showMeta || nameBelow) && (
     <div className="message__meta">
       {nameBelow && <span className="message__meta-name">{name}</span>}
       {showMeta && time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
-      {showMeta && actions.length > 0 && (
+      {showMeta && (actions.length > 0 || onReact) && (
         <span className="message__actions">
+          {onReact && <ReactionPicker onReact={onReact} emojis={reactionEmojis} reactions={reactions} />}
           {actions.map((a) => (
             <Tooltip key={a.label} content={a.label} side="bottom">
               <Button size="sm" variant="ghost" icon={a.icon} aria-label={a.label} onClick={a.onClick} className="message__action" />
@@ -87,6 +95,7 @@ export function Message({ direction = "incoming", variant, avatar, name, namePos
             ))}
           </div>
         )}
+        {!typing && reactions && <Reactions reactions={reactions} onReact={onReact} picker={false} className="message__reactions" />}
         {/* With citations the meta shares a row with the citations toggle, and the list expands below. */}
         {citations && citations.length > 0 ? <Citations items={citations} className="message__citations" trailing={meta || undefined} /> : meta}
       </div>
