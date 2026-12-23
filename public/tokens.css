@@ -244,6 +244,13 @@
   --audio-player-waveform-width: calc(var(--space-unit) * 40);
   --video-player-aspect-ratio: 16 / 9;
   --video-player-volume-width: calc(var(--space-unit) * 20);
+  /* Form inputs: time list, verification code boxes, rating icons. */
+  --time-picker-width: calc(var(--space-unit) * 36);
+  --time-list-width: calc(var(--space-unit) * 28);
+  --time-list-max-height: calc(var(--control-height-sm) * 7);
+  --otp-gap: var(--space-2);
+  --rating-color: var(--color-warning);
+  --rating-icon-size: calc(var(--control-height) * 0.625);
 
   /* ---- Borders ---- */
   --border-width: 0.5px;

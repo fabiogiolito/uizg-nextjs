@@ -99,3 +99,7 @@ export { Carousel, type CarouselProps } from "./Carousel";
 export { Waveform, decodePeaks, type WaveformProps } from "./Waveform";
 export { AudioPlayer, formatTime, type AudioPlayerProps } from "./AudioPlayer";
 export { VideoPlayer, type VideoPlayerProps, type VideoTrack } from "./VideoPlayer";
+export { TimePicker, type TimePickerProps } from "./TimePicker";
+export { PasswordInput, passwordStrength, type PasswordInputProps, type PasswordStrength } from "./PasswordInput";
+export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput";
+export { Rating, type RatingProps } from "./Rating";

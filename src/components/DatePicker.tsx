@@ -7,6 +7,7 @@ import { Icon, type IconType } from "./Icon";
 import { useFieldControl } from "./Input";
 import { List, ListItem } from "./List";
 import { Popover, type PopoverTriggerProps } from "./Popover";
+import { localeHour12, TimeList } from "./TimePicker";
 
 type PickerBase = {
   placeholder?: string;
@@ -52,35 +53,62 @@ export type DatePickerProps = PickerBase & {
   value?: Date | null;
   defaultValue?: Date | null;
   onChange?: (date: Date) => void;
+  /** Also pick a time of day: a list of times every 15 minutes beside the calendar. Picking a time closes it. */
+  time?: boolean;
 };
 
-/** A date field that opens a Calendar in a Popover. Picking a day closes it and returns focus to the field. */
-export function DatePicker({ value: valueProp, defaultValue = null, onChange, placeholder = "Pick a date", min, max, isDateDisabled, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, "aria-label": ariaLabel, className }: DatePickerProps) {
+/** A date field that opens a Calendar in a Popover. Picking a day (or with `time`, a time) closes it and returns focus to the field. */
+export function DatePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, locale: localeProp, weekStartsOn, time, format = time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }, size, icon, disabled, block, "aria-label": ariaLabel, className }: DatePickerProps) {
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const locale = useLocale(localeProp);
   const text = value ? new Intl.DateTimeFormat(locale, format).format(value) : null;
+  const set = (d: Date) => {
+    setValueState(d);
+    onChange?.(d);
+  };
+  const calendar = (close: () => void) => (
+    <Calendar
+      autoFocus
+      value={value}
+      min={min}
+      max={max}
+      isDateDisabled={isDateDisabled}
+      locale={locale}
+      weekStartsOn={weekStartsOn}
+      onChange={(d) => {
+        // With a time, the day keeps the picked time and the panel stays open for it.
+        set(time && value ? new Date(d.getFullYear(), d.getMonth(), d.getDate(), value.getHours(), value.getMinutes()) : d);
+        if (!time) close();
+      }}
+    />
+  );
   return (
     <Popover
       className={cx("date-picker", block && "date-picker--block")}
       panelClassName="date-picker__panel"
-      trigger={(props, open) => <Trigger props={props} open={open} text={text} placeholder={placeholder} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />}
-      content={(close) => (
-        <Calendar
-          autoFocus
-          value={value}
-          min={min}
-          max={max}
-          isDateDisabled={isDateDisabled}
-          locale={locale}
-          weekStartsOn={weekStartsOn}
-          onChange={(d) => {
-            setValueState(d);
-            onChange?.(d);
-            close();
-          }}
-        />
-      )}
+      trigger={(props, open) => <Trigger props={props} open={open} text={text} placeholder={placeholder ?? (time ? "Pick a date and time" : "Pick a date")} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />}
+      content={(close) =>
+        time ? (
+          <div className="date-picker__layout">
+            {calendar(close)}
+            <TimeList
+              className="date-picker__times"
+              value={value ? value.getHours() * 60 + value.getMinutes() : null}
+              step={15}
+              hour12={localeHour12(locale)}
+              onSelect={(t) => {
+                const d = startOfDay(value ?? new Date());
+                d.setHours(Math.floor(t / 60), t % 60);
+                set(d);
+                close();
+              }}
+            />
+          </div>
+        ) : (
+          calendar(close)
+        )
+      }
     />
   );
 }
