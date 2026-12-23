@@ -151,14 +151,14 @@ export function SplitDemo({ p }: { p: Props }) {
       storageKey={bool(p.remember) ? "docs-split" : undefined}
       pane={open ? (
         <div className="stack" style={{ padding: "var(--space-4)", minHeight: "100%", background: "var(--color-raised)" }}>
-          <div className="row"><TextPair size="lg" title={picked} description="Software Engineer" className="grow" /><Button size="sm" variant="ghost" icon="x" aria-label="Close" onClick={() => setOpen(false)} /></div>
+          <div className="row"><TextPair size="lg" title={picked} description="Software Engineer" className="grow" /><Button size="sm" variant="ghost" icon="x" aria-label="Close" onClick={() => setOpen(false)} style={{ marginInlineEnd: "calc((var(--icon-size) - var(--button-height)) / 2)" }} /></div>
           <Text>Details for {picked}. Drag the divider to resize; double-click it to split evenly.</Text>
         </div>
       ) : null}
     >
       <div className="stack" style={{ padding: "var(--space-4)" }}>
         <div className="row"><TextPair size="lg" title="Candidates" className="grow" /><Button size="sm" onClick={() => setOpen((o) => !o)}>{open ? "Close pane" : "Open pane"}</Button></div>
-        <List>
+        <List bleed>
           {names.map((n) => (
             <ListItem key={n} leading={<Avatar name={n} size="sm" />} label={n} description="Software Engineer" selected={open && picked === n} onClick={() => { setPicked(n); setOpen(true); }} />
           ))}

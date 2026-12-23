@@ -933,6 +933,10 @@ body {
 
 /* ---- List (also used as dropdown menu) ---- */
 .list { display: flex; flex-direction: column; gap: var(--list-gap); padding: var(--list-padding); margin: 0; }
+/* Bleed: item content (icon, avatar, label) lines up with the surrounding text; the item padding sits in the margin. */
+.list--bleed { --list-bleed: calc(var(--button-h-padding) * 0.86); margin-inline: calc(-1 * (var(--list-padding) + var(--list-bleed) + var(--border-width))); }
+.list--bleed-md { --list-bleed: var(--button-h-padding); }
+.list--bleed-lg { --list-bleed: calc(var(--button-h-padding) * 1.15); }
 .list--bordered { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-raised); }
 .list__item { padding-block: calc(var(--button-v-padding) / 2); }
 .list__item .button__label { white-space: normal; }

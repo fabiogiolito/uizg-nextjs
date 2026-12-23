@@ -27,6 +27,8 @@ export type ListProps = Omit<HTMLAttributes<HTMLDivElement>, "role"> & {
    * since menus, listboxes and pickers that render a List handle their own keys.
    */
   navigable?: boolean;
+  /** Pull the list outward so item content lines up with the text around it; hover and selected backgrounds extend into the margin. */
+  bleed?: boolean;
   ref?: Ref<HTMLDivElement>;
   children: ReactNode;
 };
@@ -36,7 +38,7 @@ const ITEM = ".list__item";
 const reachable = (root: HTMLElement) => navItems(root, ITEM).filter((el) => !el.closest("[inert]"));
 
 /** Vertical list of ghost-button items. Used standalone or inside a Dropdown. */
-export function List({ bordered, size, role, navigable, className, children, onKeyDown, onFocus, ref, ...rest }: ListProps) {
+export function List({ bordered, bleed, size, role, navigable, className, children, onKeyDown, onFocus, ref, ...rest }: ListProps) {
   const inherited = useContext(ListSizeContext);
   const rootRef = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => rootRef.current!, []);
@@ -65,7 +67,7 @@ export function List({ bordered, size, role, navigable, className, children, onK
       <div
         ref={rootRef}
         role={role}
-        className={cx("list", bordered && "list--bordered", className)}
+        className={cx("list", bordered && "list--bordered", bleed && `list--bleed list--bleed-${size ?? inherited ?? "sm"}`, className)}
         onFocus={(e) => {
           if (navigable && (e.target as HTMLElement).matches(ITEM)) {
             last.current = e.target as HTMLElement;
