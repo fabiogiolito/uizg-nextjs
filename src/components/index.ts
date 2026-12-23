@@ -96,6 +96,7 @@ export { FilterBar, type FilterBarProps, type FilterField, type Filter } from ".
 export { ToggleButton, type ToggleButtonProps } from "./ToggleButton";
 export { Reactions, ReactionPicker, defaultReactionEmojis, type ReactionData } from "./Reactions";
 export { Carousel, type CarouselProps } from "./Carousel";
+export { Marquee, type MarqueeProps } from "./Marquee";
 export { Waveform, decodePeaks, type WaveformProps } from "./Waveform";
 export { AudioPlayer, formatTime, type AudioPlayerProps } from "./AudioPlayer";
 export { VideoPlayer, type VideoPlayerProps, type VideoTrack } from "./VideoPlayer";

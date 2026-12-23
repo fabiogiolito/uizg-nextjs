@@ -2556,8 +2556,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 
 /* ---- Carousel ----
    A native scroll row with snap: each slide is 1/n of the width minus the gaps. Controls sit below:
-   dots at the start, the buttons at the end. The marquee moves a row of copies by one copy's width
-   and starts again, so the loop is seamless. */
+   dots at the start, the buttons at the end. --carousel-dot-active (0 to 1) is set from the scroll
+   position, so the active dot widens and takes the accent color in step with the scroll. With
+   autoplay the active dot fills over the interval like a story bar; the fill's end advances the slide. */
 .carousel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .carousel__track {
   display: flex; gap: var(--carousel-gap); overflow-x: auto; overscroll-behavior-x: contain;
@@ -2569,28 +2570,43 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .carousel__slide { flex: 0 0 calc((100% - (var(--carousel-per-view) - 1) * var(--carousel-gap)) / var(--carousel-per-view)); min-width: 0; scroll-snap-align: start; }
 .carousel__controls { display: flex; align-items: center; gap: var(--space-1); }
 .carousel__dots { display: flex; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
-.carousel__dot { display: grid; place-items: center; padding: var(--space-1); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer; }
-.carousel__dot::before { content: ""; width: var(--carousel-dot-size); height: var(--carousel-dot-size); border-radius: var(--radius-full); background: var(--color-border-strong); transition: width var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out); }
-.carousel__dot:hover::before { background: var(--color-text-subtle); }
-.carousel__dot[aria-current]::before { width: calc(var(--carousel-dot-size) * 2.5); background: var(--color-primary); }
+.carousel__dot {
+  --carousel-dot-active: 0; --carousel-dot-off: var(--color-border-strong); --carousel-dot-on: var(--color-primary);
+  display: grid; place-items: center; padding: var(--space-1); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer;
+}
+.carousel__dot[aria-current] { --carousel-dot-active: 1; }
+.carousel__dot::before {
+  content: ""; width: calc(var(--carousel-dot-size) * (1 + 1.5 * var(--carousel-dot-active))); height: var(--carousel-dot-size); border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--carousel-dot-on) calc(var(--carousel-dot-active) * 100%), var(--carousel-dot-off));
+}
+.carousel__dot:hover { --carousel-dot-off: var(--color-text-subtle); }
 .carousel__dot:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.carousel--autoplay .carousel__dot { --carousel-dot-on: var(--carousel-dot-off); }
+.carousel--autoplay .carousel__dot[aria-current]::before {
+  background-image: linear-gradient(var(--color-primary) 0 0); background-repeat: no-repeat; background-position: left;
+  animation: carousel-dot-fill var(--carousel-interval) linear forwards;
+}
+.carousel--paused .carousel__dot[aria-current]::before { animation-play-state: paused; }
+@keyframes carousel-dot-fill { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+:dir(rtl) .carousel__dot::before { background-position: right; }
 :dir(rtl) .carousel__step .icon { scale: -1 1; }
-
-.carousel__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent); }
-.carousel__marquee { display: flex; width: max-content; animation: carousel-marquee var(--carousel-duration) linear infinite; }
-.carousel--reverse .carousel__marquee { animation-direction: reverse; }
-.carousel--marquee:hover .carousel__marquee, .carousel--marquee:focus-within .carousel__marquee { animation-play-state: paused; }
-.carousel__group { display: flex; gap: var(--carousel-gap); padding-inline-end: var(--carousel-gap); }
-.carousel__group > .carousel__slide { flex: none; }
-@keyframes carousel-marquee { to { transform: translateX(calc(var(--carousel-shift) * -1)); } }
-:dir(rtl) .carousel__marquee { animation-name: carousel-marquee-rtl; }
-@keyframes carousel-marquee-rtl { to { transform: translateX(var(--carousel-shift)); } }
-/* No motion: the marquee becomes a plain scrolling row without the copies. */
+/* ---- Marquee ----
+   Moves a row of copies by one copy's width and starts again, so the loop is seamless. */
+.marquee { min-width: 0; }
+.marquee__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent); }
+.marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration) linear infinite; }
+.marquee--reverse .marquee__track { animation-direction: reverse; }
+.marquee:hover .marquee__track, .marquee:focus-within .marquee__track { animation-play-state: paused; }
+.marquee__group { display: flex; gap: var(--marquee-gap); padding-inline-end: var(--marquee-gap); }
+.marquee__item { flex: none; }
+@keyframes marquee { to { transform: translateX(calc(var(--marquee-shift) * -1)); } }
+:dir(rtl) .marquee__track { animation-name: marquee-rtl; }
+@keyframes marquee-rtl { to { transform: translateX(var(--marquee-shift)); } }
+/* No motion: a plain scrolling row without the copies. */
 @media (prefers-reduced-motion: reduce) {
-  .carousel__marquee { animation: none; }
-  .carousel__viewport { overflow-x: auto; }
-  .carousel__group[aria-hidden] { display: none; }
-  .carousel__dot::before { transition: none; }
+  .marquee__track { animation: none; }
+  .marquee__viewport { overflow-x: auto; }
+  .marquee__group[aria-hidden] { display: none; }
 }
 /* ---- Waveform ----
    Two identical rows of bars: muted underneath, accent on top clipped to the played fraction
