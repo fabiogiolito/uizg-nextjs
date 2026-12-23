@@ -17,7 +17,7 @@ export type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 const px = (v: string | number) => (typeof v === "number" ? `${v}px` : v);
 
 /** Multi-line Input: the same field frame, growing with content from `minHeight` up to `maxHeight`. */
-export function Textarea({ size = "md", minHeight = "3em", maxHeight = 240, mono, className, id, style, ...rest }: TextareaProps) {
+export function Textarea({ size = "md", minHeight = "5em", maxHeight = 240, mono, className, id, style, ...rest }: TextareaProps) {
   const generatedId = useId();
   const field = useFieldControl();
   const textareaId = id ?? generatedId;
