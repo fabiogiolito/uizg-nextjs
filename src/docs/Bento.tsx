@@ -54,7 +54,7 @@ const ORDER = [
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.
-const GRID: Record<string, { props?: Props; panel?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true } };
+const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true } };
 Object.assign(GRID, { "bar-chart": { props: { height: 340 } }, "line-chart": { props: { height: 340 } }, "area-chart": { props: { height: 340 } }, "donut-chart": { props: { height: 300 } } });
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
@@ -91,7 +91,9 @@ export function Bento() {
             <div className="bento__stage">
               {GRID[e.slug]?.panel
                 ? <Card variant="surface" size="sm" style={{ width: "100%" }}>{e.render({ ...defaults(e), ...GRID[e.slug].props })}</Card>
-                : e.render({ ...defaults(e), ...GRID[e.slug]?.props })}
+                : GRID[e.slug]?.start
+                  ? <div style={{ width: "100%" }}>{e.render({ ...defaults(e), ...GRID[e.slug].props })}</div>
+                  : e.render({ ...defaults(e), ...GRID[e.slug]?.props })}
             </div>
           </div>
         </section>
