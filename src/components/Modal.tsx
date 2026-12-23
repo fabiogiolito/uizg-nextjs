@@ -25,6 +25,8 @@ export type ModalProps = {
   hideClose?: boolean;
   /** Clicking the backdrop closes the modal. */
   dismissible?: boolean;
+  /** false: open beside the page instead of over it, with no backdrop, focus trap or scroll lock, e.g. a tool panel. */
+  modal?: boolean;
   /** Accessible name when there is no title, e.g. for a dialog that is only a search field. */
   "aria-label"?: string;
   className?: string;
@@ -49,6 +51,7 @@ export function Modal({
   footer,
   hideClose,
   dismissible = true,
+  modal = true,
   "aria-label": ariaLabel,
   className,
   style,
@@ -61,9 +64,12 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      if (modal) dialog.showModal();
+      else dialog.show();
+    }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, modal]);
 
   // A header row only when there's something to put in it; otherwise the close button floats in the corner.
   const hasHeader = !!(header || title || description);

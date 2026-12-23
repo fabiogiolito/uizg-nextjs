@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Modal and Drawer: `modal={false}` opens beside the page with no backdrop, focus trap or scroll lock, for tool panels. The docs theme editor is now an inset non-modal Drawer.
 - `Navbar` and `NavbarLink`: top bar with brand, links (current page marked, `as` for a router link) and actions; `sticky` option. The docs site uses it, and the minimized theme editor opens from its top-right button.
 - Board: the focused column is centered in the board, capped by `focusWidth`.
 - List: `bleed` pulls the list outward so item content lines up with the surrounding text, with the hover and selected backgrounds in the margin.

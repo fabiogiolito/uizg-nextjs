@@ -105,14 +105,18 @@
 /* ---- Theme editor panel ----
    UIZG components on the stock dark theme: .tp-theme redeclares every token (see getPanelThemeCss),
    so the editor looks the same whatever theme is being edited. */
-:root[data-panel="open"] .docs { margin-right: 340px; }
+:root[data-panel="open"] .docs { margin-right: calc(316px + var(--layout-gap) * 2); }
 @media (max-width: 900px) { :root[data-panel="open"] .docs { margin-right: 0; } }
 .tp-theme { font-family: var(--font-primary); font-size: var(--font-size-base); line-height: var(--line-height); color: var(--color-text); }
-.tp { position: fixed; z-index: 200; top: 12px; right: 12px; bottom: 12px; width: 316px; display: flex; flex-direction: column; background: var(--color-bg); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
-.tp__header { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
+/* The editor is an inset, non-modal Drawer; these only size it and restyle its parts. */
+.tp { --drawer-w: 316px; background: var(--color-bg); }
+.tp .modal__header { padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
+.tp .modal__header + .modal__body { margin-top: 0; border-top: 0; }
+.tp .modal__body { padding: var(--space-1) var(--space-4) var(--space-4); color: var(--color-text); line-height: var(--line-height); }
+.tp .modal__footer { padding: var(--space-3) var(--space-4) var(--space-4); }
+.tp__header { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 0; }
 .tp__title { flex: 1; margin: 0; font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
-.tp__body { flex: 1; overflow-y: auto; padding: var(--space-1) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
-.tp__footer { display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-top: var(--border-width) solid var(--color-border); }
+.tp__body { display: flex; flex-direction: column; gap: var(--space-3); }
 .tp__card { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--color-surface); border-radius: var(--radius); }
 .tp__heading { margin: var(--space-1) 0 calc(var(--space-1) * -1); font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-muted); }
 .tp__group { display: flex; flex-direction: column; gap: var(--space-3); }

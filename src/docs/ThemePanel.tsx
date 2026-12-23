@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/Button";
 import { Collapsible, CollapsibleGroup } from "@/components/Collapsible";
+import { Drawer } from "@/components/Drawer";
 import { ColorPicker } from "@/components/ColorPicker";
 import type { IconName } from "@/components/Icon";
 import { Input } from "@/components/Input";
@@ -230,8 +231,15 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
 
   return (
     <TokensContext.Provider value={tokens}>
-    <aside className="tp tp-theme" aria-label="Theme editor">
-      <header className="tp__header">
+    <Drawer
+      open
+      modal={false}
+      inset
+      hideClose
+      onClose={() => setPanelOpen(false)}
+      aria-label="Theme editor"
+      className="tp tp-theme"
+      header={<div className="tp__header">
         {query !== null ? (
           <>
             <Input size="sm" icon="search" className="tp__grow" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setQuery(null)} placeholder="Filter tokens by name" spellCheck={false} aria-label="Filter tokens by name" />
@@ -245,8 +253,12 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
         )}
         <Button variant="ghost" size="sm" icon={mode === "dark" ? "sun" : "moon"} onClick={() => setTheme(mode === "dark" ? "light" : "dark")} aria-label={mode === "dark" ? "Light mode" : "Dark mode"} />
         <Button variant="ghost" size="sm" icon="panelRightClose" onClick={() => setPanelOpen(false)} aria-label="Minimize theme editor" />
-      </header>
-
+      </div>}
+      footer={<>
+        <Button variant="fill" color="primary" icon="download" className="tp__grow" onClick={download}>Download CSS</Button>
+        <Button icon={copied ? "check" : "copy"} onClick={copy}>{copied ? "Copied" : "Copy"}</Button>
+      </>}
+    >
       <div className="tp__body">
         {q ? (
           found.length ? <TokenList tokens={found} dark={dark} /> : <p className="tp__hint">No tokens match “{query}”.</p>
@@ -278,12 +290,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
           </>
         )}
       </div>
-
-      <footer className="tp__footer">
-        <Button variant="fill" color="primary" icon="download" className="tp__grow" onClick={download}>Download CSS</Button>
-        <Button icon={copied ? "check" : "copy"} onClick={copy}>{copied ? "Copied" : "Copy"}</Button>
-      </footer>
-    </aside>
+    </Drawer>
     </TokensContext.Provider>
   );
 }

@@ -1174,6 +1174,7 @@ body {
 
 /* ---- Modal ---- */
 .modal {
+  position: fixed;
   width: min(var(--modal-width), calc(100vw - var(--page-padding) * 2));
   max-height: calc(100vh - var(--page-padding) * 2);
   padding: 0;
@@ -1190,8 +1191,10 @@ body {
 /* An open modal centers in the viewport whatever sibling-spacing rules its parent has (e.g. `> * + * { margin-top }`). */
 .modal:modal { margin: auto; }
 .modal::backdrop { background: hsl(0 0% 0% / 0.4); }
-/* The page behind an open modal does not scroll. */
-html:has(.modal[open]) { overflow: hidden; }
+/* The page behind an open modal does not scroll. A non-modal one (modal={false}) sits beside the page instead,
+   above it but below popovers. */
+html:has(.modal:modal) { overflow: hidden; }
+.modal[open]:not(:modal) { z-index: 50; }
 /* Menus and lists take focus as a whole when opened with the pointer; items show the focus ring. */
 .dropdown__list:focus { outline: none; }
 /* Menus of items (dropdowns, the command palette): items cap their radius so a large --radius doesn't make them
@@ -1199,7 +1202,7 @@ html:has(.modal[open]) { overflow: hidden; }
    never clip the first or last item. */
 .dropdown__list .list__item, .command-palette__item.button { border-radius: var(--menu-item-radius); }
 /* showModal() already makes the rest of the page inert; this stops it scrolling behind the modal. */
-body:has(.modal[open]) { overflow: hidden; }
+body:has(.modal:modal) { overflow: hidden; }
 .modal--sm { width: min(var(--modal-width-sm), calc(100vw - var(--page-padding) * 2)); }
 .modal--lg { width: min(var(--modal-width-lg), calc(100vw - var(--page-padding) * 2)); }
 .modal--xl { width: min(var(--modal-width-xl), calc(100vw - var(--page-padding) * 2)); min-height: min(var(--modal-min-height-xl), calc(100vh - var(--page-padding) * 2)); }
