@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
-import { Chat, Cite, type ChatMessage } from "@/components";
+import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
 import { AppShell, Calendar, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 
@@ -479,12 +479,42 @@ export function FilterBarDemo({ p }: { p: Props }) {
   );
 }
 
+// Relative to today, so the Chat's date titles show Today, Yesterday and a weekday.
+const daysAgo = (days: number, h: number, m: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  d.setHours(h, m, 0, 0);
+  return d;
+};
 const chatStart: ChatMessage[] = [
-  { id: "1", direction: "outgoing", name: "You", time: new Date(2026, 8, 4, 9, 12), content: "Why does my pour-over taste sour?" },
-  { id: "2", direction: "outgoing", name: "You", time: new Date(2026, 8, 4, 9, 12), content: "Medium roast, 1:16 ratio." },
-  { id: "3", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
-  { id: "4", direction: "incoming", name: "Barista bot", time: new Date(2026, 8, 4, 9, 13), content: "If it's still sour, brew a little hotter, around 94 °C." },
+  { id: "1", direction: "outgoing", name: "You", time: daysAgo(3, 8, 40), content: "Is a burr grinder worth it for pour-over?" },
+  { id: "2", direction: "incoming", name: "Barista bot", time: daysAgo(3, 8, 41), content: "Yes. Even grounds extract evenly, which matters more than the kettle.", reactions: [{ emoji: "👍", count: 1, reacted: true, users: ["You"] }] },
+  { id: "3", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Why does my pour-over taste sour?" },
+  { id: "4", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Medium roast, 1:16 ratio." },
+  { id: "5", direction: "incoming", name: "Barista bot", time: daysAgo(1, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
+  { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp." },
+  { id: "7", direction: "incoming", name: "Barista bot", time: daysAgo(0, 8, 6), content: "Then brew a little hotter, around 94 °C.", reactions: [{ emoji: "🙏", count: 1, reacted: true, users: ["You"] }] },
 ];
+
+/** Toggles the current user ("You") on one emoji, as an app would before saving. */
+export const toggleReaction = (list: ReactionData[] = [], emoji: string): ReactionData[] => {
+  const r = list.find((x) => x.emoji === emoji);
+  if (!r) return [...list, { emoji, count: 1, reacted: true, users: ["You"] }];
+  const next = r.reacted
+    ? { ...r, reacted: false, count: r.count - 1, users: r.users?.filter((u) => u !== "You") }
+    : { ...r, reacted: true, count: r.count + 1, users: [...(r.users ?? []), "You"] };
+  return list.map((x) => (x === r ? next : x)).filter((x) => x.count > 0);
+};
+export const demoReactions: ReactionData[] = [
+  { emoji: "👍", count: 3, reacted: true, users: ["You", "Grace Hopper", "Alan Turing"] },
+  { emoji: "🎉", count: 2, users: ["Grace Hopper", "Katherine Johnson"] },
+  { emoji: "👀", count: 1, users: ["Margaret Hamilton"] },
+];
+/** Holds reactions in state for stateless docs previews. */
+export function WithReactions({ children }: { children: (reactions: ReactionData[], onReact: (emoji: string) => void) => ReactNode }) {
+  const [reactions, setReactions] = useState(demoReactions);
+  return children(reactions, (emoji) => setReactions((all) => toggleReaction(all, emoji)));
+}
 
 /** Chat with state, so sending and inline edits stick. */
 export function ChatDemo({ p }: { p: Props }) {
@@ -498,6 +528,9 @@ export function ChatDemo({ p }: { p: Props }) {
       hideNames={!bool(p.names)}
       hideTime={!bool(p.time)}
       hideActions={!bool(p.actions)}
+      hideReactions={!bool(p.reactions)}
+      dateTitles={bool(p.dateTitles)}
+      onReact={(m, emoji) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, reactions: toggleReaction(x.reactions, emoji) } : x)))}
       namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}

@@ -1,17 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import type { AttachmentData } from "./Attachment";
 import { Button } from "./Button";
 import { Composer } from "./Composer";
+import { Divider } from "./Divider";
 import { Textarea } from "./Textarea";
 import { Message, type MessageAction, type MessageProps } from "./Message";
 
 export type ChatAction = MessageAction;
 
 /** A Message's options (avatar, name, variant, time, attachments, citations, tasks…) plus an id and its content. */
-export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" | "className" | "direction"> & {
+export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" | "className" | "direction" | "onReact"> & {
   id: string;
   direction: "incoming" | "outgoing";
   content: ReactNode;
@@ -42,6 +43,8 @@ export type ChatProps = {
   /** Edit opens the message inline; called with the new text on save. Update the message's content in messages. */
   onEdit?: (message: ChatMessage, text: string) => void;
   onRetry?: (message: ChatMessage) => void;
+  /** Toggles the current user's reaction on a message; makes reactions clickable and adds an add-reaction button to the hover actions. Update the message's reactions in messages. */
+  onReact?: (message: ChatMessage, emoji: string) => void;
   /** Composer "+" button. */
   onAttach?: () => void;
   /** Composer microphone button, which starts voice-to-text input. */
@@ -52,7 +55,9 @@ export type ChatProps = {
   panel?: ReactNode;
   /** Consecutive messages from the same sender show the name and avatar once. On by default. */
   groupMessages?: boolean;
-  /** For every message: no hover actions. */
+  /** A date title (Today, Yesterday, a weekday, or a full date) between messages whenever the day of their time changes. */
+  dateTitles?: boolean;
+  /** For every message: no copy, edit or retry actions (the add-reaction button stays while onReact is set; see hideReactions). */
   hideActions?: boolean;
   /** For every message: no time. */
   hideTime?: boolean;
@@ -60,6 +65,8 @@ export type ChatProps = {
   hideNames?: boolean;
   /** For every message: no avatars. */
   hideAvatars?: boolean;
+  /** For every message: no reactions or add-reaction button. */
+  hideReactions?: boolean;
   /** Default for every message; a message's own value wins. */
   namePosition?: MessageProps["namePosition"];
   /** Default for every message; a message's own value wins. */
@@ -73,7 +80,17 @@ const senderOf = (m: ChatMessage) => {
   return `${m.direction}|${typeof name === "string" ? name : name ? m.id : ""}`;
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+// Fixed locale so server and client render the same text, as in Message's time.
+const formatDay = (d: Date) => {
+  const days = Math.round((startOfDay(new Date()).getTime() - startOfDay(d).getTime()) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days > 1 && days < 7) return new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(d);
+  return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(d);
+};
+
+export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -99,6 +116,14 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
     setEditing(null);
   };
 
+  // The date title before each message that starts a new day, if any; grouping restarts after one.
+  const dayTitles = messages.map(({ time }, i) => {
+    if (!dateTitles || !time) return undefined;
+    // ponytail: slices back per message, O(n²); fine for chat-sized lists, track the last day in a loop if lists get huge.
+    const prev = messages.slice(0, i).findLast((m) => m.time)?.time;
+    return prev && startOfDay(prev).getTime() === startOfDay(time).getTime() ? undefined : formatDay(time);
+  });
+
   const actionsFor = (m: ChatMessage): ChatAction[] =>
     m.actions ?? [
       { icon: "copy", label: "Copy", onClick: (e) => (onCopy ? onCopy(m) : navigator.clipboard.writeText(textOf(e.currentTarget))) },
@@ -110,18 +135,19 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
   return (
     <div className={cx("chat", grow && "chat--grow", className)}>
       <div ref={listRef} className="chat__messages" style={maxHeight !== undefined ? { maxHeight } : undefined}>
-        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, time, ...rest }, i) => {
-          const m = { ...rest, time: hideTime ? undefined : time, namePosition: rest.namePosition ?? namePosition, variant: rest.variant ?? variant };
+        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, time, reactions, ...rest }, i) => {
+          const m = { ...rest, time: hideTime ? undefined : time, reactions: hideReactions ? undefined : reactions, namePosition: rest.namePosition ?? namePosition, variant: rest.variant ?? variant };
           // Consecutive messages from the same sender form a group: the name shows once (first, or last when
           // it sits below), and the avatar once (same message), with its space kept so the group stays aligned.
           const name = hideNames ? undefined : (ownName ?? author);
           const below = m.namePosition === "bottom";
-          const isFirst = !groupMessages || i === 0 || senderOf(messages[i - 1]) !== senderOf(messages[i]);
-          const isLast = !groupMessages || i === messages.length - 1 || senderOf(messages[i + 1]) !== senderOf(messages[i]);
+          const isFirst = !groupMessages || i === 0 || !!dayTitles[i] || senderOf(messages[i - 1]) !== senderOf(messages[i]);
+          const isLast = !groupMessages || i === messages.length - 1 || !!dayTitles[i + 1] || senderOf(messages[i + 1]) !== senderOf(messages[i]);
           const lead = below ? isLast : isFirst;
           const avatar = !hideAvatars && ownAvatar && (lead ? ownAvatar : <span className="message__avatar-space">{ownAvatar}</span>);
-          return editing?.id === id ? (
-            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} className="message--editing">
+          const self = { id, content, name, ...m };
+          const message = editing?.id === id ? (
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} variant="plain" actions={[]} attachments={undefined} citations={undefined} tasks={undefined} reactions={undefined} className="message--editing">
               <form className="message__edit" onSubmit={(e) => { e.preventDefault(); saveEdit({ id, content, ...m }); }}>
                 <Textarea
                   autoFocus
@@ -140,10 +166,16 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
               </form>
             </Message>
           ) : (
-            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={hideActions ? [] : actionsFor({ id, content, name, ...m })} animate={!initialIds.has(id)}>
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={hideActions ? [] : actionsFor(self)} onReact={onReact && !hideReactions ? (emoji) => onReact(self, emoji) : undefined} animate={!initialIds.has(id)}>
               {content}
             </Message>
           );
+          return dayTitles[i] ? (
+            <Fragment key={id}>
+              <Divider spacing="sm" className="chat__date">{dayTitles[i]}</Divider>
+              {message}
+            </Fragment>
+          ) : message;
         })}
         {typing && <Message typing animate />}
       </div>

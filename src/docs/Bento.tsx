@@ -42,7 +42,7 @@ const ORDER = [
   "choice", "steps", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "data-list", "table", "attachment", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame",
-  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "message", "composer",
+  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.

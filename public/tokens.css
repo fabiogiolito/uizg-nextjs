@@ -164,6 +164,8 @@
   --data-label-max-width: 160px;
   --hover-card-delay: 500ms;
   --chat-bubble-max-width: 75%;
+  --reactions-chip-radius: var(--radius-full);
+  --reactions-emoji-size: var(--font-size-base);
   --attachment-size: 64px;
   --attachment-size-sm: 56px;
   --table-cell-h-padding: var(--space-3);

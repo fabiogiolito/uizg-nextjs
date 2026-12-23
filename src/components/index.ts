@@ -87,3 +87,4 @@ export { StatTile, type StatTileProps } from "./StatTile";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
 export { UsageMeter, type UsageMeterProps } from "./UsageMeter";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";
+export { Reactions, ReactionPicker, defaultReactionEmojis, type ReactionData } from "./Reactions";
