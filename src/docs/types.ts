@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export type Control =
   | { type: "boolean"; label?: string; default?: boolean; doc?: string }
   | { type: "select"; label?: string; options: string[]; default?: string; doc?: string }
-  | { type: "text"; label?: string; default?: string; doc?: string }
+  | { type: "text"; label?: string; default?: string; doc?: string; /** Type shown in the props table, when wider than string. */ tsType?: string }
   | { type: "number"; label?: string; default?: number; min?: number; max?: number; step?: number; doc?: string };
 
 export type Props = Record<string, unknown>;
