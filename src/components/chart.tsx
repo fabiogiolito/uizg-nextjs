@@ -18,7 +18,7 @@ export type ChartProps = {
   series: ChartSeries[];
   /** Formats values on the axis, in the tooltip and in the data table. */
   formatter?: (value: number) => string;
-  /** Legend above the plot. Defaults to on for two or more series. */
+  /** Legend at the top right, on the title row. Defaults to on for two or more series. */
   legend?: boolean;
   /** Visually hidden table of every value, for screen readers. */
   table?: boolean;
@@ -26,8 +26,6 @@ export type ChartProps = {
   title?: ReactNode;
   /** Muted line under the title. */
   description?: ReactNode;
-  /** Right-aligned on the title row, e.g. a headline figure or a word like "Strong". */
-  caption?: ReactNode;
   /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
   /** Plot height in px or any CSS length. Defaults to --chart-height. */
@@ -193,7 +191,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
   className?: string;
   children: ReactNode;
 }) {
-  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description, caption } = props;
+  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description } = props;
   const id = useId();
   const { setPlot, plotProps, setActive, active, width, height: plotHeight, focused } = chart;
   const d = active ? data[active.i] : undefined;
@@ -212,21 +210,20 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
     : { "aria-label": label ?? summaryText };
   return (
     <div className={cx("chart", className)}>
-      {(title || description || caption) && (
+      {(title || description || legend) && (
         <div className="chart__header">
           <div className="chart__heading">
             {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
             {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
           </div>
-          {caption && <div className="chart__caption">{caption}</div>}
+          {legend && (
+            <ul className="chart__legend">
+              {series.map((s, i) => (
+                <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
+              ))}
+            </ul>
+          )}
         </div>
-      )}
-      {legend && (
-        <ul className="chart__legend">
-          {series.map((s, i) => (
-            <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
-          ))}
-        </ul>
       )}
       <div ref={setPlot} role="img" {...a11y} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
         {width > 0 && children}

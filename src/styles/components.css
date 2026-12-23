@@ -2468,8 +2468,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
    BarChart, LineChart, AreaChart and DonutChart. Optional header (title, description, caption at the end), legend above, the SVG plot filling its box, a tooltip with the
    Tooltip look. Marks grow from the baseline or sweep in on mount; reduced motion shows them at once. */
 .chart { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; font-size: var(--font-size-sm); line-height: var(--line-height); }
-.chart__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); }
-.chart--donut .chart__legend { justify-content: center; }
+.chart__legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .chart__key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .chart__key--line { width: 12px; height: var(--chart-stroke-width); border-radius: var(--radius-full); }
@@ -2488,7 +2487,6 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__slice-gap { stroke: var(--chart-surface); }
 .chart__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .chart__heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.chart__caption { display: flex; flex-direction: column; align-items: flex-end; flex: none; text-align: end; font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
 .chart__grow-y { animation: chart-grow-y var(--ease-in-out-duration) var(--ease-in-out) both; }
 .chart__grow-x { animation: chart-grow-x var(--ease-in-out-duration) var(--ease-in-out) both; }
 .chart__reveal { animation: chart-reveal var(--ease-in-out-duration) var(--ease-in-out) both; }

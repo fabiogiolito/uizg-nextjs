@@ -131,19 +131,15 @@ const chartShared = [
 const chartUsage = ["Fills its container's width; set height or --chart-height for the plot.", "Hover or tab to the plot and use the arrow keys for a tooltip with every series at that point.", "Screen readers get one image with a summary of each series, plus a hidden table of the values."];
 // legend off only when switched off, so it keeps its own default otherwise; height comes from the home grid tiles.
 const chartNote = (p: Record<string, unknown>) => ({ ...(p.legend === false ? { legend: false } : {}), ...(typeof p.height === "number" ? { height: p.height } : {}) });
-// Header shared by every chart: title, muted description and a right-aligned caption, here a headline figure with a note under it.
-const chartHeaderControls = (title: string, description: string, caption: string, captionNote: string): Record<string, Control> => ({
+// Header shared by every chart: title and muted description; the legend sits at the top right.
+const chartHeaderControls = (title: string, description: string): Record<string, Control> => ({
   title: { type: "text", default: title, tsType: "ReactNode", doc: "Heading above the chart; also its accessible name." },
   description: { type: "text", default: description, tsType: "ReactNode", doc: "Muted line under the title." },
-  caption: { type: "text", default: caption, tsType: "ReactNode", doc: "Right-aligned on the title row, e.g. a headline figure or a word." },
-  captionNote: { type: "text", default: captionNote, doc: "Demo: small line under the caption." },
 });
-const chartCaption = (p: Props) => (p.caption ? <><Text as="div" size="title" numeric>{str(p.caption)}</Text>{p.captionNote ? <Text as="div" size="xs" tone="muted">{str(p.captionNote)}</Text> : null}</> : undefined);
-const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, caption: chartCaption(p) });
+const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined });
 const chartHeaderCode = (p: Props) => ({
   title: p.title ? q(str(p.title)) : undefined,
   description: p.description ? q(str(p.description)) : undefined,
-  caption: p.caption ? `{${p.captionNote ? `<><Text as="div" size="title">${str(p.caption)}</Text><Text as="div" size="xs" tone="muted">${str(p.captionNote)}</Text></>` : q(str(p.caption))}}` : undefined,
 });
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
@@ -1064,8 +1060,8 @@ export const registry: DocEntry[] = [
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
-    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan", "$117.6K", "in June"), orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Ranking", props: { orientation: "horizontal", stacked: false, title: "Top countries", description: "Visitors this month", caption: "48.2K", captionNote: "United States" } }, { name: "No header", props: { title: "", description: "", caption: "" } }],
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Ranking", props: { orientation: "horizontal", stacked: false, title: "Top countries", description: "Visitors this month" } }, { name: "No header", props: { title: "", description: "" } }],
     extraProps: chartShared,
     render: (p) => p.orientation === "horizontal"
       ? <BarChart data={chartCountries} index="country" series={[{ key: "visitors", label: "Visitors" }]} orientation="horizontal" formatter={compact} {...chartHeader(p)} {...chartNote(p)} />
@@ -1078,7 +1074,7 @@ export const registry: DocEntry[] = [
   {
     slug: "line-chart", name: "LineChart", group: "Data", description: "One or more series as lines over shared categories, usually time, curved or straight.",
     usage: [...chartUsage, "Lines suit change over time; for parts of a total use a stacked AreaChart or BarChart."],
-    controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks", "+34%", "since W1"), curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks"), curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Curved", props: {} }, { name: "Straight with points", props: { curved: false, points: true } }],
     extraProps: chartShared,
     render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
@@ -1088,7 +1084,7 @@ export const registry: DocEntry[] = [
   {
     slug: "area-chart", name: "AreaChart", group: "Data", description: "Filled areas over shared categories, a single series or stacked into a total.",
     usage: [...chartUsage, "Stack when the series add up to a whole, like traffic by source; overlapping areas get hard to read past two."],
-    controls: { ...chartHeaderControls("Traffic", "Sessions by source this week", "50.3K", "sessions"), stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Traffic", "Sessions by source this week"), stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Stacked", props: {} }, { name: "Single", props: { single: true } }],
     extraProps: chartShared,
     render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
@@ -1098,7 +1094,7 @@ export const registry: DocEntry[] = [
   {
     slug: "donut-chart", name: "DonutChart", group: "Data", description: "Each series' share of the whole as a donut or pie, with an optional figure in the centre.",
     usage: ["Each slice is a series summed over every datum, so it takes the same data and series as the other charts.", "Keep it to a handful of slices; past five or six a bar chart reads better.", "Hover or tab to it and use the arrow keys to step through slices."],
-    controls: { ...chartHeaderControls("Devices", "Sessions by device", "Strong", "mobile growth"), variant: { type: "select", options: ["donut", "pie"], default: "donut" }, gap: { type: "boolean", default: true, doc: "A thin line of the surface colour between slices." }, centerValue: { type: "text", default: "10.9K" }, centerLabel: { type: "text", default: "Sessions" }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Devices", "Sessions by device"), variant: { type: "select", options: ["donut", "pie"], default: "donut" }, gap: { type: "boolean", default: true, doc: "A thin line of the surface colour between slices." }, centerValue: { type: "text", default: "10.9K" }, centerLabel: { type: "text", default: "Sessions" }, legend: { type: "boolean", default: true } },
     states: [{ name: "Donut", props: {} }, { name: "Pie", props: { variant: "pie" } }, { name: "No gap", props: { gap: false } }],
     extraProps: chartShared.filter((x) => x.name !== "index").concat({ name: "index", type: "string", description: "Labels the rows of the data table." }),
     render: (p) => <DonutChart data={chartDevices} index="period" series={chartDeviceSeries} variant={opt(p.variant, "donut")} gap={bool(p.gap)} centerValue={str(p.centerValue) || undefined} centerLabel={str(p.centerLabel) || undefined} formatter={compact} height={200} {...chartHeader(p)} {...chartNote(p)} />,
@@ -1154,14 +1150,14 @@ export const registry: DocEntry[] = [
     extraProps: [{ name: "images", type: "ImageViewerImage[]", description: "{ src, alt, thumbnail?, caption? }" }],
     render: (p) => {
       const images: ImageViewerImage[] = [
-        { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs under a blue sky", caption: "Preikestolen, above the Lysefjord" },
-        { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest and a still river", caption: "A quiet morning in the valley" },
-        { src: "/images/pug.jpg", alt: "A pug wrapped in a striped blanket on a forest path", caption: "Ready for the walk home" },
-        { src: "/images/strawberries.jpg", alt: "Rows of ripe strawberries", caption: "First harvest of the season" },
+        { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs under a blue sky" },
+        { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest and a still river" },
+        { src: "/images/pug.jpg", alt: "A pug wrapped in a striped blanket on a forest path" },
+        { src: "/images/strawberries.jpg", alt: "Rows of ripe strawberries" },
       ];
       return <ImageViewer images={(bool(p.gallery) ? images : images.slice(0, 1)).map((img) => (bool(p.captions) ? img : { ...img, caption: undefined }))} size={opt(p.size, "md")} aspect={opt(p.aspect, "square")} />;
     },
-    code: (p) => `<ImageViewer\n  images={[\n    { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs"${p.captions ? ', caption: "Preikestolen, above the Lysefjord"' : ""} },${p.gallery ? `\n    { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest"${p.captions ? ', caption: "A quiet morning in the valley"' : ""} },\n    …` : ""}\n  ]}${p.size !== "md" ? `\n  size="${str(p.size)}"` : ""}${p.aspect !== "square" ? `\n  aspect="${str(p.aspect)}"` : ""}\n/>`,
+    code: (p) => `<ImageViewer\n  images={[\n    { src: "/images/fjord.jpg", alt: "A fjord between steep cliffs"${p.captions ? '' : ""} },${p.gallery ? `\n    { src: "/images/valley.jpg", alt: "Granite cliffs over a pine forest"${p.captions ? '' : ""} },\n    …` : ""}\n  ]}${p.size !== "md" ? `\n  size="${str(p.size)}"` : ""}${p.aspect !== "square" ? `\n  aspect="${str(p.aspect)}"` : ""}\n/>`,
     cssBlocks: ["ImageViewer"], related: ["attachment", "modal"],
   },
   {
