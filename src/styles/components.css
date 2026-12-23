@@ -2092,7 +2092,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .calendar__cell--in-range > .calendar__day:hover { background: var(--color-primary-soft-hover); }
 .calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
 .calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
-.calendar__day--selected, .calendar__day--selected:hover { color: var(--color-primary-contrast); background: var(--color-primary); }
+/* Beats the in-range hover, so a range end being picked by hover is solid like a picked one. */
+.calendar__day.calendar__day--selected, .calendar__cell .calendar__day--selected:hover { color: var(--color-primary-contrast); background: var(--color-primary); }
 
 /* ---- Date picker ----
    The trigger is a button dressed as an Input. The panel may hold two months and a preset list, so it
