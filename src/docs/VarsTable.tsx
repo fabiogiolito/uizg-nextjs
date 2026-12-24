@@ -21,7 +21,7 @@ export function VarsTable({ rows }: { rows: VarRow[] }) {
     <Table
       columns={[
         { key: "name", header: "Variable", width: 240, mono: true },
-        { key: "value", header: "Value", flex: true, mono: true, render: (r) => r.value ? <span className="vars-table__value">{r.value}</span> : <Text as="span" size="sm" tone="subtle">not declared</Text> },
+        { key: "value", header: "Value", flex: true, mono: true, render: (r) => r.value ? <span className="vars-table__value">{r.value}</span> : <Text as="span" size="sm" tone="subtle">set by the component</Text> },
         {
           key: "resolved",
           header: "Resolves to",

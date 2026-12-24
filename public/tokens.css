@@ -218,8 +218,9 @@
   --carousel-gap: var(--space-4);
   --carousel-radius: var(--radius-lg);
   --carousel-dot-size: calc(var(--space-unit) * 2);
-  /* Marquee: space between items. */
+  /* Marquee: space between items, and how far the fade at each edge reaches. */
   --marquee-gap: var(--space-4);
+  --marquee-fade: var(--space-8);
   /* Charts. A categorical palette in fixed order (series 1 takes --chart-1 and so on), each hue stepped
      for its mode through light-dark() and checked for colorblind separation between neighbours in both. */
   --chart-1: light-dark(hsl(212 75% 51%), hsl(212 84% 56%));

@@ -2603,7 +2603,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 /* ---- Marquee ----
    Moves a row of copies by one copy's width and starts again, so the loop is seamless. */
 .marquee { min-width: 0; }
-.marquee__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--space-8), #000 calc(100% - var(--space-8)), transparent); }
+.marquee__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent); }
 .marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration) linear infinite; }
 .marquee--reverse .marquee__track { animation-direction: reverse; }
 .marquee:hover .marquee__track, .marquee:focus-within .marquee__track { animation-play-state: paused; }
