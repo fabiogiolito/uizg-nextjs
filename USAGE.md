@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- SideNav `callout`: content that stays above the footer while the middle scrolls, such as a usage meter or an upgrade card. Hidden while collapsed.
 - ListSection `collapsible` (and `defaultExpanded`): clicking the title hides or shows its items, with a rotating chevron. A button in `trailing` keeps the heading height and lines up with the items' trailing icons. In SideNav, sections are spaced apart instead of divided, and headings hide when collapsed.
 - AvatarGroup `variant="stack"` packs avatars into one avatar-sized square (diagonal for two, 2×2 for three or four, +N past that), `counter={false}` hides the +N, and xl / 2xl sizes. It has its own docs page.
 - Tooltip: once one is showing, hovering another opens it at once and closes the first, so a toolbar of icon buttons only waits once.

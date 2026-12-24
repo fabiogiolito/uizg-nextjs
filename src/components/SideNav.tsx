@@ -9,6 +9,8 @@ export type SideNavProps = {
   header?: ReactNode;
   /** Sticky at the bottom: account, secondary actions. */
   footer?: ReactNode;
+  /** Stays above the footer while the middle scrolls, e.g. a usage meter or an upgrade card. Hidden while collapsed. */
+  callout?: ReactNode;
   /** Scrolls between header and footer. Usually a List. */
   children?: ReactNode;
   /** Show the collapse toggle at the top right. */
@@ -38,7 +40,7 @@ const COLLAPSED_WIDTH = 48;
  * the middle scrolls. Can collapse to an icon rail (optionally peeking open on hover) and be resized
  * by dragging its right edge.
  */
-export function SideNav({ header, footer, children, collapsible, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, expandOnHover, resizable, width: widthProp, defaultWidth = 240, minWidth = 200, maxWidth = 400, onWidthChange, border = true, "aria-label": ariaLabel = "Main", className }: SideNavProps) {
+export function SideNav({ header, footer, callout, children, collapsible, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, expandOnHover, resizable, width: widthProp, defaultWidth = 240, minWidth = 200, maxWidth = 400, onWidthChange, border = true, "aria-label": ariaLabel = "Main", className }: SideNavProps) {
   const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
   const [widthState, setWidthState] = useState(defaultWidth);
   const collapsed = collapsedProp ?? collapsedState;
@@ -86,6 +88,7 @@ export function SideNav({ header, footer, children, collapsible, collapsed: coll
         )}
       </div>
       <div className="side-nav__body">{children}</div>
+      {callout && <div className="side-nav__callout">{callout}</div>}
       {footer && <div className="side-nav__footer">{footer}</div>}
       </div>
       {resizable && !collapsed && (
