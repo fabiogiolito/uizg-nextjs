@@ -259,6 +259,11 @@
   --chart-grid-color: var(--color-border);
   /* Ring around points so they read where they cross a line; match it to what the chart sits on. */
   --chart-surface: var(--color-raised);
+  /* Heatmap: cell size (cells shrink to fit narrow containers), space between cells, cell corners, and the empty cell. */
+  --heatmap-cell-size: calc(var(--space-unit) * 3);
+  --heatmap-gap: calc(var(--space-unit) * 0.75);
+  --heatmap-radius: min(var(--radius-sm), 3px);
+  --heatmap-empty-color: var(--color-surface-hover);
   /* Media. Waveform bars fill the height; silent stretches keep a minimum so the timeline stays visible. */
   --waveform-height: var(--control-height);
   --waveform-height-sm: var(--control-height-sm);

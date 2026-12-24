@@ -52,6 +52,7 @@ const COMPONENTS: Section[] = [
   { id: "empty-state", title: "Empty state", icon: "inbox", groups: ["Sizing"], match: /^--empty-state/ },
   { id: "feedback", title: "Feedback", icon: "thumbsUp", groups: ["Sizing"], match: /^--feedback/ },
   { id: "gauge", title: "Gauge", icon: "gauge", groups: ["Sizing"], match: /^--gauge/ },
+  { id: "heatmap", title: "Heatmap", icon: "grid3x3", groups: ["Sizing"], match: /^--heatmap/ },
   { id: "hover-card", title: "Hover card", icon: "panelTop", groups: ["Sizing"], match: /^--hover-card/ },
   { id: "image-viewer", title: "Image viewer", icon: "image", groups: ["Sizing"], match: /^--image-viewer/ },
   { id: "inspector", title: "Inspector", icon: "slidersVertical", groups: ["Sizing"], match: /^--inspector/ },

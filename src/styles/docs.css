@@ -111,6 +111,9 @@
 .bento-chart .chart { flex: 1; min-height: 0; }
 .bento-chart .chart__body { flex: 1; }
 .bento-chart .chart__plot { flex: 1; height: auto; }
+/* A heatmap keeps its grid size, centred in the tile. */
+.bento-chart .heatmap { flex: none; margin: auto; }
+.bento-chart .heatmap .chart__body, .bento-chart .heatmap .chart__plot { flex: none; }
 
 /* ---- Theme editor panel ----
    UIZG components on the stock dark theme: .tp-theme redeclares every token (see getPanelThemeCss),

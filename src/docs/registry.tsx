@@ -25,6 +25,10 @@ import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, Im
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
+// Messages by weekday and two-hour block, busiest mid-morning on weekdays.
+const heatmapDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const heatmapHourLabels = Array.from({ length: 12 }, (_, c) => `${c * 2}:00`);
+const heatmapHours = heatmapDays.map((_, r) => heatmapHourLabels.map((_, c) => Math.max(0, Math.round((r > 4 ? 4 : 12) * Math.sin(((c - 3) / 9) * Math.PI)) + ((r * 7 + c * 3) % 4))));
 const carouselSlides = [
   { title: "Mountains", description: "Above the tree line by noon.", hue: 210 },
   { title: "Coast", description: "Cliffs, coves and cold water.", hue: 180 },
@@ -34,8 +38,8 @@ const carouselSlides = [
   { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
-import { AreaChart, BarChart, DonutChart, LineChart } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
+import { AreaChart, BarChart, DonutChart, Heatmap, LineChart } from "@/components";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, heatmapCommits, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -1211,6 +1215,54 @@ export const registry: DocEntry[] = [
     render: (p) => <DonutChart data={chartDevices} index="period" series={chartDeviceSeries} variant={opt(p.variant, "donut")} gap={bool(p.gap)} legendPosition={opt(p.legendPosition, "bottom")} centerValue={str(p.centerValue) || undefined} centerLabel={str(p.centerLabel) || undefined} formatter={compact} height={200} {...chartHeader(p)} {...chartNote(p)} />,
     code: (p) => jsx("DonutChart", { data: "{[{ desktop: 5840, mobile: 4120, tablet: 960 }]}", index: q("period"), series: '{[{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }]}', variant: p.variant === "pie" ? q("pie") : undefined, legendPosition: p.legendPosition === "right" ? q("right") : undefined, centerValue: p.centerValue ? q(str(p.centerValue)) : undefined, centerLabel: p.centerLabel ? q(str(p.centerLabel)) : undefined, gap: p.gap === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["bar-chart", "stat-tile"],
+  },
+  {
+    slug: "heatmap", name: "Heatmap", group: "Data", description: "A grid of cells shaded by value, like a contribution graph: a column per week from dated values, or any rows × columns grid.",
+    usage: ["Pass { date, value }[] for a GitHub-style calendar (weekdays as rows, Sunday first, missing days count as 0), or number[][] with rowLabels and columnLabels for any grid.", "Cells shade in steps of one color, mixed into --heatmap-empty-color, so they work on light and dark surfaces.", "Hover or tab to the grid and use the arrow keys to move between cells; screen readers get a summary and a hidden table of every cell.", "Cells keep --heatmap-cell-size and shrink to fit a narrow container."],
+    controls: {
+      title: { type: "text", default: "Commits, last 17 weeks", tsType: "ReactNode", doc: "Heading above the grid; also its accessible name." },
+      description: { type: "text", default: "", tsType: "ReactNode", doc: "Muted line under the title." },
+      trailing: { type: "select", options: ["total", "none"], default: "total", tsType: "ReactNode", doc: "Any content at the top right. Demo: the total." },
+      layout: { type: "select", options: ["dates", "grid"], default: "dates", doc: "Demo: dated values, or a plain grid of weekdays by hour." },
+      color: { type: "select", options: ["--chart-6", "--chart-1", "--chart-3", "--chart-7", "--color-primary"], default: "--chart-6", tsType: "string", doc: "Color of the fullest step. Defaults to --chart-1." },
+      steps: { type: "number", default: 5, min: 2, max: 9, doc: "Shades from empty to full, counting the empty one." },
+      hideLegend: { type: "boolean", doc: "Hides the Less / More scale." },
+    },
+    states: [{ name: "Commits, last 17 weeks", props: {} }, { name: "Plain grid", props: { layout: "grid", title: "Busiest hours", description: "Messages by weekday and time", trailing: "none", color: "--chart-1" } }, { name: "No legend", props: { hideLegend: true } }],
+    extraProps: [
+      { name: "data", type: "{ date, value }[] | number[][]", description: "Dated values laid out a column per week, or rows of values." },
+      { name: "rowLabels / columnLabels", type: "string[]", description: "Name a plain grid's cells in the tooltip and table." },
+      { name: "formatter", type: "(value: number) => string", description: "Formats tooltip and table values, e.g. n => `${n} commits`." },
+      { name: "table", type: "boolean", default: "true", description: "Visually hidden table of every cell." },
+      { name: "label", type: "string", description: "Accessible name when there's no title; defaults to a summary." },
+    ],
+    render: (p) => {
+      const grid = p.layout === "grid";
+      const total = heatmapCommits.reduce((s, d) => s + d.value, 0);
+      return (
+        <Heatmap
+          data={grid ? heatmapHours : heatmapCommits}
+          rowLabels={grid ? heatmapDays : undefined} columnLabels={grid ? heatmapHourLabels : undefined}
+          formatter={grid ? (n) => `${n} messages` : commits}
+          color={`var(${opt(p.color, "--chart-6")})`} steps={num(p.steps, 5)} hideLegend={bool(p.hideLegend)}
+          title={str(p.title) || undefined} description={str(p.description) || undefined}
+          trailing={p.trailing === "total" && !grid ? <Text size="sm"><Text as="strong" size="sm" weight="bold" numeric>{total}</Text> <Text as="span" size="sm" tone="muted">commits</Text></Text> : undefined}
+        />
+      );
+    },
+    code: (p) => jsx("Heatmap", {
+      data: p.layout === "grid" ? "{hours}" : "{commits}",
+      rowLabels: p.layout === "grid" ? '{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}' : undefined,
+      columnLabels: p.layout === "grid" ? "{hourLabels}" : undefined,
+      formatter: p.layout === "grid" ? "{(n) => `${n} messages`}" : "{(n) => `${n} commits`}",
+      color: p.color && p.color !== "--chart-1" ? q(`var(${str(p.color)})`) : undefined,
+      steps: p.steps !== 5 && p.steps !== undefined ? `{${p.steps}}` : undefined,
+      hideLegend: bool(p.hideLegend),
+      title: p.title ? q(str(p.title)) : undefined,
+      description: p.description ? q(str(p.description)) : undefined,
+      trailing: p.trailing === "total" && p.layout !== "grid" ? '{<Text size="sm"><Text as="strong" size="sm" weight="bold">489</Text> <Text as="span" size="sm" tone="muted">commits</Text></Text>}' : undefined,
+    }),
+    cssBlocks: ["Heatmap", "Chart"], related: ["bar-chart", "calendar", "sparkline"],
   },
   {
     slug: "plan-card", name: "PlanCard", group: "Blocks", description: "A pricing plan: name, price and period, a call to action and the features it includes. Highlight one, mark the current one.",
