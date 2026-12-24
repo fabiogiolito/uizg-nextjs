@@ -1071,11 +1071,11 @@ export const registry: DocEntry[] = [
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
-    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
     states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } }],
     extraProps: chartShared,
-    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
+    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {

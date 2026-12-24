@@ -7,11 +7,13 @@ export type BarChartProps = ChartProps & AxisProps & {
   orientation?: "vertical" | "horizontal";
   /** Stack the series in one bar per category instead of side by side. */
   stacked?: boolean;
+  /** Widen the bars to fill each category's space, leaving a gap between categories, instead of capping them at 24px. */
+  fill?: boolean;
 };
 
 /** Bars per category for one or more series, side by side or stacked, vertical or horizontal. Plain SVG that fills its container's width. */
 export function BarChart(props: BarChartProps) {
-  const { data, index, series, formatter = defaultFormat, orientation = "vertical", stacked, className } = props;
+  const { data, index, series, formatter = defaultFormat, orientation = "vertical", stacked, fill, className } = props;
   const horizontal = orientation === "horizontal";
   const chart = useChart(data.length);
   const max = Math.max(0, ...data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key))))));
@@ -26,7 +28,7 @@ export function BarChart(props: BarChartProps) {
   const bandStart = horizontal ? y0 : x0;
   const band = ((horizontal ? y1 - y0 : x1 - x0) || 1) / Math.max(1, data.length);
   const k = stacked ? 1 : series.length;
-  const bar = Math.max(1, Math.min(BAR_MAX, (band * 0.7 - GAP * (k - 1)) / k));
+  const bar = Math.max(1, Math.min(fill ? Infinity : BAR_MAX, (band * 0.7 - GAP * (k - 1)) / k));
   const group = k * bar + GAP * (k - 1);
   const mid = (i: number) => bandStart + band * (i + 0.5);
 
