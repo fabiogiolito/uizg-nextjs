@@ -40,7 +40,7 @@ export function BarChart(props: BarChartProps) {
         {a && (horizontal
           ? <rect className="chart__band" x={x0} y={bandStart + band * a.i} width={x1 - x0} height={band} />
           : <rect className="chart__band" x={bandStart + band * a.i} y={y0} width={band} height={y1 - y0} />)}
-        <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} hideXAxis={props.hideXAxis} hideYAxis={props.hideYAxis} />
+        <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
         <g className={horizontal ? "chart__grow-x" : "chart__grow-y"} style={{ transformOrigin: horizontal ? `${x0}px 0` : `0 ${y1}px` }}>
           {data.map((d, i) => {
             let acc = 0;

@@ -35,8 +35,15 @@ export type ChartProps = {
   className?: string;
 };
 
-/** For charts with axes: hide the labels along the bottom (x) or the side (y), and give their room to the plot. Gridlines stay. */
-export type AxisProps = { hideXAxis?: boolean; hideYAxis?: boolean };
+/** For charts with axes. Each defaults to true; false hides it. */
+export type AxisProps = {
+  /** Labels along the bottom. Off gives their room to the plot. */
+  xAxis?: boolean;
+  /** Labels up the side. Off gives their room to the plot. */
+  yAxis?: boolean;
+  /** Gridlines at each value tick. */
+  grid?: boolean;
+};
 
 export const BAR_MAX = 24;
 export const GAP = 2;
@@ -95,7 +102,8 @@ export function barPath(x: number, y: number, w: number, h: number, horizontal: 
 type Size = { width: number; height: number; font: number };
 
 /** Plot box inside the SVG, leaving room for tick and category labels. edge: points sit on the plot edges (lines, areas). */
-export function plotBox({ width, height, font }: Size, ticks: string[], labels: string[], horizontal = false, edge = false, { hideXAxis, hideYAxis }: AxisProps = {}) {
+export function plotBox({ width, height, font }: Size, ticks: string[], labels: string[], horizontal = false, edge = false, { xAxis = true, yAxis = true }: AxisProps = {}) {
+  const hideXAxis = !xAxis, hideYAxis = !yAxis;
   // ponytail: label widths are estimated from character count, measure with canvas if a font proves too wide.
   const w = (s: string) => s.length * font * 0.6;
   const tickW = Math.max(0, ...ticks.map(w));
@@ -111,8 +119,9 @@ export function plotBox({ width, height, font }: Size, ticks: string[], labels: 
 export type Box = ReturnType<typeof plotBox>;
 
 /** Gridlines with value labels, then category labels. Labels thin out when they would overlap. */
-export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font, hideXAxis, hideYAxis }: { box: Box; ticks: number[]; scale: (v: number) => number; format: (n: number) => string; labels: string[]; pos: (i: number) => number; horizontal?: boolean; font: number } & AxisProps) {
+export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font, xAxis, yAxis, grid = true }: { box: Box; ticks: number[]; scale: (v: number) => number; format: (n: number) => string; labels: string[]; pos: (i: number) => number; horizontal?: boolean; font: number } & AxisProps) {
   const { x0, x1, y0, y1 } = box;
+  const hideXAxis = xAxis === false, hideYAxis = yAxis === false;
   // Values run along the bottom when horizontal, else up the side; categories take the other axis.
   const hideTicks = horizontal ? hideXAxis : hideYAxis;
   const hideLabels = horizontal ? hideYAxis : hideXAxis;
@@ -124,12 +133,12 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
         const v = scale(t);
         return horizontal ? (
           <g key={t}>
-            <line className="chart__grid" x1={v} x2={v} y1={y0} y2={y1} />
+            {grid && <line className="chart__grid" x1={v} x2={v} y1={y0} y2={y1} />}
             {!hideTicks && <text className="chart__tick" x={v} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{format(t)}</text>}
           </g>
         ) : (
           <g key={t}>
-            <line className="chart__grid" x1={x0} x2={x1} y1={v} y2={v} />
+            {grid && <line className="chart__grid" x1={x0} x2={x1} y1={v} y2={v} />}
             {!hideTicks && <text className="chart__tick" x={x0 - PAD} y={v} textAnchor="end" dominantBaseline="middle">{format(t)}</text>}
           </g>
         );
@@ -291,7 +300,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
       tipAt={a ? [x(a.i), a.y ?? (y0 + y1) / 2] : undefined}
       onPoint={(px) => (data.length ? Math.max(0, Math.min(data.length - 1, Math.round(step ? (px - x0) / step : 0))) : null)}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
-        <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} hideXAxis={props.hideXAxis} hideYAxis={props.hideYAxis} />
+        <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
         {a && <line className="chart__crosshair" x1={x(a.i)} x2={x(a.i)} y1={y0} y2={y1} />}
         <g className="chart__reveal">
           {layers.map((pts, j) => {

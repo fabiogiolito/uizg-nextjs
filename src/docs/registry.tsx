@@ -141,8 +141,9 @@ const chartTrailing = (p: Props) =>
   p.trailing === "figure" ? <div><Text as="div" size="title" numeric>90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>
   : p.trailing === "actions" ? <Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />
   : undefined;
-const axisControls: Record<string, Control> = { hideXAxis: { type: "boolean", doc: "Hide the labels along the bottom." }, hideYAxis: { type: "boolean", doc: "Hide the labels up the side." } };
-const chartAxes = (p: Props) => ({ hideXAxis: bool(p.hideXAxis), hideYAxis: bool(p.hideYAxis) });
+const axisControls: Record<string, Control> = { xAxis: { type: "boolean", default: true, doc: "Labels along the bottom." }, yAxis: { type: "boolean", default: true, doc: "Labels up the side." }, grid: { type: "boolean", default: true, doc: "Gridlines at each value tick." } };
+const chartAxes = (p: Props) => ({ xAxis: p.xAxis !== false, yAxis: p.yAxis !== false, grid: p.grid !== false });
+const chartAxesCode = (p: Props) => ({ xAxis: p.xAxis === false ? "{false}" : undefined, yAxis: p.yAxis === false ? "{false}" : undefined, grid: p.grid === false ? "{false}" : undefined });
 const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, trailing: chartTrailing(p) });
 const chartHeaderCode = (p: Props) => ({
   title: p.title ? q(str(p.title)) : undefined,
@@ -1074,7 +1075,7 @@ export const registry: DocEntry[] = [
     states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } }],
     extraProps: chartShared,
     render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
+    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {
@@ -1084,7 +1085,7 @@ export const registry: DocEntry[] = [
     states: [{ name: "Curved", props: {} }, { name: "Straight with points", props: { curved: false, points: true } }],
     extraProps: chartShared,
     render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
+    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "sparkline"],
   },
   {
@@ -1094,7 +1095,7 @@ export const registry: DocEntry[] = [
     states: [{ name: "Stacked", props: {} }, { name: "Single", props: { single: true } }],
     extraProps: chartShared,
     render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
+    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "bar-chart"],
   },
   {
