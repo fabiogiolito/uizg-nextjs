@@ -1429,11 +1429,13 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions__emoji, .reactions__option { font-size: var(--reactions-emoji-size); }
 .reactions__add { color: var(--color-text-subtle); }
 .reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
-.reactions__picker { min-width: 0; padding: var(--space-2); }
+.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
 /* ---- EmojiPicker ----
    Search on top, then a scrolling list of category grids. One emoji is the tab stop; arrows move it. */
-.emoji-picker { display: flex; flex-direction: column; gap: var(--space-2); width: max-content; }
-.emoji-picker__scroll { max-height: var(--emoji-picker-height); overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(var(--space-1) * -1); padding-inline: var(--space-1); }
+/* It pads itself, so the list scrolls to the container's edge: put it in a container without padding. */
+.emoji-picker { display: flex; flex-direction: column; width: max-content; }
+.emoji-picker > .input { margin: var(--space-2) var(--space-2) 0; }
+.emoji-picker__scroll { max-height: var(--emoji-picker-height); overflow-y: auto; overscroll-behavior: contain; padding: var(--space-1) var(--space-2) var(--space-2); }
 .emoji-picker__section + .emoji-picker__section { margin-top: var(--space-2); }
 .emoji-picker__heading { position: sticky; top: 0; z-index: 1; padding-block: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-muted); background: var(--color-raised); }
 .emoji-picker__grid { display: grid; grid-template-columns: repeat(var(--emoji-picker-columns), var(--emoji-picker-cell)); }
