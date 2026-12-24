@@ -106,6 +106,7 @@
 .bento-chart { height: 100%; }
 .bento-chart > .card__body { flex: 1; min-height: 0; display: flex; }
 .bento-chart .chart { flex: 1; min-height: 0; }
+.bento-chart .chart__body { flex: 1; }
 .bento-chart .chart__plot { flex: 1; height: auto; }
 
 /* ---- Theme editor panel ----

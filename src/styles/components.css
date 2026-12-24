@@ -2472,6 +2472,12 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
 .chart__key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .chart__key--line { width: 12px; height: var(--chart-stroke-width); border-radius: var(--radius-full); }
+.chart__body { display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; }
+.chart__body--side { flex-direction: row; align-items: center; gap: var(--space-6); }
+.chart__body--side .chart__plot { flex: none; aspect-ratio: 1; }
+.chart__body--side .chart__legend li { display: flex; }
+.chart__body--side .chart__legend { flex: 1; flex-direction: column; flex-wrap: nowrap; gap: var(--space-2); min-width: 0; }
+.chart__legend-value { margin-inline-start: auto; padding-inline-start: var(--space-4); color: var(--color-text); font-variant-numeric: tabular-nums; }
 .chart__plot { position: relative; height: var(--chart-height); min-height: 0; border-radius: var(--radius-sm); outline: none; touch-action: pan-y; }
 .chart__plot:focus-visible { box-shadow: var(--focus-ring); }
 .chart__plot > svg { position: absolute; inset: 0; overflow: visible; }

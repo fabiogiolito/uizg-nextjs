@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- DonutChart `legendPosition` "bottom" | "right": right puts the chart on the left and stacks the legend beside it, with each slice's value.
 - `VideoPlayer`: `muted`, `autoplay` (muted, plays while in view, off under reduced motion), and `hideSpeed`, `hidePip`, `hideFullscreen` and `hideTrack` (no control bar: click or Space/Enter to play, a restart button in the corner).
 - Reactions: `size` "sm" | "md" (default md); sm uses xs chips and a smaller emoji.
 - New `Marquee`, split out of Carousel: a seamless, continuously moving row with `speed` and `direction`, paused on hover and focus, copies hidden from assistive tech and no motion under reduced motion. Carousel drops `marquee`, `speed` and `direction`; its active dot now moves with the scroll, and with `autoplay` it fills over the interval like a story bar and pauses with it.

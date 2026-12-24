@@ -181,8 +181,11 @@ export function summarize(name: string, { data, index, series, formatter = defau
  * Legend, the focusable plot with its tooltip, and the hidden data table. The plot is one image to
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
  */
-export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, className, children }: {
+export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, className, children }: {
   chart: ChartState; props: ChartProps; name: string;
+  /** right: the plot on the left and the legend stacked beside it, with legendValues next to each item. */
+  legendSide?: "bottom" | "right";
+  legendValues?: string[];
   /** Where the tooltip points at for the active index. */
   tipAt?: [number, number];
   /** Tooltip content; defaults to the active category with every series. */
@@ -221,6 +224,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
           {trailing && <div className="chart__trailing">{trailing}</div>}
         </div>
       )}
+      <div className={cx("chart__body", legendSide === "right" && "chart__body--side")}>
       <div ref={setPlot} role="img" {...a11y} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
         {width > 0 && children}
         {content && tipAt && (
@@ -235,10 +239,11 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, c
       {legend && (
         <ul className="chart__legend">
           {series.map((s, i) => (
-            <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</li>
+            <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}{legendSide === "right" && legendValues && <span className="chart__legend-value">{legendValues[i]}</span>}</li>
           ))}
         </ul>
       )}
+      </div>
       {title && <span id={`${id}-summary`} className="visually-hidden">{summaryText}</span>}
       {/* Announces the tooltip while stepping through with the keyboard. */}
       <div className="visually-hidden" aria-live="polite">{focused && content ? `${content.title}: ${content.rows.map((r) => `${r.label} ${r.value}`).join(", ")}` : ""}</div>

@@ -13,11 +13,13 @@ export type DonutChartProps = ChartProps & {
   centerLabel?: ReactNode;
   /** A thin line of the surface colour between slices. */
   gap?: boolean;
+  /** bottom: the legend under the chart. right: the chart on the left and the legend stacked beside it, with each slice's value. */
+  legendPosition?: "bottom" | "right";
 };
 
 /** Share of each series in the whole, as a donut or pie. Each slice is a series summed over every datum, so one datum works as well as many. */
 export function DonutChart(props: DonutChartProps) {
-  const { data, series, formatter = defaultFormat, variant = "donut", centerValue, centerLabel, gap = true, className } = props;
+  const { data, series, formatter = defaultFormat, variant = "donut", centerValue, centerLabel, gap = true, legendPosition = "bottom", className } = props;
   const chart = useChart(series.length);
   const totals = series.map((s) => data.reduce((a, d) => a + Math.max(0, value(d, s.key)), 0));
   const total = totals.reduce((a, b) => a + b, 0) || 1;
@@ -37,7 +39,7 @@ export function DonutChart(props: DonutChartProps) {
   const edges = gap && totals.filter(Boolean).length > 1 ? starts.filter((_, i) => totals[i]) : [];
 
   return (
-    <ChartFrame chart={chart} props={props} name={variant === "pie" ? "Pie chart" : "Donut chart"} className={cx("chart--donut", className)}
+    <ChartFrame chart={chart} props={props} name={variant === "pie" ? "Pie chart" : "Donut chart"} className={cx("chart--donut", className)} legendSide={legendPosition} legendValues={totals.map(formatter)}
       summary={`${variant === "pie" ? "Pie" : "Donut"} chart. ${series.map((s, i) => `${s.label} ${pct(totals[i])} (${formatter(totals[i])})`).join(", ")}`}
       tipAt={a === undefined ? undefined : at(a)}
       tip={a === undefined ? undefined : { title: series[a].label, rows: [{ label: pct(totals[a]), value: formatter(totals[a]), color: seriesColor(series[a], a) }] }}
