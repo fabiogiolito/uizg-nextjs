@@ -1034,7 +1034,7 @@ body {
 .tabs__list { display: flex; align-self: stretch; gap: var(--space-2); }
 .tabs--block .tabs__list { flex: 1; }
 .tabs--block .tabs__tab { flex: 1; }
-.tabs__tab { position: relative; display: flex; align-self: stretch; padding-bottom: var(--space-1); }
+.tabs__tab { position: relative; display: flex; align-self: stretch; padding-block: var(--space-2); }
 .tabs__tab > .button { flex: 1; justify-content: center; color: var(--color-text-muted); }
 .tabs__tab > .button:hover { color: var(--color-text); }
 .tabs__tab::after {
@@ -1048,7 +1048,7 @@ body {
 .tabs__tab--active > .button { color: var(--color-text); }
 .tabs__tab--active::after { background: var(--color-primary); }
 /* Content placed at the end of the tab row, e.g. a search input. */
-.tabs__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; padding-inline-start: var(--space-3); padding-bottom: var(--space-1); }
+.tabs__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; padding-inline-start: var(--space-3); }
 
 /* ---- Segmented control ---- */
 .segmented {
