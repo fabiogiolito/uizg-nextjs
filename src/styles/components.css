@@ -1429,6 +1429,10 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions__emoji, .reactions__option { font-size: var(--reactions-emoji-size); }
 .reactions__add { color: var(--color-text-subtle); }
 .reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
+.reactions--sm :is(.reactions__chip, .reactions__add) { --button-height: calc(var(--control-height) * 0.75); }
+.reactions--sm .reactions__add { width: var(--button-height); }
+.reactions--sm .reactions__chip { --button-pad: calc(var(--space-unit) * 1.5); border-radius: var(--radius-sm); }
+.reactions--sm .reactions__chip .button__label { gap: calc(var(--space-unit) * 0.75); }
 .popover__panel.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
 /* ---- EmojiPicker ----
    Search on top, then a scrolling list of category grids. One emoji is the tab stop; arrows move it. */

@@ -95,7 +95,7 @@ export function Message({ direction = "incoming", variant, avatar, name, namePos
             ))}
           </div>
         )}
-        {!typing && reactions && <Reactions reactions={reactions} onReact={onReact} picker={false} className="message__reactions" />}
+        {!typing && reactions && <Reactions reactions={reactions} onReact={onReact} picker={false} size="sm" className="message__reactions" />}
         {/* With citations the meta shares a row with the citations toggle, and the list expands below. */}
         {citations && citations.length > 0 ? <Citations items={citations} className="message__citations" trailing={meta || undefined} /> : meta}
       </div>
