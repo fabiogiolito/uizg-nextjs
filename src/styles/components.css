@@ -1447,6 +1447,14 @@ body:has(.modal:modal) { overflow: hidden; }
 .popover__panel.reactions__quick { display: flex; align-items: center; min-width: 0; padding: var(--space-1); border-radius: var(--radius-full); }
 .reactions__quick > .emoji-picker__emoji, .reactions__quick > .reactions__more { width: var(--emoji-picker-cell); height: var(--emoji-picker-cell); min-height: 0; border-radius: var(--radius-full); }
 .reactions__quick > .reactions__more { color: var(--color-text-subtle); }
+/* ---- Tilt ----
+   The inner box leans toward the cursor; it follows quickly while moving and eases back flat on leave. */
+/* Hugs its content; in a grid or flex row it stretches like any other item. */
+.tilt { display: inline-block; perspective: var(--tilt-perspective); }
+.tilt__inner { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform var(--ease-out-duration) var(--ease-out); will-change: transform; }
+.tilt--active > .tilt__inner { transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) { .tilt__inner { transform: none; } }
+
 /* ---- Feedback ----
    The picked option's column grows to the whole pill while the other shrinks to nothing. */
 .feedback { --feedback-cell: var(--control-height-sm); display: inline-grid; grid-template-columns: 1fr 1fr; width: calc(var(--feedback-cell) * 2 + var(--feedback-inset) * 2 + var(--border-width) * 2); padding: var(--feedback-inset); border: var(--border-width) solid var(--color-border); border-radius: var(--feedback-radius); background: var(--color-bg); transition: grid-template-columns var(--ease-snap-duration) var(--ease-snap); }

@@ -21,7 +21,7 @@ import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
-import { CompareSlider, EmojiPicker, Feedback, ImageViewer, type ImageViewerImage } from "@/components";
+import { CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
@@ -1208,6 +1208,15 @@ export const registry: DocEntry[] = [
     render: (p) => <div style={{ width: "100%", maxWidth: 640, marginInline: "auto" }}><MailComposeDemo p={p} /></div>,
     code: (p) => jsx("MailCompose", { from: p.from === "select" ? '{<Select size="sm" look="button" aria-label="From" options={addresses} />}' : p.from === "fixed" ? q("Alex Kim <alex@work.com>") : undefined, defaultTo: '{[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}', hideCcBcc: p.ccBcc === false, defaultSubject: q("Quick question on Friday's deadline"), body: "{body}", onBodyChange: "{setBody}", readOnly: p.readOnly === true, prepend: p.drafts === false ? undefined : '{drafts.map((d, i) => (\n    <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>\n  ))}', actions: p.actions === false ? undefined : '{<>\n    <Button variant="fill" color="primary" icon="send">Send now</Button>\n    <Button icon="clock">Schedule</Button>\n    <Button variant="ghost" icon="copy" aria-label="Copy" />\n  </>}' }),
     cssBlocks: ["MailCompose"], related: ["token-input", "textarea", "composer"],
+  },
+  {
+    slug: "tilt", name: "Tilt", group: "Content", description: "Wraps anything, like a Card, and leans it toward the cursor in 3D while the mouse is over it.",
+    usage: ["intensity is the most it leans, in degrees, with the cursor at an edge. Keep it small (4–12) for cards.", "Mouse only: touch and pen leave it flat, and so does reduced motion.", "The depth comes from the --tilt-perspective token; smaller is more dramatic."],
+    controls: { intensity: { type: "number", default: 8, min: 1, max: 30, step: 1, doc: "Degrees at the edge." } },
+    extraProps: [{ name: "children", type: "ReactNode", description: "What leans, e.g. a Card or an image." }],
+    render: (p) => <Tilt intensity={num(p.intensity, 8)}><Card style={{ width: 280 }} title="Pro plan" description="Hover me and move the cursor around." trailing={<Badge color="success">Popular</Badge>}><Text size="title">$24<Text as="span" tone="muted"> / month</Text></Text></Card></Tilt>,
+    code: (p) => `<Tilt${num(p.intensity, 8) === 8 ? "" : ` intensity={${num(p.intensity, 8)}}`}>\n  <Card title="Pro plan" description="Hover me and move the cursor around.">…</Card>\n</Tilt>`,
+    cssBlocks: ["Tilt"], related: ["card", "image-viewer"],
   },
   {
     slug: "compare-slider", name: "CompareSlider", group: "Data", description: "Two versions of the same image, one over the other, with a divider to drag between them.",

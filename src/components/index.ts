@@ -96,6 +96,7 @@ export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./Pla
 export { UsageMeter, type UsageMeterProps } from "./UsageMeter";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";
 export { ToggleButton, type ToggleButtonProps } from "./ToggleButton";
+export { Tilt, type TiltProps } from "./Tilt";
 export { Feedback, type FeedbackProps, type FeedbackValue } from "./Feedback";
 export { EmojiPicker, type EmojiCategory, type EmojiPickerProps } from "./EmojiPicker";
 export { emojiCategories } from "./emojiData";

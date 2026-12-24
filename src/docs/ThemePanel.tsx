@@ -70,6 +70,7 @@ const COMPONENTS: Section[] = [
   { id: "status-bar", title: "Status bar", icon: "panelBottom", groups: ["Sizing"], match: /^--status-bar/ },
   { id: "switch", title: "Switch", icon: "toggleLeft", groups: ["Sizing"], match: /^--switch/ },
   { id: "table", title: "Table", icon: "table", groups: ["Sizing"], match: /^--table/ },
+  { id: "tilt", title: "Tilt", icon: "rotate3d", groups: ["Sizing"], match: /^--tilt/ },
   { id: "time-picker", title: "Time picker", icon: "clock", groups: ["Sizing"], match: /^--time-(picker|list)/ },
   { id: "title-bar", title: "Title bar", icon: "appWindowMac", groups: ["Sizing"], match: /^--title-bar/ },
   { id: "toast", title: "Toast", icon: "bell", groups: ["Sizing"], match: /^--toast/ },

@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Tilt: wraps anything (a Card, an image) and leans it toward the cursor in 3D on hover, easing back flat on leave. `intensity` sets the most it leans in degrees (default 8); `--tilt-perspective` sets the depth. Mouse only, and off with reduced motion.
 - Reactions `pickerMode`: the add-reaction button now opens a pill of quick emojis by default ("quick"); "more" adds a + that opens the full EmojiPicker, and "full" opens the full picker at once. `defaultReactionEmojis` is now 👍 ❤️ 😂 🎉 😮 🚀.
 - Feedback `size="xs"`: plain ghost buttons with no pill, sized like message actions. Message `feedback` / `onFeedback` and Chat `onFeedback` put it next to Copy on incoming messages; a given rating keeps the actions visible.
 - Motion: new `--ease-snap` / `--ease-snap-duration` (200ms) for picking and toggling. Segmented options, pressed ToggleButtons, Feedback, tab indicators, document tabs, calendar days, switches, checkbox / radio / choice marks, steps dots and every chevron (List, Tree, Collapsible, Citations, Inspector) now snap. Hovers, panels and dialogs keep their easing.
