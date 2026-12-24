@@ -42,7 +42,7 @@ SPAN.marquee = 2;
 Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2 });
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
-const ROWS: Record<string, number> = { board: 3, "mail-compose": 3 };
+const ROWS: Record<string, number> = { board: 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
 // Media.
 Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
@@ -60,7 +60,7 @@ const ORDER = [
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, a tight surface Card around the preview (panel), or a Card on a surface tile (card).
-const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true } };
+const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true }, "mail-compose": { props: { drafts: false } } };
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) GRID[slug] = { card: true };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));

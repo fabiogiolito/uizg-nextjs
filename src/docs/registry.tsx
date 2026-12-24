@@ -797,7 +797,7 @@ export const registry: DocEntry[] = [
     controls: { quick: { type: "boolean", default: true, doc: "A Frequently used row first." }, search: { type: "boolean", default: true, doc: "The search field." } },
     extraProps: [{ name: "onSelect", type: "(emoji: string) => void" }, { name: "quick", type: "string[]", description: "Emojis in the first row." }, { name: "selected", type: "string[]", description: "Marked as chosen." }, { name: "categories", type: "EmojiCategory[]", description: "{ name, emojis: [emoji, words][] }; defaults to emojiCategories." }, { name: "hideSearch", type: "boolean" }, { name: "autoFocus", type: "boolean", description: "Focus the search (or first emoji) on mount." }],
     previewOn: "surface",
-    render: (p) => <Card style={{ width: "fit-content", padding: 0, overflow: "hidden" }}><EmojiPicker quick={bool(p.quick) ? ["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"] : undefined} selected={["🎉"]} hideSearch={p.search === false} onSelect={(e) => toast(`Picked ${e}`)} /></Card>,
+    render: (p) => <Card style={{ width: "fit-content", margin: "auto", padding: 0, overflow: "hidden" }}><EmojiPicker quick={bool(p.quick) ? ["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"] : undefined} selected={["🎉"]} hideSearch={p.search === false} onSelect={(e) => toast(`Picked ${e}`)} /></Card>,
     code: (p) => jsx("EmojiPicker", { quick: bool(p.quick) ? '{["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"]}' : undefined, hideSearch: p.search === false, onSelect: "{(emoji) => insert(emoji)}" }),
     cssBlocks: ["EmojiPicker"], related: ["reactions", "popover"],
   },
