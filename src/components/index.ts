@@ -95,6 +95,7 @@ export { AreaChart, type AreaChartProps } from "./AreaChart";
 export { DonutChart, type DonutChartProps } from "./DonutChart";
 export type { ChartDatum, ChartSeries, ChartProps } from "./chart";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
+export { Gauge, type GaugeProps } from "./Gauge";
 export { UsageMeter, type UsageMeterProps } from "./UsageMeter";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";
 export { ToggleButton, type ToggleButtonProps } from "./ToggleButton";
