@@ -2649,6 +2649,28 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .chart__tooltip { transition: none; }
 }
 
+/* ---- Gauge ----
+   An open arc in a 100-unit box, so --gauge-thickness is in those units and scales with the size.
+   Ticks (or a track) under the fill; the knob turns with it. Both sweep in on mount and ease to new values. */
+.gauge { --gauge-accent: var(--color-text); --gauge-size: var(--gauge-size-md); position: relative; display: inline-flex; flex: none; width: var(--gauge-size); aspect-ratio: 1; vertical-align: middle; }
+.gauge--sm { --gauge-size: var(--gauge-size-sm); }
+.gauge--lg { --gauge-size: var(--gauge-size-lg); }
+.gauge--primary { --gauge-accent: var(--color-primary); }
+.gauge--success { --gauge-accent: var(--color-success); }
+.gauge--warning { --gauge-accent: var(--color-warning); }
+.gauge--danger { --gauge-accent: var(--color-danger); }
+.gauge > svg { width: 100%; height: 100%; overflow: visible; fill: none; }
+.gauge__track { stroke: var(--gauge-track-color); stroke-width: var(--gauge-thickness); stroke-linecap: round; }
+.gauge__ticks { stroke: var(--gauge-tick-color); stroke-width: calc(var(--gauge-thickness) * 0.8); }
+.gauge__fill { stroke: var(--gauge-accent); stroke-width: var(--gauge-thickness); stroke-linecap: round; transition: stroke-dasharray var(--ease-out-duration) var(--ease-out), stroke var(--ease-out-duration) var(--ease-out); animation: gauge-fill var(--ease-in-out-duration) var(--ease-in-out) both; }
+.gauge__knob { stroke: var(--gauge-knob-color); stroke-width: calc(var(--gauge-thickness) * 0.55); stroke-linecap: round; filter: drop-shadow(0 0 1px hsl(0 0% 0% / 0.3)); transform: rotate(var(--gauge-turn)); transform-origin: 50px 50px; transition: transform var(--ease-out-duration) var(--ease-out); animation: gauge-knob var(--ease-in-out-duration) var(--ease-in-out) both; }
+@keyframes gauge-fill { from { stroke-dasharray: 0 100; } }
+@keyframes gauge-knob { from { transform: rotate(0deg); } }
+.gauge__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: var(--line-height-tight); }
+.gauge__value { font-size: calc(var(--gauge-size) * 0.3); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tight); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.gauge__unit { margin-inline-start: 0.08em; font-size: 0.4em; color: var(--color-text-muted); }
+@media (prefers-reduced-motion: reduce) { .gauge__fill, .gauge__knob { transition: none; animation: none; } }
+
 /* ---- Plan card ----
    A pricing column: name and badge, price, the call to action, then the feature list. Highlighted
    plans get a primary border; PlanCards lays them out in equal columns that wrap when narrow. */
