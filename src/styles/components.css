@@ -1485,6 +1485,16 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .task-list__item--pending .task-list__label, .task-list__item--pending .task-list__icon { color: var(--color-text-subtle); }
 .message__tasks { max-width: 100%; }
 
+/* ---- MailCompose ----
+   Card sections; the fields drop their frames so the card's lines do the separating. */
+.mail-compose__row { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); }
+.mail-compose__label { flex: none; color: var(--color-text-muted); }
+.mail-compose__row > .mail-compose__field { flex: 1; min-width: 0; }
+.mail-compose .mail-compose__field :is(.input, .input:focus-within), .mail-compose .mail-compose__field:is(.input, .input:focus-within) { padding-inline: 0; border-color: transparent; background: transparent; box-shadow: none; }
+.mail-compose .mail-compose__field.input--multiline { padding: 0; }
+.mail-compose__subject { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; font: inherit; color: var(--color-text); }
+.mail-compose__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
+.mail-compose__leading > .card__body { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
 .composer { display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }

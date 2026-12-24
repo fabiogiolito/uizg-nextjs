@@ -5,6 +5,7 @@ import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorR
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
+import { ButtonGroup, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { ToggleButton } from "@/components";
@@ -617,3 +618,34 @@ export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+
+const mailDrafts = [
+  { key: "A", label: "Gentle ask", body: "Hi Sam,\n\nI'm making good progress on the report, but a couple of the regional numbers didn't line up, and I'd like to get the analysis right. Would it be possible to push the deadline to Tuesday?\n\nIf Friday really matters, just say so and I'll make it work. Either way, I'll send what I have on Friday.\n\nThanks so much,\nAlex" },
+  { key: "B", label: "Offer a trade-off", body: "Hi Sam,\n\nI can deliver the report on Friday without the regional breakdown, or the full version on Tuesday. Which works better for you?\n\nThanks,\nAlex" },
+  { key: "C", label: "Be direct", body: "Hi Sam,\n\nThe report needs until Tuesday to be accurate. I'll send a draft on Friday.\n\nAlex" },
+];
+
+export function MailComposeDemo({ p }: { p: Record<string, unknown> }) {
+  const [draft, setDraft] = useState(0);
+  const [body, setBody] = useState(mailDrafts[0].body);
+  const pick = (i: number) => { setDraft(i); setBody(mailDrafts[i].body); };
+  return (
+    <MailCompose
+      defaultTo={[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}
+      recipients={[{ value: "jordan@example.com", label: "Jordan Lee" }, { value: "riley@example.com", label: "Riley Park" }]}
+      defaultSubject="Quick question on Friday's deadline"
+      body={body}
+      onBodyChange={setBody}
+      leading={p.drafts === false ? undefined : mailDrafts.map((d, i) => (
+        <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>
+      ))}
+      actions={p.actions === false ? undefined : <>
+        <Button icon="copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }}>Copy</Button>
+        <ButtonGroup>
+          <Button icon="send">Open in Mail</Button>
+          <Dropdown icon="chevronDown" hideChevron triggerLabel="More send options" align="right"><ListItem label="Open in Gmail" /><ListItem label="Open in Outlook" /></Dropdown>
+        </ButtonGroup>
+      </>}
+    />
+  );
+}

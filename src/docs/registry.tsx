@@ -18,7 +18,7 @@ import { iconNames } from "@/components/Icon";
 import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
-import { WithReactions } from "./demos";
+import { MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 import { CompareSlider, ImageViewer, type ImageViewerImage } from "@/components";
@@ -1148,6 +1148,15 @@ export const registry: DocEntry[] = [
     render: (p) => <FilterBarDemo key={String(bool(p.preset))} p={p} />,
     code: (p) => `const fields: FilterField[] = [\n  { key: "status", label: "Status", icon: "circleDashed", options: statuses },\n  { key: "assignee", label: "Assignee", icon: "user", options: people },\n  { key: "due", label: "Due", icon: "calendar", editor: (values, onChange, close) => <Calendar value={values[0] ? new Date(values[0]) : null} onChange={(d) => { onChange([toISODate(d)]); close(); }} /> },\n];\nconst [filters, setFilters] = useState<Filter[]>([]);\n\n` + jsx("FilterBar", { fields: "{fields}", filters: "{filters}", onChange: "{setFilters}", search: p.search !== "none" ? "{search}" : undefined, onSearchChange: p.search !== "none" ? "{setSearch}" : undefined, searchPosition: p.search === "trailing" ? "\"trailing\"" : undefined, trailing: p.trailing ? "{<Dropdown size=\"sm\" variant=\"ghost\" label=\"Sort\">…</Dropdown>}" : undefined }),
     cssBlocks: ["Filter bar"], related: ["popover", "token-input", "dropdown", "table"],
+  },
+  {
+    slug: "mail-compose", name: "MailCompose", group: "Content", description: "An email draft in a card: recipients, subject and body as flat fields, with a row above and actions below.",
+    usage: ["Recipients are a TokenInput: pass recipients for suggestions; typed addresses are accepted too. Give a token an Avatar as its icon.", "subject and body are controlled with onSubjectChange and onBodyChange, or start from defaultSubject and defaultBody.", "leading puts any row above the fields, such as a choice of drafts; actions go under the body, at the end."],
+    controls: { drafts: { type: "boolean", default: true, doc: "A row of draft choices in leading." }, actions: { type: "boolean", default: true, doc: "Copy and Open in Mail buttons." } },
+    extraProps: [{ name: "to / defaultTo / onToChange", type: "TokenItem[]", description: "Recipients." }, { name: "recipients", type: "Option[]", description: "Suggestions while typing a recipient." }, { name: "subject / defaultSubject / onSubjectChange", type: "string" }, { name: "body / defaultBody / onBodyChange", type: "string" }, { name: "leading", type: "ReactNode", description: "Row above the fields." }, { name: "actions", type: "ReactNode", description: "Buttons under the body, at the end." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 640, marginInline: "auto" }}><MailComposeDemo p={p} /></div>,
+    code: (p) => jsx("MailCompose", { defaultTo: '{[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}', defaultSubject: q("Quick question on Friday's deadline"), body: "{body}", onBodyChange: "{setBody}", leading: p.drafts === false ? undefined : '{drafts.map((d, i) => (\n    <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>\n  ))}', actions: p.actions === false ? undefined : '{<>\n    <Button icon="copy">Copy</Button>\n    <ButtonGroup>\n      <Button icon="send">Open in Mail</Button>\n      <Dropdown icon="chevronDown" hideChevron triggerLabel="More send options" align="right">…</Dropdown>\n    </ButtonGroup>\n  </>}' }),
+    cssBlocks: ["MailCompose"], related: ["token-input", "textarea", "composer"],
   },
   {
     slug: "compare-slider", name: "CompareSlider", group: "Data", description: "Two versions of the same image, one over the other, with a divider to drag between them.",
