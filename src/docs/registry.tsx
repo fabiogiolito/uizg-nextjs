@@ -677,10 +677,18 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "tooltip", name: "Tooltip", group: "Overlays", description: "CSS-only tooltip on hover and focus, anchored so scroll containers never clip it.",
-    controls: { content: { type: "text", default: "Open settings" }, side: { type: "select", options: ["top", "bottom", "left", "right"], default: "top" } },
+    controls: { content: { type: "text", default: "Copy" }, side: { type: "select", options: ["top", "bottom", "left", "right"], default: "top" } },
     extraProps: [{"name": "children", "type": "ReactNode", "description": "The trigger. Shown on hover and keyboard focus."}],
-    render: (p) => <Tooltip content={str(p.content)} side={opt(p.side, "top")}><Button icon="settings" aria-label="Settings" /></Tooltip>,
-    code: (p) => `<Tooltip content="${str(p.content)}"${p.side !== "top" ? ` side="${str(p.side)}"` : ""}>\n  <Button icon="settings" aria-label="Settings" />\n</Tooltip>`,
+    usage: ["Wrap any focusable element; the content also describes it for screen readers.", "The first tooltip waits a moment; once one is showing, moving to the next trigger opens it at once, so a toolbar of icon buttons only waits once."],
+    render: (p) => (
+      <Toolbar aria-label="Message actions">
+        <Tooltip content={str(p.content)} side={opt(p.side, "top")}><Button variant="ghost" icon="copy" aria-label="Copy" /></Tooltip>
+        <Tooltip content="Edit" side={opt(p.side, "top")}><Button variant="ghost" icon="edit" aria-label="Edit" /></Tooltip>
+        <Tooltip content="Share" side={opt(p.side, "top")}><Button variant="ghost" icon="share2" aria-label="Share" /></Tooltip>
+        <Tooltip content="Delete" side={opt(p.side, "top")}><Button variant="ghost" icon="trash" aria-label="Delete" /></Tooltip>
+      </Toolbar>
+    ),
+    code: (p) => `<Toolbar aria-label="Message actions">\n  <Tooltip content="${str(p.content)}"${p.side !== "top" ? ` side="${str(p.side)}"` : ""}>\n    <Button variant="ghost" icon="copy" aria-label="Copy" />\n  </Tooltip>\n  <Tooltip content="Edit">\n    <Button variant="ghost" icon="edit" aria-label="Edit" />\n  </Tooltip>\n  …\n</Toolbar>`,
     cssBlocks: ["Tooltip"], related: ["hover-card"],
   },
   {

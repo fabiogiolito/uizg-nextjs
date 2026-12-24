@@ -10,9 +10,11 @@ const noop = () => () => {};
 const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
 
 const OPEN_DELAY = 600;
-/** Moving from one tooltip to the next within this window opens the next one at once. */
-const WARM_WINDOW = 400;
+/** Once one tooltip is showing, hovering another opens it at once and closes the first, as does
+    moving to another within this window after the last one closed. So a toolbar waits once, not per button. */
+const WARM_WINDOW = 500;
 let lastHidden = 0;
+let openTooltip: { current: () => void } | null = null;
 
 export type TooltipProps = {
   content: ReactNode;
@@ -37,16 +39,30 @@ export function Tooltip({ content, side = "top", className, children }: TooltipP
   const [pos, setPos] = useState<CSSProperties>();
   const mounted = useMounted();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Stable handle the module uses to close this tooltip when another opens.
+  const [hideNow] = useState(() => {
+    const handle = { current: () => {} };
+    handle.current = () => {
+      clearTimeout(timer.current);
+      setShownState(false);
+      lastHidden = Date.now();
+      if (openTooltip === handle) openTooltip = null;
+    };
+    return handle;
+  });
   const setShown = (next: boolean) => {
     clearTimeout(timer.current);
-    if (!next && shown) lastHidden = Date.now();
-    setShownState(next);
+    if (next) {
+      if (openTooltip && openTooltip !== hideNow) openTooltip.current();
+      openTooltip = hideNow;
+      setShownState(true);
+    } else if (shown) hideNow.current();
   };
   const enter = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;
     clearTimeout(timer.current);
-    if (Date.now() - lastHidden < WARM_WINDOW) setShown(true);
-    else timer.current = setTimeout(() => setShownState(true), OPEN_DELAY);
+    if (openTooltip || Date.now() - lastHidden < WARM_WINDOW) setShown(true);
+    else timer.current = setTimeout(() => setShown(true), OPEN_DELAY);
   };
   // A short grace period lets the pointer cross the gap onto the bubble.
   const leave = () => {
@@ -54,7 +70,7 @@ export function Tooltip({ content, side = "top", className, children }: TooltipP
     timer.current = setTimeout(() => setShown(false), 100);
   };
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); if (openTooltip === hideNow) openTooltip = null; }, [hideNow]);
   useEffect(() => {
     if (!shown) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setShown(false);
