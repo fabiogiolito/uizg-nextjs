@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Motion: new `--ease-snap` / `--ease-snap-duration` (200ms) for picking and toggling. Segmented options, pressed ToggleButtons, Feedback, tab indicators, document tabs, calendar days, switches, checkbox / radio / choice marks, steps dots and every chevron (List, Tree, Collapsible, Citations, Inspector) now snap. Hovers, panels and dialogs keep their easing.
 - Feedback: thumbs up and down in a pill. The picked one grows to fill the pill and turns active; click it again to undo. `value` / `defaultValue` / `onValueChange` with "up", "down" or null.
 - SideNav `callout`: content that stays above the footer while the middle scrolls, such as a usage meter or an upgrade card. Hidden while collapsed.
 - ListSection `collapsible` (and `defaultExpanded`): clicking the title hides or shows its items, with a rotating chevron. A button in `trailing` keeps the heading height and lines up with the items' trailing icons. In SideNav, sections are spaced apart instead of divided, and headings hide when collapsed.

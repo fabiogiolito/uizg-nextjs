@@ -85,7 +85,7 @@ const CURVES = Object.keys(CURVE_NAMES);
 const CHOICES: Record<string, string[]> = {
   "--font-primary": ["var(--font-inter), system-ui, sans-serif", "system-ui, sans-serif", "ui-rounded, system-ui, sans-serif", '"Helvetica Neue", Helvetica, Arial, sans-serif', "Georgia, ui-serif, serif", "var(--font-ibm-plex-mono), ui-monospace, monospace"],
   "--font-secondary": ["var(--font-ibm-plex-mono), ui-monospace, monospace", "ui-monospace, monospace", "var(--font-inter), system-ui, sans-serif"],
-  ...Object.fromEntries(["--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
+  ...Object.fromEntries(["--ease-snap", "--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [

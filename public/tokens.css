@@ -300,6 +300,9 @@
   --opacity-disabled: 0.5;
 
   /* ---- Motion ---- */
+  /* Over in ~200ms. Picking and toggling: segmented options, tabs, switches, chevrons. */
+  --ease-snap: cubic-bezier(0.2, 0.8, 0, 1);
+  --ease-snap-duration: 200ms;
   /* Feels like ~200ms, the long tail goes unnoticed. Hovers and state changes. */
   --ease-out: cubic-bezier(0.2, 0.8, 0, 1);
   --ease-out-duration: 400ms;
