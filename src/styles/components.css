@@ -2649,6 +2649,23 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .chart__tooltip { transition: none; }
 }
 
+/* ---- Heatmap ----
+   A Chart whose plot is a grid of cells, a column per week or per grid column. Steps mix the color into
+   --heatmap-empty-color; the tooltip sits in the active cell. The widget is as wide as its grid. */
+.heatmap { width: fit-content; max-width: 100%; }
+.heatmap .chart__plot { padding: 2px; margin: -2px; }
+.heatmap__grid { display: grid; grid-auto-flow: column; gap: var(--heatmap-gap); }
+.heatmap__cell { position: relative; aspect-ratio: 1; border-radius: var(--heatmap-radius); background: var(--heatmap-empty-color); }
+.heatmap__cell--blank { background: none; }
+.heatmap__cell--active { outline: 1.5px solid var(--color-text); outline-offset: 1px; }
+.heatmap__tooltip { display: block; left: 100%; top: 50%; z-index: 1; }
+.heatmap__tooltip.chart__tooltip--left { left: 0; }
+.heatmap__tooltip .chart__tooltip-title { display: block; }
+.heatmap__legend { display: flex; align-items: center; justify-content: flex-end; gap: var(--heatmap-gap); color: var(--color-text-muted); font-size: var(--font-size-xs); }
+.heatmap__legend .heatmap__cell { width: var(--heatmap-cell-size); }
+.heatmap__legend .heatmap__cell:first-of-type { margin-inline-start: var(--space-1); }
+.heatmap__legend .heatmap__cell:last-of-type { margin-inline-end: var(--space-1); }
+
 /* ---- Plan card ----
    A pricing column: name and badge, price, the call to action, then the feature list. Highlighted
    plans get a primary border; PlanCards lays them out in equal columns that wrap when narrow. */

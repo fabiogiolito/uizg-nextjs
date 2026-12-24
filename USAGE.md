@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Heatmap: a grid of cells shaded in `steps` of one `color`, like a contribution graph. Pass `{ date, value }[]` for a column per week with weekdays as rows, or `number[][]` with `rowLabels` / `columnLabels`. Tooltip and arrow keys per cell, a Less / More legend (`hideLegend`), and `--heatmap-cell-size`, `--heatmap-gap`, `--heatmap-radius`, `--heatmap-empty-color`.
 - InfiniteScroll: loads more as you near the end of a list (in the page or a scrolling container), with a loader, an end message and `threshold`. `onLoadMore` can return a promise. See "Long lists" for when to virtualize.
 - Avatar `emoji` and `icon`: shown instead of initials when there is no image. New AvatarInput (a + on the avatar opens the file picker, shows the image at once and passes the File to `onChange` to upload) and EmojiInput (the same, choosing an emoji with EmojiPicker), for profile photos and project icons.
 - Tilt: wraps anything (a Card, an image) and leans it toward the cursor in 3D on hover, easing back flat on leave. `intensity` sets the most it leans in degrees (default 8); `--tilt-perspective` sets the depth. Mouse only, and off with reduced motion.

@@ -636,6 +636,10 @@ export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+// 17 weeks of daily commits, Sunday Aug 30 to Saturday Dec 26 2026: 489 in all, quieter on weekends.
+export const heatmapCommits = [0,9,5,0,7,6,0,6,8,6,8,7,9,0,0,9,8,0,9,5,6,7,0,7,13,9,9,4,7,14,5,5,11,4,0,0,5,5,12,7,9,6,0,4,6,5,5,0,6,0,5,4,7,8,5,0,0,0,5,4,0,4,4,0,5,0,6,4,5,0,0,5,4,0,5,0,0,0,0,0,4,4,0,0,0,0,0,0,6,0,0,0,5,5,0,8,7,5,5,9,8,4,0,0,0,0,7,4,9,5,7,0,6,5,5,12,0,6,0]
+  .map((value, i) => ({ date: new Date(2026, 7, 30 + i), value }));
+export const commits = (n: number) => `${n} commit${n === 1 ? "" : "s"}`;
 
 const mailDrafts = [
   { key: "A", label: "Gentle ask", body: "Hi Sam,\n\nI'm making good progress on the report, but a couple of the regional numbers didn't line up, and I'd like to get the analysis right. Would it be possible to push the deadline to Tuesday?\n\nIf Friday really matters, just say so and I'll make it work. Either way, I'll send what I have on Friday.\n\nThanks so much,\nAlex" },
