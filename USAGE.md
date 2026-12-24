@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Token: an avatar icon and the remove button are circles of the same size, each the same distance from the pill's top, bottom and side edges.
 - MailCompose: an email draft card with From, To, Cc/Bcc rows of recipient tokens, subject and body as flat fields, readOnly, a prepend row and actions.
 - CompareSlider: two versions of an image with a draggable divider, optional Before/After labels, keyboard and controlled value.
 - BarChart `fill` widens the bars to fill each category's space instead of capping them at 24px.

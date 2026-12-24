@@ -676,11 +676,16 @@ body {
 
 /* ---- Token ---- */
 .token {
+  --token-height: var(--control-height-sm);
+  --token-pad: var(--space-2);
+  /* Gap from the inner edge to a circle of --token-circle (an avatar or the remove button), so it sits concentric with the pill. */
+  --token-circle: var(--avatar-size-xs);
+  --token-inset: calc((var(--token-height) - 2 * var(--border-width) - var(--token-circle)) / 2);
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: var(--control-height-sm);
-  padding-inline: var(--space-2);
+  min-height: var(--token-height);
+  padding-inline: var(--token-pad);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height);
@@ -692,7 +697,10 @@ body {
   white-space: nowrap;
   user-select: none;
 }
-.token--sm { min-height: calc(var(--control-height-sm) - var(--space-1)); padding-inline: calc(var(--space-2) - 2px); font-size: var(--font-size-xs); }
+.token--sm { --token-height: calc(var(--control-height-sm) - var(--space-1)); --token-pad: calc(var(--space-2) - 2px); --token-circle: calc(var(--avatar-size-xs) - var(--space-1)); font-size: var(--font-size-xs); }
+/* An avatar as the first icon keeps its own size and sits the same distance from the top, bottom and start edges. */
+.token > .avatar.token__icon { --avatar-size: var(--token-circle); width: var(--avatar-size); height: var(--avatar-size); }
+.token > .avatar.token__icon:first-child { margin-inline-start: calc(var(--token-inset) - var(--token-pad)); }
 /* Variants mirror Button: default is raised, outline is just the border. Badge stays a filled pill. */
 .token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--radius); box-shadow: var(--button-shadow); }
 .token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--radius); }
@@ -710,8 +718,9 @@ body {
 .token__body > .button__content, .token__body .button__label { gap: var(--space-1); }
 .token__body:hover, .token__body[aria-expanded="true"] { background: var(--color-surface-hover); }
 .token__body .button__icon--trailing { color: var(--color-text-muted); }
-.token__remove { min-height: 0; height: calc(var(--icon-size) + var(--space-1)); width: calc(var(--icon-size) + var(--space-1)); border-radius: var(--radius-full); color: var(--color-text-muted); }
-.token__remove { margin-inline-end: calc(var(--space-1) * -1); }
+/* A circle the avatar's size, the same distance from the top, bottom and end edges. */
+.token > .token__remove { min-height: 0; min-width: 0; height: var(--token-circle); width: var(--token-circle); padding: 0; justify-content: center; border-radius: var(--radius-full); color: var(--color-text-muted); }
+.token__remove { margin-inline-end: calc(var(--token-inset) - var(--token-pad)); }
 .token__remove:hover { color: var(--color-danger); background: hsl(from var(--color-danger) h s l / 0.1); }
 .token--draggable { cursor: grab; }
 .token--dragging { opacity: var(--opacity-disabled); }
