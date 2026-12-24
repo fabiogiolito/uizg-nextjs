@@ -15,6 +15,8 @@ export type BannerProps = {
   icon?: IconType | null;
   /** Buttons or links at the end of the banner. */
   actions?: ReactNode;
+  /** "bottom" puts the actions under the text, lined up with it. */
+  actionsPosition?: "end" | "bottom";
   onDismiss?: () => void;
   className?: string;
 };
@@ -28,7 +30,7 @@ const defaultIcon: Record<NonNullable<BannerProps["color"]>, IconType> = {
 };
 
 /** A card-like message with an icon, title, optional description and actions, colored like a badge. */
-export function Banner({ variant = "flat", color = "default", title, description, icon, actions, onDismiss, className }: BannerProps) {
+export function Banner({ variant = "flat", color = "default", title, description, icon, actions, actionsPosition = "end", onDismiss, className }: BannerProps) {
   const iconName = icon === null ? null : (icon ?? defaultIcon[color]);
   return (
     <Card
@@ -36,8 +38,17 @@ export function Banner({ variant = "flat", color = "default", title, description
       className={cx("banner", variant !== "default" && `banner--${variant}`, color !== "default" && `banner--${color}`, className)}
     >
       {iconName && <Icon name={iconName} className="banner__icon" />}
-      <TextPair title={title} description={description} className="banner__text" />
-      {actions && <div className="banner__actions">{actions}</div>}
+      {actions && actionsPosition === "bottom" ? (
+        <div className="banner__main">
+          <TextPair title={title} description={description} />
+          <div className="banner__actions">{actions}</div>
+        </div>
+      ) : (
+        <>
+          <TextPair title={title} description={description} className="banner__text" />
+          {actions && <div className="banner__actions">{actions}</div>}
+        </>
+      )}
       {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label="Dismiss" className="banner__dismiss" onClick={onDismiss} />}
     </Card>
   );

@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Banner `actionsPosition="bottom"` puts the actions under the text; a banner without a description centres its icon, title and actions.
 - Breadcrumbs `separator` takes "slash" as well as "chevron" (default) or any node.
 - Waveform `readOnly`: a picture of the audio rather than a seek bar, with no clicking, dragging or keys and every bar in the accent color.
 - DonutChart `legendPosition` "bottom" | "right": right puts the chart on the left and stacks the legend beside it, with each slice's value.
