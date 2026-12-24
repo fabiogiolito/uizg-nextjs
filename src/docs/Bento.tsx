@@ -33,6 +33,7 @@ SPAN.navbar = 3;
 SPAN["image-viewer"] = 2;
 SPAN["compare-slider"] = 2;
 SPAN["mail-compose"] = 2;
+TALL.add("emoji-picker");
 TALL.add("mail-compose");
 SPAN.carousel = 2;
 TALL.add("carousel");
@@ -55,7 +56,7 @@ const ORDER = [
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "donut-chart", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
-  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer", "mail-compose",
+  "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "emoji-picker", "message", "composer", "mail-compose",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, a tight surface Card around the preview (panel), or a Card on a surface tile (card).

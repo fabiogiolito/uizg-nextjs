@@ -2,6 +2,7 @@
 
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { EmojiPicker } from "./EmojiPicker";
 import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
 
@@ -19,7 +20,7 @@ export const defaultReactionEmojis = ["👍", "❤️", "😂", "🎉", "😮", 
 export type ReactionPickerProps = {
   /** Called with the picked emoji. */
   onReact: (emoji: string) => void;
-  /** Emojis in the picker. */
+  /** Quick picks in the picker's first row; the full searchable set follows. */
   emojis?: string[];
   /** Marks the emojis the current user already reacted with. */
   reactions?: ReactionData[];
@@ -27,7 +28,7 @@ export type ReactionPickerProps = {
   className?: string;
 };
 
-/** A small ghost button that opens a grid of emojis in a Popover; picking one calls onReact and closes. */
+/** A small ghost button that opens an EmojiPicker in a Popover, with emojis as the first row; picking one calls onReact and closes. */
 export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reactions, size = "md", className }: ReactionPickerProps) {
   return (
     <Popover
@@ -39,23 +40,14 @@ export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reacti
           <Button {...props} size={size === "sm" ? "xs" : "sm"} variant="ghost" icon="smilePlus" aria-label="Add reaction" className="reactions__add" />
         </Tooltip>
       )}
-      content={(close) =>
-        emojis.map((emoji) => (
-          <Button
-            key={emoji}
-            size="sm"
-            variant="ghost"
-            aria-pressed={!!reactions?.some((r) => r.emoji === emoji && r.reacted)}
-            className="reactions__option"
-            onClick={() => {
-              onReact(emoji);
-              close();
-            }}
-          >
-            {emoji}
-          </Button>
-        ))
-      }
+      content={(close) => (
+        <EmojiPicker
+          autoFocus
+          quick={emojis}
+          selected={reactions?.filter((r) => r.reacted).map((r) => r.emoji) ?? []}
+          onSelect={(emoji) => { onReact(emoji); close(); }}
+        />
+      )}
     />
   );
 }
@@ -64,7 +56,7 @@ export type ReactionsProps = {
   reactions: ReactionData[];
   /** Called with the emoji to toggle: from a chip, or picked in the add-reaction picker. Without it the chips are read-only. */
   onReact?: (emoji: string) => void;
-  /** Emojis in the add-reaction picker. */
+  /** Quick picks in the add-reaction picker's first row. */
   emojis?: string[];
   /** Show the add-reaction button (needs onReact). On by default. */
   picker?: boolean;

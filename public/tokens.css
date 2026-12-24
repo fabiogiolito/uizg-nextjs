@@ -165,6 +165,11 @@
   --chat-bubble-max-width: 75%;
   --reactions-chip-radius: var(--radius-full);
   --reactions-emoji-size: var(--font-size-base);
+  /* EmojiPicker: grid columns, cell and emoji size, and the scrolling height. */
+  --emoji-picker-columns: 8;
+  --emoji-picker-cell: var(--control-height-sm);
+  --emoji-picker-emoji-size: var(--font-size-lg);
+  --emoji-picker-height: 280px;
   --attachment-size: 64px;
   --attachment-size-sm: 56px;
   /* ImageViewer: thumbnail heights and the lightbox backdrop, dark in every theme so photos read the same. */

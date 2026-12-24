@@ -21,7 +21,7 @@ import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
-import { CompareSlider, ImageViewer, type ImageViewerImage } from "@/components";
+import { CompareSlider, EmojiPicker, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
@@ -770,7 +770,16 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Message", "Reactions"], related: ["chat", "avatar", "citations", "reactions"],
   },
   {
-    slug: "reactions", name: "Reactions", group: "Conversation", description: "Emoji chips with counts, highlighted when you reacted, plus an add-reaction button with a small emoji picker.",
+    slug: "emoji-picker", name: "EmojiPicker", group: "Conversation", description: "A searchable grid of emojis in categories, with an optional row of quick picks.",
+    usage: ["Use it inline or inside a Popover; Reactions uses it for its add-reaction button.", "Type to search by name or keyword; Enter picks the first result and Down moves into the grid. Arrow keys, Home and End move between emojis.", "quick puts frequent emojis first; selected marks the ones already chosen.", "Ships a curated set of about 250 common emojis. Pass categories for a full set, e.g. built from emojibase-data."],
+    controls: { quick: { type: "boolean", default: true, doc: "A Frequently used row first." }, search: { type: "boolean", default: true, doc: "The search field." } },
+    extraProps: [{ name: "onSelect", type: "(emoji: string) => void" }, { name: "quick", type: "string[]", description: "Emojis in the first row." }, { name: "selected", type: "string[]", description: "Marked as chosen." }, { name: "categories", type: "EmojiCategory[]", description: "{ name, emojis: [emoji, words][] }; defaults to emojiCategories." }, { name: "hideSearch", type: "boolean" }, { name: "autoFocus", type: "boolean", description: "Focus the search (or first emoji) on mount." }],
+    render: (p) => <Card size="sm"><EmojiPicker quick={bool(p.quick) ? ["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"] : undefined} selected={["🎉"]} hideSearch={p.search === false} onSelect={(e) => toast(`Picked ${e}`)} /></Card>,
+    code: (p) => jsx("EmojiPicker", { quick: bool(p.quick) ? '{["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"]}' : undefined, hideSearch: p.search === false, onSelect: "{(emoji) => insert(emoji)}" }),
+    cssBlocks: ["EmojiPicker"], related: ["reactions", "popover"],
+  },
+  {
+    slug: "reactions", name: "Reactions", group: "Conversation", description: "Emoji chips with counts, highlighted when you reacted, plus an add-reaction button that opens an EmojiPicker.",
     controls: { size: { type: "select", options: ["sm", "md"], default: "md" }, picker: { type: "boolean", default: true, doc: "The add-reaction button; needs onReact." }, readOnly: { type: "boolean", doc: "No onReact: chips show counts and who reacted, but don't toggle." } },
     usage: ["Controlled: onReact gets the emoji to toggle, from a chip or the picker. Flip reacted, adjust count and users, and pass the new list back.", "Chips with users list them in a tooltip. Chips with a count of 0 are hidden.", "Message and Chat take the same reactions data and show the add-reaction button in their hover actions."],
     extraProps: [{ name: "reactions", type: "{ emoji, count, reacted?, users? }[]", description: "reacted: the current user reacted. users: names for the tooltip." }, { name: "onReact", type: "(emoji: string) => void", description: "Toggle the current user's reaction. Without it the chips are read-only." }, { name: "emojis", type: "string[]", default: "👍 ❤️ 😂 🎉 😮 😢 🙏 👀", description: "Emojis in the picker (defaultReactionEmojis)." }, { name: "ReactionPicker", type: "{ onReact, emojis?, reactions? }", description: "Just the add-reaction button and picker, e.g. for a toolbar." }],
