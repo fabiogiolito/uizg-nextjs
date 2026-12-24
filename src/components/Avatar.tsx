@@ -67,28 +67,37 @@ export function Avatar({ name, src, size = "md", shape = "circle", presence, bad
 
 export type AvatarGroupProps = {
   size?: AvatarProps["size"];
-  /** Show at most this many avatars, then a "+N" counter. */
+  /** row: overlapping in a line. stack: packed into one avatar-sized tile, two on a diagonal, three or four in a 2×2 grid. */
+  variant?: "row" | "stack";
+  /** Show at most this many avatars (row only; stack shows up to four cells). */
   max?: number;
+  /** Show a "+N" counter for the avatars left out. On by default. */
+  counter?: boolean;
   className?: string;
   /** Avatar children. */
   children: ReactNode[];
 };
 
-/** Overlapping row of avatars. Each avatar masks out an outline where the next one overlaps it. */
-export function AvatarGroup({ size = "md", max, className, children }: AvatarGroupProps) {
+/** Several avatars as one: an overlapping row (each masks an outline where the next overlaps), or a stack that fits in a single avatar's space. */
+export function AvatarGroup({ size = "md", variant = "row", max, counter = true, className, children }: AvatarGroupProps) {
   const items = children.filter(Boolean);
-  const visible = max ? items.slice(0, max) : items;
+  const stack = variant === "stack";
+  // Stack: up to four cells; past four, three avatars and a counter (or four avatars without one).
+  const limit = stack ? (items.length > 4 ? (counter ? 3 : 4) : 4) : max;
+  const visible = limit ? items.slice(0, limit) : items;
   const rest = items.length - visible.length;
+  const cells = Math.min(4, visible.length + (counter && rest > 0 ? 1 : 0));
   return (
-    <span className={cx("avatar-group", size !== "md" && `avatar-group--${size}`, className)}>
+    <span className={cx("avatar-group", size !== "md" && `avatar-group--${size}`, stack && `avatar-group--stack avatar-group--stack-${cells}`, className)}>
       {visible}
-      {rest > 0 && (
-        <span className={cx("avatar", "avatar--counter", size !== "md" && `avatar--${size}`)} title={`${rest} more`}>
+      {counter && rest > 0 && (
+        <span className={cx("avatar", "avatar--counter", !stack && size !== "md" && `avatar--${size}`)} title={`${rest} more`}>
           <span className="avatar__body">
             <span className="avatar__initials" role="img" aria-label={`${rest} more`}>+{rest}</span>
           </span>
         </span>
       )}
+      {stack && cells === 3 && <span className="avatar-group__empty" aria-hidden="true" />}
     </span>
   );
 }

@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- AvatarGroup `variant="stack"` packs avatars into one avatar-sized square (diagonal for two, 2×2 for three or four, +N past that), `counter={false}` hides the +N, and xl / 2xl sizes. It has its own docs page.
 - Tooltip: once one is showing, hovering another opens it at once and closes the first, so a toolbar of icon buttons only waits once.
 - EmojiPicker: a searchable emoji grid in categories with quick picks, keyboard navigation and a curated default set (`emojiCategories`). Reactions' add-reaction button now opens it, with `emojis` as the quick row.
 - Token: an avatar icon and the remove button are circles of the same size, each the same distance from the pill's top, bottom and side edges.

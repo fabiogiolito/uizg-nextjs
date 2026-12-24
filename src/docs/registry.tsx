@@ -736,6 +736,20 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Avatar", "Avatar group"], related: ["hover-card"],
   },
   {
+    slug: "avatar-group", name: "AvatarGroup", group: "Data", description: "Several avatars as one: an overlapping row, or a stack that fits in a single avatar's space.",
+    usage: ["row overlaps the avatars, each masking an outline where the next one sits; max caps how many show.", "stack packs them into one avatar-sized square: one fills it, two sit on a diagonal, three or four share a 2×2 grid.", "Past the limit a +N counter takes the last spot; counter={false} hides it."],
+    controls: { variant: { type: "select", options: ["row", "stack"], default: "row" }, count: { type: "number", default: 6, min: 1, max: 9, doc: "Avatars passed in (demo only)." }, max: { type: "number", default: 4, min: 1, max: 9, doc: "Row only: avatars shown before the counter." }, counter: { type: "boolean", default: true, doc: "+N for the rest." }, size: { type: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl"], default: "lg" } },
+    states: [{ name: "Row", props: {} }, { name: "Stack of two", props: { variant: "stack", count: 2, size: "xl" } }, { name: "Stack of three", props: { variant: "stack", count: 3, size: "xl" } }, { name: "Stack with more", props: { variant: "stack", count: 7, size: "xl" } }],
+    extraProps: [{ name: "children", type: "ReactNode[]", description: "Avatar elements." }],
+    render: (p) => (
+      <AvatarGroup variant={opt(p.variant, "row")} max={num(p.max, 4)} counter={p.counter !== false} size={opt(p.size, "lg")}>
+        {["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Linus Torvalds", "Margaret Hamilton", "Dennis Ritchie", "Barbara Liskov", "Tim Berners-Lee"].slice(0, num(p.count, 6)).map((n) => <Avatar key={n} name={n} />)}
+      </AvatarGroup>
+    ),
+    code: (p) => `<AvatarGroup${p.variant === "stack" ? ' variant="stack"' : ""}${p.variant !== "stack" ? ` max={${num(p.max, 4)}}` : ""}${p.counter === false ? " counter={false}" : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}>\n  <Avatar name="Ada Lovelace" />\n  <Avatar name="Grace Hopper" />\n  …\n</AvatarGroup>`,
+    cssBlocks: ["Avatar group"], related: ["avatar"],
+  },
+  {
     slug: "data-list", name: "DataList", group: "Data", description: "Label and value rows on one grid; labels share a column capped by a token.",
     controls: { align: { type: "select", options: ["start", "end"], default: "start" }, size: { type: "select", options: ["sm", "md"], default: "md" }, gap: { type: "select", options: ["sm", "md", "lg"], default: "md" }, divided: { type: "boolean" }, even: { type: "boolean", doc: "Every row the same height, so avatars and badges don't make rows uneven." }, labelWidth: { type: "text", default: "", doc: "Fixed label column, any CSS length, so several lists line up." }, icons: { type: "boolean" } },
     render: (p) => <DataList align={opt(p.align, "start")} size={opt(p.size, "md")} gap={opt(p.gap, "md")} divided={bool(p.divided)} even={bool(p.even)} labelWidth={str(p.labelWidth) || undefined} items={[{ icon: bool(p.icons) ? "user" : undefined, label: "Owner", value: <span className="row"><Avatar name="Ada Lovelace" size="xs" />Ada Lovelace</span> }, { icon: bool(p.icons) ? "calendar" : undefined, label: "Created", value: "March 2, 2021" }, { icon: bool(p.icons) ? "settings" : undefined, label: "Status", value: <Badge color="success" dot>Active</Badge> }]} />,

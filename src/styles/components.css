@@ -1192,11 +1192,33 @@ body {
 .avatar-group--xs { --avatar-size: var(--avatar-size-xs); }
 .avatar-group--sm { --avatar-size: var(--control-height-sm); }
 .avatar-group--lg { --avatar-size: var(--control-height-lg); }
-.avatar-group .avatar + .avatar { margin-inline-start: calc(var(--avatar-overlap) * -1); }
+.avatar-group--xl { --avatar-size: var(--avatar-size-xl); }
+.avatar-group--2xl { --avatar-size: var(--avatar-size-2xl); }
+.avatar-group:not(.avatar-group--stack) .avatar + .avatar { margin-inline-start: calc(var(--avatar-overlap) * -1); }
 /* Every avatar except the last masks out a circle where the next avatar overlaps, leaving an outline gap. */
-.avatar-group .avatar:not(:last-child) {
+.avatar-group:not(.avatar-group--stack) .avatar:not(:last-child) {
   mask: radial-gradient(
     circle at calc(100% - var(--avatar-overlap) + var(--avatar-size) / 2) 50%,
+    transparent calc(var(--avatar-size) / 2 + var(--avatar-outline)),
+    black calc(var(--avatar-size) / 2 + var(--avatar-outline) + 0.5px)
+  );
+}
+
+/* Stack: the whole group fits in one avatar's square. One fills it, two sit on a diagonal (the first masks
+   an outline where the second overlaps), three or four share a 2×2 grid; an empty cell rounds out three. */
+.avatar-group--stack {
+  --avatar-group-size: var(--avatar-size);
+  display: inline-grid; grid-template: 1fr 1fr / 1fr 1fr; gap: max(1px, calc(var(--avatar-group-size) * 0.06));
+  width: var(--avatar-group-size); height: var(--avatar-group-size); vertical-align: middle; direction: ltr;
+}
+.avatar-group--stack > .avatar, .avatar-group__empty { --avatar-size: calc((var(--avatar-group-size) - max(1px, var(--avatar-group-size) * 0.06)) / 2); }
+.avatar-group__empty { width: var(--avatar-size); height: var(--avatar-size); border-radius: var(--radius-full); background: var(--color-surface-hover); }
+.avatar-group--stack-1 > .avatar { --avatar-size: var(--avatar-group-size); grid-area: 1 / 1 / 3 / 3; }
+.avatar-group--stack-2 > .avatar { --avatar-size: calc(var(--avatar-group-size) * 0.62); grid-area: 1 / 1 / 3 / 3; align-self: start; justify-self: start; }
+.avatar-group--stack-2 > .avatar:last-child { align-self: end; justify-self: end; }
+.avatar-group--stack-2 > .avatar:first-child {
+  mask: radial-gradient(
+    circle at calc(var(--avatar-group-size) - var(--avatar-size) / 2) calc(var(--avatar-group-size) - var(--avatar-size) / 2),
     transparent calc(var(--avatar-size) / 2 + var(--avatar-outline)),
     black calc(var(--avatar-size) / 2 + var(--avatar-outline) + 0.5px)
   );
