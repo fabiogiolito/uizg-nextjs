@@ -35,6 +35,9 @@ export type ChartProps = {
   className?: string;
 };
 
+/** For charts with axes: hide the labels along the bottom (x) or the side (y), and give their room to the plot. Gridlines stay. */
+export type AxisProps = { hideXAxis?: boolean; hideYAxis?: boolean };
+
 export const BAR_MAX = 24;
 export const GAP = 2;
 const PAD = 8;
@@ -92,23 +95,27 @@ export function barPath(x: number, y: number, w: number, h: number, horizontal: 
 type Size = { width: number; height: number; font: number };
 
 /** Plot box inside the SVG, leaving room for tick and category labels. edge: points sit on the plot edges (lines, areas). */
-export function plotBox({ width, height, font }: Size, ticks: string[], labels: string[], horizontal = false, edge = false) {
+export function plotBox({ width, height, font }: Size, ticks: string[], labels: string[], horizontal = false, edge = false, { hideXAxis, hideYAxis }: AxisProps = {}) {
   // ponytail: label widths are estimated from character count, measure with canvas if a font proves too wide.
   const w = (s: string) => s.length * font * 0.6;
   const tickW = Math.max(0, ...ticks.map(w));
   const catW = Math.min(width / 3, Math.max(0, ...labels.map(w)));
   return {
-    x0: (horizontal ? catW : tickW) + PAD,
-    x1: width - (horizontal ? tickW / 2 : edge ? Math.max(PAD, w(labels[labels.length - 1] ?? "") / 2) : PAD),
+    // Lines and areas keep a few px at hidden edges so strokes and dots aren't clipped.
+    x0: hideYAxis ? (edge ? PAD : 0) : (horizontal ? catW : tickW) + PAD,
+    x1: width - (horizontal ? (hideXAxis ? 0 : tickW / 2) : edge ? (hideXAxis ? PAD : Math.max(PAD, w(labels[labels.length - 1] ?? "") / 2)) : PAD),
     y0: font / 2,
-    y1: height - font - PAD,
+    y1: height - (hideXAxis ? (edge ? PAD / 2 : 0) : font + PAD),
   };
 }
 export type Box = ReturnType<typeof plotBox>;
 
 /** Gridlines with value labels, then category labels. Labels thin out when they would overlap. */
-export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font }: { box: Box; ticks: number[]; scale: (v: number) => number; format: (n: number) => string; labels: string[]; pos: (i: number) => number; horizontal?: boolean; font: number }) {
+export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font, hideXAxis, hideYAxis }: { box: Box; ticks: number[]; scale: (v: number) => number; format: (n: number) => string; labels: string[]; pos: (i: number) => number; horizontal?: boolean; font: number } & AxisProps) {
   const { x0, x1, y0, y1 } = box;
+  // Values run along the bottom when horizontal, else up the side; categories take the other axis.
+  const hideTicks = horizontal ? hideXAxis : hideYAxis;
+  const hideLabels = horizontal ? hideYAxis : hideXAxis;
   const room = horizontal ? (y1 - y0) / (font * 1.4) : (x1 - x0) / (Math.max(...labels.map((l) => l.length), 1) * font * 0.6 + PAD);
   const every = Math.max(1, Math.ceil(labels.length / Math.max(1, room)));
   return (
@@ -118,16 +125,16 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font 
         return horizontal ? (
           <g key={t}>
             <line className="chart__grid" x1={v} x2={v} y1={y0} y2={y1} />
-            <text className="chart__tick" x={v} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{format(t)}</text>
+            {!hideTicks && <text className="chart__tick" x={v} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{format(t)}</text>}
           </g>
         ) : (
           <g key={t}>
             <line className="chart__grid" x1={x0} x2={x1} y1={v} y2={v} />
-            <text className="chart__tick" x={x0 - PAD} y={v} textAnchor="end" dominantBaseline="middle">{format(t)}</text>
+            {!hideTicks && <text className="chart__tick" x={x0 - PAD} y={v} textAnchor="end" dominantBaseline="middle">{format(t)}</text>}
           </g>
         );
       })}
-      {labels.map((l, i) => (i % every ? null : horizontal
+      {!hideLabels && labels.map((l, i) => (i % every ? null : horizontal
         ? <text key={i} className="chart__tick" x={x0 - PAD} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>
         : <text key={i} className="chart__tick" x={pos(i)} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{l}</text>))}
     </g>
@@ -259,7 +266,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
 }
 
 /** Shared body of LineChart and AreaChart: one point per category on a shared x axis, with a crosshair on hover. */
-export function TrendChart({ props, name, area, stacked, curved, points }: { props: ChartProps; name: string; area?: boolean; stacked?: boolean; curved?: boolean; points?: boolean }) {
+export function TrendChart({ props, name, area, stacked, curved, points }: { props: ChartProps & AxisProps; name: string; area?: boolean; stacked?: boolean; curved?: boolean; points?: boolean }) {
   const { data, index, series, formatter = defaultFormat, className } = props;
   const chart = useChart(data.length);
   // Stacked areas sit on the running total of the series below them.
@@ -272,7 +279,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
   }));
   const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi)));
   const labels = data.map((d) => String(d[index]));
-  const box = plotBox(chart, ticks.map(formatter), labels, false, true);
+  const box = plotBox(chart, ticks.map(formatter), labels, false, true, props);
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
   const step = data.length > 1 ? (x1 - x0) / (data.length - 1) : 0;
@@ -284,7 +291,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
       tipAt={a ? [x(a.i), a.y ?? (y0 + y1) / 2] : undefined}
       onPoint={(px) => (data.length ? Math.max(0, Math.min(data.length - 1, Math.round(step ? (px - x0) / step : 0))) : null)}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
-        <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} />
+        <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} hideXAxis={props.hideXAxis} hideYAxis={props.hideYAxis} />
         {a && <line className="chart__crosshair" x1={x(a.i)} x2={x(a.i)} y1={y0} y2={y1} />}
         <g className="chart__reveal">
           {layers.map((pts, j) => {

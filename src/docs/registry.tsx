@@ -141,6 +141,8 @@ const chartTrailing = (p: Props) =>
   p.trailing === "figure" ? <div><Text as="div" size="title" numeric>90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>
   : p.trailing === "actions" ? <Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />
   : undefined;
+const axisControls: Record<string, Control> = { hideXAxis: { type: "boolean", doc: "Hide the labels along the bottom." }, hideYAxis: { type: "boolean", doc: "Hide the labels up the side." } };
+const chartAxes = (p: Props) => ({ hideXAxis: bool(p.hideXAxis), hideYAxis: bool(p.hideYAxis) });
 const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, trailing: chartTrailing(p) });
 const chartHeaderCode = (p: Props) => ({
   title: p.title ? q(str(p.title)) : undefined,
@@ -1068,31 +1070,31 @@ export const registry: DocEntry[] = [
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
-    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
     states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } }],
     extraProps: chartShared,
-    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
+    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {
     slug: "line-chart", name: "LineChart", group: "Data", description: "One or more series as lines over shared categories, usually time, curved or straight.",
     usage: [...chartUsage, "Lines suit change over time; for parts of a total use a stacked AreaChart or BarChart."],
-    controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks"), curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks"), ...axisControls, curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Curved", props: {} }, { name: "Straight with points", props: { curved: false, points: true } }],
     extraProps: chartShared,
-    render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
+    render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "sparkline"],
   },
   {
     slug: "area-chart", name: "AreaChart", group: "Data", description: "Filled areas over shared categories, a single series or stacked into a total.",
     usage: [...chartUsage, "Stack when the series add up to a whole, like traffic by source; overlapping areas get hard to read past two."],
-    controls: { ...chartHeaderControls("Traffic", "Sessions by source this week"), stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
+    controls: { ...chartHeaderControls("Traffic", "Sessions by source this week"), ...axisControls, stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, legend: { type: "boolean", default: true } },
     states: [{ name: "Stacked", props: {} }, { name: "Single", props: { single: true } }],
     extraProps: chartShared,
-    render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
+    render: (p) => <AreaChart data={chartTraffic} index="day" series={bool(p.single) ? chartSources.slice(0, 1) : chartSources} stacked={bool(p.stacked)} curved={bool(p.curved)} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("AreaChart", { data: "{traffic}", index: q("day"), series: bool(p.single) ? '{[{ key: "organic", label: "Organic search" }]}' : '{[{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }]}', stacked: bool(p.stacked), curved: p.curved ? undefined : "{false}", legend: p.legend === false ? "{false}" : undefined, ...chartAxes(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "bar-chart"],
   },
   {

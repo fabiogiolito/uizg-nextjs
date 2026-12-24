@@ -1,8 +1,8 @@
 "use client";
 
-import { Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, niceTicks, plotBox, seriesColor, useChart, value, type ChartProps } from "./chart";
+import { Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, niceTicks, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
 
-export type BarChartProps = ChartProps & {
+export type BarChartProps = ChartProps & AxisProps & {
   /** vertical: columns rising from the bottom. horizontal: bars from the left, categories down the side. */
   orientation?: "vertical" | "horizontal";
   /** Stack the series in one bar per category instead of side by side. */
@@ -17,7 +17,7 @@ export function BarChart(props: BarChartProps) {
   const max = Math.max(0, ...data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key))))));
   const ticks = niceTicks(max);
   const labels = data.map((d) => String(d[index]));
-  const box = plotBox(chart, ticks.map(formatter), labels, horizontal);
+  const box = plotBox(chart, ticks.map(formatter), labels, horizontal, false, props);
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
   // Value axis runs up (vertical) or right (horizontal); categories split the other axis into bands.
@@ -40,7 +40,7 @@ export function BarChart(props: BarChartProps) {
         {a && (horizontal
           ? <rect className="chart__band" x={x0} y={bandStart + band * a.i} width={x1 - x0} height={band} />
           : <rect className="chart__band" x={bandStart + band * a.i} y={y0} width={band} height={y1 - y0} />)}
-        <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} />
+        <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} hideXAxis={props.hideXAxis} hideYAxis={props.hideYAxis} />
         <g className={horizontal ? "chart__grow-x" : "chart__grow-y"} style={{ transformOrigin: horizontal ? `${x0}px 0` : `0 ${y1}px` }}>
           {data.map((d, i) => {
             let acc = 0;

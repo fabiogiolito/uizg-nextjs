@@ -1,8 +1,8 @@
 "use client";
 
-import { TrendChart, type ChartProps } from "./chart";
+import { TrendChart, type AxisProps, type ChartProps } from "./chart";
 
-export type AreaChartProps = ChartProps & {
+export type AreaChartProps = ChartProps & AxisProps & {
   /** Stack the series so the top edge shows the total. Otherwise the areas overlap from the baseline. */
   stacked?: boolean;
   /** Smooth curves through the points; false draws straight segments. */

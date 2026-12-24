@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- BarChart, LineChart and AreaChart `hideXAxis` and `hideYAxis` hide the axis labels and give their room to the plot; gridlines stay.
 - Table `plain` (no frame or fills, a line under every row, edges flush with the text) and `spacious` (taller rows).
 - Tabs hover like a ghost button: a fully rounded highlight that sits just above the underline.
 - Carousel `hideDots`, and `buttonsPosition="sides"` to put previous and next on either side of the slides with the dots centred below.

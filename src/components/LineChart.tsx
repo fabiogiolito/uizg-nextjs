@@ -1,8 +1,8 @@
 "use client";
 
-import { TrendChart, type ChartProps } from "./chart";
+import { TrendChart, type AxisProps, type ChartProps } from "./chart";
 
-export type LineChartProps = ChartProps & {
+export type LineChartProps = ChartProps & AxisProps & {
   /** Smooth curves through the points; false draws straight segments. */
   curved?: boolean;
   /** A dot on every data point. The hovered point always shows one. */
