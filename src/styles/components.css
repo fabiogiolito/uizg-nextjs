@@ -125,6 +125,15 @@ body {
 .progress--sm .progress__segment { height: var(--progress-height-sm); }
 .progress--lg .progress__segment { height: var(--progress-height-lg); }
 .progress__segment--on { background: var(--progress-accent); }
+/* Thresholds: segments past a mark set their own --progress-accent; a continuous bar gets hard color
+   stops sized to the track (a container), so they stay in place as the fill grows. Labels sit under
+   each mark, subtle until the fill reaches them, then in the mark's color. */
+.progress--thresholds .progress__track { container-type: inline-size; }
+.progress--thresholds .progress__indicator { background-size: 100cqi 100%; }
+.progress__meter { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.progress .progress__meter > * { flex: none; }
+.progress__marks { position: relative; height: calc(var(--font-size-xs) * var(--line-height)); }
+.progress__mark { position: absolute; translate: -50% 0; font-size: var(--font-size-xs); line-height: var(--line-height); color: var(--color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--ease-in-out-duration) var(--ease-in-out); }
 
 /* ---- Icon ---- */
 .icon { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; display: inline-block; vertical-align: middle; }

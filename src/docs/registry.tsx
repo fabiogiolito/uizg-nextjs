@@ -8,7 +8,7 @@ import {
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
   Textarea, ToggleButton, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
-  EmptyState, Kbd, Popover, Progress, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
+  EmptyState, Kbd, Popover, Progress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
 import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
@@ -53,6 +53,8 @@ const ICONS = iconNames as string[];
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
 const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
+const progressThresholds = (v: unknown): ProgressThreshold[] | undefined =>
+  v === "70" ? [{ at: 70, color: "warning" }] : v === "70, 90" ? [{ at: 70, color: "warning" }, { at: 90, color: "danger" }] : undefined;
 const opt = <T,>(v: unknown, d: T) => (v === "" || v === undefined ? d : (v as T));
 
 const people: Option[] = ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Margaret Hamilton"].map((n) => ({ value: n.toLowerCase().replace(" ", "-"), label: n, icon: "user" }));
@@ -476,11 +478,34 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "progress", name: "Progress", group: "Status", description: "A bar or a ring showing how much is done. Leave out the value for an indeterminate one.",
-    controls: { value: { type: "number", default: 64, min: 0, max: 100 }, indeterminate: { type: "boolean", doc: "Leave value out." }, shape: { type: "select", options: ["bar", "ring"], default: "bar" }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: SIZES, default: "md" }, showValue: { type: "boolean", default: true }, segments: { type: "number", default: 0, min: 0, max: 10, doc: "Bar only: that many separate segments, filled by value. 0 for a continuous bar." }, label: { type: "text", default: "Upload" } },
-    states: [{ name: "Bar", props: {} }, { name: "Ring", props: { shape: "ring", size: "lg" } }, { name: "Quota warning", props: { value: 92, color: "warning", label: "Storage" } }, { name: "Indeterminate", props: { indeterminate: true, color: "primary" } }, { name: "Segmented meter", props: { segments: 3, value: 67, color: "primary", size: "sm", showValue: false, label: "Relationship" }, description: "2 of 3 segments: value/max rounded to whole segments." }],
+    usage: ["thresholds mark where the fill changes color, e.g. warning from 70% and danger from 90%; at is a percentage of the bar.", "Each mark gets a small label under it (\"70%\" unless you pass label); hideThresholdLabels leaves them out.", "With segments, the segment a mark falls in and the filled ones after it take the mark's color."],
+    controls: { value: { type: "number", default: 64, min: 0, max: 100 }, indeterminate: { type: "boolean", doc: "Leave value out." }, shape: { type: "select", options: ["bar", "ring"], default: "bar" }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: SIZES, default: "md" }, showValue: { type: "boolean", default: true }, segments: { type: "number", default: 0, min: 0, max: 32, doc: "Bar only: that many separate segments, filled by value. 0 for a continuous bar." }, thresholds: { type: "select", options: ["none", "70", "70, 90"], default: "none", tsType: "{ at, color, label? }[]", doc: "Marks where the fill changes color. Demo: warning at 70, danger at 90." }, hideThresholdLabels: { type: "boolean", doc: "Hide the labels under the marks." }, label: { type: "text", default: "Upload" }, heading: { type: "boolean", doc: "Demo: the label and used / limit above the bar, with Text." } },
+    states: [{ name: "Build minutes", props: { value: 76, segments: 24, color: "success", size: "lg", thresholds: "70, 90", showValue: false, label: "Build minutes", heading: true }, description: "Segments past 70% turn warning; the used number takes the color of the last mark reached." }, { name: "Bar", props: {} }, { name: "Thresholds", props: { value: 82, color: "primary", thresholds: "70, 90", label: "Storage" }, description: "A continuous bar: the fill past each mark takes its color." }, { name: "Ring", props: { shape: "ring", size: "lg" } }, { name: "Quota warning", props: { value: 92, color: "warning", label: "Storage" } }, { name: "Indeterminate", props: { indeterminate: true, color: "primary" } }, { name: "Segmented meter", props: { segments: 3, value: 67, color: "primary", size: "sm", showValue: false, label: "Relationship" }, description: "2 of 3 segments: value/max rounded to whole segments." }],
     extraProps: [{ name: "max", type: "number", default: "100" }],
-    render: (p) => <div style={{ width: "100%", maxWidth: 320, display: "flex", justifyContent: "center" }}><Progress segments={num(p.segments, 0) || undefined} value={bool(p.indeterminate) ? undefined : num(p.value, 64)} shape={opt(p.shape, "bar")} color={opt(p.color, "default")} size={opt(p.size, "md")} showValue={bool(p.showValue)} label={str(p.label)} /></div>,
-    code: (p) => jsx("Progress", { segments: num(p.segments, 0) ? `{${num(p.segments, 0)}}` : undefined, value: p.indeterminate ? undefined : `{${num(p.value, 64)}}`, shape: p.shape === "ring" ? q("ring") : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, showValue: bool(p.showValue), label: q(str(p.label)) }),
+    render: (p) => {
+      const thresholds = progressThresholds(p.thresholds);
+      const value = bool(p.indeterminate) ? undefined : num(p.value, 64);
+      const bar = <Progress segments={num(p.segments, 0) || undefined} value={value} shape={opt(p.shape, "bar")} color={opt(p.color, "default")} size={opt(p.size, "md")} showValue={bool(p.showValue)} thresholds={thresholds} hideThresholdLabels={bool(p.hideThresholdLabels)} label={str(p.label)} />;
+      if (!bool(p.heading) || value === undefined) return <div style={{ width: "100%", maxWidth: 320, display: "flex", justifyContent: "center" }}>{bar}</div>;
+      // The used number takes the color of the last mark reached.
+      const reached = thresholds?.filter((t) => t.at <= value).at(-1)?.color;
+      return (
+        <div className="stack stack--tight" style={{ width: "100%", maxWidth: 360 }}>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <Text as="span" size="sm" weight="medium">{str(p.label)}</Text>
+            <Text as="span" size="sm" tone="muted" numeric><strong style={{ color: reached ? `var(--color-${reached})` : "var(--color-text)" }}>{(value * 10).toLocaleString()}</strong> / 1,000 min</Text>
+          </div>
+          {bar}
+        </div>
+      );
+    },
+    code: (p) => {
+      const t = progressThresholds(p.thresholds);
+      const el = jsx("Progress", { segments: num(p.segments, 0) ? `{${num(p.segments, 0)}}` : undefined, value: p.indeterminate ? undefined : `{${num(p.value, 64)}}`, shape: p.shape === "ring" ? q("ring") : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, showValue: bool(p.showValue), thresholds: t ? `{[${t.map((x) => `{ at: ${x.at}, color: "${x.color}" }`).join(", ")}]}` : undefined, hideThresholdLabels: t && bool(p.hideThresholdLabels), label: q(str(p.label)) });
+      if (!p.heading || p.indeterminate) return el;
+      const reached = t?.filter((x) => x.at <= num(p.value, 64)).at(-1)?.color;
+      return `<div className="stack stack--tight">\n  <div className="row" style={{ justifyContent: "space-between" }}>\n    <Text size="sm" weight="medium">${str(p.label)}</Text>\n    <Text size="sm" tone="muted" numeric>\n      <strong${reached ? ` style={{ color: "var(--color-${reached})" }}` : ""}>${(num(p.value, 64) * 10).toLocaleString()}</strong> / 1,000 min\n    </Text>\n  </div>\n  ${el.replace(/\n/g, "\n  ")}\n</div>`;
+    },
     cssBlocks: ["Progress"], related: ["spinner", "steps"],
   },
   {

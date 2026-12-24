@@ -68,7 +68,7 @@ export { Drawer } from "./Drawer";
 export { EmptyState } from "./EmptyState";
 export { Kbd } from "./Kbd";
 export { Popover, type PopoverTriggerProps } from "./Popover";
-export { Progress } from "./Progress";
+export { Progress, type ProgressProps, type ProgressThreshold } from "./Progress";
 export { StatusBar, StatusBarItem } from "./StatusBar";
 export { TitleBar } from "./TitleBar";
 export { Tree, type TreeNode } from "./Tree";
