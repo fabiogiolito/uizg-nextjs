@@ -57,6 +57,13 @@ Every component uses these names with one meaning:
 | `actions` | Buttons for the component |
 | `description` / `hint` | Secondary text under a title / help text under a field or meter |
 
+## Long lists
+
+InfiniteScroll loads more as you scroll, but every loaded item stays in the page. That's fine for hundreds and usually for a few thousand simple rows. If scrolling gets slow:
+
+1. Add `content-visibility: auto; contain-intrinsic-size: auto 56px;` (your row height) to the rows. The browser skips laying out and painting rows that are off screen. It's one CSS rule, and find-in-page and screen readers keep working.
+2. Past roughly 10,000 rows, or rows that are expensive to render, virtualize: only the visible rows exist in the DOM. Use `@tanstack/react-virtual` around a List or Table; uizg doesn't wrap it, because it needs fixed or measured row heights and owns the scrolling.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -64,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- InfiniteScroll: loads more as you near the end of a list (in the page or a scrolling container), with a loader, an end message and `threshold`. `onLoadMore` can return a promise. See "Long lists" for when to virtualize.
 - Avatar `emoji` and `icon`: shown instead of initials when there is no image. New AvatarInput (a + on the avatar opens the file picker, shows the image at once and passes the File to `onChange` to upload) and EmojiInput (the same, choosing an emoji with EmojiPicker), for profile photos and project icons.
 - Tilt: wraps anything (a Card, an image) and leans it toward the cursor in 3D on hover, easing back flat on leave. `intensity` sets the most it leans in degrees (default 8); `--tilt-perspective` sets the depth. Mouse only, and off with reduced motion.
 - Reactions `pickerMode`: the add-reaction button now opens a pill of quick emojis by default ("quick"); "more" adds a + that opens the full EmojiPicker, and "full" opens the full picker at once. `defaultReactionEmojis` is now 👍 ❤️ 😂 🎉 😮 🚀.

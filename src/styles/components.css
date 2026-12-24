@@ -1462,6 +1462,10 @@ body:has(.modal:modal) { overflow: hidden; }
 .popover__panel.reactions__quick { display: flex; align-items: center; min-width: 0; padding: var(--space-1); border-radius: var(--radius-full); }
 .reactions__quick > .emoji-picker__emoji, .reactions__quick > .reactions__more { width: var(--emoji-picker-cell); height: var(--emoji-picker-cell); min-height: 0; border-radius: var(--radius-full); }
 .reactions__quick > .reactions__more { color: var(--color-text-subtle); }
+/* ---- Infinite scroll ---- */
+.infinite-scroll__status { display: flex; justify-content: center; padding: var(--space-3); }
+.infinite-scroll__status:empty { padding: 0; min-height: 1px; }
+
 /* ---- Tilt ----
    The inner box leans toward the cursor; it follows quickly while moving and eases back flat on leave. */
 /* Hugs its content; in a grid or flex row it stretches like any other item. */

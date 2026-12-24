@@ -77,6 +77,7 @@ export { Inspector, InspectorRow, InspectorSection } from "./Inspector";
 export { MenuBar, type MenuBarMenu } from "./MenuBar";
 export { Pane, Panes } from "./Panes";
 export { Skeleton } from "./Skeleton";
+export { InfiniteScroll, type InfiniteScrollProps } from "./InfiniteScroll";
 export { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";

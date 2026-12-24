@@ -34,6 +34,7 @@ SPAN["image-viewer"] = 2;
 SPAN["compare-slider"] = 2;
 SPAN["mail-compose"] = 2;
 TALL.add("emoji-picker");
+TALL.add("infinite-scroll");
 TALL.add("mail-compose");
 SPAN.carousel = 2;
 TALL.add("carousel");
@@ -52,7 +53,7 @@ TALL.add("video-player");
 const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code",
   "divider", "card", "tooltip", "spinner", "progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
-  "breadcrumbs", "pagination", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
+  "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "usage-meter", "sparkline", "donut-chart", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",

@@ -5,7 +5,7 @@ import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorR
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
-import { MailCompose } from "@/components";
+import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { ToggleButton } from "@/components";
@@ -581,6 +581,23 @@ export function ChatDemo({ p }: { p: Props }) {
       onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
       onSend={bool(p.composer) ? (text) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text }]) : undefined}
     />
+  );
+}
+
+/** InfiniteScroll with a fake API: 15 messages a page, 60 in all, 600ms per page. */
+export function InfiniteScrollDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(() => Array.from({ length: 15 }, (_, i) => i));
+  const total = 60;
+  const loadMore = () => new Promise<void>((done) => setTimeout(() => { setItems((all) => [...all, ...Array.from({ length: 15 }, (_, i) => all.length + i)].slice(0, total)); done(); }, 600));
+  const senders = ["Grace Hopper", "Alan Turing", "Ada Lovelace", "Katherine Johnson"];
+  return (
+    <div style={{ height: 320, width: "100%", overflowY: "auto" }}>
+      <InfiniteScroll hasMore={items.length < total} onLoadMore={loadMore} end={bool(p.end) ? "You're all caught up" : undefined}>
+        <List>
+          {items.map((i) => <ListItem key={i} leading={<Avatar size="sm" name={senders[i % 4]} />} label={senders[i % 4]} description={`Message ${i + 1} of ${total}`} />)}
+        </List>
+      </InfiniteScroll>
+    </div>
   );
 }
 

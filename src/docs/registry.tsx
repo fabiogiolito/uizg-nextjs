@@ -18,7 +18,7 @@ import { iconNames } from "@/components/Icon";
 import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
-import { MailComposeDemo, WithReactions } from "./demos";
+import { InfiniteScrollDemo, MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
@@ -937,6 +937,15 @@ export const registry: DocEntry[] = [
 
   },
   /* ---------------- Added: skeleton, breadcrumbs, pagination, number input, dates ---------------- */
+  {
+    slug: "infinite-scroll", name: "InfiniteScroll", group: "Data", description: "Loads more as you near the end of a list, in the page or any scrolling container, with a loader and an end message.",
+    usage: ["Wrap the items. onLoadMore runs when the end is within threshold of view; return a promise and the loader shows until it settles.", "Set hasMore to false when there is nothing left; end shows instead of the loader.", "If the first page doesn't fill the space it keeps loading until it does.", "Hundreds or a few thousand items are fine as they are. Past that, see the virtualization note in USAGE.md."],
+    controls: { end: { type: "boolean", default: true, doc: "An end message once all 60 are loaded." } },
+    extraProps: [{ name: "onLoadMore", type: "() => void | Promise", description: "Fetch the next page and append it." }, { name: "hasMore", type: "boolean" }, { name: "loading", type: "boolean", description: "Loading from outside, e.g. a query's isFetching." }, { name: "loader", type: "ReactNode", default: "<Spinner />" }, { name: "end", type: "ReactNode", description: "Shown when hasMore is false." }, { name: "threshold", type: "string", default: "200px", description: "How far before the end to start loading." }],
+    render: (p) => <InfiniteScrollDemo p={p} />,
+    code: () => `<InfiniteScroll hasMore={page.hasMore} onLoadMore={() => fetchNextPage()} end="You're all caught up">\n  <List>{items.map((item) => <ListItem key={item.id} label={item.title} />)}</List>\n</InfiniteScroll>`,
+    cssBlocks: ["Infinite scroll"], related: ["list", "skeleton", "pagination"],
+  },
   {
     slug: "skeleton", name: "Skeleton", group: "Status", description: "Grey placeholders in the shape of the content that is loading: lines of text, a circle for an avatar, a block for an image or card.",
     usage: ["Mirror the layout that will load so nothing jumps when it arrives; use a Spinner or Progress for actions instead.", "Skeletons are hidden from screen readers. Put aria-busy=\"true\" on the region while it loads.", "The sweep stops under prefers-reduced-motion; animate={false} keeps it still everywhere."],
