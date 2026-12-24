@@ -21,7 +21,7 @@ import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
-import { CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
+import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
@@ -737,11 +737,11 @@ export const registry: DocEntry[] = [
   },
   /* ---------------- Data ---------------- */
   {
-    slug: "avatar", name: "Avatar", group: "Data", description: "Initials or image with presence, in six sizes. Groups overlap with masked outlines.",
-    controls: { name: { type: "text", default: "Ada Lovelace" }, src: { type: "text" }, size: { type: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl"], default: "md" }, shape: { type: "select", options: ["circle", "square"], default: "circle" }, presence: { type: "select", options: ["", "online", "away", "busy", "offline"], default: "" }, group: { type: "boolean", doc: "Show as an AvatarGroup." } },
+    slug: "avatar", name: "Avatar", group: "Data", description: "An image, emoji, icon or initials, with presence, in six sizes. Groups overlap with masked outlines.",
+    controls: { name: { type: "text", default: "Ada Lovelace" }, src: { type: "text" }, emoji: { type: "text", doc: "Shown instead of initials, e.g. for a project." }, icon: { type: "select", options: ["", ...ICONS], default: "", doc: "Shown instead of initials when there is no image or emoji." }, size: { type: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl"], default: "md" }, shape: { type: "select", options: ["circle", "square"], default: "circle" }, presence: { type: "select", options: ["", "online", "away", "busy", "offline"], default: "" }, group: { type: "boolean", doc: "Show as an AvatarGroup." } },
     extraProps: [{"name": "AvatarGroup", "type": "{ size?, max?, children }", "description": "Overlapping row; max collapses the rest into a +N counter."}],
-    render: (p) => bool(p.group) ? <AvatarGroup size={opt(p.size, "md")} max={3}><Avatar name={str(p.name)} src={str(p.src) || undefined} presence={opt(p.presence, undefined) as never} /><Avatar name="Grace Hopper" /><Avatar name="Alan Turing" /><Avatar name="Katherine Johnson" /></AvatarGroup> : <Avatar name={str(p.name)} src={str(p.src) || undefined} size={opt(p.size, "md")} shape={opt(p.shape, "circle")} presence={opt(p.presence, undefined) as never} />,
-    code: (p) => bool(p.group) ? `<AvatarGroup${p.size !== "md" ? ` size="${str(p.size)}"` : ""} max={3}>\n  <Avatar name="${str(p.name)}" />\n  <Avatar name="Grace Hopper" />\n  …\n</AvatarGroup>` : `<Avatar name="${str(p.name)}"${p.src ? ` src="${str(p.src)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.shape === "square" ? ' shape="square"' : ""}${p.presence ? ` presence="${str(p.presence)}"` : ""} />`,
+    render: (p) => bool(p.group) ? <AvatarGroup size={opt(p.size, "md")} max={3}><Avatar name={str(p.name)} src={str(p.src) || undefined} presence={opt(p.presence, undefined) as never} /><Avatar name="Grace Hopper" /><Avatar name="Alan Turing" /><Avatar name="Katherine Johnson" /></AvatarGroup> : <Avatar name={str(p.name)} src={str(p.src) || undefined} emoji={str(p.emoji) || undefined} icon={opt(p.icon, undefined) as never} size={opt(p.size, "md")} shape={opt(p.shape, "circle")} presence={opt(p.presence, undefined) as never} />,
+    code: (p) => bool(p.group) ? `<AvatarGroup${p.size !== "md" ? ` size="${str(p.size)}"` : ""} max={3}>\n  <Avatar name="${str(p.name)}" />\n  <Avatar name="Grace Hopper" />\n  …\n</AvatarGroup>` : `<Avatar name="${str(p.name)}"${p.src ? ` src="${str(p.src)}"` : ""}${p.emoji ? ` emoji="${str(p.emoji)}"` : ""}${p.icon ? ` icon="${str(p.icon)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.shape === "square" ? ' shape="square"' : ""}${p.presence ? ` presence="${str(p.presence)}"` : ""} />`,
     cssBlocks: ["Avatar", "Avatar group"], related: ["hover-card"],
   },
   {
@@ -971,6 +971,26 @@ export const registry: DocEntry[] = [
     render: (p) => <PaginationDemo key={`${p.total}`} p={p} />,
     code: (p) => jsx("Pagination", { page: "{page}", onPageChange: "{setPage}", total: `{${num(p.total, 340)}}`, variant: p.variant === "compact" ? q("compact") : undefined, siblings: num(p.siblings, 1) !== 1 ? `{${num(p.siblings, 1)}}` : undefined, size: p.size === "sm" ? q("sm") : undefined }),
     cssBlocks: ["Pagination"], related: ["table", "button-group"],
+  },
+  {
+    slug: "avatar-input", name: "AvatarInput", group: "Inputs", description: "An avatar with a + at its corner that picks an image file, shows it at once and hands you the file to upload.",
+    usage: ["For a profile photo or a team logo. onChange gets the File to upload and a local preview URL.", "Pass value with the uploaded URL once saved, or leave it out to keep showing the picked file.", "The + becomes a pencil once there is an image."],
+    controls: { size: { type: "select", options: ["md", "lg", "xl", "2xl"], default: "xl" }, shape: { type: "select", options: ["circle", "square"], default: "circle" }, placeholderIcon: { type: "select", options: ["user", "building2", "image", "camera"], default: "user", doc: "Icon in the empty placeholder." } },
+    states: [{ name: "Empty", props: {} }, { name: "With photo", props: { photo: true } }, { name: "Team logo", props: { shape: "square", placeholderIcon: "building2" } }],
+    extraProps: [{ name: "value / defaultValue", type: "string", description: "Image URL." }, { name: "onChange", type: "(file: File, previewUrl: string) => void", description: "Upload the file here." }, { name: "accept", type: "string", default: "image/*" }, { name: "name", type: "string", default: "Photo", description: "Accessible name, e.g. Profile photo." }, { name: "disabled", type: "boolean" }],
+    render: (p) => <AvatarInput key={String(p.photo)} name="Profile photo" defaultValue={p.photo ? "/images/pug.jpg" : undefined} size={opt(p.size, "xl")} shape={opt(p.shape, "circle")} placeholderIcon={opt(p.placeholderIcon, "user") as never} onChange={(file) => toast(`Uploading ${file.name}`)} />,
+    code: (p) => jsx("AvatarInput", { name: q("Profile photo"), size: p.size === "xl" ? undefined : q(str(p.size)), shape: p.shape === "square" ? q("square") : undefined, placeholderIcon: p.placeholderIcon === "user" ? undefined : q(str(p.placeholderIcon)), value: "{user.photoUrl}", onChange: "{(file) => upload(file)}" }),
+    cssBlocks: ["Avatar input"], related: ["avatar", "emoji-input", "file-upload"],
+  },
+  {
+    slug: "emoji-input", name: "EmojiInput", group: "Inputs", description: "An avatar with a + at its corner that opens an EmojiPicker, for a project or workspace icon.",
+    usage: ["Same look as AvatarInput; picking an emoji shows it and calls onChange.", "Show the chosen emoji elsewhere with <Avatar emoji=… />."],
+    controls: { size: { type: "select", options: ["md", "lg", "xl", "2xl"], default: "xl" }, shape: { type: "select", options: ["circle", "square"], default: "square" } },
+    states: [{ name: "Empty", props: {} }, { name: "Chosen", props: { chosen: true } }],
+    extraProps: [{ name: "value / defaultValue", type: "string", description: "The emoji." }, { name: "onChange", type: "(emoji: string) => void" }, { name: "placeholderIcon", type: "IconName", default: "smilePlus" }, { name: "name", type: "string", default: "Icon", description: "Accessible name, e.g. Project icon." }, { name: "disabled", type: "boolean" }],
+    render: (p) => <EmojiInput key={String(p.chosen)} name="Project icon" defaultValue={p.chosen ? "🚀" : undefined} size={opt(p.size, "xl")} shape={opt(p.shape, "square")} onChange={(e) => toast(`Project icon set to ${e}`)} />,
+    code: (p) => jsx("EmojiInput", { name: q("Project icon"), size: p.size === "xl" ? undefined : q(str(p.size)), shape: p.shape === "circle" ? undefined : q("square"), value: "{project.icon}", onChange: "{(emoji) => save(emoji)}" }),
+    cssBlocks: ["Avatar input"], related: ["avatar", "avatar-input", "emoji-picker"],
   },
   {
     slug: "number-input", name: "NumberInput", group: "Inputs", description: "A number field with − and + buttons, arrow-key stepping, bounds and an optional unit.",

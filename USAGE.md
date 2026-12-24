@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Avatar `emoji` and `icon`: shown instead of initials when there is no image. New AvatarInput (a + on the avatar opens the file picker, shows the image at once and passes the File to `onChange` to upload) and EmojiInput (the same, choosing an emoji with EmojiPicker), for profile photos and project icons.
 - Tilt: wraps anything (a Card, an image) and leans it toward the cursor in 3D on hover, easing back flat on leave. `intensity` sets the most it leans in degrees (default 8); `--tilt-perspective` sets the depth. Mouse only, and off with reduced motion.
 - Reactions `pickerMode`: the add-reaction button now opens a pill of quick emojis by default ("quick"); "more" adds a + that opens the full EmojiPicker, and "full" opens the full picker at once. `defaultReactionEmojis` is now 👍 ❤️ 😂 🎉 😮 🚀.
 - Feedback `size="xs"`: plain ghost buttons with no pill, sized like message actions. Message `feedback` / `onFeedback` and Chat `onFeedback` put it next to Copy on incoming messages; a given rating keeps the actions visible.

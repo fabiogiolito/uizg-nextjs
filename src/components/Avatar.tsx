@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
+import { Icon, type IconType } from "./Icon";
 
 export type Presence = "online" | "away" | "busy" | "offline";
 
@@ -9,6 +10,10 @@ export type AvatarProps = {
   /** Used for initials and the alt text. */
   name: string;
   src?: string;
+  /** Shown instead of initials when there is no image, e.g. for a project. */
+  emoji?: string;
+  /** Shown instead of initials when there is no image or emoji. */
+  icon?: IconType;
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
   shape?: "circle" | "square";
   presence?: Presence;
@@ -31,7 +36,7 @@ function hue(name: string) {
   return h;
 }
 
-export function Avatar({ name, src, size = "md", shape = "circle", presence, badge, className }: AvatarProps) {
+export function Avatar({ name, src, emoji, icon, size = "md", shape = "circle", presence, badge, className }: AvatarProps) {
   const [failed, setFailed] = useState(false);
   const showImage = src && !failed;
   return (
@@ -51,6 +56,10 @@ export function Avatar({ name, src, size = "md", shape = "circle", presence, bad
         {showImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="avatar__image" src={src} alt={name} onError={() => setFailed(true)} />
+        ) : emoji || icon ? (
+          <span className={emoji ? "avatar__emoji" : "avatar__icon"} role="img" aria-label={name}>
+            {emoji ?? <Icon name={icon!} />}
+          </span>
         ) : (
           // aria-label is ignored on a plain span; role="img" makes the initials stand for the name.
           <span className="avatar__initials" role="img" aria-label={name}>

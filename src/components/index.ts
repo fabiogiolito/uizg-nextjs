@@ -1,6 +1,7 @@
 export { Attachment, type AttachmentData } from "./Attachment";
 export { Autocomplete } from "./Autocomplete";
 export { Avatar, AvatarGroup } from "./Avatar";
+export { AvatarInput, EmojiInput, type AvatarInputProps, type EmojiInputProps } from "./AvatarInput";
 export { Badge } from "./Badge";
 export { Banner } from "./Banner";
 export { Blockquote } from "./Blockquote";
