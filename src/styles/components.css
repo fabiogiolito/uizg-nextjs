@@ -1035,7 +1035,7 @@ body {
 .tabs--block .tabs__list { flex: 1; }
 .tabs--block .tabs__tab { flex: 1; }
 .tabs__tab { position: relative; display: flex; align-self: stretch; padding-bottom: var(--space-1); }
-.tabs__tab > .button { flex: 1; justify-content: center; padding: calc(var(--tab-padding) - var(--space-1)) var(--tab-padding); min-height: 0; color: var(--color-text-muted); }
+.tabs__tab > .button { flex: 1; justify-content: center; color: var(--color-text-muted); }
 .tabs__tab > .button:hover { color: var(--color-text); }
 .tabs__tab::after {
   content: "";

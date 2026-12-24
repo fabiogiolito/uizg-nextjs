@@ -121,7 +121,6 @@
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
   /* Tab items use the same padding on all sides. */
-  --tab-padding: var(--space-3);
   --segmented-padding: calc(var(--space-unit) * 0.5);
 
   /* ---- Sizing ---- */
