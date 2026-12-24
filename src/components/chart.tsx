@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { Badge } from "./Badge";
 import { describeTrend } from "./Sparkline";
 import { Text } from "./Text";
 
@@ -9,6 +10,10 @@ import { Text } from "./Text";
 
 export type ChartSeries = { key: string; label: string; color?: string };
 export type ChartDatum = Record<string, string | number>;
+/** A dashed line across the plot at value, with an optional label at its end. */
+export type ChartReference = { value: number; label?: string };
+/** One category picked out: by position in data, or by its index field (e.g. "18:00"), with an optional pill above it. */
+export type ChartHighlight = { at: number | string; label?: string };
 
 export type ChartProps = {
   /** One object per category (a month, a region), holding the index field and one number per series. */
@@ -30,6 +35,10 @@ export type ChartProps = {
   trailing?: ReactNode;
   /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
+  /** Dashed lines at fixed values, like an average or a target. */
+  reference?: ChartReference | ChartReference[];
+  /** Picks out one category with a small pill label above it. A number or string is shorthand for { at }. */
+  highlight?: number | string | ChartHighlight;
   /** Plot height in px or any CSS length. Defaults to --chart-height. */
   height?: number | string;
   className?: string;
@@ -37,8 +46,8 @@ export type ChartProps = {
 
 /** For charts with axes. Each defaults to true; false hides it. */
 export type AxisProps = {
-  /** Labels along the bottom. Off gives their room to the plot. */
-  xAxis?: boolean;
+  /** Labels along the bottom. Off gives their room to the plot; "ends" shows only the first and last. */
+  xAxis?: boolean | "ends";
   /** Labels up the side. Off gives their room to the plot. */
   yAxis?: boolean;
   /** Gridlines at each value tick. */
@@ -56,6 +65,46 @@ export const value = (d: ChartDatum, key: string) => {
   const n = Number(d[key]);
   return Number.isFinite(n) ? n : 0;
 };
+export const references = ({ reference }: ChartProps) => (reference === undefined ? [] : Array.isArray(reference) ? reference : [reference]);
+/** The highlighted index and label, or null when there's none or it matches no category. */
+export function highlighted({ highlight, data, index }: ChartProps) {
+  if (highlight === undefined) return null;
+  const h = typeof highlight === "object" ? highlight : { at: highlight };
+  const i = typeof h.at === "number" ? h.at : data.findIndex((d) => String(d[index]) === h.at);
+  return i >= 0 && i < data.length ? { i, label: h.label } : null;
+}
+/** Room above the plot for the highlight pill. */
+export const pillRoom = (props: ChartProps, font: number) => (highlighted(props)?.label ? font * 2 : 0);
+
+/** Dashed reference lines across the value axis, each label at the end of its line. */
+export function References({ props, box, scale, horizontal, font }: { props: ChartProps; box: Box; scale: (v: number) => number; horizontal?: boolean; font: number }) {
+  const { x0, x1, y0, y1 } = box;
+  return (
+    <g className="chart__references" aria-hidden="true">
+      {references(props).map((r, k) => {
+        const v = scale(r.value);
+        // ponytail: label width estimated from character count, as in plotBox.
+        const room = r.label ? r.label.length * font * 0.55 + PAD : 0;
+        return horizontal ? (
+          <g key={k}>
+            <line className="chart__reference" x1={v} x2={v} y1={y0 + (r.label ? font + PAD / 2 : 0)} y2={y1} />
+            {r.label && <text className="chart__tick" x={v} y={y0} textAnchor="middle" dominantBaseline="hanging">{r.label}</text>}
+          </g>
+        ) : (
+          <g key={k}>
+            <line className="chart__reference" x1={x0} x2={x1 - room} y1={v} y2={v} />
+            {r.label && <text className="chart__tick" x={x1} y={v} textAnchor="end" dominantBaseline="middle">{r.label}</text>}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Pill over the highlighted category, at the end of its bar or above its point. */
+export function HighlightPill({ label, at, horizontal }: { label?: string; at: [number, number]; horizontal?: boolean }) {
+  return label ? <Badge variant="flat" color="primary" className={cx("chart__highlight", horizontal && "chart__highlight--side")} style={{ left: at[0], top: at[1] }} aria-hidden="true">{label}</Badge> : null;
+}
 
 /** 0 up to a round number at or above max, in 1/2/5 steps. ponytail: no negative values, add a domain min when a chart needs them. */
 export function niceTicks(max: number, count = 4) {
@@ -127,14 +176,19 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
   const hideLabels = horizontal ? hideYAxis : hideXAxis;
   const room = horizontal ? (y1 - y0) / (font * 1.4) : (x1 - x0) / (Math.max(...labels.map((l) => l.length), 1) * font * 0.6 + PAD);
   const every = Math.max(1, Math.ceil(labels.length / Math.max(1, room)));
+  // "ends": only the first and last label along the bottom, flush with the plot edges.
+  const ends = xAxis === "ends";
+  const endAnchor = (i: number) => (!ends ? "middle" : i === 0 ? "start" : "end");
+  const endX = (i: number, x: number) => (!ends ? x : i === 0 ? x0 : x1);
   return (
     <g className="chart__axes" aria-hidden="true">
-      {ticks.map((t) => {
+      {ticks.map((t, k) => {
         const v = scale(t);
+        const skip = ends && horizontal && k !== 0 && k !== ticks.length - 1;
         return horizontal ? (
           <g key={t}>
             {grid && <line className="chart__grid" x1={v} x2={v} y1={y0} y2={y1} />}
-            {!hideTicks && <text className="chart__tick" x={v} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{format(t)}</text>}
+            {!hideTicks && !skip && <text className="chart__tick" x={endX(k, v)} y={y1 + PAD} textAnchor={endAnchor(k)} dominantBaseline="hanging">{format(t)}</text>}
           </g>
         ) : (
           <g key={t}>
@@ -143,9 +197,10 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
           </g>
         );
       })}
-      {!hideLabels && labels.map((l, i) => (i % every ? null : horizontal
-        ? <text key={i} className="chart__tick" x={x0 - PAD} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>
-        : <text key={i} className="chart__tick" x={pos(i)} y={y1 + PAD} textAnchor="middle" dominantBaseline="hanging">{l}</text>))}
+      {!hideLabels && labels.map((l, i) => (horizontal
+        ? (i % every ? null : <text key={i} className="chart__tick" x={x0 - PAD} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>)
+        : (ends ? i !== 0 && i !== labels.length - 1 : i % every) ? null
+        : <text key={i} className="chart__tick" x={endX(i, pos(i))} y={y1 + PAD} textAnchor={endAnchor(i)} dominantBaseline="hanging">{l}</text>))}
     </g>
   );
 }
@@ -188,9 +243,12 @@ export type ChartState = ReturnType<typeof useChart>;
 type TipRow = { label: string; value: string; color: string };
 
 /** One sentence per series for the accessible name, e.g. "Revenue: up from $12K to $30K, low $11K, high $30K". */
-export function summarize(name: string, { data, index, series, formatter = defaultFormat }: ChartProps) {
+export function summarize(name: string, props: ChartProps) {
+  const { data, index, series, formatter = defaultFormat } = props;
   const range = data.length ? `, ${data[0][index]} to ${data[data.length - 1][index]}` : "";
-  return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}`;
+  const h = highlighted(props);
+  const extra = [...references(props).map((r) => `Reference line ${r.label ?? formatter(r.value)}`), ...(h ? [`Highlighted ${data[h.i][index]}${h.label ? `: ${h.label}` : ""}`] : [])];
+  return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}${extra.map((e) => `. ${e}`).join("")}`;
 }
 
 /**
@@ -286,9 +344,12 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
     if (stacked) base[i] = hi;
     return [lo, hi] as const;
   }));
-  const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi)));
+  const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi), ...references(props).map((r) => r.value)));
   const labels = data.map((d) => String(d[index]));
   const box = plotBox(chart, ticks.map(formatter), labels, false, true, props);
+  box.y0 += pillRoom(props, chart.font);
+  const h = highlighted(props);
+  const hTop = h ? Math.max(...layers.map((pts) => pts[h.i][1])) : 0;
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
   const step = data.length > 1 ? (x1 - x0) / (data.length - 1) : 0;
@@ -315,8 +376,10 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
             );
           })}
         </g>
-        {layers.map((pts, j) => pts.map(([, hi], i) => ((points || a?.i === i) ? <circle key={`${j}-${i}`} className="chart__point" cx={x(i)} cy={y(hi)} r={4} fill={seriesColor(series[j], j)} /> : null)))}
+        <References props={props} box={box} scale={y} font={chart.font} />
+        {layers.map((pts, j) => pts.map(([, hi], i) => ((points || a?.i === i || h?.i === i) ? <circle key={`${j}-${i}`} className="chart__point" cx={x(i)} cy={y(hi)} r={4} fill={seriesColor(series[j], j)} /> : null)))}
       </svg>
+      {h && <HighlightPill label={h.label} at={[x(h.i), y(hTop) - 8]} />}
     </ChartFrame>
   );
 }

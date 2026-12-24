@@ -34,8 +34,8 @@ const carouselSlides = [
   { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
-import { AreaChart, BarChart, DonutChart, LineChart } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
+import { AreaChart, BarChart, DonutChart, LineChart, type ChartDatum } from "@/components";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -135,22 +135,36 @@ const chartNote = (p: Record<string, unknown>) => ({ ...(p.legend === false ? { 
 const chartHeaderControls = (title: string, description: string): Record<string, Control> => ({
   title: { type: "text", default: title, tsType: "ReactNode", doc: "Heading above the chart; also its accessible name." },
   description: { type: "text", default: description, tsType: "ReactNode", doc: "Muted line under the title." },
-  trailing: { type: "select", options: ["none", "figure", "actions"], default: "none", tsType: "ReactNode", doc: "Any content at the top right, on the title row. Demo: a headline figure or a menu button." },
+  trailing: { type: "select", options: ["none", "figure", "caption", "actions"], default: "none", tsType: "ReactNode", doc: "Any content at the top right, on the title row. Demo: a headline figure, a caption or a menu button." },
 });
 const chartTrailing = (p: Props) =>
   p.trailing === "figure" ? <div><Text as="div" size="title" numeric>90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>
+  : p.trailing === "caption" ? <Text as="div" size="xs" tone="muted">bar = 1 hour</Text>
   : p.trailing === "actions" ? <Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />
   : undefined;
-const axisControls: Record<string, Control> = { xAxis: { type: "boolean", default: true, doc: "Labels along the bottom." }, yAxis: { type: "boolean", default: true, doc: "Labels up the side." }, grid: { type: "boolean", default: true, doc: "Gridlines at each value tick." } };
-const chartAxes = (p: Props) => ({ xAxis: p.xAxis !== false, yAxis: p.yAxis !== false, grid: p.grid !== false });
-const chartAxesCode = (p: Props) => ({ xAxis: p.xAxis === false ? "{false}" : undefined, yAxis: p.yAxis === false ? "{false}" : undefined, grid: p.grid === false ? "{false}" : undefined });
+const axisControls: Record<string, Control> = { xAxis: { type: "select", options: ["all", "ends", "none"], default: "all", tsType: "boolean | \"ends\"", doc: "Labels along the bottom; \"ends\" shows only the first and last, false hides them." }, yAxis: { type: "boolean", default: true, doc: "Labels up the side." }, grid: { type: "boolean", default: true, doc: "Gridlines at each value tick." } };
+const chartAxes = (p: Props) => ({ xAxis: p.xAxis === "none" ? false : p.xAxis === "ends" ? ("ends" as const) : true, yAxis: p.yAxis !== false, grid: p.grid !== false });
+const chartAxesCode = (p: Props) => ({ xAxis: p.xAxis === "none" ? "{false}" : p.xAxis === "ends" ? q("ends") : undefined, yAxis: p.yAxis === false ? "{false}" : undefined, grid: p.grid === false ? "{false}" : undefined });
 const chartHeader = (p: Props) => ({ title: str(p.title) || undefined, description: str(p.description) || undefined, trailing: chartTrailing(p) });
 const chartHeaderCode = (p: Props) => ({
   title: p.title ? q(str(p.title)) : undefined,
   description: p.description ? q(str(p.description)) : undefined,
   trailing: p.trailing === "figure" ? '{<div><Text as="div" size="title">90</Text><Text as="div" size="xs" tone="muted">out of 100</Text></div>}'
+    : p.trailing === "caption" ? '{<Text as="div" size="xs" tone="muted">bar = 1 hour</Text>}'
     : p.trailing === "actions" ? '{<Button size="sm" variant="ghost" icon="ellipsis" aria-label="Chart options" />}' : undefined,
 });
+// BarChart demo data: revenue by plan or hourly requests, with the average for reference and the tallest bar for highlight.
+const barDemo = (p: Props) => {
+  const requests = p.data === "requests";
+  const data: ChartDatum[] = requests ? chartRequests : chartRevenue;
+  const series = requests ? chartRequestSeries : chartPlans;
+  const format = requests ? compact : usdCompact;
+  const totals = data.map((d) => series.reduce((a, s) => a + Number(d[s.key]), 0));
+  const total = totals.reduce((a, b) => a + b, 0);
+  const avg = Math.round(total / totals.length);
+  const best = totals.indexOf(Math.max(...totals));
+  return { requests, data, series, format, total, reference: { value: avg, label: `avg ${format(avg)}` }, highlight: { at: String(data[best][requests ? "hour" : "month"]), label: "Best" } };
+};
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
   {
@@ -1149,12 +1163,30 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
-    usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
-    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } }],
+    usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts.", "reference draws dashed lines at fixed values, like an average or a target; highlight picks out one bar, by position or category, with a small pill above it."],
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." }, reference: { type: "boolean", tsType: "{ value, label? } | { value, label? }[]", doc: "Dashed lines at fixed values, each label at the end of its line. Demo: the average." }, highlight: { type: "boolean", tsType: "number | string | { at, label? }", doc: "One bar by position or category, with an optional pill above it. Demo: the tallest, labelled Best." }, data: { type: "select", options: ["revenue", "requests"], default: "revenue", doc: "Demo: monthly revenue by plan, or hourly requests for one day." } },
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } },
+      { name: "Requests today", description: "A reference line at the average, the busiest hour highlighted and only the first and last hour on the axis.", props: { data: "requests", title: "Requests today", description: "requests", trailing: "caption", stacked: false, fill: true, xAxis: "ends", yAxis: false, grid: false, reference: true, highlight: true, height: 140 } }],
     extraProps: chartShared,
-    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
+    render: (p) => {
+      const { requests, data, series, format, total, reference, highlight } = barDemo(p);
+      const header = chartHeader(p);
+      return <BarChart data={data} index={requests ? "hour" : "month"} series={series} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={format} {...chartAxes(p)} {...header} {...chartNote(p)}
+        description={requests && header.description ? <><Text as="span" size="title" numeric style={{ color: "var(--color-text)" }}>{total.toLocaleString("en-US")}</Text> {header.description}</> : header.description}
+        reference={bool(p.reference) ? reference : undefined} highlight={bool(p.highlight) ? highlight : undefined} />;
+    },
+    code: (p) => {
+      const { requests, total, reference, highlight } = barDemo(p);
+      return jsx("BarChart", {
+        data: requests ? "{requests}" : "{revenue}", index: q(requests ? "hour" : "month"),
+        series: requests ? '{[{ key: "requests", label: "Requests" }]}' : '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}',
+        stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: requests ? undefined : "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p),
+        ...(requests && p.description ? { description: `{<><Text as="span" size="title" style={{ color: "var(--color-text)" }}>${total.toLocaleString("en-US")}</Text> ${str(p.description)}</>}` } : {}),
+        reference: bool(p.reference) ? `{{ value: ${reference.value}, label: "${reference.label}" }}` : undefined,
+        highlight: bool(p.highlight) ? `{{ at: "${highlight.at}", label: "Best" }}` : undefined,
+        height: typeof p.height === "number" ? `{${p.height}}` : undefined,
+      });
+    },
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {

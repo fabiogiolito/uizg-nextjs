@@ -2619,6 +2619,10 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__grid { stroke: var(--chart-grid-color); stroke-width: 1px; shape-rendering: crispEdges; }
 .chart__band { fill: var(--color-text); opacity: 0.05; }
 .chart__crosshair { stroke: var(--color-border-strong); stroke-width: 1px; shape-rendering: crispEdges; }
+.chart__reference { stroke: var(--color-border-strong); stroke-width: 1px; stroke-dasharray: 3 3; shape-rendering: crispEdges; }
+/* Highlight pill: a small Badge centred over its bar or point, fading in once the bars have grown. */
+.chart__highlight { position: absolute; translate: -50% -100%; height: auto; padding-block: 1px; font-size: var(--font-size-xs); pointer-events: none; animation: chart-fade var(--ease-out-duration) var(--ease-out) var(--ease-in-out-duration) both; }
+.chart__highlight--side { translate: 0 -50%; }
 .chart__line { fill: none; stroke-width: var(--chart-stroke-width); stroke-linejoin: round; stroke-linecap: round; }
 .chart__area { fill-opacity: var(--chart-area-opacity); stroke: none; }
 .chart__point { stroke: var(--chart-surface); stroke-width: 2px; }
@@ -2633,6 +2637,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__reveal { animation: chart-reveal var(--ease-in-out-duration) var(--ease-in-out) both; }
 @keyframes chart-grow-y { from { scale: 1 0; } }
 @keyframes chart-grow-x { from { scale: 0 1; } }
+@keyframes chart-fade { from { opacity: 0; } }
 @keyframes chart-reveal { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
 @keyframes chart-arc { from { stroke-dasharray: 0 var(--chart-arc); } }
 .chart__tooltip { position: absolute; translate: var(--space-2) -50%; max-width: none; white-space: nowrap; pointer-events: none; transition: left var(--ease-out-duration) var(--ease-out), top var(--ease-out-duration) var(--ease-out); }
@@ -2645,7 +2650,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__center-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); }
 .chart__center-label { color: var(--color-text-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice { animation: none; }
+  .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice, .chart__highlight { animation: none; }
   .chart__tooltip { transition: none; }
 }
 

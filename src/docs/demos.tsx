@@ -632,6 +632,9 @@ export const chartTraffic = [
   { day: "Sun", organic: 2840, direct: 1420, referral: 690 },
 ];
 export const chartSources = [{ key: "organic", label: "Organic search" }, { key: "direct", label: "Direct" }, { key: "referral", label: "Referral" }];
+/* Hourly requests for one day: 20,501 in all, an average of 854 an hour. */
+export const chartRequests = [200, 160, 140, 130, 150, 230, 370, 630, 920, 1160, 1260, 1200, 1340, 1480, 1420, 1340, 1240, 1410, 1630, 1310, 980, 780, 610, 411].map((requests, h) => ({ hour: `${String(h).padStart(2, "0")}:00`, requests }));
+export const chartRequestSeries = [{ key: "requests", label: "Requests" }];
 export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
