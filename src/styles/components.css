@@ -1028,13 +1028,14 @@ body {
 .list__item--submenu-open { background: var(--color-surface); }
 
 /* ---- Tabs ----
-   .tabs__tab wraps a ghost button and owns the underline, so plain buttons in the row keep their look. */
+   .tabs__tab wraps a ghost button and owns the underline, so plain buttons in the row keep their look.
+   The button keeps its own radius and hover, lifted off the underline by a small gap. */
 .tabs { display: flex; align-items: center; gap: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
 .tabs__list { display: flex; align-self: stretch; gap: var(--space-2); }
 .tabs--block .tabs__list { flex: 1; }
 .tabs--block .tabs__tab { flex: 1; }
-.tabs__tab { position: relative; display: flex; align-self: stretch; }
-.tabs__tab > .button { flex: 1; justify-content: center; padding: var(--tab-padding); min-height: 0; border-radius: var(--radius) var(--radius) 0 0; color: var(--color-text-muted); }
+.tabs__tab { position: relative; display: flex; align-self: stretch; padding-bottom: var(--space-1); }
+.tabs__tab > .button { flex: 1; justify-content: center; padding: calc(var(--tab-padding) - var(--space-1)) var(--tab-padding); min-height: 0; color: var(--color-text-muted); }
 .tabs__tab > .button:hover { color: var(--color-text); }
 .tabs__tab::after {
   content: "";
