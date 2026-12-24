@@ -146,3 +146,6 @@
 .tp__acc-body { display: flex; flex-direction: column; gap: var(--space-3); }
 @media (prefers-reduced-motion: no-preference) { .tp { animation: tp-in var(--ease-out-duration) var(--ease-out); } }
 @keyframes tp-in { from { opacity: 0; transform: translateX(12px); } }
+/* CompareSlider tile: fill the tile, the images crop to it. */
+.bento__preview:has(> .bento__stage > .compare-slider) { align-items: stretch; }
+.bento__stage > .compare-slider { height: 100%; }

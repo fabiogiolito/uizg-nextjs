@@ -30,6 +30,7 @@ export { CopyButton } from "./CopyButton";
 export { DataList, DataListItem, type DataItem } from "./DataList";
 export { Modal } from "./Modal";
 export { ImageViewer, type ImageViewerImage } from "./ImageViewer";
+export { CompareSlider, type CompareSliderProps } from "./CompareSlider";
 export { Questionnaire, type Question, type Answers } from "./Questionnaire";
 export { Radio } from "./Radio";
 export { cx } from "./cx";

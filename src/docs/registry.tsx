@@ -21,7 +21,7 @@ import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
-import { ImageViewer, type ImageViewerImage } from "@/components";
+import { CompareSlider, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
@@ -1148,6 +1148,22 @@ export const registry: DocEntry[] = [
     render: (p) => <FilterBarDemo key={String(bool(p.preset))} p={p} />,
     code: (p) => `const fields: FilterField[] = [\n  { key: "status", label: "Status", icon: "circleDashed", options: statuses },\n  { key: "assignee", label: "Assignee", icon: "user", options: people },\n  { key: "due", label: "Due", icon: "calendar", editor: (values, onChange, close) => <Calendar value={values[0] ? new Date(values[0]) : null} onChange={(d) => { onChange([toISODate(d)]); close(); }} /> },\n];\nconst [filters, setFilters] = useState<Filter[]>([]);\n\n` + jsx("FilterBar", { fields: "{fields}", filters: "{filters}", onChange: "{setFilters}", search: p.search !== "none" ? "{search}" : undefined, onSearchChange: p.search !== "none" ? "{setSearch}" : undefined, searchPosition: p.search === "trailing" ? "\"trailing\"" : undefined, trailing: p.trailing ? "{<Dropdown size=\"sm\" variant=\"ghost\" label=\"Sort\">…</Dropdown>}" : undefined }),
     cssBlocks: ["Filter bar"], related: ["popover", "token-input", "dropdown", "table"],
+  },
+  {
+    slug: "compare-slider", name: "CompareSlider", group: "Data", description: "Two versions of the same image, one over the other, with a divider to drag between them.",
+    usage: ["Pass before and after as images (or any content) with the same proportions; after sets the size.", "Drag the divider, click anywhere to jump there, or focus it and use the arrow keys, Home and End.", "Labels are optional chips in the top corners, and each hides as its side is covered."],
+    controls: { labels: { type: "boolean", default: true, doc: "Before and After chips." }, defaultValue: { type: "number", default: 50, min: 0, max: 100, doc: "Starting divider position, 0 to 100." } },
+    extraProps: [{ name: "before / after", type: "ReactNode", description: "The two sides, usually <img> elements." }, { name: "beforeLabel / afterLabel", type: "ReactNode" }, { name: "value / onValueChange", type: "number / (value) => void", description: "Controlled divider position." }, { name: "aria-label", type: "string", default: "\"Comparison position\"" }],
+    render: (p) => (
+      <CompareSlider key={num(p.defaultValue, 50)} defaultValue={num(p.defaultValue, 50)}
+        /* eslint-disable-next-line @next/next/no-img-element */
+        before={<img src="/images/valley.jpg" alt="The valley in black and white" style={{ filter: "grayscale(1)" }} />}
+        /* eslint-disable-next-line @next/next/no-img-element */
+        after={<img src="/images/valley.jpg" alt="The valley in color" />}
+        beforeLabel={bool(p.labels) ? "Before" : undefined} afterLabel={bool(p.labels) ? "After" : undefined} />
+    ),
+    code: (p) => jsx("CompareSlider", { before: '{<img src="/before.jpg" alt="Before" />}', after: '{<img src="/after.jpg" alt="After" />}', beforeLabel: bool(p.labels) ? q("Before") : undefined, afterLabel: bool(p.labels) ? q("After") : undefined, defaultValue: num(p.defaultValue, 50) !== 50 ? `{${num(p.defaultValue, 50)}}` : undefined }),
+    cssBlocks: ["CompareSlider"], related: ["image-viewer", "slider"],
   },
   {
     slug: "image-viewer", name: "ImageViewer", group: "Data", description: "Image thumbnails that open a lightbox: the image grows from its thumbnail to full size, with arrows, swipe and captions for a gallery.",

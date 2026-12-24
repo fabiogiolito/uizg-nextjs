@@ -2637,6 +2637,22 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .marquee__viewport { overflow-x: auto; }
   .marquee__group[aria-hidden] { display: none; }
 }
+/* ---- CompareSlider ----
+   The after side fills the box; the before side sits on top, clipped at --compare-position. An invisible
+   native range input covers everything, so clicks, drags and keys move the divider. */
+.compare-slider { position: relative; overflow: hidden; border-radius: var(--compare-slider-radius); isolation: isolate; user-select: none; -webkit-user-select: none; }
+.compare-slider__after, .compare-slider__before { position: relative; height: 100%; }
+.compare-slider__before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--compare-position)) 0 0); }
+.compare-slider__after > img, .compare-slider__before > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.compare-slider__label { position: absolute; top: var(--space-3); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: var(--compare-slider-label-bg); color: #fff; font-size: var(--font-size-sm); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.compare-slider__label--before { left: var(--space-3); }
+.compare-slider__label--after { right: var(--space-3); }
+.compare-slider__divider { position: absolute; top: 0; bottom: 0; left: var(--compare-position); width: 2px; translate: -50% 0; background: #fff; pointer-events: none; }
+.compare-slider__knob { position: absolute; top: 50%; left: 50%; translate: -50% -50%; display: grid; place-items: center; width: var(--compare-slider-knob); height: var(--compare-slider-knob); border-radius: var(--radius-full); background: #fff; color: hsl(0 0% 10%); box-shadow: var(--shadow-lg); }
+.compare-slider:has(.compare-slider__input:focus-visible) .compare-slider__knob { box-shadow: var(--focus-ring), var(--shadow-lg); }
+.compare-slider__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; direction: ltr; -webkit-appearance: none; appearance: none; }
+.compare-slider__input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 100%; }
+.compare-slider__input::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
 /* ---- Waveform ----
    Two identical rows of bars: muted underneath, accent on top clipped to the played fraction
    (--waveform-progress), so the boundary can fall inside a bar. Bars rise from flat once decoded. */

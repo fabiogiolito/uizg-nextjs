@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- CompareSlider: two versions of an image with a draggable divider, optional Before/After labels, keyboard and controlled value.
 - BarChart `fill` widens the bars to fill each category's space instead of capping them at 24px.
 - BarChart, LineChart and AreaChart `xAxis`, `yAxis` and `grid` (all on by default): set one to false to hide the bottom labels, the side labels or the gridlines; hidden labels give their room to the plot.
 - Table `plain` (no frame or fills, a line under every row, edges flush with the text) and `spacious` (taller rows).

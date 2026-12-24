@@ -172,6 +172,10 @@
   --image-viewer-size: 96px;
   --image-viewer-size-lg: 160px;
   --image-viewer-backdrop: hsl(0 0% 0% / 0.85);
+  /* CompareSlider: corner radius, knob size and the label chips, dark in every theme to read over photos. */
+  --compare-slider-radius: var(--radius-lg);
+  --compare-slider-knob: 40px;
+  --compare-slider-label-bg: hsl(0 0% 0% / 0.4);
   --table-cell-h-padding: var(--space-3);
   --table-cell-v-padding: var(--space-2);
   --table-plain-bg: var(--color-bg);
