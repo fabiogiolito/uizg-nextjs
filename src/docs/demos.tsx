@@ -5,7 +5,7 @@ import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorR
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
-import { ButtonGroup, MailCompose } from "@/components";
+import { MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { ToggleButton } from "@/components";
@@ -631,20 +631,22 @@ export function MailComposeDemo({ p }: { p: Record<string, unknown> }) {
   const pick = (i: number) => { setDraft(i); setBody(mailDrafts[i].body); };
   return (
     <MailCompose
+      from={p.from === "select" ? <Select size="sm" look="button" aria-label="From" options={[{ value: "alex@work.com", label: "Alex Kim <alex@work.com>" }, { value: "alex@home.com", label: "Alex Kim <alex@home.com>" }]} />
+        : p.from === "fixed" ? "Alex Kim <alex@work.com>" : undefined}
       defaultTo={[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}
       recipients={[{ value: "jordan@example.com", label: "Jordan Lee" }, { value: "riley@example.com", label: "Riley Park" }]}
+      hideCcBcc={p.ccBcc === false}
       defaultSubject="Quick question on Friday's deadline"
       body={body}
       onBodyChange={setBody}
-      leading={p.drafts === false ? undefined : mailDrafts.map((d, i) => (
+      readOnly={p.readOnly === true}
+      prepend={p.drafts === false ? undefined : mailDrafts.map((d, i) => (
         <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>
       ))}
       actions={p.actions === false ? undefined : <>
-        <Button icon="copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }}>Copy</Button>
-        <ButtonGroup>
-          <Button icon="send">Open in Mail</Button>
-          <Dropdown icon="chevronDown" hideChevron triggerLabel="More send options" align="right"><ListItem label="Open in Gmail" /><ListItem label="Open in Outlook" /></Dropdown>
-        </ButtonGroup>
+        <Button variant="fill" color="primary" icon="send" onClick={() => toast("Sent")}>Send now</Button>
+        <Button icon="clock">Schedule</Button>
+        <Button variant="ghost" icon="copy" aria-label="Copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }} />
       </>}
     />
   );
