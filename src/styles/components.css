@@ -1429,7 +1429,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions__emoji, .reactions__option { font-size: var(--reactions-emoji-size); }
 .reactions__add { color: var(--color-text-subtle); }
 .reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
-.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
+.popover__panel.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
 /* ---- EmojiPicker ----
    Search on top, then a scrolling list of category grids. One emoji is the tab stop; arrows move it. */
 /* It pads itself, so the list scrolls to the container's edge: put it in a container without padding. */
