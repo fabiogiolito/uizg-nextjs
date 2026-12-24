@@ -20,7 +20,7 @@ import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { InfiniteScrollDemo, MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
-import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
+import { Gauge, PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
@@ -1242,6 +1242,51 @@ export const registry: DocEntry[] = [
     render: (p) => <div style={{ width: "100%", maxWidth: 320 }}><UsageMeter label={str(p.label)} used={num(p.used, 0)} limit={num(p.limit, 10)} unit={str(p.unit) || undefined} hint={str(p.hint) || undefined} size={opt(p.size, "md")} /></div>,
     code: (p) => jsx("UsageMeter", { label: q(str(p.label)), used: `{${num(p.used, 0)}}`, limit: `{${num(p.limit, 10)}}`, unit: p.unit ? q(str(p.unit)) : undefined, hint: p.hint ? q(str(p.hint)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined }),
     cssBlocks: ["Usage meter", "Progress"], related: ["progress", "plan-card"],
+  },
+  {
+    slug: "gauge", name: "Gauge", group: "Data", description: "A value on an open arc between min and max, with a knob at the end of the fill and the value in the center.",
+    usage: ["For one figure against a range: storage, a score, a quota. For progress over time use Progress.", "thresholds change the color by value: the last one at or below value wins, e.g. [{ at: 70, color: \"warning\" }, { at: 90, color: \"danger\" }].", "Screen readers get a meter with its value; set label to name it, e.g. \"Storage\".", "Size the arc with --gauge-size-*; --gauge-thickness is in units of a 100-wide box, so it scales with the size."],
+    controls: {
+      value: { type: "number", default: 46, min: 0, max: 100 },
+      size: { type: "select", options: SIZES, default: "md" },
+      color: { type: "select", options: COLORS, default: "default" },
+      thresholds: { type: "boolean", doc: "Demo: warning from 70, danger from 90." },
+      ticks: { type: "boolean", default: true, doc: "Tick marks along the unfilled part instead of a solid track. A number sets how many." },
+      unit: { type: "text", default: "%" },
+      center: { type: "select", options: ["value", "custom", "none"], default: "value", tsType: "ReactNode", doc: "Replaces the value and unit; null leaves the center empty." },
+      label: { type: "text", default: "Storage" },
+      storage: { type: "boolean", doc: "Demo: beside a title, used of total and a Badge." },
+    },
+    states: [
+      { name: "Storage", props: { storage: true, color: "success" }, description: "Gauge, Text and a Badge in a row." },
+      { name: "Default", props: {} },
+      { name: "Thresholds", props: { value: 82, thresholds: true }, description: "Turns warning from 70 and danger from 90." },
+      { name: "No ticks", props: { ticks: false, color: "primary", value: 64 } },
+      { name: "Custom center", props: { center: "custom", size: "lg", value: 72 } },
+      { name: "Small", props: { size: "sm", value: 30 } },
+    ],
+    extraProps: [{ name: "min / max", type: "number", default: "0 / 100" }, { name: "thresholds", type: "{ at: number; color }[]", description: "Color by value; the last entry at or below value wins over color." }, { name: "formatter", type: "(value: number) => string", description: "Formats the value in the center and for screen readers." }],
+    render: (p) => {
+      const value = num(p.value, 46);
+      const center = p.center === "custom" ? <><Text size="title" numeric>{value}</Text><Text size="xs" tone="muted">of 100 GB</Text></> : p.center === "none" ? null : undefined;
+      const gauge = <Gauge value={value} size={opt(p.size, "md")} color={opt(p.color, "default")} thresholds={bool(p.thresholds) ? [{ at: 70, color: "warning" }, { at: 90, color: "danger" }] : undefined} ticks={bool(p.ticks)} unit={str(p.unit) || undefined} center={center} label={str(p.label) || undefined} />;
+      if (!bool(p.storage)) return gauge;
+      return (
+        <div className="row" style={{ gap: "var(--space-4)" }}>
+          {gauge}
+          <div className="stack stack--tight" style={{ alignItems: "flex-start" }}>
+            <Text weight="medium">{str(p.label, "Storage")}</Text>
+            <Text size="sm" tone="muted" numeric>{value} of 100 GB</Text>
+            <Badge variant="flat" color={value >= 90 ? "danger" : value >= 70 ? "warning" : "success"}>{value >= 70 ? "Running low" : "Plenty left"} · {100 - value} left</Badge>
+          </div>
+        </div>
+      );
+    },
+    code: (p) => {
+      const g = jsx("Gauge", { value: `{${num(p.value, 46)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, thresholds: p.thresholds ? '{[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]}' : undefined, ticks: p.ticks ? undefined : "{false}", unit: p.unit ? q(str(p.unit)) : undefined, center: p.center === "custom" ? "{<><Text size=\"title\" numeric>72</Text><Text size=\"xs\" tone=\"muted\">of 100 GB</Text></>}" : p.center === "none" ? "{null}" : undefined, label: p.label ? q(str(p.label)) : undefined });
+      return p.storage ? `<div className="row">\n  ${g.replace(/\n/g, "\n  ")}\n  <div className="stack stack--tight">\n    <Text weight="medium">Storage</Text>\n    <Text size="sm" tone="muted" numeric>${num(p.value, 46)} of 100 GB</Text>\n    <Badge variant="flat" color="success">Plenty left · ${100 - num(p.value, 46)} left</Badge>\n  </div>\n</div>` : g;
+    },
+    cssBlocks: ["Gauge"], related: ["usage-meter", "progress", "donut-chart"],
   },
   {
     slug: "filter-bar", name: "FilterBar", group: "Inputs", description: "Search plus filter chips for a list or table. Each chip opens a popover to edit it; add filters from a menu and clear them all.",
