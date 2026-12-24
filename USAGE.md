@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Carousel `hideDots`, and `buttonsPosition="sides"` to put previous and next on either side of the slides with the dots centred below.
 - Banner `actionsPosition="bottom"` puts the actions under the text; a banner without a description centres its icon, title and actions.
 - Breadcrumbs `separator` takes "slash" as well as "chevron" (default) or any node.
 - Waveform `readOnly`: a picture of the audio rather than a seek bar, with no clicking, dragging or keys and every bar in the accent color.

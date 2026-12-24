@@ -1176,17 +1176,20 @@ export const registry: DocEntry[] = [
       loop: { type: "boolean", doc: "Wrap from the last slide to the first and back." },
       autoplay: { type: "boolean", doc: "Advance every interval ms." },
       interval: { type: "number", default: 5000, min: 1000, max: 10000, step: 500 },
+      buttonsPosition: { type: "select", options: ["end", "sides"], default: "end", doc: "sides: previous and next on either side of the slides, dots centred below." },
+      hideDots: { type: "boolean", doc: "Hide the dots." },
     },
     states: [
       { name: "One at a time", props: {} },
       { name: "Several at a time", props: { perView: 3 } },
       { name: "Responsive", props: { minItemWidth: 180 }, description: "As many slides at least 180px wide as fit." },
       { name: "Autoplay", props: { autoplay: true, loop: true } },
+      { name: "Buttons on the sides", props: { buttonsPosition: "sides" } },
     ],
     extraProps: [{ name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
     render: (p) => (
       <div style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}>
-        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={bool(p.loop)} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} aria-label="Destinations">
+        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={bool(p.loop)} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} buttonsPosition={opt(p.buttonsPosition, "end")} hideDots={bool(p.hideDots)} aria-label="Destinations">
           {carouselSlides.map((s) => (
             <Card key={s.title} title={s.title} description={s.description} titleSize="md">
               <div style={{ aspectRatio: "2 / 1", borderRadius: "var(--radius)", background: `linear-gradient(135deg, hsl(${s.hue} 70% 60%), hsl(${s.hue + 40} 70% 45%))` }} />
@@ -1195,7 +1198,7 @@ export const registry: DocEntry[] = [
         </Carousel>
       </div>
     ),
-    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
+    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, buttonsPosition: opt(p.buttonsPosition, "end") !== "end" ? q(opt(p.buttonsPosition, "end")) : undefined, hideDots: bool(p.hideDots), "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
     cssBlocks: ["Carousel"], related: ["marquee", "card", "pagination"],
   },
   {

@@ -20,6 +20,10 @@ export type CarouselProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   index?: number;
   defaultIndex?: number;
   onIndexChange?: (index: number) => void;
+  /** Hide the dots that show and pick the current slide. */
+  hideDots?: boolean;
+  /** "sides" puts previous and next on either side of the slides, vertically centred, and centres the dots below. */
+  buttonsPosition?: "end" | "sides";
 };
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -27,7 +31,7 @@ const subscribeReduced = (cb: () => void) => { const m = matchMedia(REDUCED); m.
 const useReducedMotion = () => useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
 
 /** Scrolls a row of any items: native scroll with snap, buttons, dots, mouse drag, arrows, loop and autoplay. */
-export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
+export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, hideDots, buttonsPosition = "end", className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
   const items = Children.toArray(children);
   const count = items.length;
   const track = useRef<HTMLDivElement>(null);
@@ -151,11 +155,24 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
   };
 
   const last = Math.min(count, current + n);
+  const sides = buttonsPosition === "sides";
+  const playButton = autoplay && !reduced;
+  // Autoplay advances when the current dot's fill animation ends, so pausing the fill pauses the timer.
+  // Hidden dots stay mounted (invisible) while autoplay runs, for that timer.
+  const dotsEl = (
+    <div ref={dots} className={cx("carousel__dots", hideDots && "carousel__dots--hidden")} onAnimationEnd={(e) => { if (e.animationName === "carousel-dot-fill") go(current >= max ? 0 : current + 1); }}>
+      {Array.from({ length: max + 1 }, (_, i) => (
+        <button key={i} type="button" className="carousel__dot" aria-label={`Go to slide ${i + 1}`} aria-current={i === current || undefined} onClick={() => go(i)} />
+      ))}
+    </div>
+  );
+  const prev = <Button size="sm" className="carousel__step" icon="chevronLeft" aria-label="Previous slide" disabled={!loop && current === 0} onClick={() => go(current - 1)} />;
+  const next = <Button size="sm" className="carousel__step" icon="chevronRight" aria-label="Next slide" disabled={!loop && current === max} onClick={() => go(current + 1)} />;
   return (
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className={cx("carousel", autoplaying && "carousel--autoplay", autoplaying && !running && "carousel--paused", className)}
+      className={cx("carousel", sides && max > 0 && "carousel--sides", autoplaying && "carousel--autoplay", autoplaying && !running && "carousel--paused", className)}
       style={{ "--carousel-per-view": n, "--carousel-interval": `${interval}ms`, ...style } as CSSProperties}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -163,6 +180,7 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
       {...rest}
     >
+      {sides && max > 0 && prev}
       <div
         ref={track}
         className="carousel__track"
@@ -177,17 +195,14 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
           <div key={i} className="carousel__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>{child}</div>
         ))}
       </div>
-      {max > 0 && (
+      {sides && max > 0 && next}
+      {hideDots && autoplaying && dotsEl}
+      {max > 0 && (!sides || !hideDots || playButton) && (
         <div className="carousel__controls">
-          {/* Autoplay advances when the current dot's fill animation ends, so pausing the fill pauses the timer. */}
-          <div ref={dots} className="carousel__dots" onAnimationEnd={(e) => { if (e.animationName === "carousel-dot-fill") go(current >= max ? 0 : current + 1); }}>
-            {Array.from({ length: max + 1 }, (_, i) => (
-              <button key={i} type="button" className="carousel__dot" aria-label={`Go to slide ${i + 1}`} aria-current={i === current || undefined} onClick={() => go(i)} />
-            ))}
-          </div>
-          {autoplay && !reduced && <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} aria-label={playing ? "Stop automatic slide show" : "Start automatic slide show"} onClick={() => setPlaying(!playing)} />}
-          <Button size="sm" className="carousel__step" icon="chevronLeft" aria-label="Previous slide" disabled={!loop && current === 0} onClick={() => go(current - 1)} />
-          <Button size="sm" className="carousel__step" icon="chevronRight" aria-label="Next slide" disabled={!loop && current === max} onClick={() => go(current + 1)} />
+          {!hideDots && dotsEl}
+          {playButton && <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} aria-label={playing ? "Stop automatic slide show" : "Start automatic slide show"} onClick={() => setPlaying(!playing)} />}
+          {!sides && prev}
+          {!sides && next}
         </div>
       )}
       <span className="visually-hidden" aria-live={running ? "off" : "polite"} aria-atomic="true">
