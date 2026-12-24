@@ -181,24 +181,36 @@ export function ListItem({ icon, leading, label, description, trailing, trailing
 export type ListSectionProps = {
   /** Optional uppercase heading shown above the items. */
   title?: ReactNode;
-  /** Shown at the end of the heading row, e.g. a count or a date. */
+  /** Shown at the end of the heading row, e.g. a count, a date or a button. */
   trailing?: ReactNode;
+  /** Clicking the title shows or hides the items, with a chevron after it. */
+  collapsible?: boolean;
+  defaultExpanded?: boolean;
   className?: string;
   children: ReactNode;
 };
 
 /** Groups items under a heading. Consecutive sections are separated by a divider automatically. */
-export function ListSection({ title, trailing, className, children }: ListSectionProps) {
+export function ListSection({ title, trailing, collapsible, defaultExpanded = true, className, children }: ListSectionProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const headingId = useId();
+  const toggle = collapsible && title;
   return (
     <div role="group" aria-labelledby={title ? headingId : undefined} className={cx("list__section", className)}>
       {(title || trailing) && (
         <Text as="div" size="label" tone="subtle" className="list__heading">
-          <span id={headingId} className="list__heading-text">{title}</span>
+          {toggle ? (
+            <button type="button" id={headingId} className="list__heading-text list__heading-toggle" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)}>
+              {title}
+              <Icon name="chevronDown" className={cx("list__toggle", expanded && "list__toggle--expanded")} />
+            </button>
+          ) : (
+            <span id={headingId} className="list__heading-text">{title}</span>
+          )}
           {trailing && <span className="list__heading-trailing">{trailing}</span>}
         </Text>
       )}
-      {children}
+      {toggle ? <Reveal open={expanded}><div className="list__section-items">{children}</div></Reveal> : children}
     </div>
   );
 }

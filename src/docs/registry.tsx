@@ -233,15 +233,19 @@ export const registry: DocEntry[] = [
             </ListItem>
             <ListItem icon="send" label="Outbox" href="#outbox" />
             <ListItem icon="alertTriangle" label="Spam" href="#spam" />
-            <ListSection title="Labels" trailing={<Button size="xs" variant="ghost" icon="plus" aria-label="New label" />}>
+            <ListSection title="Labels" collapsible trailing={<Button size="xs" variant="ghost" icon="plus" aria-label="New label" />}>
               <ListItem icon="folder" label="Clients" href="#clients" />
               <ListItem icon="folder" label="Hiring" href="#hiring" />
+            </ListSection>
+            <ListSection title="Shared" collapsible>
+              <ListItem icon="users" label="Team inbox" href="#team" />
+              <ListItem icon="archive" label="Archive" href="#archive" />
             </ListSection>
           </List>
         </SideNav>
       </div>
     ),
-    code: (p) => `<SideNav${p.collapsible ? " collapsible" : ""}${p.expandOnHover ? " expandOnHover" : ""}${p.resizable ? " resizable" : ""}${p.border ? "" : " border={false}"}\n  header={<><Text size="title">Email</Text><Input icon="search" placeholder="Find message" /><Button variant="ghost" block icon="edit">Compose</Button></>}\n${p.footer ? '  footer={<Dropdown side="top" trigger={(t) => <Button {...t} variant="ghost" block leading={<Avatar name="Corina McCoy" size="xs" />}>Corina McCoy</Button>}>…</Dropdown>}\n' : ""}>\n  <List size="md">\n    <ListItem icon="inbox" label="Inbox" href="/inbox" selected />\n    <ListItem icon="tag" label="Tags" collapsible defaultExpanded={false}>\n      <ListItem label="Social" href="/tags/social" />\n      <ListItem label="Promotions" href="/tags/promotions" />\n    </ListItem>\n    <ListItem icon="send" label="Outbox" href="/outbox" />\n    <ListSection title="Labels" trailing={<Button size="xs" variant="ghost" icon="plus" aria-label="New label" />}>\n      <ListItem label="Clients" href="/labels/clients" />\n    </ListSection>\n  </List>\n</SideNav>`,
+    code: (p) => `<SideNav${p.collapsible ? " collapsible" : ""}${p.expandOnHover ? " expandOnHover" : ""}${p.resizable ? " resizable" : ""}${p.border ? "" : " border={false}"}\n  header={<><Text size="title">Email</Text><Input icon="search" placeholder="Find message" /><Button variant="ghost" block icon="edit">Compose</Button></>}\n${p.footer ? '  footer={<Dropdown side="top" trigger={(t) => <Button {...t} variant="ghost" block leading={<Avatar name="Corina McCoy" size="xs" />}>Corina McCoy</Button>}>…</Dropdown>}\n' : ""}>\n  <List size="md">\n    <ListItem icon="inbox" label="Inbox" href="/inbox" selected />\n    <ListItem icon="tag" label="Tags" collapsible defaultExpanded={false}>\n      <ListItem label="Social" href="/tags/social" />\n      <ListItem label="Promotions" href="/tags/promotions" />\n    </ListItem>\n    <ListItem icon="send" label="Outbox" href="/outbox" />\n    <ListSection title="Labels" collapsible trailing={<Button size="xs" variant="ghost" icon="plus" aria-label="New label" />}>\n      <ListItem label="Clients" href="/labels/clients" />\n    </ListSection>\n  </List>\n</SideNav>`,
     cssBlocks: ["Side nav"], related: ["list"], previewOn: "surface", previewFlush: true,
   },
   {
