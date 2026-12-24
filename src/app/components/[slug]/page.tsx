@@ -11,7 +11,7 @@ import type { Control } from "@/docs/types";
 
 export const generateStaticParams = () => registry.map((e) => ({ slug: e.slug }));
 
-const typeOf = (c: Control) => (c.type === "select" ? c.tsType ?? c.options.filter(Boolean).map((o) => `"${o}"`).join(" | ") : c.type === "text" ? (c.tsType ?? "string") : c.type);
+const typeOf = (c: Control) => (c.type === "select" ? c.tsType ?? c.options.filter(Boolean).map((o) => `"${o}"`).join(" | ") : c.type === "text" ? (c.tsType ?? "string") : (c.type === "boolean" && c.tsType) || c.type);
 const defaultOf = (c: Control) => ("default" in c && c.default !== undefined && c.default !== "" ? JSON.stringify(c.default) : undefined);
 
 export default async function ComponentPage({ params }: { params: Promise<{ slug: string }> }) {

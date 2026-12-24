@@ -1,6 +1,6 @@
 "use client";
 
-import { Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, niceTicks, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
+import { Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, references, References, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
 
 export type BarChartProps = ChartProps & AxisProps & {
   /** vertical: columns rising from the bottom. horizontal: bars from the left, categories down the side. */
@@ -16,10 +16,12 @@ export function BarChart(props: BarChartProps) {
   const { data, index, series, formatter = defaultFormat, orientation = "vertical", stacked, fill, className } = props;
   const horizontal = orientation === "horizontal";
   const chart = useChart(data.length);
-  const max = Math.max(0, ...data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key))))));
-  const ticks = niceTicks(max);
+  const tops = data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key)))));
+  const ticks = niceTicks(Math.max(0, ...tops, ...references(props).map((r) => r.value)));
   const labels = data.map((d) => String(d[index]));
   const box = plotBox(chart, ticks.map(formatter), labels, horizontal, false, props);
+  if (!horizontal) box.y0 += pillRoom(props, chart.font);
+  const h = highlighted(props);
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
   // Value axis runs up (vertical) or right (horizontal); categories split the other axis into bands.
@@ -61,7 +63,9 @@ export function BarChart(props: BarChartProps) {
             });
           })}
         </g>
+        <References props={props} box={box} scale={scale} horizontal={horizontal} font={chart.font} />
       </svg>
+      {h && <HighlightPill label={h.label} horizontal={horizontal} at={horizontal ? [scale(tops[h.i]) + 6, mid(h.i)] : [mid(h.i), scale(tops[h.i]) - 6]} />}
     </ChartFrame>
   );
 }

@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Charts `reference` and `highlight`: dashed lines at fixed values with a label at the end (`{ value: 854, label: "avg 854" }`, one or an array), and one bar or point picked out by position or category with a small pill above it (`{ at: "18:00", label: "Best" }`). `xAxis="ends"` shows only the first and last labels. On BarChart, LineChart and AreaChart.
 - Heatmap: a grid of cells shaded in `steps` of one `color`, like a contribution graph. Pass `{ date, value }[]` for a column per week with weekdays as rows, or `number[][]` with `rowLabels` / `columnLabels`. Tooltip and arrow keys per cell, a Less / More legend (`hideLegend`), and `--heatmap-cell-size`, `--heatmap-gap`, `--heatmap-radius`, `--heatmap-empty-color`.
 - Progress `thresholds`: marks like `[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]` color the fill (or filled segments) past each mark, with a small label under each one ("70%" by default, `label` to change it, `hideThresholdLabels` to hide them). A ring takes the color of the last mark reached.
 - Gauge: a value on an open arc between `min` and `max` (0 to 100 by default), with a knob at the end of the fill, tick marks (`ticks`, on by default), the value and `unit` in the center (or your own `center`), sizes, colors and `thresholds` to change color by value. A `meter` for screen readers; the fill eases to new values. Tokens: `--gauge-size-*`, `--gauge-thickness`, track, tick and knob colors.
