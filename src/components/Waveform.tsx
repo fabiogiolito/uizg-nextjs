@@ -21,6 +21,8 @@ export type WaveformProps = {
   /** Text for screen readers, e.g. "0:12 of 0:30". */
   formatValue?: (value: number) => string;
   size?: "sm" | "md" | "lg";
+  /** A picture of the audio, not a seek bar: no clicking, dragging or keys, and every bar in the accent color. */
+  readOnly?: boolean;
   "aria-label"?: string;
   className?: string;
 };
@@ -59,7 +61,7 @@ export function decodePeaks(src: string, bars: number): Promise<number[]> {
  * An audio waveform as rounded bars, played part in the accent color. It is a slider: click or drag to
  * seek, arrows to step, Home and End to jump. Pass precomputed peaks, or a src to decode in the browser.
  */
-export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onChange, max = 1, step, formatValue, size = "md", className, ...rest }: WaveformProps) {
+export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onChange, max = 1, step, formatValue, size = "md", readOnly, className, ...rest }: WaveformProps) {
   const [decoded, setDecoded] = useState<{ key: string; peaks: number[] }>();
   const [internal, setInternal] = useState(defaultValue);
   const ref = useRef<HTMLDivElement>(null);
@@ -109,6 +111,13 @@ export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onCha
   };
 
   const row = heights.map((h, i) => <span key={i} className="waveform__bar" style={{ "--h": clamp(h, 0, 1) } as CSSProperties} />);
+  if (readOnly) {
+    return (
+      <div role="img" aria-label={rest["aria-label"] ?? "Waveform"} aria-busy={!loaded || undefined} className={cx("waveform", "waveform--readonly", size !== "md" && `waveform--${size}`, !loaded && "waveform--loading", className)}>
+        <span className="waveform__bars" aria-hidden>{row}</span>
+      </div>
+    );
+  }
   return (
     <div
       ref={ref}

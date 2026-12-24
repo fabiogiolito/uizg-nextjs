@@ -2630,6 +2630,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .waveform__bars--played { clip-path: inset(0 calc((1 - var(--waveform-progress)) * 100%) 0 0); }
 .waveform__bars--played:dir(rtl) { clip-path: inset(0 0 0 calc((1 - var(--waveform-progress)) * 100%)); }
 .waveform__bars--played .waveform__bar { background: var(--waveform-progress-color); }
+.waveform--readonly { --waveform-color: var(--waveform-progress-color); }
 .waveform--loading .waveform__bars { animation: waveform-pulse 1s var(--ease-in-out) infinite alternate; }
 @keyframes waveform-pulse { to { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) { .waveform__bar { transition: none; } .waveform--loading .waveform__bars { animation: none; } }

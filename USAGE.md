@@ -64,6 +64,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Waveform `readOnly`: a picture of the audio rather than a seek bar, with no clicking, dragging or keys and every bar in the accent color.
 - DonutChart `legendPosition` "bottom" | "right": right puts the chart on the left and stacks the legend beside it, with each slice's value.
 - `VideoPlayer`: `muted`, `autoplay` (muted, plays while in view, off under reduced motion), and `hideSpeed`, `hidePip`, `hideFullscreen` and `hideTrack` (no control bar: click or Space/Enter to play, a restart button in the corner).
 - Reactions: `size` "sm" | "md" (default md); sm uses xs chips and a smaller emoji.
