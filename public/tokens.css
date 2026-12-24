@@ -165,10 +165,9 @@
   --chat-bubble-max-width: 75%;
   --reactions-chip-radius: var(--radius-full);
   --reactions-emoji-size: var(--font-size-base);
-  /* Feedback: the pill's corners, the gap around its buttons, and xs's corners where its two buttons meet. */
+  /* Feedback: the pill's corners, and the gap around its buttons. */
   --feedback-radius: var(--radius-full);
   --feedback-inset: calc(var(--space-unit) * 0.5);
-  --feedback-split-radius: 2px;
   /* EmojiPicker: grid columns, cell and emoji size, and the scrolling height. */
   --emoji-picker-columns: 8;
   --emoji-picker-cell: var(--control-height-sm);
