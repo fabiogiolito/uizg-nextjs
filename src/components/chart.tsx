@@ -255,7 +255,7 @@ export function summarize(name: string, props: ChartProps) {
  * Legend, the focusable plot with its tooltip, and the hidden data table. The plot is one image to
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
  */
-export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, className, children }: {
+export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, footer, className, children }: {
   chart: ChartState; props: ChartProps; name: string;
   /** right: the plot on the left and the legend stacked beside it, with legendValues next to each item. */
   legendSide?: "bottom" | "right";
@@ -267,6 +267,8 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
   summary?: string;
   /** Maps a pointer position inside the plot to an index. */
   onPoint: (x: number, y: number) => number | null;
+  /** Content under the plot and legend, such as a Heatmap's Less / More scale. */
+  footer?: ReactNode;
   className?: string;
   children: ReactNode;
 }) {
@@ -317,6 +319,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
           ))}
         </ul>
       )}
+      {footer}
       </div>
       {title && <span id={`${id}-summary`} className="visually-hidden">{summaryText}</span>}
       {/* Announces the tooltip while stepping through with the keyboard. */}

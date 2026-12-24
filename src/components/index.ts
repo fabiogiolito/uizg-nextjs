@@ -93,6 +93,7 @@ export { BarChart, type BarChartProps } from "./BarChart";
 export { LineChart, type LineChartProps } from "./LineChart";
 export { AreaChart, type AreaChartProps } from "./AreaChart";
 export { DonutChart, type DonutChartProps } from "./DonutChart";
+export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./Heatmap";
 export type { ChartDatum, ChartSeries, ChartProps, ChartReference, ChartHighlight } from "./chart";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
 export { Gauge, type GaugeProps } from "./Gauge";
