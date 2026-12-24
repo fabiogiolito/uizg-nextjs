@@ -901,11 +901,11 @@ export const registry: DocEntry[] = [
   {
     slug: "breadcrumbs", name: "Breadcrumbs", group: "Navigation", description: "Where the current page sits in a hierarchy. Long paths fold their middle into a menu.",
     usage: ["The last item is the current page: plain text with aria-current=\"page\".", "Ancestors are links (href) or buttons (onClick). An item with neither is plain text.", "Above maxItems the first item and the last (maxItems − 2) stay; the rest go in a Dropdown."],
-    controls: { count: { type: "number", default: 6, min: 2, max: 6, doc: "Docs only: number of items." }, maxItems: { type: "number", default: 4, min: 3, max: 6 }, icons: { type: "boolean", default: true, doc: "Icon on the first item." } },
-    states: [{ name: "Collapsed", props: {} }, { name: "Short", props: { count: 3 } }, { name: "Expanded", props: { maxItems: 6 } }],
-    extraProps: [{ name: "items", type: "Crumb[]", description: "{ label, href?, onClick?, icon? }" }, { name: "separator", type: "ReactNode", default: "chevron" }, { name: "aria-label", type: "string", default: "\"Breadcrumb\"" }],
-    render: (p) => <Breadcrumbs items={crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => ({ ...c, icon: i === 0 && bool(p.icons) ? (c.icon ?? "folder") : undefined }))} maxItems={num(p.maxItems, 4)} />,
-    code: (p) => `<Breadcrumbs${num(p.maxItems, 4) !== 4 ? ` maxItems={${num(p.maxItems, 4)}}` : ""}\n  items={[\n${crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => `    { label: "${c.label}"${i === num(p.count, 6) - 1 ? "" : `, href: "/${c.label.toLowerCase()}"`}${i === 0 && p.icons ? `, icon: "${c.icon ?? "folder"}"` : ""} },`).join("\n")}\n  ]}\n/>`,
+    controls: { count: { type: "number", default: 6, min: 2, max: 6, doc: "Docs only: number of items." }, maxItems: { type: "number", default: 4, min: 3, max: 6 }, icons: { type: "boolean", default: true, doc: "Icon on the first item." }, separator: { type: "select", options: ["chevron", "slash"], default: "chevron", tsType: "\"chevron\" | \"slash\" | ReactNode" } },
+    states: [{ name: "Collapsed", props: {} }, { name: "Short", props: { count: 3 } }, { name: "Expanded", props: { maxItems: 6 } }, { name: "Slashes", props: { separator: "slash" } }],
+    extraProps: [{ name: "items", type: "Crumb[]", description: "{ label, href?, onClick?, icon? }" }, { name: "aria-label", type: "string", default: "\"Breadcrumb\"" }],
+    render: (p) => <Breadcrumbs items={crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => ({ ...c, icon: i === 0 && bool(p.icons) ? (c.icon ?? "folder") : undefined }))} maxItems={num(p.maxItems, 4)} separator={opt(p.separator, "chevron")} />,
+    code: (p) => `<Breadcrumbs${num(p.maxItems, 4) !== 4 ? ` maxItems={${num(p.maxItems, 4)}}` : ""}${p.separator === "slash" ? ` separator="slash"` : ""}\n  items={[\n${crumbs.slice(crumbs.length - num(p.count, 6)).map((c, i) => `    { label: "${c.label}"${i === num(p.count, 6) - 1 ? "" : `, href: "/${c.label.toLowerCase()}"`}${i === 0 && p.icons ? `, icon: "${c.icon ?? "folder"}"` : ""} },`).join("\n")}\n  ]}\n/>`,
     cssBlocks: ["Breadcrumbs"], related: ["dropdown", "side-nav", "tabs"],
   },
   {

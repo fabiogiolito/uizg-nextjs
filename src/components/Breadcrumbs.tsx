@@ -19,8 +19,8 @@ export type BreadcrumbsProps = {
   items: Crumb[];
   /** Above this many items, the middle ones collapse into a menu. The first and the last (maxItems - 2) stay. */
   maxItems?: number;
-  /** Between items. Defaults to a chevron that flips in right-to-left text. */
-  separator?: ReactNode;
+  /** Between items: "chevron" (default, flips in right-to-left text), "slash", or any node. */
+  separator?: "chevron" | "slash" | ReactNode;
   "aria-label"?: string;
   className?: string;
 };
@@ -36,7 +36,7 @@ export function Breadcrumbs({ items, maxItems = 4, separator, "aria-label": aria
   const shown: (Crumb | "more")[] = collapse ? [items[0], "more", ...items.slice(items.length - tail)] : items;
   const sep = (
     <span className="breadcrumbs__separator" aria-hidden="true">
-      {separator ?? <Icon name="chevronRight" />}
+      {separator === "slash" ? "/" : separator === undefined || separator === "chevron" ? <Icon name="chevronRight" /> : separator}
     </span>
   );
 

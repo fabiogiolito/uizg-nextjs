@@ -2237,7 +2237,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .breadcrumbs__link:hover { color: var(--color-text); }
 .breadcrumbs__item:first-child > .breadcrumbs__link { margin-inline-start: calc(var(--space-1) * -1); }
 .breadcrumbs__text { display: inline-flex; align-items: center; gap: var(--inline-gap); padding-inline: var(--space-1); }
-.breadcrumbs__separator { display: inline-flex; color: var(--color-text-subtle); }
+.breadcrumbs__separator { display: inline-flex; min-width: 1ch; justify-content: center; color: var(--color-text-subtle); }
 :dir(rtl) .breadcrumbs__separator .icon { scale: -1 1; }
 .breadcrumbs__more > .button { color: var(--color-text-muted); }
 
