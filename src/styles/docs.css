@@ -100,6 +100,8 @@
 .bento__stage > * + * { margin-top: var(--space-3); }
 .split-demo { height: 420px; }
 .bento__stage > :is(.split-demo, .board-demo) { height: 100%; }
+/* SideNav's docs render is a fixed 520px; on the grid it fills its taller tile. */
+.bento__stage > div:has(> .side-nav) { height: 100% !important; }
 .board-demo { height: 560px; }
 .bento__preview:has(> .bento__stage > .board-demo) { align-items: stretch; }
 /* Chart tiles: the Card fills the tile and the plot takes whatever height is left. */

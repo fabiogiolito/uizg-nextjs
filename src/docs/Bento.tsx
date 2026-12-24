@@ -42,7 +42,7 @@ SPAN.marquee = 2;
 Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2 });
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
-const ROWS: Record<string, number> = { board: 3 };
+const ROWS: Record<string, number> = { board: 3, "side-nav": 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
 // Media.
 Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
