@@ -55,9 +55,9 @@ const ORDER = [
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "message", "composer",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
-// Grid-only tweaks: props over the defaults, and a tight surface Card around the preview.
-const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true } };
-Object.assign(GRID, { "bar-chart": { props: { height: 340 } }, "line-chart": { props: { height: 340 } }, "area-chart": { props: { height: 340 } }, "donut-chart": { props: { height: 300 } } });
+// Grid-only tweaks: props over the defaults, a tight surface Card around the preview (panel), or a Card on a surface tile (card).
+const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true } };
+for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) GRID[slug] = { card: true };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
 
@@ -89,9 +89,11 @@ export function Bento() {
             <span className="bento__group">{e.group}</span>
             <Icon name="arrowUpRight" />
           </Link>
-          <div className={cx("bento__preview", e.previewFlush && "bento__preview--flush", e.previewOn === "surface" && "bento__preview--surface")}>
+          <div className={cx("bento__preview", e.previewFlush && "bento__preview--flush", (e.previewOn === "surface" || GRID[e.slug]?.card) && "bento__preview--surface")}>
             <div className="bento__stage">
-              {GRID[e.slug]?.panel
+              {GRID[e.slug]?.card
+                ? <Card className="bento-chart">{e.render({ ...defaults(e), ...GRID[e.slug].props })}</Card>
+                : GRID[e.slug]?.panel
                 ? <Card variant="surface" size="sm" style={{ width: "100%" }}>{e.render({ ...defaults(e), ...GRID[e.slug].props })}</Card>
                 : GRID[e.slug]?.start
                   ? <div style={{ width: "100%" }}>{e.render({ ...defaults(e), ...GRID[e.slug].props })}</div>
