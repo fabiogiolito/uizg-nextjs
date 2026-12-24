@@ -70,6 +70,10 @@ export type TableProps<Row> = {
   bordered?: boolean;
   /** Less cell padding. */
   compact?: boolean;
+  /** Taller rows. */
+  spacious?: boolean;
+  /** No frame or fills: rows separated by lines, header and cells on the page background, edges flush with the text. */
+  plain?: boolean;
   className?: string;
 };
 
@@ -107,6 +111,8 @@ export function Table<Row extends Record<string, unknown>>({
   onSelectionChange,
   bordered,
   compact,
+  spacious,
+  plain,
   className,
 }: TableProps<Row>) {
   const canEdit = (c: Column<Row>) => editable && !!c.editable;
@@ -176,7 +182,7 @@ export function Table<Row extends Record<string, unknown>>({
       return next.some((c) => widths[c.key] !== undefined && widths[c.key] !== c.width) ? next.map((c) => (widths[c.key] === undefined ? c : { ...c, width: widths[c.key] })) : prev;
     });
     // ponytail: re-measures on every state/rows change; guard above makes it a no-op when nothing moved.
-  }, [rows, autoKeys, current, compact, bordered, reconcile]);
+  }, [rows, autoKeys, current, compact, spacious, plain, bordered, reconcile]);
 
   /* Sorted view keeps the original index so edits map back to `rows`. */
   const view = useMemo(() => {
@@ -330,12 +336,12 @@ export function Table<Row extends Record<string, unknown>>({
 
   return (
     <div
-      className={cx("table-wrap", maxHeight !== undefined && "table-wrap--scroll", className)}
+      className={cx("table-wrap", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
       style={maxHeight !== undefined ? { maxHeight } : undefined}
     >
       <table
         ref={tableRef}
-        className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact")}
+        className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain")}
         style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>

@@ -40,7 +40,7 @@ export function TableDemo({ p }: { p: Props }) {
   const cols = bool(p.rowAnchors)
     ? columns.map((c) => (c.key === "name" ? { ...c, editable: false, render: (row: Person, _i: number, { anchor }: { anchor?: string }) => <HoverCard anchor={anchor} side="bottom" align="end" content={<TextPair leading={<Avatar name={row.name} />} title={row.name} description={`${row.role} · ${row.commits} commits`} />}><a className="link" href="#">{row.name}</a></HoverCard> } : c))
     : columns;
-  return <Table columns={cols} rowAnchors={bool(p.rowAnchors)} rows={rows} rowKey={(r) => r.id} editable={bool(p.editable)} selectable={bool(p.selectable)} reorderable={bool(p.reorderable)} resizable={bool(p.resizable)} fill={bool(p.fill)} columnMenu={bool(p.columnMenu)} bordered={bool(p.bordered)} compact={bool(p.compact)} maxHeight={280} onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))} />;
+  return <Table columns={cols} rowAnchors={bool(p.rowAnchors)} rows={rows} rowKey={(r) => r.id} editable={bool(p.editable)} selectable={bool(p.selectable)} reorderable={bool(p.reorderable)} resizable={bool(p.resizable)} fill={bool(p.fill)} columnMenu={bool(p.columnMenu)} bordered={bool(p.bordered)} compact={bool(p.compact)} spacious={bool(p.spacious)} plain={bool(p.plain)} maxHeight={280} onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))} />;
 }
 export function ComposerDemo({ p }: { p: Props }) {
   const [draft, setDraft] = useState("");

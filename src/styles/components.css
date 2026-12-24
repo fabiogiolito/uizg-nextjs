@@ -2041,6 +2041,15 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 
 /* Variants */
 .table--compact .table__cell, .table--compact .table__head-cell, .table--compact .table__foot-cell { padding: var(--space-1) var(--space-2); }
+.table--spacious .table__cell, .table--spacious .table__head-cell, .table--spacious .table__foot-cell { padding-block: var(--space-3); }
+/* Plain: no frame or fills, a line under every row, text flush with the edges. Sticky cells are filled with --table-plain-bg; set it to the color behind the table. */
+.table-wrap--plain { border: 0; border-radius: 0; background: transparent; }
+.table--plain .table__cell, .table--plain .table__head-cell, .table--plain .table__foot-cell { background: transparent; }
+.table--plain :is(.table__cell, .table__head-cell, .table__foot-cell):is([class*="--sticky"]), .table-wrap--scroll .table--plain :is(.table__head-cell, .table__foot-cell) { background: var(--table-plain-bg); }
+.table--plain .table__head-cell { font-size: var(--font-size-base); color: var(--color-text); }
+.table--plain .table__row:last-child .table__cell { border-bottom: var(--border-width) solid var(--color-border); }
+.table--plain tr > :first-child { padding-inline-start: 0; }
+.table--plain tr > :last-child { padding-inline-end: 0; }
 .table--bordered .table__cell, .table--bordered .table__head-cell, .table--bordered .table__foot-cell { border-right: var(--border-width) solid var(--color-border); text-overflow: clip; }
 .table--bordered .table__row:last-child .table__cell { border-bottom: var(--border-width) solid var(--color-border); }
 .table--bordered .table__cell:last-child, .table--bordered .table__head-cell:last-child, .table--bordered .table__foot-cell:last-child { border-right: 0; }

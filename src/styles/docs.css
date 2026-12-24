@@ -22,6 +22,7 @@
 .playground { display: grid; grid-template-columns: 1fr 260px; gap: var(--space-4); align-items: start; }
 .playground__main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .playground__preview { display: flex; align-items: center; min-height: 240px; padding: var(--space-6) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.playground__preview { --table-plain-bg: var(--color-raised); }
 .playground__preview > .playground__stage { width: 100%; }
 .playground__preview--end { align-items: flex-end; }
 .playground__preview--start { align-items: flex-start; }
