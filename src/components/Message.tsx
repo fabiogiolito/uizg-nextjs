@@ -1,10 +1,11 @@
 "use client";
 
-import type { MouseEvent, ReactNode } from "react";
+import { Fragment, type MouseEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Attachment, type AttachmentData } from "./Attachment";
 import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
+import { Feedback, type FeedbackValue } from "./Feedback";
 import { ReactionPicker, Reactions, type ReactionData } from "./Reactions";
 import { TaskList, type Task } from "./TaskList";
 import type { IconType } from "./Icon";
@@ -37,6 +38,10 @@ export type MessageProps = {
   reactions?: ReactionData[];
   /** Toggles the current user's reaction; makes the chips clickable and adds an add-reaction button to the hover actions. */
   onReact?: (emoji: string) => void;
+  /** Thumbs up or down given to this message; leave it out to let Feedback keep its own state. */
+  feedback?: FeedbackValue;
+  /** Adds thumbs up and down after the first hover action (usually Copy). */
+  onFeedback?: (value: FeedbackValue) => void;
   /** Emojis in the add-reaction picker. */
   reactionEmojis?: string[];
   /** Shows a typing indicator instead of the content, without time or actions. */
@@ -52,23 +57,27 @@ const formatTime = (d: Date) =>
   new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
 
 /** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
-export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, reactionEmojis, typing, animate, className, children }: MessageProps) {
+export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, feedback, onFeedback, reactionEmojis, typing, animate, className, children }: MessageProps) {
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
   const nameBelow = name && namePosition === "bottom";
-  const showMeta = !typing && (time || actions.length > 0 || onReact);
+  const showMeta = !typing && (time || actions.length > 0 || onReact || onFeedback);
   // The meta row always takes its space when present; time and actions only show on hover or focus.
   const meta = (showMeta || nameBelow) && (
     <div className="message__meta">
       {nameBelow && <span className="message__meta-name">{name}</span>}
       {showMeta && time && <time className="message__time" dateTime={time.toISOString()}>{formatTime(time)}</time>}
-      {showMeta && (actions.length > 0 || onReact) && (
+      {showMeta && (actions.length > 0 || onReact || onFeedback) && (
         <span className="message__actions">
           {onReact && <ReactionPicker onReact={onReact} emojis={reactionEmojis} reactions={reactions} />}
-          {actions.map((a) => (
-            <Tooltip key={a.label} content={a.label} side="bottom">
-              <Button size="sm" variant="ghost" icon={a.icon} aria-label={a.label} onClick={a.onClick} className="message__action" />
-            </Tooltip>
+          {actions.map((a, i) => (
+            <Fragment key={a.label}>
+              <Tooltip content={a.label} side="bottom">
+                <Button size="sm" variant="ghost" icon={a.icon} aria-label={a.label} onClick={a.onClick} className="message__action" />
+              </Tooltip>
+              {i === 0 && onFeedback && <Feedback size="xs" value={feedback} onValueChange={onFeedback} />}
+            </Fragment>
           ))}
+          {actions.length === 0 && onFeedback && <Feedback size="xs" value={feedback} onValueChange={onFeedback} />}
         </span>
       )}
     </div>

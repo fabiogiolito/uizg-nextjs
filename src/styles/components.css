@@ -1447,6 +1447,10 @@ body:has(.modal:modal) { overflow: hidden; }
    The picked option's column grows to the whole pill while the other shrinks to nothing. */
 .feedback { --feedback-cell: var(--control-height-sm); display: inline-grid; grid-template-columns: 1fr 1fr; width: calc(var(--feedback-cell) * 2 + var(--feedback-inset) * 2 + var(--border-width) * 2); padding: var(--feedback-inset); border: var(--border-width) solid var(--color-border); border-radius: var(--feedback-radius); background: var(--color-bg); transition: grid-template-columns var(--ease-snap-duration) var(--ease-snap); }
 .feedback--md { --feedback-cell: var(--control-height); }
+/* xs: no pill, two ghost buttons a small gap apart, like Message actions. The gap closes as one grows. */
+.feedback--xs { column-gap: var(--space-1); width: calc(var(--feedback-cell) * 2 + var(--space-1)); padding: 0; border: 0; background: none; transition: grid-template-columns var(--ease-snap-duration) var(--ease-snap), column-gap var(--ease-snap-duration) var(--ease-snap); }
+.feedback--xs:is(.feedback--up, .feedback--down) { column-gap: 0; }
+.feedback--xs > .feedback__option { border-radius: var(--radius); }
 .feedback--lg { --feedback-cell: var(--control-height-lg); }
 .feedback--up { grid-template-columns: 1fr 0fr; }
 .feedback--down { grid-template-columns: 0fr 1fr; }
@@ -1472,6 +1476,8 @@ body:has(.modal:modal) { overflow: hidden; }
 .message__reactions { padding-block: var(--space-1); }
 .message--outgoing .message__reactions { justify-content: flex-end; }
 .message__actions:has(.popover--open) { opacity: 1; }
+/* A rating stays visible once given. */
+.message__actions:has(:is(.feedback--up, .feedback--down)) { opacity: 1; }
 
 /* ---- Questionnaire ---- */
 /* Stronger border so the box stands out from the chat. */

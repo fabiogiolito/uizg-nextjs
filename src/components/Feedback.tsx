@@ -12,7 +12,8 @@ export type FeedbackProps = {
   onValueChange?: (value: FeedbackValue) => void;
   upLabel?: string;
   downLabel?: string;
-  size?: "sm" | "md" | "lg";
+  /** xs: plain ghost buttons with no pill, sized like a message's hover actions. */
+  size?: "xs" | "sm" | "md" | "lg";
   className?: string;
 };
 
@@ -30,7 +31,7 @@ export function Feedback({ value, defaultValue = null, onValueChange, upLabel = 
         <ToggleButton
           key={k}
           variant="ghost"
-          size={size}
+          size={size === "xs" ? "sm" : size}
           icon={k === "up" ? "thumbsUp" : "thumbsDown"}
           aria-label={k === "up" ? upLabel : downLabel}
           pressed={current === k}

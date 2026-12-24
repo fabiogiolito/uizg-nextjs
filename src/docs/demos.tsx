@@ -574,6 +574,7 @@ export function ChatDemo({ p }: { p: Props }) {
       hideReactions={!bool(p.reactions)}
       dateTitles={bool(p.dateTitles)}
       onReact={(m, emoji) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, reactions: toggleReaction(x.reactions, emoji) } : x)))}
+      onFeedback={(m, value) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, feedback: value } : x)))}
       namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}

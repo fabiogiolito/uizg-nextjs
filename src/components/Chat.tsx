@@ -6,13 +6,14 @@ import type { AttachmentData } from "./Attachment";
 import { Button } from "./Button";
 import { Composer } from "./Composer";
 import { Divider } from "./Divider";
+import type { FeedbackValue } from "./Feedback";
 import { Textarea } from "./Textarea";
 import { Message, type MessageAction, type MessageProps } from "./Message";
 
 export type ChatAction = MessageAction;
 
 /** A Message's options (avatar, name, variant, time, attachments, citations, tasks…) plus an id and its content. */
-export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" | "className" | "direction" | "onReact"> & {
+export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" | "className" | "direction" | "onReact" | "onFeedback"> & {
   id: string;
   direction: "incoming" | "outgoing";
   content: ReactNode;
@@ -45,6 +46,8 @@ export type ChatProps = {
   onRetry?: (message: ChatMessage) => void;
   /** Toggles the current user's reaction on a message; makes reactions clickable and adds an add-reaction button to the hover actions. Update the message's reactions in messages. */
   onReact?: (message: ChatMessage, emoji: string) => void;
+  /** Adds thumbs up and down next to Copy on incoming messages. Store the value in the message's feedback to keep it. */
+  onFeedback?: (message: ChatMessage, value: FeedbackValue) => void;
   /** Composer "+" button. */
   onAttach?: () => void;
   /** Composer microphone button, which starts voice-to-text input. */
@@ -90,7 +93,7 @@ const formatDay = (d: Date) => {
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(d);
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
+export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onFeedback, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -166,7 +169,7 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
               </form>
             </Message>
           ) : (
-            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={hideActions ? [] : actionsFor(self)} onReact={onReact && !hideReactions ? (emoji) => onReact(self, emoji) : undefined} animate={!initialIds.has(id)}>
+            <Message key={id} {...m} avatar={avatar} name={lead ? name : undefined} actions={hideActions ? [] : actionsFor(self)} onReact={onReact && !hideReactions ? (emoji) => onReact(self, emoji) : undefined} onFeedback={onFeedback && !hideActions && m.direction === "incoming" ? (value) => onFeedback(self, value) : undefined} animate={!initialIds.has(id)}>
               {content}
             </Message>
           );
