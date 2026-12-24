@@ -99,7 +99,7 @@ export { ToggleButton, type ToggleButtonProps } from "./ToggleButton";
 export { Feedback, type FeedbackProps, type FeedbackValue } from "./Feedback";
 export { EmojiPicker, type EmojiCategory, type EmojiPickerProps } from "./EmojiPicker";
 export { emojiCategories } from "./emojiData";
-export { Reactions, ReactionPicker, defaultReactionEmojis, type ReactionData } from "./Reactions";
+export { Reactions, ReactionPicker, defaultReactionEmojis, type ReactionData, type ReactionPickerMode } from "./Reactions";
 export { Carousel, type CarouselProps } from "./Carousel";
 export { Marquee, type MarqueeProps } from "./Marquee";
 export { Waveform, decodePeaks, type WaveformProps } from "./Waveform";
