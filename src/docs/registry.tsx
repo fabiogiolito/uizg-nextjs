@@ -35,7 +35,7 @@ const carouselSlides = [
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
 import { AreaChart, BarChart, DonutChart, LineChart } from "@/components";
-import { chartCountries, chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRevenue, chartSources, chartTraffic, chartUsers, compact, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -1069,14 +1069,10 @@ export const registry: DocEntry[] = [
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts."],
     controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Ranking", props: { orientation: "horizontal", stacked: false, title: "Top countries", description: "Visitors this month" } }, { name: "No header", props: { title: "", description: "" } }],
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } }],
     extraProps: chartShared,
-    render: (p) => p.orientation === "horizontal"
-      ? <BarChart data={chartCountries} index="country" series={[{ key: "visitors", label: "Visitors" }]} orientation="horizontal" formatter={compact} {...chartHeader(p)} {...chartNote(p)} />
-      : <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} formatter={usdCompact} {...chartHeader(p)} {...chartNote(p)} />,
-    code: (p) => p.orientation === "horizontal"
-      ? jsx("BarChart", { data: "{countries}", index: q("country"), series: '{[{ key: "visitors", label: "Visitors" }]}', orientation: q("horizontal"), ...chartHeaderCode(p) })
-      : jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
+    render: (p) => <BarChart data={chartRevenue} index="month" series={chartPlans} stacked={bool(p.stacked)} orientation={opt(p.orientation, "vertical")} formatter={usdCompact} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("BarChart", { data: "{revenue}", index: q("month"), series: '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}', stacked: bool(p.stacked), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
   },
   {

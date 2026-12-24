@@ -592,13 +592,6 @@ export const chartRevenue = [
   { month: "Jun", starter: 17300, pro: 41800, enterprise: 58500 },
 ];
 export const chartPlans = [{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }];
-export const chartCountries = [
-  { country: "United States", visitors: 48200 },
-  { country: "Germany", visitors: 21400 },
-  { country: "Brazil", visitors: 17800 },
-  { country: "India", visitors: 15300 },
-  { country: "Japan", visitors: 9600 },
-];
 export const chartUsers = [
   { week: "W1", web: 3120, ios: 1840, android: 1210 },
   { week: "W2", web: 3260, ios: 1910, android: 1290 },
