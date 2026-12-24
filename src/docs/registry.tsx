@@ -21,7 +21,7 @@ import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
 import { PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
-import { CompareSlider, EmojiPicker, ImageViewer, type ImageViewerImage } from "@/components";
+import { CompareSlider, EmojiPicker, Feedback, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
 
@@ -809,6 +809,15 @@ export const registry: DocEntry[] = [
     render: (p) => <Card style={{ width: "fit-content", margin: "auto", padding: 0, overflow: "hidden" }}><EmojiPicker quick={bool(p.quick) ? ["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"] : undefined} selected={["🎉"]} hideSearch={p.search === false} onSelect={(e) => toast(`Picked ${e}`)} /></Card>,
     code: (p) => jsx("EmojiPicker", { quick: bool(p.quick) ? '{["👍", "❤️", "😂", "🎉", "😮", "😢", "🙏", "👀"]}' : undefined, hideSearch: p.search === false, onSelect: "{(emoji) => insert(emoji)}" }),
     cssBlocks: ["EmojiPicker"], related: ["reactions", "popover"],
+  },
+  {
+    slug: "feedback", name: "Feedback", group: "Conversation", description: "Thumbs up and down in a pill. The picked one grows to fill the pill; click it again to undo.",
+    usage: ["Put it under an answer or a help article. onValueChange gets \"up\", \"down\" or null when undone.", "Controlled with value, or start from defaultValue.", "The labels are for screen readers and default to Helpful and Not helpful."],
+    controls: { size: { type: "select", options: ["sm", "md", "lg"], default: "sm" }, defaultValue: { type: "select", options: ["none", "up", "down"], default: "none", doc: "Picked at the start." } },
+    extraProps: [{ name: "value / defaultValue", type: "\"up\" | \"down\" | null" }, { name: "onValueChange", type: "(value) => void" }, { name: "upLabel / downLabel", type: "string", default: "Helpful / Not helpful", description: "Accessible names." }],
+    render: (p) => <Feedback key={str(p.defaultValue)} size={opt(p.size, "sm")} defaultValue={p.defaultValue === "none" ? null : (p.defaultValue as "up" | "down")} onValueChange={(v) => toast(v ? `Thanks for the feedback` : "Feedback removed")} />,
+    code: (p) => jsx("Feedback", { size: p.size === "sm" ? undefined : q(str(p.size)), defaultValue: p.defaultValue === "none" ? undefined : q(str(p.defaultValue)), onValueChange: "{(value) => save(value)}" }),
+    cssBlocks: ["Feedback"], related: ["toggle-button", "reactions"],
   },
   {
     slug: "reactions", name: "Reactions", group: "Conversation", description: "Emoji chips with counts, highlighted when you reacted, plus an add-reaction button that opens an EmojiPicker.",

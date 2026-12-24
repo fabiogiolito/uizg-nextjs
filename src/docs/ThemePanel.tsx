@@ -50,6 +50,7 @@ const COMPONENTS: Section[] = [
   { id: "dropdown", title: "Dropdown", icon: "list", groups: ["Sizing"], match: /^--dropdown/ },
   { id: "emoji-picker", title: "Emoji picker", icon: "smile", groups: ["Sizing"], match: /^--emoji-picker/ },
   { id: "empty-state", title: "Empty state", icon: "inbox", groups: ["Sizing"], match: /^--empty-state/ },
+  { id: "feedback", title: "Feedback", icon: "thumbsUp", groups: ["Sizing"], match: /^--feedback/ },
   { id: "hover-card", title: "Hover card", icon: "panelTop", groups: ["Sizing"], match: /^--hover-card/ },
   { id: "image-viewer", title: "Image viewer", icon: "image", groups: ["Sizing"], match: /^--image-viewer/ },
   { id: "inspector", title: "Inspector", icon: "slidersVertical", groups: ["Sizing"], match: /^--inspector/ },

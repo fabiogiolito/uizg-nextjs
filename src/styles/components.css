@@ -1441,6 +1441,17 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions--sm .reactions__chip { --button-pad: calc(var(--space-unit) * 1.5); border-radius: var(--radius-sm); }
 .reactions--sm .reactions__chip .button__label { gap: calc(var(--space-unit) * 0.75); }
 .popover__panel.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
+/* ---- Feedback ----
+   The picked option's column grows to the whole pill while the other shrinks to nothing. */
+.feedback { --feedback-cell: var(--control-height-sm); display: inline-grid; grid-template-columns: 1fr 1fr; width: calc(var(--feedback-cell) * 2 + var(--feedback-inset) * 2 + var(--border-width) * 2); padding: var(--feedback-inset); border: var(--border-width) solid var(--color-border); border-radius: var(--feedback-radius); background: var(--color-bg); transition: grid-template-columns var(--ease-out-duration) var(--ease-out); }
+.feedback--md { --feedback-cell: var(--control-height); }
+.feedback--lg { --feedback-cell: var(--control-height-lg); }
+.feedback--up { grid-template-columns: 1fr 0fr; }
+.feedback--down { grid-template-columns: 0fr 1fr; }
+.feedback > .feedback__option { width: auto; min-width: 0; padding: 0; overflow: hidden; border-radius: calc(var(--feedback-radius) - var(--feedback-inset)); transition: opacity var(--ease-out-duration) var(--ease-out); }
+.feedback > .feedback__option[inert] { opacity: 0; border-width: 0; }
+@media (prefers-reduced-motion: reduce) { .feedback, .feedback > .feedback__option { transition: none; } }
+
 /* ---- EmojiPicker ----
    Search on top, then a scrolling list of category grids. One emoji is the tab stop; arrows move it. */
 /* It pads itself, so the list scrolls to the container's edge: put it in a container without padding. */
