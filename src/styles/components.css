@@ -999,6 +999,7 @@ body {
 
 .list__heading-text { flex: 1; min-width: 0; }
 .list__heading-trailing { text-transform: none; letter-spacing: normal; font-weight: var(--font-weight-regular); }
+.list__heading-trailing > .button { margin-block: calc(var(--space-2) * -1); }
 
 /* ---- Dropdown ---- */
 .dropdown { position: relative; display: inline-flex; }
