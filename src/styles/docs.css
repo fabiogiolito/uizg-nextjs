@@ -97,6 +97,7 @@
 .bento__swatch > span { width: 56px; height: 56px; border: var(--border-width) solid var(--color-border); border-radius: var(--radius); }
 .bento__stage { width: 100%; min-width: 0; text-align: center; }
 .bento__stage > * { text-align: start; }
+.bento__stage > .heatmap { margin-inline: auto; }
 .bento__stage > * + * { margin-top: var(--space-3); }
 .split-demo { height: 420px; }
 .bento__stage > :is(.split-demo, .board-demo) { height: 100%; }

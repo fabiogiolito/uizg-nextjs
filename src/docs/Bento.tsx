@@ -14,7 +14,7 @@ const defaults = (entry: DocEntry): Props => ({
 // Columns each tile spans, so big layouts read at a useful size. Anything not listed takes one.
 const SPAN: Record<string, number> = {
   split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
-  blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, heatmap: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
+  blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, table: 3, 
   pagination: 2, skeleton: 2, breadcrumbs: 2, message: 2,
 };

@@ -1504,8 +1504,8 @@ export const registry: DocEntry[] = [
     render: (p) => {
       const player = <AudioPlayer src={SAMPLE_AUDIO} peaks={bool(p.peaks) ? SAMPLE_PEAKS : undefined} size={opt(p.size, "md")} speed={bool(p.speed)} download={bool(p.download) ? "melody.mp3" : undefined} />;
       if (p.context === "message") return <div style={{ width: "100%", display: "flex", flexDirection: "column" }}><Message direction="outgoing" time={new Date(2026, 8, 4, 9, 12)}>{player}</Message></div>;
-      if (p.context === "card") return <Card title="Interview recording" description="Ada Lovelace · Sep 4" style={{ width: "100%", maxWidth: 420 }}>{player}</Card>;
-      return <div style={{ width: "100%", maxWidth: 420 }}>{player}</div>;
+      if (p.context === "card") return <Card title="Interview recording" description="Ada Lovelace · Sep 4" style={{ width: "100%", maxWidth: 420, marginInline: "auto" }}>{player}</Card>;
+      return <div style={{ width: "100%", maxWidth: 420, marginInline: "auto" }}>{player}</div>;
     },
     code: (p) => jsx("AudioPlayer", { src: q("/voice-note.mp3"), peaks: bool(p.peaks) ? "{peaks}" : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, speed: bool(p.speed), download: bool(p.download) ? q("voice-note.mp3") : undefined }),
     cssBlocks: ["Audio player", "Waveform"], related: ["waveform", "video-player", "message"],
