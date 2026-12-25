@@ -2682,7 +2682,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 
 /* ---- Gauge ----
    An open arc in a 100-unit box, so --gauge-thickness is in those units and scales with the size.
-   Ticks (or a track) under the fill; the knob turns with it. Both sweep in on mount and ease to new values. */
+   Ticks (or a track) under the fill. Both sweep in on mount and ease to new values. */
 .gauge { --gauge-accent: var(--color-text); --gauge-size: var(--gauge-size-md); position: relative; display: inline-flex; flex: none; width: var(--gauge-size); aspect-ratio: 1; vertical-align: middle; }
 .gauge--sm { --gauge-size: var(--gauge-size-sm); }
 .gauge--lg { --gauge-size: var(--gauge-size-lg); }
@@ -2700,7 +2700,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .gauge__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: var(--line-height-tight); }
 .gauge__value { font-size: calc(var(--gauge-size) * 0.3); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tight); font-variant-numeric: tabular-nums; color: var(--color-text); }
 .gauge__unit { margin-inline-start: 0.08em; font-size: 0.4em; color: var(--color-text-muted); }
-@media (prefers-reduced-motion: reduce) { .gauge__fill, .gauge__knob { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gauge__fill { transition: none; animation: none; } }
 
 /* ---- Plan card ----
    A pricing column: name and badge, price, the call to action, then the feature list. Highlighted

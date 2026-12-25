@@ -1328,7 +1328,7 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Usage meter", "Progress"], related: ["progress", "plan-card"],
   },
   {
-    slug: "gauge", name: "Gauge", group: "Data", description: "A value on an open arc between min and max, with a knob at the end of the fill and the value in the center.",
+    slug: "gauge", name: "Gauge", group: "Data", description: "A value on an open arc between min and max with the value in the center.",
     usage: ["For one figure against a range: storage, a score, a quota. For progress over time use Progress.", "thresholds change the color by value: the last one at or below value wins, e.g. [{ at: 70, color: \"warning\" }, { at: 90, color: \"danger\" }].", "Screen readers get a meter with its value; set label to name it, e.g. \"Storage\".", "Size the arc with --gauge-size-*; --gauge-thickness is in units of a 100-wide box, so it scales with the size."],
     controls: {
       value: { type: "number", default: 46, min: 0, max: 100 },

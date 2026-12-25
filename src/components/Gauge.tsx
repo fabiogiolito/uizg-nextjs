@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { defaultFormat } from "./chart";
 
@@ -32,7 +32,7 @@ const END = R * Math.SQRT1_2;
 const ARC = `M ${50 - END} ${50 + END} A ${R} ${R} 0 1 1 ${50 + END} ${50 + END}`;
 const TICK = 0.5;
 
-/** A value on an open arc between min and max, with a knob at the end of the fill: storage, scores, quotas. */
+/** A value on an open arc between min and max: storage, scores, quotas. */
 export function Gauge({ value, min = 0, max = 100, size = "md", color = "default", thresholds, ticks = true, unit, formatter = defaultFormat, center, label = "Gauge", className }: GaugeProps) {
   const pct = max > min ? (Math.min(Math.max(value, min), max) - min) / (max - min) * 100 : 0;
   const tone = [...(thresholds ?? [])].sort((a, b) => a.at - b.at).filter((t) => value >= t.at).pop()?.color ?? color;
@@ -48,8 +48,6 @@ export function Gauge({ value, min = 0, max = 100, size = "md", color = "default
           <path className="gauge__track" d={ARC} />
         )}
         <path className="gauge__fill" d={ARC} pathLength={100} strokeDasharray={`${pct} 100`} />
-        {/* The knob turns around the center rather than moving in a line, so it follows the arc in step with the fill. */}
-        <line className="gauge__knob" x1={50 - END} y1={50 + END} x2={50 - END} y2={50 + END + 0.01} style={{ "--gauge-turn": `${pct * 2.7}deg` } as CSSProperties} />
       </svg>
       {center !== null && (
         <div className="gauge__center" aria-hidden="true">

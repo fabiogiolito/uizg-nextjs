@@ -195,14 +195,13 @@
   --drawer-width-lg: 640px;
   --command-palette-width: 560px;
   --command-palette-max-height: 360px;
-  /* Gauge: width at each size, arc thickness in units of a 100-wide box (so it scales with the size), track, ticks and knob. */
+  /* Gauge: width at each size, arc thickness in units of a 100-wide box (so it scales with the size), track and ticks. */
   --gauge-size-sm: 72px;
   --gauge-size-md: 120px;
   --gauge-size-lg: 180px;
   --gauge-thickness: 9;
   --gauge-track-color: var(--color-surface-hover);
   --gauge-tick-color: var(--color-border-strong);
-  --gauge-knob-color: hsl(0 0% 100%);
   --progress-height: 6px;
   --progress-height-sm: 4px;
   --progress-height-lg: 8px;
