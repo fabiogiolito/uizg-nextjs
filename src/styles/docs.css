@@ -98,6 +98,7 @@
 .bento__stage { width: 100%; min-width: 0; text-align: center; }
 .bento__stage > * { text-align: start; }
 .bento__stage > .heatmap { margin-inline: auto; }
+.bento__stage > .image-viewer { justify-content: center; }
 .bento__stage > * + * { margin-top: var(--space-3); }
 .split-demo { height: 420px; }
 .bento__stage > :is(.split-demo, .board-demo) { height: 100%; }
