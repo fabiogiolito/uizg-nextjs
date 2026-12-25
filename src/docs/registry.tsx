@@ -1339,10 +1339,8 @@ export const registry: DocEntry[] = [
       unit: { type: "text", default: "%" },
       center: { type: "select", options: ["value", "custom", "none"], default: "value", tsType: "ReactNode", doc: "Replaces the value and unit; null leaves the center empty." },
       label: { type: "text", default: "Storage" },
-      storage: { type: "boolean", doc: "Demo: beside a title, used of total and a Badge." },
     },
     states: [
-      { name: "Storage", props: { storage: true, color: "success" }, description: "Gauge, Text and a Badge in a row." },
       { name: "Default", props: {} },
       { name: "Thresholds", props: { value: 82, thresholds: true }, description: "Turns warning from 70 and danger from 90." },
       { name: "No ticks", props: { ticks: false, color: "primary", value: 64 } },
@@ -1353,22 +1351,11 @@ export const registry: DocEntry[] = [
     render: (p) => {
       const value = num(p.value, 46);
       const center = p.center === "custom" ? <><Text size="title" numeric>{value}</Text><Text size="xs" tone="muted">of 100 GB</Text></> : p.center === "none" ? null : undefined;
-      const gauge = <Gauge value={value} size={opt(p.size, "md")} color={opt(p.color, "default")} thresholds={bool(p.thresholds) ? [{ at: 70, color: "warning" }, { at: 90, color: "danger" }] : undefined} ticks={bool(p.ticks)} unit={str(p.unit) || undefined} center={center} label={str(p.label) || undefined} />;
-      if (!bool(p.storage)) return gauge;
-      return (
-        <div className="row" style={{ gap: "var(--space-4)" }}>
-          {gauge}
-          <div className="stack stack--tight" style={{ alignItems: "flex-start" }}>
-            <Text weight="medium">{str(p.label, "Storage")}</Text>
-            <Text size="sm" tone="muted" numeric>{value} of 100 GB</Text>
-            <Badge variant="flat" color={value >= 90 ? "danger" : value >= 70 ? "warning" : "success"}>{value >= 70 ? "Running low" : "Plenty left"} · {100 - value} left</Badge>
-          </div>
-        </div>
-      );
+      return <Gauge value={value} size={opt(p.size, "md")} color={opt(p.color, "default")} thresholds={bool(p.thresholds) ? [{ at: 70, color: "warning" }, { at: 90, color: "danger" }] : undefined} ticks={bool(p.ticks)} unit={str(p.unit) || undefined} center={center} label={str(p.label) || undefined} />;
     },
     code: (p) => {
       const g = jsx("Gauge", { value: `{${num(p.value, 46)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, thresholds: p.thresholds ? '{[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]}' : undefined, ticks: p.ticks ? undefined : "{false}", unit: p.unit ? q(str(p.unit)) : undefined, center: p.center === "custom" ? "{<><Text size=\"title\" numeric>72</Text><Text size=\"xs\" tone=\"muted\">of 100 GB</Text></>}" : p.center === "none" ? "{null}" : undefined, label: p.label ? q(str(p.label)) : undefined });
-      return p.storage ? `<div className="row">\n  ${g.replace(/\n/g, "\n  ")}\n  <div className="stack stack--tight">\n    <Text weight="medium">Storage</Text>\n    <Text size="sm" tone="muted" numeric>${num(p.value, 46)} of 100 GB</Text>\n    <Badge variant="flat" color="success">Plenty left · ${100 - num(p.value, 46)} left</Badge>\n  </div>\n</div>` : g;
+      return g;
     },
     cssBlocks: ["Gauge"], related: ["usage-meter", "progress", "donut-chart"],
   },
