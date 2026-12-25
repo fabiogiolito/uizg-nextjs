@@ -42,6 +42,7 @@ const COMPONENTS: Section[] = [
   { id: "chart", title: "Charts", icon: "chartColumn", groups: ["Sizing"], match: /^--chart/ },
   { id: "chat", title: "Chat", icon: "messagesSquare", groups: ["Sizing"], match: /^--chat/ },
   { id: "checkbox", title: "Checkbox", icon: "squareCheck", groups: ["Sizing"], match: /^--checkbox/ },
+  { id: "circular-progress", title: "Circular progress", icon: "loaderCircle", groups: ["Sizing"], match: /^--circular-progress/ },
   { id: "command-palette", title: "Command palette", icon: "command", groups: ["Sizing"], match: /^--command-palette/ },
   { id: "compare-slider", title: "Compare slider", icon: "slidersHorizontal", groups: ["Sizing"], match: /^--compare-slider/ },
   { id: "data-label", title: "Data label", icon: "tag", groups: ["Sizing"], match: /^--data-label/ },

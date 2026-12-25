@@ -203,6 +203,7 @@
   --gauge-track-color: var(--color-surface-hover);
   --gauge-tick-color: var(--color-border-strong);
   --progress-height: 6px;
+  --circular-progress-thickness: 12;
   --progress-height-sm: 4px;
   --progress-height-lg: 8px;
   --empty-state-max-width: 360px;
@@ -240,7 +241,7 @@
   --carousel-radius: var(--radius-lg);
   --carousel-dot-size: calc(var(--space-unit) * 2);
   /* Marquee: space between items, and how far the fade at each edge reaches. */
-  --marquee-gap: var(--space-4);
+  --marquee-gap: var(--space-8);
   --marquee-fade: var(--space-8);
   /* Charts. A categorical palette in fixed order (series 1 takes --chart-1 and so on), each hue stepped
      for its mode through light-dark() and checked for colorblind separation between neighbours in both. */

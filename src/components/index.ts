@@ -69,6 +69,7 @@ export { EmptyState } from "./EmptyState";
 export { Kbd } from "./Kbd";
 export { Popover, type PopoverTriggerProps } from "./Popover";
 export { Progress, type ProgressProps, type ProgressThreshold } from "./Progress";
+export { CircularProgress, type CircularProgressProps } from "./CircularProgress";
 export { StatusBar, StatusBarItem } from "./StatusBar";
 export { TitleBar } from "./TitleBar";
 export { Tree, type TreeNode } from "./Tree";

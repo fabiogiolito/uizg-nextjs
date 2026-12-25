@@ -9,19 +9,17 @@ export type ProgressThreshold = { at: number; color: ProgressColor; /** Under th
 const colorVar = (c: ProgressColor) => (c === "default" ? "var(--color-text)" : `var(--color-${c})`);
 
 export type ProgressProps = {
-  /** Done amount out of max. Leave it out for an indeterminate bar or ring. */
+  /** Done amount out of max. Leave it out for an indeterminate bar. */
   value?: number;
   max?: number;
-  /** bar: a track across the width. ring: a circle sized like an icon. */
-  shape?: "bar" | "ring";
   /** Accent color. Default uses the text color. */
   color?: ProgressColor;
   size?: "sm" | "md" | "lg";
-  /** Show the percentage next to the bar or ring. */
+  /** Show the percentage next to the bar. */
   showValue?: boolean;
-  /** Bar only: split it into this many segments, filled by value rounded to whole segments. */
+  /** Split it into this many segments, filled by value rounded to whole segments. */
   segments?: number;
-  /** Marks where the fill changes color, e.g. [{ at: 70, color: "warning" }, { at: 90, color: "danger" }]. A ring takes the color of the last mark reached. */
+  /** Marks where the fill changes color, e.g. [{ at: 70, color: "warning" }, { at: 90, color: "danger" }]. */
   thresholds?: ProgressThreshold[];
   /** Hide the labels under the threshold marks. */
   hideThresholdLabels?: boolean;
@@ -30,17 +28,14 @@ export type ProgressProps = {
   className?: string;
 };
 
-/** Determinate or indeterminate progress as a bar or a ring, for uploads, syncs and quotas. */
-export function Progress({ value, max = 100, shape = "bar", color = "default", size = "md", showValue, segments, thresholds, hideThresholdLabels, label = "Progress", className }: ProgressProps) {
+/** Determinate or indeterminate progress as a bar, for uploads, syncs and quotas. */
+export function Progress({ value, max = 100, color = "default", size = "md", showValue, segments, thresholds, hideThresholdLabels, label = "Progress", className }: ProgressProps) {
   const indeterminate = value === undefined;
   const pct = indeterminate ? 0 : Math.round((Math.min(Math.max(value, 0), max) / max) * 100);
-  const segs = shape === "bar" && !indeterminate && segments ? segments : 0;
+  const segs = !indeterminate && segments ? segments : 0;
   const filled = Math.round((pct / 100) * segs);
   const sorted = thresholds?.length ? [...thresholds].sort((a, b) => a.at - b.at) : undefined;
-  const marks = shape === "bar" ? sorted : undefined;
-  // Color at a point along the bar: the last mark at or before it, else the base color.
-  const colorAt = (p: number) => sorted?.filter((m) => m.at <= p).at(-1)?.color;
-  const reached = indeterminate ? undefined : colorAt(pct);
+  const marks = sorted;
   const bar = segs ? (
     <span className="progress__segments">
       {Array.from({ length: segs }, (_, i) => {
@@ -68,16 +63,9 @@ export function Progress({ value, max = 100, shape = "bar", color = "default", s
       aria-valuemin={indeterminate ? undefined : 0}
       aria-valuemax={indeterminate ? undefined : 100}
       aria-valuenow={indeterminate ? undefined : pct}
-      style={shape === "ring" && reached ? ({ "--progress-accent": colorVar(reached) } as CSSProperties) : undefined}
-      className={cx("progress", `progress--${shape}`, color !== "default" && `progress--${color}`, size !== "md" && `progress--${size}`, indeterminate && "progress--indeterminate", segs > 0 && "progress--segments", marks && "progress--thresholds", className)}
+      className={cx("progress", "progress--bar", color !== "default" && `progress--${color}`, size !== "md" && `progress--${size}`, indeterminate && "progress--indeterminate", segs > 0 && "progress--segments", marks && "progress--thresholds", className)}
     >
-      {shape === "ring" ? (
-        // pathLength 100 makes the dash length the percentage.
-        <svg className="progress__ring" viewBox="0 0 24 24" fill="none" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
-          <circle className="progress__track" cx="12" cy="12" r="9" />
-          <circle className="progress__indicator" cx="12" cy="12" r="9" pathLength={100} strokeDasharray={`${indeterminate ? 25 : pct} 100`} transform="rotate(-90 12 12)" />
-        </svg>
-      ) : marks && !hideThresholdLabels ? (
+      {marks && !hideThresholdLabels ? (
         <span className="progress__meter">
           {bar}
           <span className="progress__marks" aria-hidden>
