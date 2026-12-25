@@ -14,7 +14,7 @@ const defaults = (entry: DocEntry): Props => ({
 // Columns each tile spans, so big layouts read at a useful size. Anything not listed takes one.
 const SPAN: Record<string, number> = {
   split: 2, board: 2, chat: 2, composer: 2, questionnaire: 2, card: 2, "data-list": 2, "task-list": 2, toolbar: 2, "action-bar": 2, banner: 2, steps: 2,
-  blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, shimmer: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
+  blockquote: 2, frame: 2, "title-bar": 2, "status-bar": 2, "empty-state": 2, progress: 2, heatmap: 2, textarea: 2, choice: 2, "token-input": 2, tabs: 2, citations: 2,
   icon: 3, table: 3, 
   pagination: 2, skeleton: 2, breadcrumbs: 2, message: 2,
 };
@@ -41,7 +41,7 @@ TALL.add("carousel");
 SPAN.marquee = 2;
 // Charts: a dashboard row.
 Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2 });
-for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "heatmap"]) TALL.add(slug);
+for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3, "side-nav": 3 };
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
