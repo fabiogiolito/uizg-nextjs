@@ -24,12 +24,12 @@ SPAN["activity-feed"] = 2;
 SPAN["member-list"] = 2;
 TALL.add("activity-feed").add("member-list");
 // SaaS pages.
-Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "filter-bar": 2 });
+Object.assign(SPAN, { "app-shell": 3, "plan-card": 3, "filter-bar": 3 });
 for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 // Desktop apps.
 Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
 SPAN.board = 3;
-SPAN.navbar = 3;
+SPAN.navbar = 2;
 SPAN["image-viewer"] = 2;
 SPAN["compare-slider"] = 2;
 SPAN["mail-compose"] = 2;
