@@ -139,6 +139,7 @@ body {
 .circular-progress svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .circular-progress circle { r: calc(50px - var(--circular-progress-thickness) * 0.5px); fill: none; stroke: currentColor; stroke-width: var(--circular-progress-thickness); }
 .circular-progress__track { opacity: 0.2; }
+.circular-progress--inverted svg { scale: -1 1; }
 .circular-progress__fill { stroke-linecap: round; transition: stroke-dasharray var(--ease-in-out-duration) var(--ease-in-out); }
 .circular-progress__value { font-size: calc(var(--circular-progress-size) * 0.26); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-text); }
 .circular-progress--indeterminate svg { animation: spin 0.9s linear infinite; }

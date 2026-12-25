@@ -14,6 +14,8 @@ export type CircularProgressProps = {
   color?: Color;
   /** The circle takes the color of the last mark reached, e.g. [{ at: 70, color: "warning" }, { at: 90, color: "danger" }]. */
   thresholds?: Pick<ProgressThreshold, "at" | "color">[];
+  /** Starts full and empties, like time left: the fill runs counterclockwise and thresholds apply at or below their mark, e.g. [{ at: 30, color: "warning" }, { at: 10, color: "danger" }]. */
+  inverted?: boolean;
   /** The percentage in the middle. Best from md up. */
   showValue?: boolean;
   /** Accessible name. */
@@ -22,10 +24,12 @@ export type CircularProgressProps = {
 };
 
 /** Progress as a circle, sized like an Avatar: uploads in a list row, a score on a card. */
-export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, showValue, label = "Progress", className }: CircularProgressProps) {
+export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, inverted, showValue, label = "Progress", className }: CircularProgressProps) {
   const indeterminate = value === undefined;
   const pct = indeterminate ? 25 : Math.round((Math.min(Math.max(value, 0), max) / max) * 100);
-  const tone = indeterminate ? color : [...(thresholds ?? [])].sort((a, b) => a.at - b.at).filter((t) => t.at <= pct).pop()?.color ?? color;
+  // Filling: the highest mark reached. Inverted: the lowest mark the value has dropped to.
+  const sorted = [...(thresholds ?? [])].sort((a, b) => a.at - b.at);
+  const tone = indeterminate ? color : (inverted ? sorted.find((t) => pct <= t.at) : sorted.filter((t) => t.at <= pct).pop())?.color ?? color;
   return (
     <div
       role="progressbar"
@@ -33,7 +37,7 @@ export function CircularProgress({ value, max = 100, size = "md", color = "defau
       aria-valuemin={indeterminate ? undefined : 0}
       aria-valuemax={indeterminate ? undefined : 100}
       aria-valuenow={indeterminate ? undefined : pct}
-      className={cx("circular-progress", `circular-progress--${size}`, indeterminate && "circular-progress--indeterminate", className)}
+      className={cx("circular-progress", `circular-progress--${size}`, indeterminate && "circular-progress--indeterminate", inverted && "circular-progress--inverted", className)}
       style={tone !== "default" ? ({ "--circular-progress-accent": `var(--color-${tone})` } as CSSProperties) : undefined}
     >
       {/* pathLength 100 makes the dash length the percentage. */}
