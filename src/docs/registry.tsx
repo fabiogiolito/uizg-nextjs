@@ -14,7 +14,7 @@ import {
 import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
-import { iconNames } from "@/components/icons";
+import { iconNames, type IconName } from "@/components/icons";
 import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
@@ -567,10 +567,11 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "select", name: "Select", group: "Inputs", description: "The native select styled as an input or a button. Rich options where the browser supports customizable selects.",
-    controls: { look: { type: "select", options: ["input", "button"], default: "input" }, size: { type: "select", options: CONTROL_SIZES, default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "" }, placeholder: { type: "text" }, disabled: { type: "boolean" } },
+    controls: { look: { type: "select", options: ["input", "button"], default: "input" }, size: { type: "select", options: CONTROL_SIZES, default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "" }, placeholder: { type: "text" }, descriptions: { type: "boolean", default: true, doc: "Demo: a description under each option." }, disabled: { type: "boolean" } },
+    states: [{ name: "With descriptions", props: {} }, { name: "Without descriptions", props: { descriptions: false } }, { name: "Button look", props: { look: "button", descriptions: false } }],
     extraProps: [{"name": "options", "type": "{ value, label, icon?, description?, disabled? }[]", "description": "Or pass <option> children."}, {"name": "prepend", "type": "ReactNode", "description": "Label inside the control before the value, e.g. Minimum."}, {"name": "value / defaultValue", "type": "string"}, {"name": "onChange", "type": "(e: ChangeEvent<HTMLSelectElement>) => void"}, {"name": "block", "type": "boolean"}, {"name": "…", "type": "Plus every native attribute of the underlying element (id, name, onChange, aria-*, data-*)."}],
-    render: (p) => <Select look={opt(p.look, "input")} size={opt(p.size, "md")} icon={opt(p.icon, undefined) as never} placeholder={str(p.placeholder) || undefined} defaultValue={str(p.placeholder) ? "" : "editor"} disabled={bool(p.disabled)} options={[{ value: "viewer", label: "Viewer", icon: "eye", description: "Can read" }, { value: "editor", label: "Editor", icon: "edit", description: "Can read and write" }, { value: "admin", label: "Admin", icon: "settings", description: "Full access" }]} />,
-    code: (p) => jsx("Select", { look: p.look !== "input" ? q(str(p.look)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, icon: str(p.icon) ? q(str(p.icon)) : undefined, placeholder: str(p.placeholder) ? q(str(p.placeholder)) : undefined, value: "{role}", onChange: "{(e) => setRole(e.target.value)}", options: '{[\n    { value: "viewer", label: "Viewer", icon: "eye", description: "Can read" },\n    { value: "editor", label: "Editor", icon: "edit", description: "Can read and write" },\n    { value: "admin", label: "Admin", icon: "settings", description: "Full access" },\n  ]}' }),
+    render: (p) => <Select look={opt(p.look, "input")} size={opt(p.size, "md")} icon={opt(p.icon, undefined) as never} placeholder={str(p.placeholder) || undefined} defaultValue={str(p.placeholder) ? "" : "editor"} disabled={bool(p.disabled)} options={[{ value: "viewer", label: "Viewer", icon: "eye", description: "Can read" }, { value: "editor", label: "Editor", icon: "edit", description: "Can read and write" }, { value: "admin", label: "Admin", icon: "settings", description: "Full access" }].map((o) => ({ ...o, icon: o.icon as IconName, description: bool(p.descriptions) ? o.description : undefined }))} />,
+    code: (p) => jsx("Select", { look: p.look !== "input" ? q(str(p.look)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, icon: str(p.icon) ? q(str(p.icon)) : undefined, placeholder: str(p.placeholder) ? q(str(p.placeholder)) : undefined, value: "{role}", onChange: "{(e) => setRole(e.target.value)}", options: p.descriptions === false ? '{[\n    { value: "viewer", label: "Viewer", icon: "eye" },\n    { value: "editor", label: "Editor", icon: "edit" },\n    { value: "admin", label: "Admin", icon: "settings" },\n  ]}' : '{[\n    { value: "viewer", label: "Viewer", icon: "eye", description: "Can read" },\n    { value: "editor", label: "Editor", icon: "edit", description: "Can read and write" },\n    { value: "admin", label: "Admin", icon: "settings", description: "Full access" },\n  ]}' }),
     cssBlocks: ["Select"], related: ["input", "dropdown"],
   },
   {
