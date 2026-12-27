@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cx } from "./cx";
-import { Icon, iconSvg, type IconName, type IconType } from "./Icon";
+import { Icon, type IconType } from "./Icon";
+import { iconSvg, type IconName } from "./icons";
 import { useFieldControl } from "./Input";
 
 export type SelectOption = { value: string; label: string; icon?: IconName; description?: string; disabled?: boolean };

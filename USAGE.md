@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Removed `UsageMeter`: use Progress with `thresholds` and a Text row for the label and used / limit (see the Build minutes and Over the limit examples on the Progress page).
 - `IconProvider`: wrap the app with `render={(name) => …}` to swap every icon, including chevrons, close buttons and checkmarks inside components, for another library such as Phosphor. Unmapped names stay Lucide; Select option icons stay Lucide.
 - Avatar `shape="rounded"`: corners at 30% of the size, between circle and square; also on AvatarInput and EmojiInput.
 - CircularProgress: progress as a circle at Avatar sizes (`xs` to `2xl`), with `showValue` in the middle, `thresholds`, `inverted` for one that starts full and empties (thresholds then apply at or below their mark) and an indeterminate spin; `--circular-progress-thickness`. Progress drops `shape="ring"`: use CircularProgress.

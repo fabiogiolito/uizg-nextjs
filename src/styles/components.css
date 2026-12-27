@@ -2741,14 +2741,6 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .plan-cards > .plan-card > .card__body { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
 :not(.plan-cards) > .plan-card .plan-card__description:empty { display: none; }
 
-/* ---- Usage meter ----
-   Label and used / limit on one line over a Progress bar. The numbers take the bar's warning or danger color. */
-.usage-meter { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.usage-meter__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--inline-gap); }
-.usage-meter__used { font-weight: var(--font-weight-medium); color: var(--color-text); }
-.usage-meter--warning .usage-meter__used { color: var(--color-warning); }
-.usage-meter--over .usage-meter__used, .usage-meter__over { color: var(--color-danger); }
-
 /* ---- Filter bar ----
    A wrapping row: search, one joined chip per filter (edit + remove), the add-filter menu, the count
    and clear all. The chip shows the field muted and its values in full text color. */

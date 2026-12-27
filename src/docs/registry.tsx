@@ -14,13 +14,13 @@ import {
 import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
-import { iconNames } from "@/components/Icon";
+import { iconNames } from "@/components/icons";
 import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
 import { InfiniteScrollDemo, MailComposeDemo, WithReactions } from "./demos";
 import { Reactions } from "@/components";
-import { Gauge, PlanCard, PlanCards, Sparkline, StatTile, UsageMeter } from "@/components";
+import { Gauge, PlanCard, PlanCards, Sparkline, StatTile } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
@@ -497,8 +497,8 @@ export const registry: DocEntry[] = [
   {
     slug: "progress", name: "Progress", group: "Status", description: "A bar showing how much is done. Leave out the value for an indeterminate one.",
     usage: ["thresholds mark where the fill changes color, e.g. warning from 70% and danger from 90%; at is a percentage of the bar.", "Each mark gets a small label under it (\"70%\" unless you pass label); hideThresholdLabels leaves them out.", "With segments, the segment a mark falls in and the filled ones after it take the mark's color."],
-    controls: { value: { type: "number", default: 64, min: 0, max: 100 }, indeterminate: { type: "boolean", doc: "Leave value out." }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: SIZES, default: "md" }, showValue: { type: "boolean", default: true }, segments: { type: "number", default: 0, min: 0, max: 32, doc: "Bar only: that many separate segments, filled by value. 0 for a continuous bar." }, thresholds: { type: "select", options: ["none", "70", "70, 90"], default: "none", tsType: "{ at, color, label? }[]", doc: "Marks where the fill changes color. Demo: warning at 70, danger at 90." }, hideThresholdLabels: { type: "boolean", doc: "Hide the labels under the marks." }, label: { type: "text", default: "Upload" }, heading: { type: "boolean", doc: "Demo: the label and used / limit above the bar, with Text." } },
-    states: [{ name: "Build minutes", props: { value: 76, segments: 24, color: "success", size: "lg", thresholds: "70, 90", showValue: false, label: "Build minutes", heading: true }, description: "Segments past 70% turn warning; the used number takes the color of the last mark reached." }, { name: "Bar", props: {} }, { name: "Thresholds", props: { value: 82, color: "primary", thresholds: "70, 90", label: "Storage" }, description: "A continuous bar: the fill past each mark takes its color." }, { name: "Quota warning", props: { value: 92, color: "warning", label: "Storage" } }, { name: "Indeterminate", props: { indeterminate: true, color: "primary" } }, { name: "Segmented meter", props: { segments: 3, value: 67, color: "primary", size: "sm", showValue: false, label: "Relationship" }, description: "2 of 3 segments: value/max rounded to whole segments." }],
+    controls: { value: { type: "number", default: 64, min: 0, max: 100 }, indeterminate: { type: "boolean", doc: "Leave value out." }, color: { type: "select", options: COLORS, default: "default" }, size: { type: "select", options: SIZES, default: "md" }, showValue: { type: "boolean", default: true }, segments: { type: "number", default: 0, min: 0, max: 32, doc: "Bar only: that many separate segments, filled by value. 0 for a continuous bar." }, thresholds: { type: "select", options: ["none", "70", "70, 90"], default: "none", tsType: "{ at, color, label? }[]", doc: "Marks where the fill changes color. Demo: warning at 70, danger at 90." }, hideThresholdLabels: { type: "boolean", doc: "Hide the labels under the marks." }, label: { type: "text", default: "Upload" }, heading: { type: "boolean", doc: "Demo: the label and used / limit above the bar, with Text." }, over: { type: "boolean", doc: "Demo, with heading: past the limit, with a note under the bar." } },
+    states: [{ name: "Build minutes", props: { value: 76, segments: 24, color: "success", size: "lg", thresholds: "70, 90", showValue: false, label: "Build minutes", heading: true }, description: "Segments past 70% turn warning; the used number takes the color of the last mark reached." }, { name: "Bar", props: {} }, { name: "Thresholds", props: { value: 82, color: "primary", thresholds: "70, 90", label: "Storage" }, description: "A continuous bar: the fill past each mark takes its color." }, { name: "Quota warning", props: { value: 92, color: "warning", label: "Storage" } }, { name: "Over the limit", props: { value: 100, color: "danger", showValue: false, label: "Build minutes", heading: true, over: true }, description: "Full bar in danger, the used number in danger and a note under the bar, all with Text." }, { name: "Indeterminate", props: { indeterminate: true, color: "primary" } }, { name: "Segmented meter", props: { segments: 3, value: 67, color: "primary", size: "sm", showValue: false, label: "Relationship" }, description: "2 of 3 segments: value/max rounded to whole segments." }],
     extraProps: [{ name: "max", type: "number", default: "100" }],
     render: (p) => {
       const thresholds = progressThresholds(p.thresholds);
@@ -506,14 +506,16 @@ export const registry: DocEntry[] = [
       const bar = <Progress segments={num(p.segments, 0) || undefined} value={value} color={opt(p.color, "default")} size={opt(p.size, "md")} showValue={bool(p.showValue)} thresholds={thresholds} hideThresholdLabels={bool(p.hideThresholdLabels)} label={str(p.label)} />;
       if (!bool(p.heading) || value === undefined) return <div style={{ width: "100%", maxWidth: 320, display: "flex", justifyContent: "center" }}>{bar}</div>;
       // The used number takes the color of the last mark reached.
-      const reached = thresholds?.filter((t) => t.at <= value).at(-1)?.color;
+      const over = bool(p.over);
+      const reached = over ? "danger" : thresholds?.filter((t) => t.at <= value).at(-1)?.color;
       return (
         <div className="stack stack--tight" style={{ width: "100%", maxWidth: 360 }}>
           <div className="row" style={{ justifyContent: "space-between" }}>
             <Text as="span" size="sm" weight="medium">{str(p.label)}</Text>
-            <Text as="span" size="sm" tone="muted" numeric><strong style={{ color: reached ? `var(--color-${reached})` : "var(--color-text)" }}>{(value * 10).toLocaleString()}</strong> / 1,000 min</Text>
+            <Text as="span" size="sm" tone="muted" numeric><strong style={{ color: reached ? `var(--color-${reached})` : "var(--color-text)" }}>{over ? "1,120" : (value * 10).toLocaleString()}</strong> / 1,000 min</Text>
           </div>
           {bar}
+          {over && <Text size="sm" style={{ color: "var(--color-danger)" }}>120 min over the limit</Text>}
         </div>
       );
     },
@@ -1325,17 +1327,7 @@ export const registry: DocEntry[] = [
       );
     },
     code: (p) => `<PlanCards>\n  <PlanCard name="Free" price="$0" period="forever"${p.current ? " current" : ""} features={["3 projects", "1 GB storage"${p.excluded ? ', { label: "SSO", included: false }' : ""}]} actions={<Button block disabled>Current plan</Button>} />\n  <PlanCard name="Pro" price="$12" period="/ month"${p.highlighted ? " highlighted" : ""} features={["Unlimited projects", "Custom domains"]} actions={<Button block variant="fill" color="primary">Upgrade to Pro</Button>} />\n  <PlanCard name="Business" price="$40" period="/ month" features={["Everything in Pro", "SSO and audit log"]} actions={<Button block>Contact sales</Button>} />\n</PlanCards>`,
-    cssBlocks: ["Plan card"], related: ["usage-meter", "card"], previewOn: "surface",
-  },
-  {
-    slug: "usage-meter", name: "UsageMeter", group: "Status", description: "A quota: label, used of limit with units, and a bar that turns warning near the limit and danger past it.",
-    usage: ["Built on Progress; the accessible name reads the numbers, e.g. \"Storage: 8.2 of 10 GB\".", "warnAt is the share of the limit where it turns warning (0.8 by default).", "Past the limit the bar stays full and a note says how far over it is."],
-    controls: { label: { type: "text", default: "Storage" }, used: { type: "number", default: 6.4, min: 0, max: 15, step: 0.1 }, limit: { type: "number", default: 10, min: 1, max: 100 }, unit: { type: "text", default: "GB" }, hint: { type: "text", default: "Resets on Jan 1" }, size: { type: "select", options: SIZES, default: "md" } },
-    states: [{ name: "Fine", props: {} }, { name: "Near the limit", props: { used: 8.7 } }, { name: "Over the limit", props: { used: 11.3 } }, { name: "Seats", props: { label: "Seats", used: 18, limit: 20, unit: "seats", hint: "" } }],
-    extraProps: [{ name: "warnAt", type: "number", default: "0.8" }, { name: "format", type: "(n: number) => string", description: "Formats used and limit." }],
-    render: (p) => <div style={{ width: "100%", maxWidth: 320 }}><UsageMeter label={str(p.label)} used={num(p.used, 0)} limit={num(p.limit, 10)} unit={str(p.unit) || undefined} hint={str(p.hint) || undefined} size={opt(p.size, "md")} /></div>,
-    code: (p) => jsx("UsageMeter", { label: q(str(p.label)), used: `{${num(p.used, 0)}}`, limit: `{${num(p.limit, 10)}}`, unit: p.unit ? q(str(p.unit)) : undefined, hint: p.hint ? q(str(p.hint)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined }),
-    cssBlocks: ["Usage meter", "Progress"], related: ["progress", "plan-card"],
+    cssBlocks: ["Plan card"], related: ["progress", "card"], previewOn: "surface",
   },
   {
     slug: "gauge", name: "Gauge", group: "Data", description: "A value on an open arc between min and max with the value in the center.",
@@ -1367,7 +1359,7 @@ export const registry: DocEntry[] = [
       const g = jsx("Gauge", { value: `{${num(p.value, 46)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, thresholds: p.thresholds ? '{[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]}' : undefined, ticks: p.ticks ? undefined : "{false}", unit: p.unit ? q(str(p.unit)) : undefined, center: p.center === "custom" ? "{<><Text size=\"title\" numeric>72</Text><Text size=\"xs\" tone=\"muted\">of 100 GB</Text></>}" : p.center === "none" ? "{null}" : undefined, label: p.label ? q(str(p.label)) : undefined });
       return g;
     },
-    cssBlocks: ["Gauge"], related: ["usage-meter", "progress", "donut-chart"],
+    cssBlocks: ["Gauge"], related: ["progress", "circular-progress", "donut-chart"],
   },
   {
     slug: "filter-bar", name: "FilterBar", group: "Inputs", description: "Search plus filter chips for a list or table. Each chip opens a popover to edit it; add filters from a menu and clear them all.",
