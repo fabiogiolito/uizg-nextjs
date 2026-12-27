@@ -136,6 +136,12 @@ export function createTheme() {
   const t = newTheme(state.active === "default" ? "Untitled" : `${activeTheme(state).name} copy`, { ...activeTheme(state).tokens });
   commit({ custom: [...state.custom, t], active: t.id });
 }
+/** Adds a custom theme with these tokens (e.g. read from a website) and switches to it. */
+export function importTheme(name: string, tokens: Record<string, string>) {
+  const t = newTheme(name, tokens);
+  commit({ custom: [...state.custom, t], active: t.id });
+  apply();
+}
 export function renameTheme(id: string, name: string) {
   commit({ ...state, custom: state.custom.map((c) => (c.id === id ? { ...c, name } : c)) });
 }

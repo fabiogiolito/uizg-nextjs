@@ -11,7 +11,7 @@ import { Select } from "@/components/Select";
 import { Slider } from "@/components/Slider";
 import { hexToHsl } from "@/components/color";
 import type { TokenInfo } from "./css";
-import { activeTheme, builtInThemes, createTheme, deleteTheme, exportCss, renameTheme, selectTheme, useThemes } from "./themes";
+import { activeTheme, builtInThemes, createTheme, deleteTheme, exportCss, importTheme, renameTheme, selectTheme, useThemes } from "./themes";
 import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setTheme, setToken, useMounted, useTokenVersion } from "./tokens";
 
 /*
@@ -211,6 +211,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   const [query, setQuery] = useState<string | null>(null);
   const setSection = (id: string | null) => (setSectionState(id), setShowAll(false));
   const [copied, setCopied] = useState(false);
+  const [site, setSite] = useState<{ url: string; busy?: boolean; error?: string; notes?: string[] } | null>(null);
   useTokenVersion();
   const mounted = useMounted();
   const mode = mounted ? currentTheme() : "light";
@@ -257,6 +258,19 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
     const a = Object.assign(document.createElement("a"), { href: url, download: `tokens-${theme.name.toLowerCase().replace(/\W+/g, "-")}.css` });
     a.click();
     URL.revokeObjectURL(url);
+  };
+  const importSite = async () => {
+    if (!site?.url.trim()) return;
+    setSite({ url: site.url, busy: true });
+    try {
+      const res = await fetch(`/api/site-theme?url=${encodeURIComponent(site.url.trim())}`);
+      const data = await res.json();
+      if (!res.ok) return setSite({ url: site.url, error: data.error ?? "Couldn't read that site." });
+      importTheme(data.name, data.tokens);
+      setSite({ url: "", notes: data.notes });
+    } catch {
+      setSite({ url: site.url, error: "Couldn't reach the importer." });
+    }
   };
   const copy = async () => {
     await navigator.clipboard.writeText(await exportCss(theme));
@@ -306,10 +320,19 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
                   {themes.custom.length > 0 && <optgroup label="Yours">{themes.custom.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
                 </Select>
                 <Button variant="ghost" size="sm" icon="plus" onClick={createTheme} title="New theme from this one" aria-label="New theme" />
+                <Button variant="ghost" size="sm" icon="globe" onClick={() => setSite(site ? null : { url: "" })} title="New theme from a website" aria-label="New theme from a website" aria-pressed={site !== null} />
                 {!theme.builtIn && (
                   <Button variant="ghost" size="sm" icon="trash2" onClick={() => confirm(`Delete “${theme.name}”?`) && deleteTheme(theme.id)} aria-label="Delete theme" />
                 )}
               </div>
+              {site && (
+                <form className="tp__inline" onSubmit={(e) => (e.preventDefault(), importSite())}>
+                  <Input size="sm" className="tp__grow" autoFocus inputMode="url" placeholder="example.com" value={site.url} onChange={(e) => setSite({ url: e.target.value })} aria-label="Website to build a theme from" spellCheck={false} />
+                  <Button size="sm" type="submit" disabled={site.busy || !site.url.trim()}>{site.busy ? "Reading…" : "Import"}</Button>
+                </form>
+              )}
+              {site?.error && <p className="tp__hint" role="alert">{site.error}</p>}
+              {site?.notes && <p className="tp__hint">Read {site.notes.length} values from the site: {site.notes.map((n) => n.split(":")[0].replace(/^--/, "")).join(", ")}. Fonts only show if they&apos;re installed or loaded in your app.</p>}
               {!theme.builtIn && <Input size="sm" value={theme.name} onChange={(e) => renameTheme(theme.id, e.target.value)} aria-label="Theme name" />}
               {Object.keys(theme.tokens).length > 0 && <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>}
             </div>
