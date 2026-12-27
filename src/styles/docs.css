@@ -101,8 +101,8 @@
 .bento-chart .chart { flex: 1; min-height: 0; }
 .bento-chart .chart__body { flex: 1; }
 .bento-chart .chart__plot { flex: 1; height: auto; }
-/* Shorter cells, so all 12 cohorts fit the tile. */
-.bento-chart .cohort { --cohort-cell-height: calc(var(--space-unit) * 5.5); }
+/* Shorter cells, so a dozen rows fit the tile. */
+.bento-chart .heatmap-table { --heatmap-table-cell-height: calc(var(--space-unit) * 5.5); }
 /* A heatmap keeps its grid size, centred in the tile. */
 .bento-chart .heatmap { flex: none; margin: auto; }
 .bento-chart .heatmap .chart__body, .bento-chart .heatmap .chart__plot { flex: none; }

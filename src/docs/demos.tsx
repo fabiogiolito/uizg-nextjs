@@ -817,8 +817,17 @@ export const scatterAccounts = [
 ];
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
-// Monthly retention for people who joined Jan to Dec; each later cohort has one month less.
-export const retentionCohorts = [
+// Monthly sales by region, in thousands of dollars.
+export const regionSales = ([
+  ["North America", [412, 398, 441, 467, 480, 512, 498, 476, 531, 562, 648, 703]],
+  ["Europe", [338, 321, 356, 349, 372, 381, 326, 294, 388, 415, 472, 518]],
+  ["Asia Pacific", [186, 142, 204, 221, 238, 247, 262, 271, 285, 304, 341, 329]],
+  ["Latin America", [94, 118, 102, 109, 121, 116, 128, 133, 141, 152, 187, 214]],
+  ["Middle East", [71, 76, 58, 63, 84, 88, 79, 82, 97, 104, 126, 119]],
+  ["Africa", [38, 41, 45, 43, 52, 56, 61, 58, 66, 72, 85, 91]],
+] as [string, number[]][]).map(([label, values]) => ({ label, values: values.map((v) => v * 1000) }));
+// Of the people who joined each month, how many were active each month after; each later row has one month less.
+export const retention = [
   { label: "Jan", size: 1240, values: [54, 45, 38, 34, 31, 29, 27, 26, 25, 24, 23, 23] },
   { label: "Feb", size: 1310, values: [52, 43, 37, 32, 30, 27, 26, 24, 23, 22, 22] },
   { label: "Mar", size: 1455, values: [55, 46, 40, 35, 32, 30, 28, 27, 26, 25] },
@@ -831,7 +840,7 @@ export const retentionCohorts = [
   { label: "Oct", size: 1876, values: [64, 55, 49] },
   { label: "Nov", size: 1940, values: [63, 56] },
   { label: "Dec", size: 2015, values: [67] },
-];
+].map((row) => ({ ...row, values: row.values.map((percent) => Math.round((percent / 100) * row.size)) }));
 // 17 weeks of daily commits, Sunday Aug 30 to Saturday Dec 26 2026: 489 in all, quieter on weekends.
 export const heatmapCommits = [0,9,5,0,7,6,0,6,8,6,8,7,9,0,0,9,8,0,9,5,6,7,0,7,13,9,9,4,7,14,5,5,11,4,0,0,5,5,12,7,9,6,0,4,6,5,5,0,6,0,5,4,7,8,5,0,0,0,5,4,0,4,4,0,5,0,6,4,5,0,0,5,4,0,5,0,0,0,0,0,4,4,0,0,0,0,0,0,6,0,0,0,5,5,0,8,7,5,5,9,8,4,0,0,0,0,7,4,9,5,7,0,6,5,5,12,0,6,0]
   .map((value, i) => ({ date: new Date(2026, 7, 30 + i), value }));
