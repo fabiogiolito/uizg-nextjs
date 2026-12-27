@@ -40,6 +40,12 @@ const steps: { title: string; note: string; code: string; language: "bash" | "ts
     code: `/* A theme from the editor: replaces uizg/tokens.css */\n@import "./tokens-roundy.css";\n@import "uizg/styles.css";\n\n/* Or keep the defaults and override a few tokens */\n@import "uizg/tokens.css";\n@import "uizg/styles.css";\n\n:root {\n  --color-primary: hsl(262 83% 60%);\n  --radius: 12px;\n  --font-size-base: 15px;\n}\n\n/* Tokens are variables, so they also work on one section */\n.marketing { --radius: 20px; }\n\n/* Force a mode: <html data-theme="dark"> or data-theme="light" */`,
     language: "css",
   },
+  {
+    title: "7. Use another icon library (optional)",
+    note: "Icons are Lucide by default. Any icon prop also takes an element, like icon={<Heart />} from Phosphor. To swap every icon, including chevrons, close buttons and checkmarks inside components, wrap your app in IconProvider and map names to your library. Names you don't map stay Lucide, and so do Select option icons. IconProvider is a client component, so put it in a \"use client\" file.",
+    code: `"use client";\nimport { IconProvider } from "uizg";\nimport { CaretDown, X, Check, MagnifyingGlass } from "@phosphor-icons/react";\n\nconst phosphor = { chevronDown: CaretDown, x: X, check: Check, search: MagnifyingGlass };\n\nexport function Icons({ children }: { children: React.ReactNode }) {\n  return (\n    <IconProvider render={(name) => {\n      const Icon = phosphor[name as keyof typeof phosphor];\n      return Icon && <Icon />;\n    }}>\n      {children}\n    </IconProvider>\n  );\n}`,
+    language: "tsx",
+  },
 ];
 
 const prompts: { title: string; note: string; prompt: string }[] = [

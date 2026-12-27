@@ -1,4 +1,6 @@
-import { cloneElement, createElement, isValidElement, type ReactElement } from "react";
+"use client";
+
+import { cloneElement, createContext, createElement, isValidElement, useContext, type ReactElement, type ReactNode } from "react";
 import * as lucide from "lucide";
 import { cx } from "./cx";
 
@@ -52,8 +54,23 @@ export type IconProps = {
   label?: string;
 };
 
+/** Turns an icon name into an element from another library, or returns nothing to keep the Lucide icon. */
+export type IconRenderer = (name: IconName) => ReactElement<{ className?: string }> | null | undefined;
+
+const IconContext = createContext<IconRenderer | undefined>(undefined);
+
+/**
+ * Swaps the icon library for every icon below it, including the ones components draw themselves
+ * (chevrons, close buttons, checkmarks). Names it doesn't map stay Lucide. Select option icons stay Lucide.
+ */
+export function IconProvider({ render, children }: { render: IconRenderer; children: ReactNode }) {
+  return <IconContext value={render}>{children}</IconContext>;
+}
+
 /** Inline Lucide icon sized by --icon-size and colored by currentColor. */
-export function Icon({ name, className, label }: IconProps) {
+export function Icon({ name: given, className, label }: IconProps) {
+  const render = useContext(IconContext);
+  const name = (typeof given === "string" && render?.(given)) || given;
   if (isValidElement(name)) {
     return cloneElement(name, {
       className: cx("icon", className, name.props.className),

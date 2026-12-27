@@ -23,7 +23,7 @@ export { Dropdown } from "./Dropdown";
 export { DropZone, type DropZoneState } from "./DropZone";
 export { Frame } from "./Frame";
 export { HoverCard } from "./HoverCard";
-export { Icon } from "./Icon";
+export { Icon, IconProvider, type IconRenderer } from "./Icon";
 export { Field, Input } from "./Input";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { List, ListDivider, ListHeading, ListItem, ListSection, ListText } from "./List";
