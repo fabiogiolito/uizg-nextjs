@@ -127,3 +127,5 @@ export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput
 export { Rating, type RatingProps } from "./Rating";
 export { SortableList, type SortableListProps, type SortableItemState } from "./SortableList";
 export { useSortable, type UseSortableOptions } from "./useSortable";
+export { ConfirmDialog, Confirmer, confirm, type ConfirmDialogProps, type ConfirmOptions } from "./ConfirmDialog";
+export { Tour, type TourProps, type TourStep } from "./Tour";

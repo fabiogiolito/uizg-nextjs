@@ -196,6 +196,10 @@
   --table-cell-v-padding: var(--space-2);
   --table-plain-bg: var(--color-bg);
   --popover-max-width: 360px;
+  /* Tour: panel width, the space between a target and its cutout, and the dimmed page around it. */
+  --tour-width: 320px;
+  --tour-gap: var(--space-1);
+  --tour-backdrop: hsl(0 0% 0% / 0.5);
   --drawer-width: 420px;
   --drawer-width-sm: 320px;
   --drawer-width-lg: 640px;

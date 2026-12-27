@@ -24,7 +24,7 @@ import { Gauge, PlanCard, PlanCards, Sparkline, StatTile } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
-import { EventCalendarDemo } from "./demos";
+import { ConfirmDialogDemo, EventCalendarDemo, TourDemo, TourStill } from "./demos";
 
 // Messages by weekday and two-hour block, busiest mid-morning on weekdays.
 const heatmapDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -835,6 +835,36 @@ export const registry: DocEntry[] = [
     render: (p) => <DrawerDemo p={p} />,
     code: (p) => `<Drawer open={open} onClose={() => setOpen(false)}${p.side !== "right" ? ` side="${str(p.side)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.resizable ? " resizable" : ""}${p.inset ? " inset" : ""} ${p.header ? `\n  header={<TextPair leading={<Avatar name="${str(p.title) || "Acme Inc."}" shape="square" />} title="${str(p.title) || "Acme Inc."}" description="Team plan" />}` : `${str(p.title) ? ` title="${str(p.title)}"` : ""}${str(p.description) ? ` description="${str(p.description)}"` : ""}`}${p.footer ? `\n  footer={<Button variant="fill" color="primary">Edit</Button>}` : ""}\n>\n  …\n</Drawer>`,
     cssBlocks: ["Drawer"], related: ["modal", "split"],
+  },
+  {
+    slug: "confirm-dialog", name: "ConfirmDialog", group: "Overlays", description: "A small Modal that asks before doing something, as a component or as await confirm() from anywhere.",
+    usage: ["Name the action on the button (Delete project), not Yes or OK.", "Set danger when something is lost for good: the button turns red and focus starts on Cancel. Otherwise focus starts on the confirm button.", "Enter presses the focused button only, so it never confirms from the text field. Escape and a click on the backdrop cancel.", "confirm() needs one Confirmer mounted near the root and resolves to true or false. Calls made while a dialog is open wait their turn."],
+    controls: { title: { type: "text", default: "Publish this page?", tsType: "ReactNode" }, description: { type: "text", default: "Everyone with the link will be able to read it.", tsType: "ReactNode" }, confirmLabel: { type: "text", default: "Publish", tsType: "ReactNode", doc: "\"Confirm\" when left out." }, cancelLabel: { type: "text", default: "Cancel", tsType: "ReactNode" }, danger: { type: "boolean", doc: "Red confirm button; focus starts on Cancel." }, requireText: { type: "text", doc: "A word to type before the confirm button is enabled." }, helper: { type: "boolean", label: "confirm()", doc: "Ask with the confirm() helper instead of the component." } },
+    states: [
+      { name: "Default", props: {} },
+      { name: "Danger", props: { title: "Delete this project?", description: "Its files and history are removed for good.", confirmLabel: "Delete project", danger: true } },
+      { name: "Type to confirm", props: { title: "Delete workspace?", description: "All projects and members in it are removed for good.", confirmLabel: "Delete workspace", danger: true, requireText: "acme" } },
+      { name: "await confirm()", props: { title: "Discard changes?", description: "Your edits since the last save will be lost.", confirmLabel: "Discard", danger: true, helper: true }, description: "Asks from an event handler and shows what the promise resolved to." },
+    ],
+    extraProps: [{ name: "open", type: "boolean" }, { name: "onConfirm", type: "() => void" }, { name: "onCancel", type: "() => void", description: "Cancel, Escape or a click on the backdrop." }, { name: "helper", type: "confirm(options) => Promise<boolean>", description: "Not a prop: the imperative helper. Takes title, description, confirmLabel, cancelLabel, danger and requireText." }],
+    render: (p) => <ConfirmDialogDemo key={String(bool(p.helper))} p={p} />,
+    code: (p) => {
+      const o = ([["title", p.title], ["description", p.description], ["confirmLabel", p.confirmLabel], ["cancelLabel", p.cancelLabel === "Cancel" ? "" : p.cancelLabel], ["requireText", p.requireText]] as const).filter(([, v]) => str(v));
+      return p.helper
+        ? `const ok = await confirm({\n${o.map(([k, v]) => `  ${k}: ${JSON.stringify(v)},\n`).join("")}${p.danger ? "  danger: true,\n" : ""}});\nif (ok) discard();\n\n// once, near the root:\n<Confirmer />`
+        : `<ConfirmDialog\n  open={open}\n${o.map(([k, v]) => `  ${k}=${q(str(v))}\n`).join("")}${p.danger ? "  danger\n" : ""}  onConfirm={() => { setOpen(false); run(); }}\n  onCancel={() => setOpen(false)}\n/>`;
+    },
+    cssBlocks: ["Modal"], related: ["modal", "toast", "button"],
+  },
+  {
+    slug: "tour", name: "Tour", group: "Overlays", description: "Step-by-step pointers for onboarding: dims the page, cuts out one element at a time and anchors a panel to it.",
+    usage: ["Keep it to a few steps, each about one thing on the page.", "Point at an element with a CSS selector or a ref. The cutout takes that element's corners, so target the element that has the visible box.", "Left and Right arrows move between steps, Escape and Skip close. Focus starts in the panel and goes back to where it was.", "A step whose target is not on the page shows its panel in the middle of the window."],
+    controls: { placement: { type: "select", options: ["top", "bottom", "left", "right"], default: "bottom", doc: "Set per step; here it moves the first step's panel. It moves to another side when there is no room." } },
+    states: [{ name: "Three steps", props: {} }],
+    extraProps: [{ name: "steps", type: "TourStep[]", description: "{ target: string | RefObject<HTMLElement>, title, description?, placement? }" }, { name: "open", type: "boolean", description: "Opening starts at the first step." }, { name: "onClose", type: "() => void", description: "Done, Skip or Escape." }, { name: "onStepChange", type: "(index: number) => void" }],
+    render: (p) => (p.still ? <TourStill /> : <TourDemo p={p} />),
+    code: (p) => `const publish = useRef<HTMLButtonElement>(null);\n\n<Tour\n  open={open}\n  onClose={() => setOpen(false)}\n  steps={[\n    { target: "#toolbar", title: "Format as you write", description: "Alignment and lists live here."${p.placement !== "bottom" ? `, placement: "${str(p.placement)}"` : ""} },\n    { target: "#drafts", title: "Pick up a draft", description: "Unpublished work waits here.", placement: "right" },\n    { target: publish, title: "Share it", description: "Publish when it is ready.", placement: "top" },\n  ]}\n/>`,
+    cssBlocks: ["Tour", "Popover"], related: ["popover", "steps", "tooltip"],
   },
   {
     slug: "command-palette", name: "CommandPalette", group: "Overlays", description: "Search and run any command from the keyboard, grouped, with shortcuts. Opens with ⌘K.",

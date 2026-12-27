@@ -48,6 +48,7 @@ for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "coh
 const ROWS: Record<string, number> = { board: 3, "side-nav": 3, "event-calendar": 3 };
 SPAN["event-calendar"] = 3;
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
+TALL.add("tour");
 // Media.
 Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
 TALL.add("video-player");
@@ -56,7 +57,7 @@ TALL.add("video-player");
 const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code", "relative-time",
   "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "phone-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
-  "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
+  "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "confirm-dialog", "drawer", "tour", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "cohort-chart", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
@@ -64,7 +65,7 @@ const ORDER = [
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];
 // Grid-only tweaks: props over the defaults, a tight surface Card around the preview (panel), or a Card on a surface tile (card).
-const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true }, "mail-compose": { props: { drafts: false } } };
+const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true }, "mail-compose": { props: { drafts: false } }, tour: { props: { still: true } } };
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "cohort-chart", "funnel-chart", "scatter-chart"]) GRID[slug] = { card: true };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));

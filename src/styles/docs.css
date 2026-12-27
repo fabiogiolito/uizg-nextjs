@@ -146,3 +146,9 @@
 /* CompareSlider tile: fill the tile, the images crop to it. */
 .bento__preview:has(> .bento__stage > .compare-slider) { align-items: stretch; }
 .bento__stage > .compare-slider { height: 100%; }
+
+/* Tour demo: a small app to point at, and one step as a still picture for the home page. */
+.tour-demo { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: var(--card-padding); }
+.tour-still { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); }
+.tour-still__target { border-radius: calc(var(--radius) + var(--tour-gap)); padding: var(--tour-gap); box-shadow: 0 0 0 200vmax var(--tour-backdrop); }
+.tour__panel.tour-still__panel { position: relative; margin: 0; width: 100%; max-width: var(--tour-width); min-width: 0; animation: none; }
