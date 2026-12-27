@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     const sheets = await Promise.allSettled(links.slice(0, MAX_SHEETS).map((l) => fetchText(l).then((r) => r.text)));
     const css = [...sheets.flatMap((s) => (s.status === "fulfilled" ? [s.value] : [])), ...inline].join("\n");
     if (!css.trim()) return Response.json({ error: "No styles found on that page. It may build them with JavaScript." }, { status: 422 });
-    const { tokens, notes } = themeFromCss(css);
+    const { tokens, notes } = themeFromCss(css, page.text);
     if (!Object.keys(tokens).length) return Response.json({ error: "Couldn't read any theme values from that site." }, { status: 422 });
     const name = new URL(page.url).hostname.replace(/^www\./, "");
     return Response.json({ name, tokens, notes, stylesheets: links.length });

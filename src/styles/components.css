@@ -884,7 +884,7 @@ body {
   padding: var(--card-pad-y) var(--card-pad-x);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
 }
 .card--surface { background: var(--color-surface); }
 .card--elevated { border-color: transparent; box-shadow: var(--shadow); }

@@ -82,16 +82,22 @@ export function parseColor(input: string): HSL | null {
     const n = (k: number) => parseInt(h.slice(k, k + 2), 16);
     return rgbToHsl(n(0), n(2), n(4), h.length === 8 ? n(6) / 255 : 1);
   }
-  const fn = v.match(/^(rgba?|hsla?)\(([^)]+)\)$/);
+  const fn = v.match(/^(rgba?|hsla?|lab|lch|oklab|oklch)\(([^)]+)\)$/);
   if (!fn) return null;
   const parts = fn[2].replace(/[,/]/g, " ").split(/\s+/).filter(Boolean);
   if (parts.length < 3) return null;
   const a = parts[3] !== undefined ? num(parts[3], 1) : 1;
+  // Lab family: close enough for light/dark and saturated checks (lightness as-is, chroma as saturation).
+  if (/^(ok)?l/.test(fn[1])) {
+    const ok = fn[1].startsWith("ok"), L = num(parts[0], ok ? 1 : 100) * (ok ? 100 : 1);
+    const c = fn[1].endsWith("ch") ? parseFloat(parts[1]) : Math.hypot(parseFloat(parts[1]), parseFloat(parts[2]));
+    return { h: fn[1].endsWith("ch") ? parseFloat(parts[2]) : 0, s: Math.min(100, ok ? c * 250 : c), l: L, a };
+  }
   if (fn[1].startsWith("rgb")) return rgbToHsl(num(parts[0], 255), num(parts[1], 255), num(parts[2], 255), a);
   return { h: parseFloat(parts[0]), s: parseFloat(parts[1]), l: parseFloat(parts[2]), a };
 }
 
-const COLOR = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|\b(?:white|black)\b/i;
+const COLOR = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)|\b(?:white|black)\b/i;
 const firstColor = (v: string) => v.match(COLOR)?.[0];
 const isSaturated = (c: HSL) => c.a >= 0.9 && c.s > 25 && c.l > 15 && c.l < 85;
 const isDark = (c: HSL) => c.l < 40;
@@ -107,7 +113,10 @@ export function hslToHex({ h, s, l }: HSL) {
 
 const px = (v: string | undefined, base = 16): number | null => {
   if (!v) return null;
-  const m = v.trim().match(/^(-?[\d.]+)(px|rem|em)?$/);
+  // Also calc(<length> * <number>), as Tailwind writes its scale: calc(.25rem*8).
+  const calc = v.trim().match(/^calc\(\s*([^*\s]+)\s*\*\s*([\d.]+)\s*\)$/);
+  if (calc) { const n = px(calc[1], base); return n === null ? null : n * parseFloat(calc[2]); }
+  const m = v.trim().match(/^(-?[\d.]+(?:e[+-]?\d+)?)(px|rem|em)?$/i);
   if (!m) return null;
   const n = parseFloat(m[1]);
   return m[2] === "rem" || m[2] === "em" ? n * base : n;
@@ -133,7 +142,7 @@ const CODE = /(^|[\s>+~])(code|pre|kbd|samp)([.[\s]|$)/;
 export type SiteTheme = { tokens: Record<string, string>; notes: string[] };
 
 /** Theme tokens from a site's CSS (all stylesheets and inline styles, concatenated). */
-export function themeFromCss(css: string): SiteTheme {
+export function themeFromCss(css: string, html = ""): SiteTheme {
   const rules = parseRules(css);
   const light = rules.filter((r) => !r.dark);
   const dark = rules.filter((r) => r.dark);
@@ -166,6 +175,35 @@ export function themeFromCss(css: string): SiteTheme {
     }
   };
 
+  // Utility-class sites (Tailwind) style buttons and cards in the HTML's class lists, not in selectors like
+  // `button` or `.card`. Merge each element's single-class rules to see what it looks like. Prefixed classes
+  // (hover:, md:) are skipped, so this is the base, mobile style.
+  const byClass: Record<string, Record<string, string>> = {};
+  for (const r of light) {
+    const m = r.selector.trim().match(/^\.((?:\\.|[\w-])+)$/);
+    if (m) Object.assign(byClass[m[1].replace(/\\(.)/g, "$1")] ??= {}, r.decls);
+  }
+  const elements = [...html.matchAll(/<(button|a|input|div|section|article|li)\b[^>]*?\bclass=["']([^"']*)["']/gi)].map(([, tag, cls]) => {
+    const d: Record<string, string> = {};
+    for (const c of cls.split(/\s+/)) if (byClass[c]) for (const [k, v] of Object.entries(byClass[c])) d[k] = resolve(v) ?? v;
+    return { tag: tag.toLowerCase(), d };
+  });
+  const sides = (v?: string) => splitTop((v ?? "").trim(), " ").map((x) => px(x)).filter((n): n is number => n !== null);
+  const padOf = (d: Record<string, string>) => {
+    const p = sides(d.padding);
+    return { x: px(d["padding-inline"]) ?? px(d["padding-left"]) ?? p[1] ?? p[0] ?? 0, y: px(d["padding-block"]) ?? px(d["padding-top"]) ?? p[0] ?? 0 };
+  };
+  const radiusOf = (d: Record<string, string>) => sides(d["border-radius"])[0] ?? null;
+  const filled = (d: Record<string, string>) => !!(d["background-color"] || d.background || px(d["border-width"]));
+  const htmlButtons = elements.filter((e) => {
+    const p = padOf(e.d);
+    return p.x > 0 && p.y > 0 && (e.tag === "button" || e.tag === "input" || (e.tag === "a" && filled(e.d)));
+  });
+  const htmlCards = elements.filter((e) => {
+    const p = padOf(e.d), r = radiusOf(e.d);
+    return !["button", "a", "input"].includes(e.tag) && r !== null && r >= 8 && r < 100 && p.x >= 12 && p.y >= 12 && filled(e.d);
+  });
+
   const tokens: Record<string, string> = {};
   const notes: string[] = [];
   const set = (token: string, value: string | undefined, why: string) => {
@@ -193,7 +231,7 @@ export function themeFromCss(css: string): SiteTheme {
 
   // Primary: a brand variable, else the button fill, else the link color, else the most used saturated color.
   const brandVar = varNamed([/^--(color-)?(brand|primary)(-(bg|color|500|600|base|default))?$/i, /^--(color-)?accent(-(color|emphasis|500|600|base|default))?$/i, /^--(bg|fg)color-accent(-emphasis)?$/i]);
-  const buttonBg = all(light, BUTTON, "background-color").concat(all(light, BUTTON, "background")).map(firstColor).find((c) => c && (parseColor(c) ? isTinted(parseColor(c)!) : true));
+  const buttonBg = all(light, BUTTON, "background-color").concat(all(light, BUTTON, "background"), htmlButtons.map((e) => e.d["background-color"] ?? "")).map(firstColor).find((c) => c && (parseColor(c) ? isTinted(parseColor(c)!) : true));
   const linkColor = all(light, LINK, "color").map(firstColor).find((c) => c && parseColor(c) && isSaturated(parseColor(c)!));
   const counted = rules.flatMap((r) => Object.values(r.decls).map((v) => firstColor(resolve(v) ?? ""))).filter((c): c is string => !!c && !!parseColor(c) && isSaturated(parseColor(c)!));
   const primary = [brandVar && firstColor(brandVar), buttonBg, linkColor, mode(counted.map((c) => c.toLowerCase()))].find(Boolean);
@@ -212,7 +250,8 @@ export function themeFromCss(css: string): SiteTheme {
   if (size && size >= 12 && size <= 20) set("--font-size-base", round(size), "body text size");
 
   // Radius: the most common on buttons and inputs, or a radius variable. Pills cap at 24px.
-  const radii = [...all(light, BUTTON, "border-radius"), ...all(light, INPUT, "border-radius")].map((v) => px(v.split(/\s+/)[0])).filter((n): n is number => n !== null && n >= 0);
+  const radii = [...all(light, BUTTON, "border-radius"), ...all(light, INPUT, "border-radius")].map((v) => px(v.split(/\s+/)[0]))
+    .concat(htmlButtons.map((e) => radiusOf(e.d))).filter((n): n is number => n !== null && n >= 0);
   const radiusVar = px(varNamed([/^--(border-?)?radius$/i, /^--(border-?)?radius-(md|medium|base|default)$/i, /^--(border-?)?radius-(6|8)$/i]) ?? "");
   // Zeros are usually a CSS reset (button { border-radius: 0 }), so they only count when nothing else is set.
   const radius = mode(radii.filter((n) => n > 0)) ?? radiusVar ?? (radii.length ? 0 : null);
@@ -220,14 +259,15 @@ export function themeFromCss(css: string): SiteTheme {
 
   // Spacing unit: the step that divides most button and input paddings.
   const pads = [...all(light, BUTTON, "padding"), ...all(light, INPUT, "padding"), ...all(light, BUTTON, "padding-inline"), ...all(light, BUTTON, "padding-left")]
-    .flatMap((v) => v.split(/\s+/)).map((v) => px(v, size ?? 16)).filter((n): n is number => !!n && n > 0 && n <= 48);
+    .flatMap((v) => v.split(/\s+/)).map((v) => px(v, size ?? 16)).concat(htmlButtons.flatMap((e) => Object.values(padOf(e.d))))
+    .filter((n): n is number => !!n && n > 0 && n <= 48);
   if (pads.length >= 2) {
     const unit = [4, 5, 6, 3].map((u) => ({ u, hits: pads.filter((p) => Math.abs(p / u - Math.round(p / u)) < 0.05).length }))
       .sort((a, b) => b.hits - a.hits)[0];
     if (unit.hits / pads.length >= 0.6) set("--space-unit", `${unit.u}px`, "button and input padding");
   }
   if (!tokens["--space-unit"]) {
-    const step = px(varNamed([/^--(base-size|space|spacing|size)-(4|1)$/i]) ?? "");
+    const step = px(varNamed([/^--(base-size|space|spacing|size)-(4|1)$/i, /^--spacing$/]) ?? "");
     if (step && step >= 3 && step <= 6) set("--space-unit", round(step), "spacing scale variable");
   }
 
@@ -238,6 +278,15 @@ export function themeFromCss(css: string): SiteTheme {
   const heights = [...all(light, BUTTON, "height"), ...all(light, BUTTON, "min-height"), ...all(light, INPUT, "height")].map((v) => px(v, size ?? 16)).filter((n): n is number => !!n && n >= 28 && n <= 56);
   const height = mode(heights);
   if (height) set("--control-height", round(height), "button and input height");
+
+  // Cards: corners and padding of padded, filled boxes with rounded corners. Small tiles (chips, mockup bits)
+  // outnumber real cards, so take the upper quartile rather than the most common value.
+  const upper = (xs: number[]) => xs.sort((x, y) => x - y)[Math.floor(xs.length * 0.75)];
+  const cardRadius = upper(htmlCards.map((e) => radiusOf(e.d)!));
+  if (cardRadius) set("--card-radius", round(cardRadius), "card corners");
+  const cardPad = upper(htmlCards.map((e) => Math.min(padOf(e.d).x, padOf(e.d).y)));
+  const unit = px(tokens["--space-unit"]) ?? 4;
+  if (cardPad) set("--card-padding-scale", String(Math.round((cardPad / (unit * 4)) * 4) / 4), `card padding ${round(cardPad)}`);
 
   return { tokens, notes };
 }

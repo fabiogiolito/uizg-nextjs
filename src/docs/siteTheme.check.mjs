@@ -30,6 +30,24 @@ assert.equal(dark["--color-primary"], "#828765");
 assert.equal(dark["--color-bg-dark-mode"], "#294038");
 assert.match(dark["--color-bg-light-mode"], /^#f/);
 
+// Utility classes (guest.com): pill buttons and big cards come from the HTML's class lists; a 5-digit hex isn't a color.
+const tw = themeFromCss(`:root { --spacing: .25rem; --radius-2xl: 1rem; } button { border-radius: 0; } .x { color: #fff10; }
+  .rounded-full { border-radius: 3.40282e+38px; } .rounded-2xl { border-radius: var(--radius-2xl); } .rounded-xl { border-radius: .75rem; }
+  .px-\\[38px\\] { padding-inline: 38px; } .py-4 { padding-block: calc(var(--spacing) * 4); } .p-8 { padding: calc(var(--spacing)*8); }
+  .p-3 { padding: calc(var(--spacing)*3); } .bg-paper { background-color: #fff; } .border { border-width: 1px; } .hover\\:bg-x:hover { background: red; }`,
+  `<button class="rounded-full border px-[38px] py-4 hover:bg-x">Go</button><div class="rounded-2xl p-8 bg-paper"></div>
+   <div class="rounded-xl p-3 bg-paper"></div><div class="rounded-2xl p-8 bg-paper"></div><div class="rounded-2xl p-8 bg-paper"></div>`).tokens;
+assert.equal(tw["--radius"], "24px");
+assert.equal(tw["--card-radius"], "16px");
+assert.equal(tw["--card-padding-scale"], "2");
+assert.equal(tw["--color-primary"], undefined);
+
+// Lab-family colors are judged too: a near-black lab() button isn't a brand color.
+import { parseColor } from "./siteTheme.ts";
+assert.ok(parseColor("lab(1.9% .27 -5.48)").l < 5);
+assert.ok(parseColor("oklch(62% 0.2 260)").s > 25);
+assert.equal(Math.round(parseColor("hsl(10 50% 40%)").l), 40);
+
 const { links, inline } = stylesFromHtml(`<link rel="stylesheet" href="/a.css"><link rel="alternate stylesheet" href="/b.css"><style>p{}</style>`, "https://x.com/page");
 assert.deepEqual(links, ["https://x.com/a.css"]);
 assert.equal(inline.length, 1);
