@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
-import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
+import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
@@ -44,10 +44,16 @@ export function TableDemo({ p }: { p: Props }) {
     : columns;
   return <Table columns={cols} rowAnchors={bool(p.rowAnchors)} rows={rows} rowKey={(r) => r.id} editable={bool(p.editable)} selectable={bool(p.selectable)} reorderable={bool(p.reorderable)} resizable={bool(p.resizable)} fill={bool(p.fill)} columnMenu={bool(p.columnMenu)} bordered={bool(p.bordered)} compact={bool(p.compact)} spacious={bool(p.spacious)} plain={bool(p.plain)} maxHeight={280} onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))} />;
 }
+const mentionPeople: ComposerMention = { trigger: "@", items: people };
+const commands: Option[] = [
+  { value: "summarize", label: "summarize", description: "Sum up the conversation so far", icon: "fileText" },
+  { value: "translate", label: "translate", description: "Translate the last message", icon: "globe" },
+  { value: "clear", label: "clear", description: "Empty the draft", icon: "trash" },
+];
 export function ComposerDemo({ p }: { p: Props }) {
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState(bool(p.attachments) ? [{ id: "f1", type: "image" as const, name: "cup.jpg", url: "https://picsum.photos/seed/cup/160" }, { id: "f2", type: "file" as const, name: "brew-log.csv", size: "4 KB" }] : []);
-  return <Composer value={draft} onChange={setDraft} onSubmit={() => setDraft("")} placeholder={str(p.placeholder)} submitLabel={str(p.submitLabel)} expanded={bool(p.expanded)} attachments={files} onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onReorderAttachments={(ids) => setFiles((f) => ids.map((id) => f.find((x) => x.id === id)!))} onFiles={() => {}} allowEmpty tools={bool(p.tools) ? <><Button variant="ghost" size="sm" icon="plus" aria-label="Attach" /><Button variant="ghost" size="sm" icon="mic" aria-label="Record" /></> : undefined} />;
+  return <Composer value={draft} onChange={setDraft} onSubmit={() => setDraft("")} placeholder={str(p.placeholder)} submitLabel={str(p.submitLabel)} expanded={bool(p.expanded)} attachments={files} onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onReorderAttachments={(ids) => setFiles((f) => ids.map((id) => f.find((x) => x.id === id)!))} onFiles={() => {}} allowEmpty mentions={bool(p.mentions) ? [mentionPeople, { trigger: "/", items: commands, onSelect: (c) => { if (c.value === "clear") setDraft(""); } }] : undefined} tools={bool(p.tools) ? <><Button variant="ghost" size="sm" icon="plus" aria-label="Attach" /><Button variant="ghost" size="sm" icon="mic" aria-label="Record" /></> : undefined} />;
 }
 
 
@@ -618,7 +624,7 @@ const chatStart: ChatMessage[] = [
   { id: "4", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Medium roast, 1:16 ratio." },
   { id: "5", direction: "incoming", name: "Barista bot", time: daysAgo(1, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
   { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp." },
-  { id: "7", direction: "incoming", name: "Barista bot", time: daysAgo(0, 8, 6), content: "Then brew a little hotter, around 94 °C.", reactions: [{ emoji: "🙏", count: 1, reacted: true, users: ["You"] }] },
+  { id: "7", direction: "incoming", name: "Barista bot", time: daysAgo(0, 8, 6), content: <Markdown>{"Then brew a little **hotter**:\n\n1. Heat the water to `94 °C`\n2. Pour in *three* even stages\n3. Aim for about 3 minutes\n\nStill sharp? See the [brewing guide](https://example.com/brewing)."}</Markdown>, reactions: [{ emoji: "🙏", count: 1, reacted: true, users: ["You"] }] },
 ];
 
 /** Toggles the current user ("You") on one emoji, as an app would before saving. */
@@ -660,6 +666,7 @@ export function ChatDemo({ p }: { p: Props }) {
       namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}
+      mentions={[mentionPeople]}
       onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
       onSend={bool(p.composer) ? (text) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text }]) : undefined}
     />

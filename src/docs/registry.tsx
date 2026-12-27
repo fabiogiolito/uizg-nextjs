@@ -47,6 +47,55 @@ const SAMPLE_AUDIO = "/media/sample-audio.mp3";
 const SAMPLE_VIDEO = "/media/sample-video.mp4";
 const SAMPLE_PEAKS = [0.02, 0.83, 0.38, 0.73, 0.63, 0.46, 0.19, 0.1, 0.04, 0.02, 0.01, 0.02, 0.77, 0.35, 0.16, 0.07, 0.74, 0.44, 0.2, 0.09, 0.4, 0.18, 0.08, 0.72, 0.95, 0.44, 0.2, 1, 0.45, 0.2, 0.97, 0.43, 0.53, 0.24, 0.5, 0.23, 1, 0.45, 0.74, 0.34, 0.16, 0.4, 0.18, 0.9, 0.41, 0.18, 0.08, 0.04];
 import { OneTimeCodeInput, PasswordInput, Rating, TimePicker } from "@/components";
+import { Markdown } from "@/components";
+
+// Markdown samples: a reply with a bit of everything, code, a table, and a reply cut off mid-stream.
+const markdownReply = `## Fixing a sour pour-over
+
+Sour usually means **under-extraction**: the water left too much behind. Change *one thing at a time*.
+
+1. Grind finer
+   - Two clicks on most hand grinders
+   - Rinse the \`V60\` filter first
+2. Brew hotter, around 94 °C
+
+- [x] Weigh the coffee
+- [ ] Time the pour
+
+> Bitter is the opposite problem: go coarser.
+
+More in the [brewing guide](https://example.com/brewing).`;
+const markdownCode = `Install the package, then add a \`Button\`:
+
+\`\`\`bash
+npm install ../uizg-nextjs
+\`\`\`
+
+\`\`\`tsx
+import { Button } from "uizg";
+
+export function Save() {
+  return <Button variant="fill" color="primary">Save</Button>;
+}
+\`\`\``;
+const markdownTable = `Three brewers, same coffee:
+
+| Brewer | Ratio | Time |
+|:--|:-:|--:|
+| **V60** | \`1:16\` | 3:00 |
+| Kalita Wave | \`1:16\` | 3:30 |
+| Chemex | \`1:15\` | 4:30 |
+
+---
+
+Start with the V60 if you like a *lighter* cup.`;
+const markdownStreaming = `Here is a timer for the pour:
+
+\`\`\`ts
+const stages = [45, 90, 135];
+
+for (const at of stages) {
+  setTimeout(() => pour("60g"`;
 
 // Moments around when the page loaded, for RelativeTime.
 const fromNow = (minutes: number) => Date.now() + minutes * 60000;
@@ -873,11 +922,27 @@ export const registry: DocEntry[] = [
   },
   /* ---------------- Conversation ---------------- */
   {
+    slug: "markdown", name: "Markdown", group: "Conversation", description: "Renders a markdown string, such as an AI reply or a comment, with uizg text, lists, code blocks, quotes and tables.",
+    usage: ["Pass the source as children. In Chat or Message, use it as the content.", "Safe for untrusted text: HTML shows as text, and only http, https and mailto links become links. Images show as links to the image.", "Works while a reply streams in: pass the text so far, and an unclosed code fence renders as a code block.", "Line breaks in the source are kept, as in chat and comments."],
+    controls: { size: { type: "select", options: ["sm", "md"], default: "md", doc: "sm for dense places such as comments." } },
+    states: [
+      { name: "Reply", props: { children: markdownReply } },
+      { name: "Code", props: { children: markdownCode } },
+      { name: "Table", props: { children: markdownTable } },
+      { name: "Streaming", props: { children: markdownStreaming }, description: "The reply stops inside a code fence that isn't closed yet." },
+    ],
+    extraProps: [{ name: "children", type: "string", description: "Markdown: paragraphs, headings, bold, italic, code, links, nested and task lists, quotes, fenced code, rules and tables." }],
+    render: (p) => <Markdown size={opt(p.size, "md")}>{str(p.children, markdownReply)}</Markdown>,
+    code: (p) => `const reply = \`${str(p.children, markdownReply).replace(/`/g, "\\`")}\`;\n\n` + jsx("Markdown", { size: p.size === "sm" ? q("sm") : undefined }, "{reply}"),
+    cssBlocks: ["Markdown", "Code block"], related: ["chat", "message", "code-block", "table"],
+  },
+  {
     slug: "composer", name: "Composer", group: "Conversation", description: "Growing textarea in a box with a ghost toolbar, attachments and a drop target.",
-    controls: { placeholder: { type: "text", default: "Message…" }, submitLabel: { type: "text", default: "Send" }, expanded: { type: "boolean" }, attachments: { type: "boolean" }, tools: { type: "boolean", default: true } },
-    extraProps: [{"name": "value / onChange", "type": "string / (value) => void"}, {"name": "leading", "type": "ReactNode", "description": "Inline before the textarea, e.g. a sparkle icon."}, {"name": "onAttach / onDictate", "type": "() => void", "description": "Show the attach and dictate (voice-to-text) buttons at the bottom left, as in Chat. onRecord still works as a deprecated alias of onDictate."}, {"name": "onSubmit", "type": "() => void", "description": "Enter or the Send button; Shift+Enter inserts a line."}, {"name": "tools / actions", "type": "ReactNode", "description": "Left and right toolbar slots."}, {"name": "attachments / onRemoveAttachment", "type": "AttachmentData[] / (id) => void"}, {"name": "onFiles / accept", "type": "(files: File[]) => void / string", "description": "Makes the composer a drop target."}, {"name": "allowEmpty", "type": "boolean", "description": "Submit with attachments but no text."}, {"name": "submitIcon / submitIconPosition", "type": "IconName / \"leading\" | \"trailing\""}, {"name": "focus", "type": "boolean", "description": "Focus the textarea when it turns true."}],
+    controls: { placeholder: { type: "text", default: "Message…" }, submitLabel: { type: "text", default: "Send" }, expanded: { type: "boolean" }, attachments: { type: "boolean" }, tools: { type: "boolean", default: true }, mentions: { type: "boolean", doc: "Type @ for people, / for commands." } },
+    states: [{ name: "Default", props: {} }, { name: "Mentions", props: { mentions: true, placeholder: "Type @ to mention or / for commands" }, description: "Arrow keys move, Enter or Tab picks, Escape closes." }],
+    extraProps: [{"name": "mentions", "type": "{ trigger, items, onSelect? }[]", "description": "Typing trigger at the start of a word opens a menu at the caret. items is an Option[] filtered by label, or (query) => Option[] or a promise of one. Picking inserts the trigger and label as plain text, then calls onSelect, where a command can run and change the value."}, {"name": "value / onChange", "type": "string / (value) => void"}, {"name": "leading", "type": "ReactNode", "description": "Inline before the textarea, e.g. a sparkle icon."}, {"name": "onAttach / onDictate", "type": "() => void", "description": "Show the attach and dictate (voice-to-text) buttons at the bottom left, as in Chat. onRecord still works as a deprecated alias of onDictate."}, {"name": "onSubmit", "type": "() => void", "description": "Enter or the Send button; Shift+Enter inserts a line."}, {"name": "tools / actions", "type": "ReactNode", "description": "Left and right toolbar slots."}, {"name": "attachments / onRemoveAttachment", "type": "AttachmentData[] / (id) => void"}, {"name": "onFiles / accept", "type": "(files: File[]) => void / string", "description": "Makes the composer a drop target."}, {"name": "allowEmpty", "type": "boolean", "description": "Submit with attachments but no text."}, {"name": "submitIcon / submitIconPosition", "type": "IconName / \"leading\" | \"trailing\""}, {"name": "focus", "type": "boolean", "description": "Focus the textarea when it turns true."}],
     render: (p) => <ComposerDemo key={String(bool(p.attachments))} p={p} />,
-    code: (p) => `<Composer value={draft} onChange={setDraft} onSubmit={send} placeholder="${str(p.placeholder)}"${p.expanded ? " expanded" : ""}${p.attachments ? " attachments={files} onRemoveAttachment={remove}" : ""} onFiles={addFiles}${p.tools ? ' tools={<Button variant="ghost" size="sm" icon="plus" />}' : ""} />`,
+    code: (p) => `<Composer value={draft} onChange={setDraft} onSubmit={send} placeholder="${str(p.placeholder)}"${p.expanded ? " expanded" : ""}${p.attachments ? " attachments={files} onRemoveAttachment={remove}" : ""} onFiles={addFiles}${p.tools ? ' tools={<Button variant="ghost" size="sm" icon="plus" />}' : ""}${p.mentions ? '\n  mentions={[\n    { trigger: "@", items: people },\n    { trigger: "/", items: commands, onSelect: (command) => run(command.value) },\n  ]}\n' : ""} />`,
     cssBlocks: ["Composer"], related: ["chat", "toolbar", "drop-zone"], previewAlign: "end",
   },
   {
@@ -919,11 +984,11 @@ export const registry: DocEntry[] = [
   {
     slug: "chat", name: "Chat", group: "Conversation", description: "Message list with arrivals animating in, hover details, attachments, citations, tasks and a composer.",
     controls: { avatars: { type: "boolean", doc: "Off: hideAvatars." }, names: { type: "boolean", default: true, doc: "Off: hideNames." }, groupMessages: { type: "boolean", doc: "Name and avatar once per run of messages from the same sender." }, namePosition: { type: "select", options: ["top", "bottom"], default: "bottom" }, time: { type: "boolean", default: true, doc: "Off: hideTime." }, actions: { type: "boolean", default: true, doc: "Off: hideActions." }, reactions: { type: "boolean", default: true, doc: "Off: hideReactions." }, dateTitles: { type: "boolean", doc: "A date title between messages from different days." }, typing: { type: "boolean" }, composer: { type: "boolean", default: true } },
-    usage: ["Each message takes Message's options: avatar, name, variant, time, attachments, citations, tasks, actions.", "Copy copies the message's rendered text. Edit (outgoing) opens the message inline: Enter or Save calls onEdit with the new text, Escape cancels."],
+    usage: ["Each message takes Message's options: avatar, name, variant, time, attachments, citations, tasks, actions.", "Copy copies the message's rendered text. Edit (outgoing) opens the message inline: Enter or Save calls onEdit with the new text, Escape cancels.", "For markdown replies, pass <Markdown>{reply}</Markdown> as the content."],
     render: (p) => <ChatDemo p={p} />,
-    code: (p) => `const messages: ChatMessage[] = [\n  { id: "1", direction: "outgoing", name: "You", avatar: <Avatar size="sm" name="You" />, time: new Date(), content: "Why does my pour-over taste sour?" },\n  {\n    id: "2", direction: "incoming", name: "Barista bot", avatar: <Avatar size="sm" name="Barista bot" />, time: new Date(),\n    content: <>Sour usually means under-extraction <Cite title="Extraction basics" />.</>,\n    citations: [{ title: "Extraction basics", source: "baristahustle.com" }],\n    // attachments: [{ id, type: "image" | "file", name, url?, size? }],\n    // tasks: { title, items: [{ id, label, status: "done" | "active" | "pending" }] },\n  },\n];\n\n` + jsx("Chat", { messages: "{messages}", groupMessages: bool(p.groupMessages) ? undefined : "{false}", hideAvatars: !bool(p.avatars), hideNames: !bool(p.names), hideTime: !bool(p.time), hideActions: !bool(p.actions), hideReactions: !bool(p.reactions), dateTitles: bool(p.dateTitles), onReact: bool(p.reactions) ? "{(message, emoji) => toggleReaction(message.id, emoji)}" : undefined, namePosition: p.namePosition === "bottom" ? q("bottom") : undefined, typing: bool(p.typing), onEdit: "{(message, text) => update(message.id, text)}", onSend: bool(p.composer) ? "{(text, attachments) => send(text, attachments)}" : undefined, maxHeight: "{320}" }),
-    extraProps: [{ name: "grow", type: "boolean", description: "Fill the container height; messages take the remaining space and scroll." }, { name: "messages", type: "ChatMessage[]", description: "id, direction ('incoming' | 'outgoing'), content (ReactNode), plus any Message option: avatar?, name?, variant?, time?, attachments?, citations?, tasks?, actions?." }, { name: "onSend", type: "(text: string, attachments: AttachmentData[]) => void", description: "Trimmed text and the draft attachments when the composer submits. Also renders the composer." }, { name: "onCopy / onRetry", type: "(message: ChatMessage) => void", description: "Default hover actions. Without onCopy, Copy copies the rendered text." }, { name: "onFeedback", type: "(message: ChatMessage, value: \"up\" | \"down\" | null) => void", description: "Thumbs up and down (Feedback xs) next to Copy on incoming messages. Store it in the message's feedback; a given rating stays visible." }, { name: "onEdit", type: "(message: ChatMessage, text: string) => void", description: "Save from the inline editor; update the message content." }, { name: "groupMessages", type: "boolean", default: "true", description: "Consecutive messages from the same sender show the name and avatar once." }, { name: "onReact", type: "(message: ChatMessage, emoji: string) => void", description: "Toggle your reaction on a message: from a chip, or the add-reaction button in the hover actions. Update the message's reactions." }, { name: "dateTitles", type: "boolean", description: "A Divider titled Today, Yesterday, a weekday (last week) or a full date before each message that starts a new day, from its time. Grouping restarts after it." }, { name: "hideActions / hideTime / hideNames / hideAvatars / hideReactions", type: "boolean", description: "Turn that part off for every message. hideActions keeps the add-reaction button; hideReactions removes reactions entirely." }, { name: "namePosition / variant", type: "Message options", description: "Defaults for every message; a message's own value wins." }, { name: "onAttach / onDictate", type: "() => void", description: "Composer attach and dictate buttons; onRecord is a deprecated alias." }, { name: "onFiles", type: "(files: File[]) => void", description: "Files dropped on the composer." }, { name: "panel", type: "ReactNode", description: "Content between the messages and the composer, e.g. a Questionnaire." }],
-    cssBlocks: ["Chat", "Message", "Reactions", "Citations"], related: ["message", "composer", "citations", "task-list", "questionnaire"],
+    code: (p) => `const messages: ChatMessage[] = [\n  { id: "1", direction: "outgoing", name: "You", avatar: <Avatar size="sm" name="You" />, time: new Date(), content: "Why does my pour-over taste sour?" },\n  {\n    id: "2", direction: "incoming", name: "Barista bot", avatar: <Avatar size="sm" name="Barista bot" />, time: new Date(),\n    content: <>Sour usually means under-extraction <Cite title="Extraction basics" />.</>,\n    citations: [{ title: "Extraction basics", source: "baristahustle.com" }],\n    // or content: <Markdown>{reply}</Markdown>\n    // attachments: [{ id, type: "image" | "file", name, url?, size? }],\n    // tasks: { title, items: [{ id, label, status: "done" | "active" | "pending" }] },\n  },\n];\n\n` + jsx("Chat", { messages: "{messages}", groupMessages: bool(p.groupMessages) ? undefined : "{false}", hideAvatars: !bool(p.avatars), hideNames: !bool(p.names), hideTime: !bool(p.time), hideActions: !bool(p.actions), hideReactions: !bool(p.reactions), dateTitles: bool(p.dateTitles), onReact: bool(p.reactions) ? "{(message, emoji) => toggleReaction(message.id, emoji)}" : undefined, namePosition: p.namePosition === "bottom" ? q("bottom") : undefined, typing: bool(p.typing), onEdit: "{(message, text) => update(message.id, text)}", onSend: bool(p.composer) ? "{(text, attachments) => send(text, attachments)}" : undefined, maxHeight: "{320}" }),
+    extraProps: [{ name: "grow", type: "boolean", description: "Fill the container height; messages take the remaining space and scroll." }, { name: "messages", type: "ChatMessage[]", description: "id, direction ('incoming' | 'outgoing'), content (ReactNode), plus any Message option: avatar?, name?, variant?, time?, attachments?, citations?, tasks?, actions?." }, { name: "onSend", type: "(text: string, attachments: AttachmentData[]) => void", description: "Trimmed text and the draft attachments when the composer submits. Also renders the composer." }, { name: "onCopy / onRetry", type: "(message: ChatMessage) => void", description: "Default hover actions. Without onCopy, Copy copies the rendered text." }, { name: "onFeedback", type: "(message: ChatMessage, value: \"up\" | \"down\" | null) => void", description: "Thumbs up and down (Feedback xs) next to Copy on incoming messages. Store it in the message's feedback; a given rating stays visible." }, { name: "onEdit", type: "(message: ChatMessage, text: string) => void", description: "Save from the inline editor; update the message content." }, { name: "groupMessages", type: "boolean", default: "true", description: "Consecutive messages from the same sender show the name and avatar once." }, { name: "onReact", type: "(message: ChatMessage, emoji: string) => void", description: "Toggle your reaction on a message: from a chip, or the add-reaction button in the hover actions. Update the message's reactions." }, { name: "dateTitles", type: "boolean", description: "A Divider titled Today, Yesterday, a weekday (last week) or a full date before each message that starts a new day, from its time. Grouping restarts after it." }, { name: "hideActions / hideTime / hideNames / hideAvatars / hideReactions", type: "boolean", description: "Turn that part off for every message. hideActions keeps the add-reaction button; hideReactions removes reactions entirely." }, { name: "namePosition / variant", type: "Message options", description: "Defaults for every message; a message's own value wins." }, { name: "onAttach / onDictate", type: "() => void", description: "Composer attach and dictate buttons; onRecord is a deprecated alias." }, { name: "onFiles", type: "(files: File[]) => void", description: "Files dropped on the composer." }, { name: "mentions", type: "{ trigger, items, onSelect? }[]", description: "Suggestion menus in the composer, e.g. people on @ and commands on /. See Composer." }, { name: "panel", type: "ReactNode", description: "Content between the messages and the composer, e.g. a Questionnaire." }],
+    cssBlocks: ["Chat", "Message", "Reactions", "Citations"], related: ["message", "markdown", "composer", "citations", "task-list", "questionnaire"],
   },
   {
     slug: "citations", name: "Citations", group: "Conversation", description: "Inline Cite markers numbered by a CSS counter, and a collapsible source list.",

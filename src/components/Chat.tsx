@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import type { AttachmentData } from "./Attachment";
 import { Button } from "./Button";
-import { Composer } from "./Composer";
+import { Composer, type ComposerMention } from "./Composer";
 import { Divider } from "./Divider";
 import type { FeedbackValue } from "./Feedback";
 import { Textarea } from "./Textarea";
@@ -34,6 +34,8 @@ export type ChatProps = {
   onRemoveDraftAttachment?: (id: string) => void;
   /** Files dropped onto the composer. */
   onFiles?: (files: File[]) => void;
+  /** Suggestion menus in the composer, e.g. people on "@" and commands on "/". */
+  mentions?: ComposerMention[];
   placeholder?: string;
   /** Max height of the scrolling message area. Any CSS length. */
   maxHeight?: string | number;
@@ -93,7 +95,7 @@ const formatDay = (d: Date) => {
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(d);
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onFeedback, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, className, grow }: ChatProps) {
+export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onFeedback, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, mentions, className, grow }: ChatProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -193,6 +195,7 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
           attachments={draftAttachments}
           onRemoveAttachment={onRemoveDraftAttachment}
           onFiles={onFiles}
+          mentions={mentions}
           allowEmpty
           onAttach={onAttach ?? (() => {})}
           onDictate={onDictate ?? onRecord ?? (() => {})}
