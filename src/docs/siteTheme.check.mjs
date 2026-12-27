@@ -23,6 +23,13 @@ assert.equal(tokens["--space-unit"], "4px");
 assert.equal(tokens["--border-width"], "1px");
 assert.equal(tokens["--control-height"], "36px");
 
+// A dark-only site with a muted button color (livingroom.com): sage wins over a framework's blue, light mode gets a tint.
+const dark = themeFromCss(`:root { --background: #294038; --sage: #828765; } body { background-color: var(--background); }
+  .w-button { background-color: #3898ec; } .button { background-color: var(--sage); }`).tokens;
+assert.equal(dark["--color-primary"], "#828765");
+assert.equal(dark["--color-bg-dark-mode"], "#294038");
+assert.match(dark["--color-bg-light-mode"], /^#f/);
+
 const { links, inline } = stylesFromHtml(`<link rel="stylesheet" href="/a.css"><link rel="alternate stylesheet" href="/b.css"><style>p{}</style>`, "https://x.com/page");
 assert.deepEqual(links, ["https://x.com/a.css"]);
 assert.equal(inline.length, 1);

@@ -95,6 +95,13 @@ const COLOR = /#[0-9a-f]{3,8}\b|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*
 const firstColor = (v: string) => v.match(COLOR)?.[0];
 const isSaturated = (c: HSL) => c.a >= 0.9 && c.s > 25 && c.l > 15 && c.l < 85;
 const isDark = (c: HSL) => c.l < 40;
+// A button fill is a deliberate brand choice, so muted colors (sage, slate) count; only grays don't.
+const isTinted = (c: HSL) => c.a >= 0.9 && c.s > 8 && c.l > 15 && c.l < 85;
+export function hslToHex({ h, s, l }: HSL) {
+  const k = (n: number) => (n + h / 30) % 12, a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n: number) => Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, "0");
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
 
 // ---- Values
 
@@ -175,15 +182,18 @@ export function themeFromCss(css: string): SiteTheme {
   };
   const bg = bgOf(light, vars), darkBg = bgOf(dark, darkVars);
   const bgHsl = bg ? parseColor(bg) : null;
-  if (bg && bgHsl && isDark(bgHsl)) set("--color-bg-dark-mode", bg, "page background, a dark site");
-  else set("--color-bg-light-mode", bg, "page background");
+  if (bg && bgHsl && isDark(bgHsl)) {
+    set("--color-bg-dark-mode", bg, "page background, a dark site");
+    // A dark-only site still needs a light mode: a pale tint of the same hue.
+    set("--color-bg-light-mode", hslToHex({ ...bgHsl, s: Math.min(bgHsl.s, 30), l: 96 }), "light tint of the dark background");
+  } else set("--color-bg-light-mode", bg, "page background");
   // Only a background that is actually dark: some sites' dark-mode blocks restate light values.
   const darkHsl = darkBg ? parseColor(darkBg) : null;
   if (darkBg && darkHsl && isDark(darkHsl)) set("--color-bg-dark-mode", darkBg, "page background in dark mode");
 
   // Primary: a brand variable, else the button fill, else the link color, else the most used saturated color.
   const brandVar = varNamed([/^--(color-)?(brand|primary)(-(bg|color|500|600|base|default))?$/i, /^--(color-)?accent(-(color|emphasis|500|600|base|default))?$/i, /^--(bg|fg)color-accent(-emphasis)?$/i]);
-  const buttonBg = all(light, BUTTON, "background-color").concat(all(light, BUTTON, "background")).map(firstColor).find((c) => c && (parseColor(c) ? isSaturated(parseColor(c)!) : true));
+  const buttonBg = all(light, BUTTON, "background-color").concat(all(light, BUTTON, "background")).map(firstColor).find((c) => c && (parseColor(c) ? isTinted(parseColor(c)!) : true));
   const linkColor = all(light, LINK, "color").map(firstColor).find((c) => c && parseColor(c) && isSaturated(parseColor(c)!));
   const counted = rules.flatMap((r) => Object.values(r.decls).map((v) => firstColor(resolve(v) ?? ""))).filter((c): c is string => !!c && !!parseColor(c) && isSaturated(parseColor(c)!));
   const primary = [brandVar && firstColor(brandVar), buttonBg, linkColor, mode(counted.map((c) => c.toLowerCase()))].find(Boolean);
