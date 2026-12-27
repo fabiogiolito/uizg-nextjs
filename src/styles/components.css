@@ -1893,6 +1893,49 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 /* Several controls in one value (X and Y) share its width equally. */
 .data-list__content[role="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; gap: var(--space-2); }
 
+/* ---- Tour ----
+   A transparent dialog over the whole window holding two things anchored to the step's target: the
+   spotlight, whose huge shadow dims everything around it, and a Popover panel. */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; background: none; border: 0; outline: none; }
+.tour::backdrop { background: none; }
+html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
+.tour__spotlight {
+  position: fixed;
+  top: calc(anchor(top) - var(--tour-gap));
+  right: calc(anchor(right) - var(--tour-gap));
+  bottom: calc(anchor(bottom) - var(--tour-gap));
+  left: calc(anchor(left) - var(--tour-gap));
+  box-shadow: 0 0 0 200vmax var(--tour-backdrop);
+  /* Shadows are dropped in forced colors; the outline marks the target there. */
+  outline: 2px solid transparent;
+  pointer-events: none;
+  animation: backdrop-in var(--ease-out-duration) var(--ease-out);
+}
+.tour__panel {
+  width: min(var(--tour-width), calc(100vw - var(--space-4)));
+  margin: calc(var(--tour-gap) + var(--space-2));
+  /* Shown even while its target is still being scrolled into view, so it can hold focus. */
+  position-visibility: always;
+  position-try-fallbacks: flip-block, flip-inline, block-end, block-start, --tour-docked;
+}
+.tour__panel--bottom { position-area: block-end; }
+.tour__panel--top { position-area: block-start; }
+.tour__panel--left { position-area: left; }
+.tour__panel--right { position-area: right; }
+/* No side has room, e.g. the target fills the window: sit over it at the bottom. */
+@position-try --tour-docked { position-area: none; inset: auto 0 0 0; margin: var(--space-4) auto; }
+.tour__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--inline-gap); margin-top: var(--card-padding); }
+.tour__count { margin-inline-end: auto; }
+/* A step whose target is not on the page: everything dimmed, the panel in the middle. */
+.tour--no-target .tour__spotlight { inset: 50%; }
+.tour--no-target .tour__panel { position-area: none; inset: 0; height: fit-content; margin: auto; }
+@supports not (anchor-name: --a) {
+  .tour__spotlight { inset: auto; top: calc(var(--tour-target-top) - var(--tour-gap)); left: calc(var(--tour-target-left) - var(--tour-gap)); width: calc(var(--tour-target-width) + var(--tour-gap) * 2); height: calc(var(--tour-target-height) + var(--tour-gap) * 2); }
+  .tour__panel { inset: auto 0 0 0; margin: var(--space-4) auto; }
+  .tour--dock-top .tour__panel { inset: 0 0 auto 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tour__spotlight, .tour__panel { animation: none; } }
+
 /* ---- Toast ----
    The toaster hugs its corner with padding, so nothing clips shadows. Non-urgent toasts sit on a
    rail: absolutely positioned at the anchored edge and moved along it by --offset, which the

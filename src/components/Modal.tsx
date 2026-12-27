@@ -27,6 +27,8 @@ export type ModalProps = {
   dismissible?: boolean;
   /** false: open beside the page instead of over it, with no backdrop, focus trap or scroll lock, e.g. a tool panel. */
   modal?: boolean;
+  /** alertdialog: interrupts with something that needs an answer, like a ConfirmDialog. */
+  role?: "alertdialog";
   /** Accessible name when there is no title, e.g. for a dialog that is only a search field. */
   "aria-label"?: string;
   className?: string;
@@ -52,6 +54,7 @@ export function Modal({
   hideClose,
   dismissible = true,
   modal = true,
+  role,
   "aria-label": ariaLabel,
   className,
   style,
@@ -77,12 +80,14 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      role={role}
       aria-label={title ? undefined : ariaLabel}
       aria-labelledby={title ? `${id}-title` : undefined}
       aria-describedby={title && description ? `${id}-description` : undefined}
       className={cx("modal", size !== "md" && `modal--${size}`, className)}
       style={style}
-      onClose={onClose}
+      // The event arrives a moment after closing; ignore it when the dialog was opened again meanwhile.
+      onClose={(e) => { if (!e.currentTarget.open) onClose(); }}
       onClick={(e) => {
         if (dismissible && e.target === e.currentTarget) onClose();
       }}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
@@ -9,6 +9,9 @@ import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { ToggleButton } from "@/components";
+import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
+// The panel alone, for the still picture on the home page; not in the package index.
+import { TourPanel } from "@/components/Tour";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -25,6 +28,79 @@ export function ModalDemo({ p }: { p: Props }) {
         <Field label="Email"><Input type="email" placeholder="name@company.com" /></Field>
       </Modal>
     </>
+  );
+}
+export function ConfirmDialogDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState("");
+  const options = { title: str(p.title), description: str(p.description) || undefined, confirmLabel: str(p.confirmLabel) || undefined, cancelLabel: str(p.cancelLabel) || undefined, danger: bool(p.danger), requireText: str(p.requireText) || undefined };
+  const answer = (confirmed: boolean) => {
+    setOpen(false);
+    setResult(confirmed ? "Confirmed" : "Cancelled");
+  };
+  return (
+    <div className="row" style={{ justifyContent: "center" }}>
+      {p.helper ? (
+        <>
+          <Button onClick={async () => setResult(`confirm() returned ${await confirm(options)}`)}>Ask with confirm()</Button>
+          <Confirmer />
+        </>
+      ) : (
+        <>
+          <Button onClick={() => setOpen(true)}>Open dialog</Button>
+          <ConfirmDialog {...options} open={open} onConfirm={() => answer(true)} onCancel={() => answer(false)} />
+        </>
+      )}
+      <Text as="span" size="sm" tone="muted" role="status">{result}</Text>
+    </div>
+  );
+}
+
+/** A small app to walk through: targets by selector and by ref. */
+export function TourDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  const publish = useRef<HTMLButtonElement>(null);
+  const steps: TourStep[] = [
+    { target: ".tour-demo__toolbar", title: "Format as you write", description: "Alignment and lists live here. Select some text first.", placement: opt(p.placement, "bottom") as TourStep["placement"] },
+    { target: "#tour-demo-drafts", title: "Pick up a draft", description: "Anything you have not published yet waits in Drafts.", placement: "right" },
+    { target: publish, title: "Share it", description: "Publish when it is ready. You can still edit it afterwards.", placement: "top" },
+  ];
+  return (
+    <div className="stack">
+      <Card>
+        <div className="tour-demo">
+          <List size="sm">
+            <ListItem icon="inbox" label="Inbox" />
+            <ListItem icon="fileText" label="Drafts" id="tour-demo-drafts" />
+            <ListItem icon="archive" label="Archive" />
+          </List>
+          <div className="stack">
+            <Toolbar aria-label="Formatting" className="tour-demo__toolbar">
+              <ToolbarGroup>
+                <ToggleButton variant="ghost" icon="alignLeft" aria-label="Align left" />
+                <ToggleButton variant="ghost" icon="alignCenter" aria-label="Align center" />
+                <ToggleButton variant="ghost" icon="alignRight" aria-label="Align right" />
+              </ToolbarGroup>
+            </Toolbar>
+            <TextPair title="Field notes" description="The kettle was still warm when we got back." />
+            <div><Button ref={publish} variant="fill">Publish</Button></div>
+          </div>
+        </div>
+      </Card>
+      <div className="row" style={{ justifyContent: "center" }}>
+        <Button variant="fill" color="primary" onClick={() => setOpen(true)}>Start tour</Button>
+      </div>
+      <Tour steps={steps} open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+}
+/** One step as a still picture: nothing in it takes focus or clicks. */
+export function TourStill() {
+  return (
+    <div className="tour-still" inert>
+      <span className="tour-still__target"><Button variant="fill">Publish</Button></span>
+      <TourPanel className="tour-still__panel" title="Share it" description="Publish when it is ready. You can still edit it afterwards." index={1} count={3} />
+    </div>
   );
 }
 type Person = { id: string; name: string; email: string; role: string; commits: number };

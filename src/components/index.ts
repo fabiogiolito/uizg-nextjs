@@ -116,3 +116,5 @@ export { TimePicker, type TimePickerProps } from "./TimePicker";
 export { PasswordInput, passwordStrength, type PasswordInputProps, type PasswordStrength } from "./PasswordInput";
 export { OneTimeCodeInput, type OneTimeCodeInputProps } from "./OneTimeCodeInput";
 export { Rating, type RatingProps } from "./Rating";
+export { ConfirmDialog, Confirmer, confirm, type ConfirmDialogProps, type ConfirmOptions } from "./ConfirmDialog";
+export { Tour, type TourProps, type TourStep } from "./Tour";
