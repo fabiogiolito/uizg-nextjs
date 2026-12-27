@@ -86,6 +86,7 @@ export { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
 export { Calendar, type DateRange } from "./Calendar";
+export { EventCalendar, type CalendarEvent, type CalendarView, type EventCalendarProps } from "./EventCalendar";
 export { DatePicker, DateRangePicker, dateRangePresets, type DateRangePreset } from "./DatePicker";
 export { ActivityFeed, type ActivityEvent } from "./ActivityFeed";
 export { RelativeTime, type RelativeTimeProps } from "./RelativeTime";

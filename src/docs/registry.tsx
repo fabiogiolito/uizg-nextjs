@@ -24,6 +24,7 @@ import { Gauge, PlanCard, PlanCards, Sparkline, StatTile } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
+import { EventCalendarDemo } from "./demos";
 
 // Messages by weekday and two-hour block, busiest mid-morning on weekdays.
 const heatmapDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -1177,6 +1178,16 @@ export const registry: DocEntry[] = [
     },
     code: (p) => jsx("Calendar", { range: bool(p.range), months: num(p.months, 1) > 1 ? `{${num(p.months, 1)}}` : undefined, value: "{value}", onChange: "{setValue}", locale: p.locale ? q(str(p.locale)) : undefined, weekStartsOn: p.weekStartsOn ? `{${str(p.weekStartsOn)}}` : undefined, min: p.future ? "{new Date()}" : undefined, isDateDisabled: p.disableWeekends ? "{(d) => d.getDay() % 6 === 0}" : undefined }),
     cssBlocks: ["Calendar"], related: ["date-picker", "date-range-picker"],
+  },
+  {
+    slug: "event-calendar", name: "EventCalendar", group: "Data", description: "Events by month, week or day, for scheduling and booking. Click an event to open it, or an empty day or time to create one.",
+    usage: ["Pass events with a start and an end; the end is exclusive, so an all-day event on Friday ends on Saturday at midnight. A longer event shows on each of its days.", "view and date work controlled or uncontrolled. date is the current day: the period around it is shown, and onDateChange also fires as arrow keys move it.", "onSlotClick gets the day at midnight in month view and the all-day row, and the start of the half hour in week and day view.", "Each view is one Tab stop: arrows move by day (and by half hour in week and day view), Home and End to the week's ends, PageUp and PageDown by period. Enter picks the day or slot, and Tab goes on to that day's events.", "Events outside hours, and timed ones of a day or longer, are listed in the all-day row so nothing goes missing.", "It renders in the browser only: times are in the reader's time zone. To pick a date, use Calendar or DatePicker."],
+    controls: { view: { type: "select", options: ["month", "week", "day"], default: "month" }, addOnClick: { type: "boolean", doc: "Docs only: onSlotClick adds an event." }, start: { type: "number", default: 7, min: 0, max: 12, doc: "Docs only: hours.start." }, end: { type: "number", default: 20, min: 13, max: 24, doc: "Docs only: hours.end." }, weekStartsOn: { type: "select", options: ["", "0", "1"], default: "", tsType: "0 | 1", doc: "0 is Sunday. Defaults to the locale's." }, locale: { type: "select", options: LOCALES, default: "", tsType: "string", doc: "Defaults to the browser's." }, rtl: { type: "boolean", doc: "Docs only: render in a dir=\"rtl\" container." } },
+    states: [{ name: "Month", props: {} }, { name: "Week", props: { view: "week" } }, { name: "Day", props: { view: "day" } }, { name: "Click to add", props: { view: "week", addOnClick: true }, description: "Click an empty slot, or a day in the all-day row, to add an event there." }],
+    extraProps: [{ name: "events", type: "CalendarEvent[]", description: "{ id, title, start: Date, end: Date, color?, allDay? }. color: default, primary, success, warning or danger." }, { name: "defaultView / onViewChange", type: "CalendarView / (view) => void" }, { name: "date / defaultDate / onDateChange", type: "Date / (date) => void", default: "today" }, { name: "onEventClick", type: "(event: CalendarEvent) => void" }, { name: "onSlotClick", type: "(date: Date) => void", description: "Without it, empty days and slots are not clickable." }, { name: "hours", type: "{ start: number; end: number }", default: "{ start: 7, end: 20 }", description: "Hours shown in week and day view." }],
+    render: (p) => <div dir={bool(p.rtl) ? "rtl" : undefined} style={{ width: "100%" }}><EventCalendarDemo key={JSON.stringify(p)} p={p} /></div>,
+    code: (p) => jsx("EventCalendar", { events: "{events}", view: "{view}", onViewChange: "{setView}", onEventClick: "{(event) => open(event.id)}", onSlotClick: p.addOnClick ? "{(start) => addEvent({ title: \"New event\", start })}" : undefined, hours: num(p.start, 7) !== 7 || num(p.end, 20) !== 20 ? `{{ start: ${num(p.start, 7)}, end: ${num(p.end, 20)} }}` : undefined, weekStartsOn: p.weekStartsOn ? `{${str(p.weekStartsOn)}}` : undefined, locale: p.locale ? q(str(p.locale)) : undefined }),
+    cssBlocks: ["Event calendar"], related: ["calendar", "date-picker", "popover", "segmented"],
   },
   {
     slug: "date-picker", name: "DatePicker", group: "Inputs", description: "A field that opens a Calendar in a Popover. Picking a day closes it and returns focus.",

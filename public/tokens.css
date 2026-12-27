@@ -230,6 +230,16 @@
   /* One day in a Calendar; the grid is seven of these wide. */
   --calendar-cell-size: var(--control-height);
   --calendar-month-gap: var(--space-6);
+  /* EventCalendar: a month row holds the day number and three events; hours, the time gutter and the narrowest week day (it scrolls below that). */
+  --event-calendar-event-height: calc(var(--font-size-sm) * var(--line-height) + var(--space-1));
+  --event-calendar-event-radius: min(var(--radius-sm), var(--space-unit));
+  --event-calendar-event-edge: 3px;
+  --event-calendar-day-number-size: calc(var(--font-size-sm) * var(--line-height) + var(--space-2));
+  --event-calendar-row-height: calc(var(--event-calendar-day-number-size) + (var(--event-calendar-event-height) + var(--list-gap)) * 3 + var(--space-2));
+  --event-calendar-hour-height: calc(var(--control-height) * 1.5);
+  --event-calendar-gutter-width: calc(var(--font-size-xs) * 4 + var(--space-4));
+  --event-calendar-day-min-width: calc(var(--space-unit) * 22);
+  --event-calendar-now-color: var(--color-danger);
   /* People and activity. The feed marker is a small avatar; its line runs through the marker's center. */
   --activity-feed-marker-size: var(--control-height-sm);
   --activity-feed-gap: var(--space-4);
