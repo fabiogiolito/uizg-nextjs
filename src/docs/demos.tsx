@@ -709,6 +709,21 @@ export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+// Monthly retention for people who joined Jan to Dec; each later cohort has one month less.
+export const retentionCohorts = [
+  { label: "Jan", size: 1240, values: [54, 45, 38, 34, 31, 29, 27, 26, 25, 24, 23, 23] },
+  { label: "Feb", size: 1310, values: [52, 43, 37, 32, 30, 27, 26, 24, 23, 22, 22] },
+  { label: "Mar", size: 1455, values: [55, 46, 40, 35, 32, 30, 28, 27, 26, 25] },
+  { label: "Apr", size: 1390, values: [51, 42, 36, 32, 29, 27, 25, 24, 23] },
+  { label: "May", size: 1602, values: [57, 48, 42, 37, 34, 32, 30, 29] },
+  { label: "Jun", size: 1718, values: [66, 58, 51, 47, 44, 42, 40] },
+  { label: "Jul", size: 1684, values: [61, 52, 46, 41, 38, 36] },
+  { label: "Aug", size: 1530, values: [59, 50, 43, 39, 36] },
+  { label: "Sep", size: 1795, values: [62, 53, 47, 42] },
+  { label: "Oct", size: 1876, values: [64, 55, 49] },
+  { label: "Nov", size: 1940, values: [63, 56] },
+  { label: "Dec", size: 2015, values: [67] },
+];
 // 17 weeks of daily commits, Sunday Aug 30 to Saturday Dec 26 2026: 489 in all, quieter on weekends.
 export const heatmapCommits = [0,9,5,0,7,6,0,6,8,6,8,7,9,0,0,9,8,0,9,5,6,7,0,7,13,9,9,4,7,14,5,5,11,4,0,0,5,5,12,7,9,6,0,4,6,5,5,0,6,0,5,4,7,8,5,0,0,0,5,4,0,4,4,0,5,0,6,4,5,0,0,5,4,0,5,0,0,0,0,0,4,4,0,0,0,0,0,0,6,0,0,0,5,5,0,8,7,5,5,9,8,4,0,0,0,0,7,4,9,5,7,0,6,5,5,12,0,6,0]
   .map((value, i) => ({ date: new Date(2026, 7, 30 + i), value }));

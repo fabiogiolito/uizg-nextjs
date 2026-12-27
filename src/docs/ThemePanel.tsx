@@ -39,7 +39,7 @@ const COMPONENTS: Section[] = [
   { id: "avatar", title: "Avatar", icon: "circleUser", groups: ["Sizing"], match: /^--(avatar|presence)/ },
   { id: "calendar", title: "Calendar", icon: "calendar", groups: ["Sizing"], match: /^--calendar/ },
   { id: "carousel", title: "Carousel", icon: "galleryHorizontal", groups: ["Sizing"], match: /^--carousel/ },
-  { id: "chart", title: "Charts", icon: "chartColumn", groups: ["Sizing"], match: /^--chart/ },
+  { id: "chart", title: "Charts", icon: "chartColumn", groups: ["Sizing"], match: /^--(chart|cohort)/ },
   { id: "chat", title: "Chat", icon: "messagesSquare", groups: ["Sizing"], match: /^--chat/ },
   { id: "checkbox", title: "Checkbox", icon: "squareCheck", groups: ["Sizing"], match: /^--checkbox/ },
   { id: "circular-progress", title: "Circular progress", icon: "loaderCircle", groups: ["Sizing"], match: /^--circular-progress/ },

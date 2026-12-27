@@ -38,8 +38,8 @@ const carouselSlides = [
   { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
-import { AreaChart, BarChart, DonutChart, Heatmap, LineChart, type ChartDatum } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, heatmapCommits, usdCompact } from "./demos";
+import { AreaChart, BarChart, CohortChart, DonutChart, Heatmap, LineChart, type ChartDatum } from "@/components";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, heatmapCommits, retentionCohorts, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -1336,6 +1336,47 @@ export const registry: DocEntry[] = [
       trailing: p.trailing === "total" && p.layout !== "grid" ? '{<Text size="sm"><Text as="strong" size="sm" weight="bold">489</Text> <Text as="span" size="sm" tone="muted">commits</Text></Text>}' : undefined,
     }),
     cssBlocks: ["Heatmap", "Chart"], related: ["bar-chart", "calendar", "sparkline"],
+  },
+  {
+    slug: "cohort-chart", name: "CohortChart", group: "Data", description: "A retention table: one row per group that joined together, one cell per period since, shaded by how many stayed.",
+    usage: ["Values are percentages of the cohort's size. Pass formatter to show raw values, such as revenue per cohort, instead.", "Give each cohort only the periods it has reached; the rest of its row stays empty.", "Use scale=\"column\" to compare cohorts within a period, when the first one would otherwise take all the strong color.", "Hover a cell, or tab to the table and use the arrow keys (Home and End for the ends of a row), to pick out its row and column with a tooltip.", "When it doesn't fit it scrolls sideways with the label and size columns in place. They're painted with --chart-surface, so set that to the background behind the chart."],
+    controls: {
+      ...chartHeaderControls("Retention", "People still active each month after joining"),
+      highlight: { type: "select", options: ["none", "cohorts", "period", "both"], default: "none", tsType: "{ cohorts?: (number | string | { at, color? })[]; period?: number }", doc: "Emphasizes cohorts, by position or label and each in its own color, and/or one period by position. The rest dims." },
+      scale: { type: "select", options: ["table", "column"], default: "table", doc: "The strongest color is the highest value in the table, or in each column." },
+      color: { type: "select", options: ["--chart-1", "--chart-3", "--chart-6", "--chart-7", "--color-primary"], default: "--chart-1", tsType: "string", doc: "Color of the strongest cells. Defaults to --chart-1." },
+      showAverage: { type: "boolean", doc: "Adds an Average row, weighted by cohort size." },
+      hideSize: { type: "boolean", doc: "Hides the size column." },
+    },
+    states: [
+      { name: "Retention", props: {} },
+      { name: "Highlight", props: { highlight: "both" }, description: "Two cohorts in their own colors and one month." },
+      { name: "Column scale", props: { scale: "column" }, description: "Each month shaded on its own, so later months compare too." },
+      { name: "With average", props: { showAverage: true } },
+    ],
+    extraProps: [
+      { name: "cohorts", type: "{ label: string; size: number; values: (number | null)[] }[]", description: "One per row. null leaves a gap." },
+      { name: "periodLabel", type: "string | (index: number) => string", default: '"Month"', description: 'The unit, for Month 1, 2, 3, …, or a function naming each period, e.g. i => ["D1", "D7", "D30"][i].' },
+      { name: "labelHeader", type: "string", default: '"Joined"', description: "Header of the label column." },
+      { name: "sizeHeader", type: "string", default: '"People"', description: 'Header of the size column, and what the tooltip counts ("876 people").' },
+      { name: "formatter", type: "(value: number) => string", description: "Formats raw values. Without it values are percentages of size." },
+      { name: "label", type: "string", description: "Accessible name when there's no title." },
+    ],
+    render: (p) => (
+      <CohortChart cohorts={retentionCohorts} color={`var(${opt(p.color, "--chart-1")})`} scale={opt(p.scale, "table")} showAverage={bool(p.showAverage)} hideSize={bool(p.hideSize)}
+        highlight={{ cohorts: p.highlight === "cohorts" || p.highlight === "both" ? ["Jan", { at: "Jun", color: "var(--chart-2)" }] : undefined, period: p.highlight === "period" || p.highlight === "both" ? 2 : undefined }} {...chartHeader(p)} />
+    ),
+    code: (p) => {
+      const parts = [p.highlight === "cohorts" || p.highlight === "both" ? 'cohorts: ["Jan", { at: "Jun", color: "var(--chart-2)" }]' : "", p.highlight === "period" || p.highlight === "both" ? "period: 2" : ""].filter(Boolean);
+      return jsx("CohortChart", {
+        cohorts: '{[{ label: "Jan", size: 1240, values: [54, 45, 38] }, { label: "Feb", size: 1310, values: [52, 43] }]}',
+        highlight: parts.length ? `{{ ${parts.join(", ")} }}` : undefined,
+        scale: p.scale === "column" ? q("column") : undefined,
+        color: p.color && p.color !== "--chart-1" ? q(`var(${str(p.color)})`) : undefined,
+        showAverage: bool(p.showAverage), hideSize: bool(p.hideSize), ...chartHeaderCode(p),
+      });
+    },
+    cssBlocks: ["Cohort chart", "Chart"], related: ["heatmap", "table", "line-chart"],
   },
   {
     slug: "plan-card", name: "PlanCard", group: "Blocks", description: "A pricing plan: name, price and period, a call to action and the features it includes. Highlight one, mark the current one.",

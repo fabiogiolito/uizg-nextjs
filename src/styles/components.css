@@ -2728,6 +2728,40 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .heatmap__legend .heatmap__cell:first-of-type { margin-inline-start: var(--space-1); }
 .heatmap__legend .heatmap__cell:last-of-type { margin-inline-end: var(--space-1); }
 
+/* ---- Cohort chart ----
+   A table of shaded tiles. The gap is padding inside the cells, so the sticky label and size columns
+   cover the tiles sliding under them, and
+   their 1px shadow covers the slivers left by rounded widths. They're painted with --chart-surface: match it to what the chart sits on. */
+.cohort__scroll { overflow-x: auto; scroll-padding-inline-start: var(--cohort-sticky-width, 0px); }
+.cohort__table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.cohort__table :is(th, td) { padding: calc(var(--cohort-gap) / 2); font-weight: var(--font-weight-regular); text-align: center; white-space: nowrap; transition: color var(--ease-out-duration) var(--ease-out); }
+.cohort__table thead th { padding-block-end: var(--space-1); color: var(--color-text-muted); }
+.cohort__table .cohort__label, .cohort__table .cohort__size { position: sticky; z-index: 1; background: var(--chart-surface); box-shadow: 0 0 0 1px var(--chart-surface); }
+.cohort__table .cohort__label { inset-inline-start: 0; padding-inline: 0 var(--space-3); text-align: start; }
+.cohort__label > span { display: flex; align-items: center; gap: var(--space-2); }
+.cohort__table .cohort__size { inset-inline-start: var(--cohort-label-width, 0px); padding-inline-end: var(--space-3); text-align: end; color: var(--color-text-muted); }
+.cohort__table .cohort__dim { color: var(--color-text-muted); }
+.cohort__table .cohort__on { color: var(--color-text); font-weight: var(--font-weight-medium); }
+.cohort__dot { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); }
+.cohort__table tfoot :is(th, td) { padding-block-start: var(--space-2); }
+.cohort__cell { outline: none; cursor: default; }
+/* Text is black or white, whichever reads on the tile's own fill. */
+.cohort__tile {
+  --cohort-fill: var(--cohort-shade, var(--heatmap-empty-color));
+  display: flex; align-items: center; justify-content: center;
+  min-width: var(--cohort-cell-width); height: var(--cohort-cell-height); padding-inline: var(--space-1);
+  border-radius: var(--radius-sm); background: var(--cohort-fill);
+  color: oklch(from var(--cohort-fill) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  transition: background-color var(--ease-out-duration) var(--ease-out);
+}
+@supports (color: contrast-color(red)) { .cohort__tile { color: contrast-color(var(--cohort-fill)); } }
+.cohort__tile--dim { --cohort-fill: color-mix(in srgb, var(--cohort-shade, var(--heatmap-empty-color)) 30%, var(--heatmap-empty-color)); }
+/* Drawn inside the tile, so the scroll box never clips it. */
+.cohort__tile--active { outline: 1.5px solid currentColor; outline-offset: -1.5px; }
+.cohort__cell:focus-visible .cohort__tile { outline-width: 2px; outline-offset: -2px; box-shadow: var(--focus-ring); }
+.cohort__tooltip { max-width: none; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .cohort__table :is(th, td), .cohort__tile { transition: none; } }
+
 /* ---- Gauge ----
    An open arc in a 100-unit box, so --gauge-thickness is in those units and scales with the size.
    Ticks (or a track) under the fill. Both sweep in on mount and ease to new values. */

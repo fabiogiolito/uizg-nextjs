@@ -251,6 +251,20 @@ export function summarize(name: string, props: ChartProps) {
   return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}${extra.map((e) => `. ${e}`).join("")}`;
 }
 
+/** Title and description with the trailing slot at the end. Their ids are `${id}-title` and `${id}-desc`, to name the chart with. */
+export function ChartHeader({ id, title, description, trailing }: { id: string } & Pick<ChartProps, "title" | "description" | "trailing">) {
+  if (!title && !description && !trailing) return null;
+  return (
+    <div className="chart__header">
+      <div className="chart__heading">
+        {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
+        {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
+      </div>
+      {trailing && <div className="chart__trailing">{trailing}</div>}
+    </div>
+  );
+}
+
 /**
  * Legend, the focusable plot with its tooltip, and the hidden data table. The plot is one image to
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
@@ -291,15 +305,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
     : { "aria-label": label ?? summaryText };
   return (
     <div className={cx("chart", className)}>
-      {(title || description || trailing) && (
-        <div className="chart__header">
-          <div className="chart__heading">
-            {title && <Text as="div" id={`${id}-title`} weight="medium">{title}</Text>}
-            {description && <Text as="div" id={`${id}-desc`} size="sm" tone="muted">{description}</Text>}
-          </div>
-          {trailing && <div className="chart__trailing">{trailing}</div>}
-        </div>
-      )}
+      <ChartHeader id={id} title={title} description={description} trailing={trailing} />
       <div className={cx("chart__body", legendSide === "right" && "chart__body--side")}>
       <div ref={setPlot} role="img" {...a11y} className="chart__plot" style={{ height }} onPointerMove={move} {...plotProps}>
         {width > 0 && children}

@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChartFrame, defaultFormat, useChart } from "./chart";
 import { cx } from "./cx";
+import { intensity, shade } from "./intensity";
 
 export type HeatmapDatum = { date: string | Date; value: number };
 
@@ -75,8 +76,6 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
   const firstReal = cells.findIndex((c) => c.value !== null);
   const lastReal = cells.findLastIndex((c) => c.value !== null);
   const max = Math.max(0, ...real.map((c) => c.value));
-  const level = (v: number) => (v > 0 && max > 0 ? Math.max(1, Math.ceil((v / max) * (steps - 1))) : 0);
-  const shade = (l: number) => (l ? `color-mix(in srgb, ${color} ${Math.round((l / (steps - 1)) * 100)}%, var(--heatmap-empty-color))` : undefined);
 
   const chart = useChart(cells.length);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -111,13 +110,13 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
       footer={!hideLegend && (
         <div className="heatmap__legend" aria-hidden="true">
           Less
-          {Array.from({ length: steps }, (_, l) => <span key={l} className="heatmap__cell" style={{ background: shade(l) }} />)}
+          {Array.from({ length: steps }, (_, l) => <span key={l} className="heatmap__cell" style={{ background: shade(l, steps, color) }} />)}
           More
         </div>
       )}>
       <div ref={gridRef} className="heatmap__grid" style={{ gridTemplateRows: `repeat(${rows}, auto)`, gridTemplateColumns: `repeat(${cols}, minmax(0, var(--heatmap-cell-size)))` } as CSSProperties}>
         {cells.map((c, i) => (
-          <span key={i} data-i={c.value === null ? undefined : i} className={cx("heatmap__cell", c.value === null && "heatmap__cell--blank", i === a && "heatmap__cell--active")} style={{ background: c.value === null ? undefined : shade(level(c.value)) }}>
+          <span key={i} data-i={c.value === null ? undefined : i} className={cx("heatmap__cell", c.value === null && "heatmap__cell--blank", i === a && "heatmap__cell--active")} style={{ background: c.value === null ? undefined : shade(intensity(c.value, max, steps), steps, color) }}>
             {i === a && (
               <span className={cx("tooltip__content tooltip__content--visible chart__tooltip heatmap__tooltip", Math.floor(i / rows) >= cols / 2 && "chart__tooltip--left")}>
                 <span className="chart__tooltip-title">{c.label}</span>
