@@ -1146,11 +1146,12 @@ body {
 /* ---- Collapsible group (accordion) ---- */
 .collapsible-group { display: flex; flex-direction: column; }
 .collapsible-group--stack { gap: var(--space-2); }
-.collapsible-group--list { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-raised); }
+/* The first and last triggers round with the group (inside its border), so their hover background follows the corners. */
+.collapsible-group--list { --collapsible-group-radius: var(--card-radius); border: var(--border-width) solid var(--color-border); border-radius: var(--collapsible-group-radius); background: var(--color-raised); }
 .collapsible-group--list > .collapsible + .collapsible { border-top: var(--border-width) solid var(--color-border); }
 .collapsible-group--list > .collapsible > .collapsible__trigger { border-radius: 0; }
-.collapsible-group--list > .collapsible:first-child > .collapsible__trigger { border-start-start-radius: inherit; border-start-end-radius: inherit; }
-.collapsible-group--list > .collapsible:last-child:not(.collapsible--open) > .collapsible__trigger { border-end-start-radius: inherit; border-end-end-radius: inherit; }
+.collapsible-group--list > .collapsible:first-child > .collapsible__trigger { border-start-start-radius: calc(var(--collapsible-group-radius) - var(--border-width)); border-start-end-radius: calc(var(--collapsible-group-radius) - var(--border-width)); }
+.collapsible-group--list > .collapsible:last-child:not(.collapsible--open) > .collapsible__trigger { border-end-start-radius: calc(var(--collapsible-group-radius) - var(--border-width)); border-end-end-radius: calc(var(--collapsible-group-radius) - var(--border-width)); }
 
 /* ---- Avatar ---- */
 .avatar {
