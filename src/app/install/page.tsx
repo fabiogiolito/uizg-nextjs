@@ -3,7 +3,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 
 const repo = "github:fabiogiolito/uizg-nextjs";
 
-const steps: { title: string; note: string; code: string; language: "bash" | "tsx" | "css" }[] = [
+const steps: { title: string; note: string; code: string | string[]; language: "bash" | "tsx" | "css" }[] = [
   {
     title: "1. Install the package",
     note: "uizg ships TypeScript source, not a build. Install it from GitHub, or from a local checkout to edit both side by side.",
@@ -37,7 +37,11 @@ const steps: { title: string; note: string; code: string; language: "bash" | "ts
   {
     title: "6. Pick a theme",
     note: "Every color, size, radius and font is a CSS variable in tokens.css, so a theme is just different values. To use a built-in theme (Compact, Soft, Brutal, Roundy and the others) or make your own, open the theme editor from the button at the top right of any page here, pick or create a theme, adjust its tokens, then Download CSS. Save the file in your app and import it instead of uizg/tokens.css. For a few changes, keep uizg/tokens.css and override just those variables after it. Light and dark follow the system; set data-theme on <html> to force one.",
-    code: `/* A theme from the editor: replaces uizg/tokens.css */\n@import "./tokens-roundy.css";\n@import "uizg/styles.css";\n\n/* Or keep the defaults and override a few tokens */\n@import "uizg/tokens.css";\n@import "uizg/styles.css";\n\n:root {\n  --color-primary: hsl(262 83% 60%);\n  --radius: 12px;\n  --font-size-base: 15px;\n}\n\n/* Tokens are variables, so they also work on one section */\n.marketing { --radius: 20px; }\n\n/* Force a mode: <html data-theme="dark"> or data-theme="light" */`,
+    code: [
+      `/* A theme from the editor: replaces uizg/tokens.css */\n@import "./tokens-roundy.css";\n@import "uizg/styles.css";`,
+      `/* Or keep the defaults and override a few tokens */\n@import "uizg/tokens.css";\n@import "uizg/styles.css";\n\n:root {\n  --color-primary: hsl(262 83% 60%);\n  --radius: 12px;\n  --font-size-base: 15px;\n}\n\n/* Tokens are variables, so they also work on one section */\n.marketing { --radius: 20px; }`,
+      `/* Force a mode: <html data-theme="dark"> or data-theme="light" */`,
+    ],
     language: "css",
   },
   {
@@ -109,7 +113,7 @@ export default function InstallPage() {
         <section key={s.title} className="docs__section">
           <h2 className="docs__section-title">{s.title}</h2>
           <Text tone="muted" relaxed>{s.note}</Text>
-          <CodeBlock code={s.code} language={s.language} />
+          {[s.code].flat().map((c) => <CodeBlock key={c} code={c} language={s.language} />)}
         </section>
       ))}
 
