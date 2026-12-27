@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AttachmentList,
   Kbd,
@@ -179,6 +179,8 @@ const searchPeople = (q: string) =>
   );
 
 /** Turns dropped files into attachment data; images get an object URL for their thumbnail. */
+// Simulated upload: numeric progress climbs every 250ms and clears at 100.
+const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
 const toAttachments = (files: File[]): AttachmentData[] =>
   files.map((f) => ({
     id: `${f.name}-${f.size}-${f.lastModified}`,
@@ -289,6 +291,12 @@ export default function Home() {
   ];
   const addSampleFile = () => setDraftFiles((f) => (f.length < sampleFiles.length ? [...f, sampleFiles[f.length]] : f));
   const [dropped, setDropped] = useState<AttachmentData[]>([]);
+  const droppedUploading = dropped.some((a) => typeof a.uploading === "number");
+  useEffect(() => {
+    if (!droppedUploading) return;
+    const t = setInterval(() => setDropped(tickUploads), 250);
+    return () => clearInterval(t);
+  }, [droppedUploading]);
   const [standaloneDraft, setStandaloneDraft] = useState("Here are the photos from this morning.");
   const [standaloneFiles, setStandaloneFiles] = useState<AttachmentData[]>(sampleFiles);
   const submitAnswers = (answers: Answers) => {
@@ -1245,8 +1253,8 @@ export default function Home() {
 
         <Section title="Drop zone">
           <div className="stack">
-            <TextPair title="Standalone" description="A dashed area you can drop files on or click to browse. Dropped files show below as attachments." />
-            <DropZone onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files)])} />
+            <TextPair title="Standalone" description="A dashed area you can drop files on or click to browse. Dropped files show below at once, with a simulated upload." />
+            <DropZone onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files).map((a) => ({ ...a, uploading: 0 }))])} />
             {dropped.length > 0 && (
               <AttachmentList
                 attachments={dropped}
@@ -1255,7 +1263,7 @@ export default function Home() {
               />
             )}
             <TextPair title="Any element as the target" description="Wrap an element and it becomes the drop target with an overlay while dragging. Images only here." />
-            <DropZone accept="image/*" onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files)])}>
+            <DropZone accept="image/*" onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files).map((a) => ({ ...a, uploading: 0 }))])}>
               {({ open }) => (
                 <Card title="Cover image" description="Drop an image onto this card, or use the button." trailing={<Button size="sm" icon="image" onClick={open}>Choose</Button>} />
               )}

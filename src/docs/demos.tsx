@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
@@ -59,8 +59,17 @@ const sampleAttachments: AttachmentData[] = [
   { id: "a5", type: "image", name: "cup.jpg", url: "https://picsum.photos/seed/cup/160" },
   { id: "a6", type: "file", name: "grinder-settings.md", size: "2 KB" },
 ];
+// Simulated upload: numeric progress climbs every 250ms and clears at 100.
+const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
 export function AttachmentListDemo({ p }: { p: Props }) {
-  const [items, setItems] = useState(sampleAttachments.slice(0, num(p.count, 3)));
+  // Uploading: the first spins (size unknown), the second fills a ring.
+  const [items, setItems] = useState(() => sampleAttachments.slice(0, num(p.count, 3)).map((a, i): AttachmentData => (bool(p.uploading) && i < 2 ? { ...a, uploading: i === 0 ? true : 0 } : a)));
+  const anyProgress = items.some((a) => typeof a.uploading === "number");
+  useEffect(() => {
+    if (!anyProgress) return;
+    const t = setInterval(() => setItems(tickUploads), 250);
+    return () => clearInterval(t);
+  }, [anyProgress]);
   const [opened, setOpened] = useState<string | null>(null);
   return (
     <div className="stack stack--tight" style={{ width: "100%", maxWidth: p.layout === "scroll" ? 280 : 360 }}>
