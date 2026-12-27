@@ -51,8 +51,8 @@ TALL.add("video-player");
 
 // Grid order: most common and simple first, composed layouts last. Slugs not listed keep registry order at the end.
 const ORDER = [
-  "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code",
-  "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
+  "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code", "relative-time",
+  "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "phone-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "cohort-chart", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",

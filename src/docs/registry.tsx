@@ -18,8 +18,8 @@ import { iconNames, type IconName } from "@/components/icons";
 import type { Control, DocEntry, Props } from "./types";
 import { jsx, q } from "./code";
 import { AppShellDemo, ChatDemo, FilterBarDemo, saasStats } from "./demos";
-import { InfiniteScrollDemo, MailComposeDemo, WithReactions } from "./demos";
-import { Reactions } from "@/components";
+import { InfiniteScrollDemo, MailComposeDemo, PhoneInputDemo, WithReactions } from "./demos";
+import { Reactions, RelativeTime } from "@/components";
 import { Gauge, PlanCard, PlanCards, Sparkline, StatTile } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
@@ -47,6 +47,10 @@ const SAMPLE_AUDIO = "/media/sample-audio.mp3";
 const SAMPLE_VIDEO = "/media/sample-video.mp4";
 const SAMPLE_PEAKS = [0.02, 0.83, 0.38, 0.73, 0.63, 0.46, 0.19, 0.1, 0.04, 0.02, 0.01, 0.02, 0.77, 0.35, 0.16, 0.07, 0.74, 0.44, 0.2, 0.09, 0.4, 0.18, 0.08, 0.72, 0.95, 0.44, 0.2, 1, 0.45, 0.2, 0.97, 0.43, 0.53, 0.24, 0.5, 0.23, 1, 0.45, 0.74, 0.34, 0.16, 0.4, 0.18, 0.9, 0.41, 0.18, 0.08, 0.04];
 import { OneTimeCodeInput, PasswordInput, Rating, TimePicker } from "@/components";
+
+// Moments around when the page loaded, for RelativeTime.
+const fromNow = (minutes: number) => Date.now() + minutes * 60000;
+const relativeTimes: Record<string, number> = { Now: fromNow(0), Minutes: fromNow(-3), Yesterday: fromNow(-24 * 60), "Last year": fromNow(-365 * 24 * 60), Future: fromNow(120) };
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -1150,6 +1154,16 @@ export const registry: DocEntry[] = [
     cssBlocks: ["Password input", "Input"], related: ["input", "one-time-code-input"],
   },
   {
+    slug: "phone-input", name: "PhoneInput", group: "Inputs", description: "A country picker and a number field in one control. Formats as you type and gives the number in E.164.",
+    usage: ["The value is E.164 (\"+14155550123\"), ready to store or dial; an empty field is \"\". With name, a form submits the same.", "Typing or pasting a number that starts with + picks its country. A leading 0 that is only dialed inside the country is dropped.", "onChange also gets { country, validity }; validity is \"too-short\", \"too-long\" or null. phoneValidity(value) gives the same anywhere, including on the server. It checks length, not whether the number exists.", "Show the error once the field is left, not while the number is still being typed.", "Countries that share a dial code (US and Canada) can't be told apart from the number; defaultCountry settles it.", "Takes every Input prop except type, leading, prepend and icon."],
+    controls: { value: { type: "text", default: "", doc: "E.164. Controlled with onChange, or defaultValue for uncontrolled." }, defaultCountry: { type: "select", options: ["US", "GB", "DE", "BR", "IN", "JP", "KE"], default: "US", tsType: "string", doc: "Two-letter country code to start with." }, size: { type: "select", options: CONTROL_SIZES, default: "md" }, disabled: { type: "boolean" } },
+    states: [{ name: "Default", props: {} }, { name: "With error", props: { value: "+1415555" } }, { name: "Pre-filled", props: { value: "+447911123456" } }],
+    extraProps: [{ name: "onChange", type: "(value: string, { country, validity }) => void" }, { name: "defaultValue", type: "string" }, { name: "placeholder", type: "string", description: "Defaults to the country's format in zeros." }],
+    render: (p) => <div style={{ width: "100%", maxWidth: 320 }}><PhoneInputDemo key={JSON.stringify(p)} p={p} /></div>,
+    code: (p) => `const [phone, setPhone] = useState(${q(str(p.value))});\nconst [checked, setChecked] = useState(false);\nconst problem = checked ? phoneValidity(phone) : null; // "too-short" | "too-long" | "invalid" | null\n\n<Field label="Phone number" error={!!problem} hint={problem ? "Check the number." : undefined}>\n${jsx("PhoneInput", { value: "{phone}", onChange: "{setPhone}", onBlur: "{() => setChecked(true)}", defaultCountry: p.defaultCountry !== "US" ? q(str(p.defaultCountry)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, disabled: bool(p.disabled) }, undefined, 1)}\n</Field>`,
+    cssBlocks: ["Phone input", "Input", "Popover"], related: ["input", "autocomplete", "one-time-code-input"],
+  },
+  {
     slug: "one-time-code-input", name: "OneTimeCodeInput", group: "Inputs", description: "Boxes for a verification code: auto-advance, Backspace goes back, paste and SMS autofill fill every box.",
     usage: ["One real input sits under the boxes with autocomplete=\"one-time-code\", so browsers and phones offer the code from a message.", "onComplete fires once every box is filled; verify there and set error when the code is wrong.", "Digits only by default; alphanumeric allows letters and uppercases them. Pasted spaces and dashes are dropped.", "Wrap in Field for a label; the Field's error marks it too."],
     controls: { length: { type: "number", default: 6, min: 4, max: 8 }, separator: { type: "boolean", default: true }, alphanumeric: { type: "boolean" }, error: { type: "boolean" }, size: { type: "select", options: SIZES, default: "md" }, disabled: { type: "boolean" } },
@@ -1171,8 +1185,18 @@ export const registry: DocEntry[] = [
   },
   /* ---------------- People and activity ---------------- */
   {
+    slug: "relative-time", name: "RelativeTime", group: "Data", description: "A time as people say it: just now, 3 min ago, yesterday, in 2 hours, then a short date. Keeps itself up to date.",
+    usage: ["Reads as a relative time for a week either way, then as a short date, with the year when it isn't this one.", "Updates every 30 seconds within an hour of now and hourly after that. All of them share one timer, which stops while the page is hidden.", "The full date and time shows in a tooltip on hover and focus. Inside a button or link, set hideTooltip: there it can't be a Tab stop of its own.", "The server renders the plain date in UTC and the browser swaps in the relative text, so hydration always matches."],
+    controls: { date: { type: "select", options: Object.keys(relativeTimes), default: "Now", tsType: "Date | string | number", doc: "Anything new Date() takes. The demo picks from a few moments." }, numeric: { type: "select", options: ["auto", "always"], default: "auto", doc: "\"yesterday\" or \"1 day ago\"." }, locale: { type: "select", options: ["", "en-US", "fr", "de", "ja", "ar"], default: "", tsType: "string", doc: "Defaults to the browser's." }, hideTooltip: { type: "boolean" } },
+    states: Object.keys(relativeTimes).map((name) => ({ name, props: { date: name } })),
+    extraProps: [{ name: "now", type: "Date", description: "Fixed reference time instead of the clock; the text then never updates." }, { name: "…", type: "Plus every native attribute of <time>." }],
+    render: (p) => <RelativeTime key={str(p.date)} date={relativeTimes[str(p.date, "Now")]} numeric={opt(p.numeric, "auto")} locale={str(p.locale) || undefined} hideTooltip={bool(p.hideTooltip)} />,
+    code: (p) => jsx("RelativeTime", { date: "{comment.createdAt}", numeric: p.numeric === "always" ? q("always") : undefined, locale: p.locale ? q(str(p.locale)) : undefined, hideTooltip: bool(p.hideTooltip) }),
+    cssBlocks: ["Relative time", "Tooltip"], related: ["activity-feed", "notification-center", "tooltip"],
+  },
+  {
     slug: "activity-feed", name: "ActivityFeed", group: "Data", description: "A timeline of events: avatar or icon markers on a connecting line, actor and action, relative times and attached content, grouped by day.",
-    usage: ["Events are data; verb and target are ReactNodes, so links and badges go right in.", "content holds what came with the event: a comment, a diff, attachments.", "Times render as <time> with the full date in a tooltip, via Intl.RelativeTimeFormat. RelativeTime and formatRelative are exported for other places."],
+    usage: ["Events are data; verb and target are ReactNodes, so links and badges go right in.", "content holds what came with the event: a comment, a diff, attachments.", "Times render as <time> with the full date in a tooltip, via Intl.RelativeTimeFormat. They update themselves; RelativeTime does the same anywhere else."],
     controls: { groupByDay: { type: "boolean", default: true } },
     extraProps: [{ name: "events", type: "ActivityEvent[]", description: "{ id, actor?: { name, avatar? }, icon?, color?, verb, target?, time, content? }" }, { name: "now", type: "Date", description: "Reference time for relative timestamps." }, { name: "locale", type: "string", description: "Locale for times and day headings; the browser's by default." }, { name: "aria-label", type: "string", default: '"Activity"' }],
     render: (p) => <div style={{ width: "100%", maxWidth: 520 }}><ActivityFeed events={demoActivity} groupByDay={bool(p.groupByDay)} /></div>,

@@ -1378,6 +1378,10 @@ body:has(.modal:modal) { overflow: hidden; }
 .command-palette__item--active, .command-palette__item--active:hover { background: var(--color-surface-hover); }
 .command-palette__empty { padding: var(--space-6) var(--button-h-padding); text-align: center; }
 
+/* ---- Relative time ---- */
+.relative-time { white-space: nowrap; }
+.relative-time:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring); }
+
 /* ---- Tooltip ----
    Portaled and anchored to the trigger, so no container can clip or cover it. Each side sets a
    position-area; the fallbacks flip it when it would leave the viewport. */
@@ -3009,6 +3013,22 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 @media (max-width: 640px) {
   .date-picker__times { contain: none; width: auto; max-height: var(--time-list-max-height); padding: var(--space-2) 0 0; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
 }
+
+/* ---- Phone input ----
+   An Input with a country button in its leading slot, which opens a searchable list of countries as wide as the field. */
+.phone-input { display: flex; min-width: 0; }
+.phone-input__field { flex: 1; min-width: 0; }
+.phone-input__field .input__control { font-variant-numeric: tabular-nums; }
+/* Numbers always read left to right, but still start at the field's own start edge. */
+.phone-input__field:dir(rtl) .input__control { text-align: right; }
+.phone-input__country { flex: none; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.phone-input__flag { color: var(--color-text); }
+.popover__panel.phone-input__panel { display: flex; flex-direction: column; width: anchor-size(width); min-width: var(--phone-input-list-width); max-height: var(--phone-input-list-max-height); padding: 0; overflow: hidden; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); }
+.phone-input__search { flex: none; padding: var(--list-padding) var(--list-padding) 0; }
+.phone-input__search .input { border-radius: var(--menu-item-radius); }
+.phone-input__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.phone-input__list .list__item { border-radius: var(--menu-item-radius); }
+.phone-input__list .button__trailing { font-variant-numeric: tabular-nums; }
 
 /* ---- Password input ----
    An Input with a show/hide ghost button at the end; under it a three-bar strength meter and a Caps Lock hint. */

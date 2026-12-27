@@ -64,6 +64,7 @@ export function SuggestionMenu({ id, results, active, loading, canCreate, query,
             icon={o.icon}
             label={o.label}
             description={o.description}
+            trailing={o.trailing}
             disabled={o.disabled}
             selected={selected}
             trailingIcon={selected ? "check" : undefined}
