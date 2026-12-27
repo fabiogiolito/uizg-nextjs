@@ -4,8 +4,8 @@ import { cx } from "./cx";
 export type SparklineProps = {
   /** Values in order, oldest first. */
   data: number[];
-  /** line: a stroke. area: the stroke over a soft fill down to the baseline. */
-  variant?: "line" | "area";
+  /** line: a stroke. area: the stroke over a soft fill down to the baseline. bars: a column per value, up from zero. */
+  variant?: "line" | "area" | "bars";
   /** Stroke color. Default uses the text color, so it follows whatever sets color around it. */
   color?: "default" | "primary" | "success" | "warning" | "danger";
   /** Accessible name. Defaults to a summary of the trend. */
@@ -25,7 +25,7 @@ export function describeTrend(data: number[], format: (n: number) => string = fm
 }
 
 /**
- * A tiny inline line or area chart without axes, for trends next to a number. It stretches to its
+ * A tiny inline line, area or bar chart without axes, for trends next to a number. It stretches to its
  * box (the stroke keeps its width) and is a single image to assistive tech, labelled with the trend.
  */
 export function Sparkline({ data, variant = "line", color = "default", label, className }: SparklineProps) {
@@ -35,6 +35,20 @@ export function Sparkline({ data, variant = "line", color = "default", label, cl
   const range = max - min || 1;
   // 100 x 32 units; a 2-unit inset keeps the stroke from clipping at the top and bottom.
   const points = data.map((v, i) => [data.length > 1 ? (i / (data.length - 1)) * 100 : 50, 30 - ((v - min) / range) * 28] as const);
+  if (variant === "bars") {
+    // Bars grow from zero (or the lowest value, if any are negative), so their heights compare honestly.
+    const base = Math.min(0, min);
+    const span = max - base || 1;
+    const slot = 100 / Math.max(data.length, 1);
+    return (
+      <svg role="img" aria-label={label ?? describeTrend(data)} viewBox="0 0 100 32" preserveAspectRatio="none" className={cx("sparkline", "sparkline--bars", color !== "default" && `sparkline--${color}`, className)}>
+        {data.map((v, i) => {
+          const h = Math.max(((v - base) / span) * 32, 1);
+          return <rect key={i} className="sparkline__bar" x={i * slot + slot * 0.15} width={slot * 0.7} y={32 - h} height={h} fill="currentColor" />;
+        })}
+      </svg>
+    );
+  }
   const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
   return (
     <svg role="img" aria-label={label ?? describeTrend(data)} viewBox="0 0 100 32" preserveAspectRatio="none" className={cx("sparkline", color !== "default" && `sparkline--${color}`, className)}>

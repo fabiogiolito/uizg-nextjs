@@ -25,4 +25,4 @@ export function formatRelative(date: Date, now = new Date(), locale?: string, nu
 }
 
 /** The full date and time, for a tooltip: "Wednesday, March 4, 2026 at 9:30 AM". */
-export const formatFullDate = (date: Date, locale?: string) => date.toLocaleString(locale, { dateStyle: "full", timeStyle: "short" });
+export const formatFullDate = (date: Date, locale?: string) => date.toLocaleString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });

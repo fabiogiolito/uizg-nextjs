@@ -17,16 +17,24 @@ export type StatTileProps = {
   invert?: boolean;
   /** Caption under the value, e.g. "vs. last 30 days". */
   caption?: ReactNode;
-  /** Values for a sparkline at the bottom of the tile. */
+  /** Values for a sparkline. */
   trend?: number[];
+  /** line, area or bars. */
   trendVariant?: SparklineProps["variant"];
+  /** bottom: across the tile under the value. end: beside the value, its bottom on the value's baseline. */
+  trendPosition?: "bottom" | "end";
+  /** Sparkline color. auto follows the delta (green when good, red when bad); default is the muted text color. */
+  trendColor?: "auto" | NonNullable<SparklineProps["color"]>;
   className?: string;
 };
 
 /** A KPI: label, big value, change against the last period with an up or down arrow, and an optional sparkline. */
-export function StatTile({ label, value, delta, deltaSuffix = "%", invert, caption, trend, trendVariant = "area", className }: StatTileProps) {
+export function StatTile({ label, value, delta, deltaSuffix = "%", invert, caption, trend, trendVariant = "area", trendPosition = "bottom", trendColor = "auto", className }: StatTileProps) {
   const dir = !delta ? "flat" : delta > 0 ? "up" : "down";
   const tone = dir === "flat" ? "neutral" : (dir === "up") !== !!invert ? "good" : "bad";
+  const sparkline = trend && trend.length > 0 && (
+    <Sparkline data={trend} variant={trendVariant} color={trendColor !== "auto" ? trendColor : tone === "good" ? "success" : tone === "bad" ? "danger" : "default"} className={cx("stat-tile__sparkline", trendPosition === "end" && "stat-tile__sparkline--end")} />
+  );
   const amount = `${Math.abs(delta ?? 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}${deltaSuffix}`;
   return (
     <Card className={cx("stat-tile", className)}>
@@ -41,9 +49,10 @@ export function StatTile({ label, value, delta, deltaSuffix = "%", invert, capti
             {amount}
           </span>
         )}
+        {trendPosition === "end" && sparkline}
       </div>
       {caption && <Text size="sm" tone="subtle">{caption}</Text>}
-      {trend && trend.length > 0 && <Sparkline data={trend} variant={trendVariant} color={tone === "good" ? "success" : tone === "bad" ? "danger" : "default"} className="stat-tile__sparkline" />}
+      {trendPosition === "bottom" && sparkline}
     </Card>
   );
 }

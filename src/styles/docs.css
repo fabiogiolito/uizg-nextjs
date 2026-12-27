@@ -97,6 +97,8 @@
 /* Chart tiles: the Card fills the tile and the plot takes whatever height is left. */
 .bento__preview:has(> .bento__stage > .bento-chart) { align-items: stretch; }
 .bento-chart { height: 100%; }
+.bento__preview:has(> .bento__stage > .event-calendar) { align-items: stretch; }
+.bento__stage > .event-calendar { height: 100%; }
 .bento-chart > .card__body { flex: 1; min-height: 0; display: flex; }
 .bento-chart .chart { flex: 1; min-height: 0; }
 .bento-chart .chart__body { flex: 1; }

@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { Button } from "./Button";
 import { useHydrated, useLocale } from "./Calendar";
 import { cx } from "./cx";
-import { addDays, addMonths, dayKey, eventsOn, isDayLong, layoutDay, localeWeekStart, minutesOf, monthDays, sameDay, startOfDay, weekDays, type Placed } from "./dates";
+import { addDays, addMonths, dayKey, eventsOn, isDayLong, layoutDay, localeWeekend, localeWeekStart, minutesOf, monthDays, sameDay, startOfDay, weekDays, type Placed } from "./dates";
 import { Popover } from "./Popover";
 import { Segmented } from "./Segmented";
 import { Text } from "./Text";
@@ -40,6 +40,8 @@ export type EventCalendarProps = {
   locale?: string;
   /** Hours shown in week and day view. Events outside them are listed in the all-day row. */
   hours?: { start: number; end: number };
+  /** Weekend days in month and week view: shown like any day, shaded with the surface color, or left out. Uses the locale's weekend. */
+  weekends?: "show" | "shade" | "hide";
   className?: string;
 };
 
@@ -64,7 +66,7 @@ const lastMoment = (e: CalendarEvent, exclusive = 0) => new Date(Math.max(e.star
  * current day (and time slot), Tab goes on to that day's events. Days, slots and events are buttons.
  * Rendered in the browser only, since what it shows depends on the reader's clock and time zone.
  */
-export function EventCalendar({ events, view: viewProp, defaultView = "month", onViewChange, date: dateProp, defaultDate, onDateChange, onEventClick, onSlotClick, weekStartsOn, locale: localeProp, hours = DEFAULT_HOURS, className }: EventCalendarProps) {
+export function EventCalendar({ events, view: viewProp, defaultView = "month", onViewChange, date: dateProp, defaultDate, onDateChange, onEventClick, onSlotClick, weekStartsOn, locale: localeProp, hours = DEFAULT_HOURS, weekends = "show", className }: EventCalendarProps) {
   const [viewState, setViewState] = useState(defaultView);
   const view = viewProp ?? viewState;
   const [dateState, setDateState] = useState(() => defaultDate ?? new Date());
@@ -83,7 +85,19 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
 
   const weekStart = weekStartsOn ?? localeWeekStart(locale);
   const month = view === "month";
-  const days = month ? monthDays(date, weekStart) : view === "week" ? weekDays(date, weekStart) : [date];
+  const weekend = localeWeekend(locale);
+  const isWeekend = (d: Date) => weekend.includes(d.getDay());
+  const hide = weekends === "hide" && view !== "day";
+  const allDays = month ? monthDays(date, weekStart) : view === "week" ? weekDays(date, weekStart) : [date];
+  const days = hide ? allDays.filter((d) => !isWeekend(d)) : allDays;
+  const columns = days.length / (month ? 6 : 1);
+  /** With weekends hidden, a weekend current day hands its Tab stop to the next weekday. */
+  const skipWeekend = (d: Date, dir = 1) => {
+    for (let i = 0; hide && isWeekend(d) && i < 7; i++) d = addDays(d, dir);
+    return d;
+  };
+  const focusDay = skipWeekend(date);
+  const weekendClass = (d: Date) => weekends === "shade" && view !== "day" && isWeekend(d) && "event-calendar__cell--weekend";
 
   const setDate = (d: Date) => {
     setDateState(d);
@@ -110,7 +124,7 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
     }
     return (sameDay(e.start, e.end) ? time : datesTimes).formatRange(e.start, lastMoment(e));
   };
-  const title = month ? format({ month: "long", year: "numeric" }).format(date) : view === "week" ? dates.formatRange(days[0], days[6]) : format({ dateStyle: "long" }).format(date);
+  const title = month ? format({ month: "long", year: "numeric" }).format(date) : view === "week" ? dates.formatRange(days[0], days[days.length - 1]) : format({ dateStyle: "long" }).format(date);
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>, day: Date, at: number) => {
     // Keys pressed in the "more" popover bubble here through React, but are not in the cell.
@@ -135,7 +149,8 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
     const target = moves[e.key]?.();
     if (!target) return;
     e.preventDefault();
-    const [nextDay, nextSlot] = target;
+    const [targetDay, nextSlot] = target;
+    const nextDay = skipWeekend(targetDay, e.key === "ArrowLeft" ? -forward : e.key === "ArrowRight" ? forward : e.key === "End" ? -1 : 1);
     // Rendered right away, so the day to focus exists even when it is in another month.
     flushSync(() => {
       if (!month) setSlot(nextSlot);
@@ -179,11 +194,11 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
   const cell = (day: Date, at: number, { className: cellClass, label, children }: { className?: string; label: string; children?: ReactNode }) => {
     const value = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, Math.max(at, 0));
     return (
-      <td key={`${dayKey(day)}/${at}`} role="gridcell" className={cx("event-calendar__cell", cellClass)} onKeyDown={(e) => onKeyDown(e, day, at)}>
+      <td key={`${dayKey(day)}/${at}`} role="gridcell" className={cx("event-calendar__cell", weekendClass(day), cellClass)} onKeyDown={(e) => onKeyDown(e, day, at)}>
         <button
           type="button"
           data-slot={`${dayKey(day)}/${at}`}
-          tabIndex={sameDay(day, date) && (month || at === slot) ? 0 : -1}
+          tabIndex={sameDay(day, focusDay) && (month || at === slot) ? 0 : -1}
           aria-label={label}
           aria-current={month && sameDay(day, now) ? "date" : undefined}
           aria-disabled={!onSlotClick || undefined}
@@ -201,17 +216,17 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
     <table ref={gridRef} role="grid" aria-labelledby={titleId} className="event-calendar__grid">
       <thead>
         <tr>
-          {days.slice(0, 7).map((d) => <th key={d.getDay()} scope="col" abbr={longWeekday.format(d)} className="event-calendar__head">{weekday.format(d)}</th>)}
+          {days.slice(0, columns).map((d) => <th key={d.getDay()} scope="col" abbr={longWeekday.format(d)} className="event-calendar__head">{weekday.format(d)}</th>)}
         </tr>
       </thead>
       <tbody>
         {[0, 1, 2, 3, 4, 5].map((w) => (
           <tr key={w}>
-            {days.slice(w * 7, w * 7 + 7).map((day) => {
+            {days.slice(w * columns, w * columns + columns).map((day) => {
               const list = eventsOn(events, day);
               const shown = list.length > MAX_CHIPS ? list.slice(0, MAX_CHIPS - 1) : list;
               const more = list.slice(shown.length);
-              const tabbable = sameDay(day, date);
+              const tabbable = sameDay(day, focusDay);
               return cell(day, ALL_DAY, {
                 className: cx("event-calendar__cell--day", day.getMonth() !== date.getMonth() && "event-calendar__cell--outside"),
                 label: `${full.format(day)}${list.length ? `, ${list.length} ${list.length === 1 ? "event" : "events"}` : ""}`,
@@ -251,7 +266,7 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
     const slots = Array.from({ length: Math.max(0, (to - from) / SLOT) }, (_, i) => from + i * SLOT);
     const nowAt = minutesOf(now);
     return (
-      <table ref={gridRef} role="grid" aria-labelledby={titleId} className={cx("event-calendar__grid", "event-calendar__grid--time", view === "week" && "event-calendar__grid--week")}>
+      <table ref={gridRef} role="grid" aria-labelledby={titleId} className={cx("event-calendar__grid", "event-calendar__grid--time", view === "week" && "event-calendar__grid--week")} style={view === "week" ? ({ "--event-calendar-columns": columns } as CSSProperties) : undefined}>
         <thead>
           <tr>
             <td className="event-calendar__gutter" />
@@ -269,7 +284,7 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
               cell(day, ALL_DAY, {
                 className: "event-calendar__cell--all-day",
                 label: `${full.format(day)}, all day`,
-                children: layouts[i].rest.length > 0 && <div className="event-calendar__stack">{layouts[i].rest.map((e) => eventButton(e, day, { tabbable: sameDay(day, date) }))}</div>,
+                children: layouts[i].rest.length > 0 && <div className="event-calendar__stack">{layouts[i].rest.map((e) => eventButton(e, day, { tabbable: sameDay(day, focusDay) }))}</div>,
               }),
             )}
           </tr>
@@ -282,7 +297,7 @@ export function EventCalendar({ events, view: viewProp, defaultView = "month", o
                   label: fullTime.format(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, at)),
                   children: (
                     <Fragment>
-                      {layouts[i].placed.filter((p) => p.start >= at && p.start < at + SLOT).map((p) => eventButton(p.event, day, { placed: p, tabbable: sameDay(day, date) }))}
+                      {layouts[i].placed.filter((p) => p.start >= at && p.start < at + SLOT).map((p) => eventButton(p.event, day, { placed: p, tabbable: sameDay(day, focusDay) }))}
                       {sameDay(day, now) && nowAt >= at && nowAt < at + SLOT && <span aria-hidden className="event-calendar__now" style={{ "--event-offset": (nowAt - at) / 60 } as CSSProperties} />}
                     </Fragment>
                   ),

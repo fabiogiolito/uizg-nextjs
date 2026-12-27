@@ -12,7 +12,7 @@ export type TextPairProps = {
   /** Ids for the two lines, so a dialog or region can point aria-labelledby/aria-describedby at them. */
   titleId?: string;
   descriptionId?: string;
-  /** An Avatar (or icon) before the text, sized to the text's height so the two look balanced. */
+  /** An Avatar or icon before the text. An Avatar is sized to both lines; an icon or anything smaller sits on the title's line. */
   leading?: ReactNode;
   className?: string;
 };

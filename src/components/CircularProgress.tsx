@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
 import type { ProgressThreshold } from "./Progress";
 
@@ -20,11 +20,13 @@ export type CircularProgressProps = {
   showValue?: boolean;
   /** Accessible name. */
   label?: string;
+  /** Content in the middle instead of the value, e.g. an Icon. It scales with the size and takes the circle's color. */
+  children?: ReactNode;
   className?: string;
 };
 
 /** Progress as a circle, sized like an Avatar: uploads in a list row, a score on a card. */
-export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, inverted, showValue, label = "Progress", className }: CircularProgressProps) {
+export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, inverted, showValue, label = "Progress", children, className }: CircularProgressProps) {
   const indeterminate = value === undefined;
   const pct = indeterminate ? 25 : Math.round((Math.min(Math.max(value, 0), max) / max) * 100);
   // Filling: the highest mark reached. Inverted: the lowest mark the value has dropped to.
@@ -45,7 +47,7 @@ export function CircularProgress({ value, max = 100, size = "md", color = "defau
         <circle className="circular-progress__track" cx="50" cy="50" />
         <circle className="circular-progress__fill" cx="50" cy="50" pathLength={100} strokeDasharray={`${pct} 100`} transform="rotate(-90 50 50)" />
       </svg>
-      {showValue && !indeterminate && <span className="circular-progress__value">{pct}%</span>}
+      {children ? <span className="circular-progress__content">{children}</span> : showValue && !indeterminate && <span className="circular-progress__value">{pct}%</span>}
     </div>
   );
 }

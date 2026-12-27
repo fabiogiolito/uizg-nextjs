@@ -111,3 +111,32 @@ export function AvatarGroup({ size = "md", variant = "row", max, counter = true,
     </span>
   );
 }
+
+export type DateAvatarProps = {
+  date: Date | string | number;
+  /** Small line above the day: the weekday (THU) or the month (MAR). */
+  top?: "weekday" | "month";
+  size?: AvatarProps["size"];
+  shape?: AvatarProps["shape"];
+  /** Defaults to the browser's locale. */
+  locale?: string;
+  className?: string;
+};
+
+/** A calendar-page tile the size of an Avatar: weekday or month above the day of the month. xs shows only the day. */
+export function DateAvatar({ date, top = "weekday", size = "md", shape = "rounded", locale, className }: DateAvatarProps) {
+  const d = new Date(date);
+  const label = d.toLocaleDateString(locale, top === "month" ? { month: "short" } : { weekday: "short" }).replace(".", "");
+  return (
+    <time
+      className={cx("avatar", "avatar--date", size !== "md" && `avatar--${size}`, shape !== "circle" && `avatar--${shape}`, className)}
+      dateTime={d.toISOString().slice(0, 10)}
+      title={d.toLocaleDateString(locale, { dateStyle: "full" })}
+    >
+      <span className="avatar__body">
+        {size !== "xs" && <span className="avatar__date-top">{label}</span>}
+        <span className="avatar__date-day">{d.getDate()}</span>
+      </span>
+    </time>
+  );
+}

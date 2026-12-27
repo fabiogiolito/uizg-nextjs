@@ -148,14 +148,15 @@ body {
 .circular-progress--lg { --circular-progress-size: var(--control-height-lg); }
 .circular-progress--xl { --circular-progress-size: var(--avatar-size-xl); }
 .circular-progress--2xl { --circular-progress-size: var(--avatar-size-2xl); }
-.circular-progress svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.circular-progress circle { r: calc(50px - var(--circular-progress-thickness) * 0.5px); fill: none; stroke: currentColor; stroke-width: var(--circular-progress-thickness); }
+.circular-progress > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.circular-progress > svg circle { r: calc(50px - var(--circular-progress-thickness) * 0.5px); fill: none; stroke: currentColor; stroke-width: var(--circular-progress-thickness); }
 .circular-progress__track { opacity: 0.2; }
-.circular-progress--inverted svg { scale: -1 1; }
+.circular-progress--inverted > svg { scale: -1 1; }
 .circular-progress__fill { stroke-linecap: round; transition: stroke-dasharray var(--ease-in-out-duration) var(--ease-in-out); }
 .circular-progress__value { font-size: calc(var(--circular-progress-size) * 0.26); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-text); }
-.circular-progress--indeterminate svg { animation: spin 0.9s linear infinite; }
-@media (prefers-reduced-motion: reduce) { .circular-progress__fill, .circular-progress--indeterminate svg { transition: none; animation: none; } }
+.circular-progress__content { display: flex; font-size: calc(var(--circular-progress-size) * 0.36); }
+.circular-progress--indeterminate > svg { animation: spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .circular-progress__fill, .circular-progress--indeterminate > svg { transition: none; animation: none; } }
 
 /* ---- Icon ---- */
 .icon { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -975,14 +976,16 @@ body {
    --text-pair-height (tokens.css) is the title line + gap + description line at each size. */
 /* A badge in the title (e.g. "You") fits inside the title's line, so it doesn't make the pair taller. */
 .text-pair__title .badge { height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: calc(var(--space-unit) * 1.5); font-size: var(--font-size-xs); vertical-align: middle; }
-.text-pair-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
-.text-pair-row--sm { --text-pair-height: var(--text-pair-height-sm); gap: var(--inline-gap); }
-.text-pair-row--lg { --text-pair-height: calc(var(--font-size-lg) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); }
-.text-pair-row--title { --text-pair-height: calc(var(--font-size-title) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); gap: var(--space-4); }
-/* Title only: the avatar matches that one line, but never smaller than the xs avatar. */
-.text-pair-row--single { --text-pair-height: max(var(--avatar-size-xs), 1em * var(--line-height)); }
+/* Top-aligned: the leading box is at least one title line tall with its content centered, so an icon or small
+   avatar sits on the title's line, and an avatar as tall as both lines lines up with the pair. */
+.text-pair-row { --text-pair-line: calc(var(--font-size-base) * var(--line-height)); display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.text-pair-row--sm { --text-pair-height: var(--text-pair-height-sm); --text-pair-line: calc(var(--font-size-sm) * var(--line-height)); gap: var(--inline-gap); }
+.text-pair-row--lg { --text-pair-height: calc(var(--font-size-lg) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); --text-pair-line: calc(var(--font-size-lg) * var(--line-height)); }
+.text-pair-row--title { --text-pair-height: calc(var(--font-size-title) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); --text-pair-line: calc(var(--font-size-title) * var(--line-height)); gap: var(--space-4); }
+/* Title only: the avatar matches that one line, but never smaller than the xs avatar; the two center on each other. */
+.text-pair-row--single { --text-pair-height: max(var(--avatar-size-xs), 1em * var(--line-height)); align-items: center; }
 .text-pair-row > .text-pair { flex: 1; }
-.text-pair-row__leading { display: flex; flex: none; }
+.text-pair-row__leading { display: flex; flex: none; align-items: center; justify-content: center; min-height: var(--text-pair-line); }
 .text-pair-row__leading > .avatar { --avatar-size: round(var(--text-pair-height), 1px); }
 /* Same in a ListItem with a description: its avatar matches the sm TextPair beside it. */
 .button__leading:has(> .avatar:only-child):has(+ .button__label .text-pair__description) > .avatar { --avatar-size: round(var(--text-pair-height-sm), 1px); }
@@ -1202,6 +1205,12 @@ body {
 .avatar__emoji { font-size: calc(var(--avatar-size) * 0.55); line-height: 1; }
 .avatar__icon { display: flex; }
 .avatar__icon > .icon { width: calc(var(--avatar-size) * 0.5); height: calc(var(--avatar-size) * 0.5); }
+
+/* Date tile: weekday or month over the day, on the raised surface with a hairline. */
+.avatar--date .avatar__body { flex-direction: column; gap: calc(var(--avatar-size) * 0.04); color: var(--color-text); background: var(--color-raised); box-shadow: inset 0 0 0 var(--border-width) var(--color-border); }
+.avatar__date-top { font-size: max(8px, calc(var(--avatar-size) * 0.22)); font-weight: var(--font-weight-medium); color: var(--color-primary); text-transform: uppercase; }
+.avatar__date-day { font-size: calc(var(--avatar-size) * 0.42); font-weight: var(--font-weight-regular); font-variant-numeric: tabular-nums; }
+.avatar--xs .avatar__date-day { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
 
 /* ---- Avatar input ----
    An avatar button with a small round + (a pencil once set) in the avatar's badge slot. */
@@ -1691,7 +1700,10 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .sortable-list__item[draggable="true"], .sortable-list__handle { cursor: grab; }
 .sortable-list__item--dragging { opacity: 0.4; }
 .sortable-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.sortable-list__handle { flex: none; color: var(--color-text-subtle); }
+.sortable-list__handle { flex: none; align-self: flex-start; color: var(--color-text-subtle); }
+.sortable-list--settling .sortable-list__handle:hover { background: transparent; }
+/* Beside a TextPair the grip centers on the title line instead of hanging below it. */
+.sortable-list__handle:has(+ :is(.text-pair, .text-pair-row)) { margin-block: calc((var(--font-size-base) * var(--line-height) - var(--button-height)) / 2); }
 /* Inside a List: its item spacing and corners. */
 .list > .sortable-list > .sortable-list__items { gap: var(--list-gap); }
 .list > .sortable-list > .sortable-list__items > .sortable-list__item { border-radius: var(--menu-item-radius); }
@@ -2592,9 +2604,11 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .event-calendar__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
 .event-calendar__nav { display: flex; }
 .event-calendar__title { flex: 1; white-space: nowrap; }
-.event-calendar__frame { position: relative; overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.event-calendar__frame { position: relative; flex: 1; min-height: 0; overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
 .event-calendar__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
-.event-calendar__grid--week { min-width: calc(var(--event-calendar-gutter-width) + var(--event-calendar-day-min-width) * 7); }
+/* Given a height, the month fills it: the rows share the extra space. Week and day scroll inside the frame. */
+.event-calendar__grid:not(.event-calendar__grid--time) { height: 100%; }
+.event-calendar__grid--week { min-width: calc(var(--event-calendar-gutter-width) + var(--event-calendar-day-min-width) * var(--event-calendar-columns, 7)); }
 .event-calendar__head { height: var(--control-height); padding: 0 var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; white-space: nowrap; }
 .event-calendar__grid--time .event-calendar__head { height: calc(var(--control-height) + var(--space-2)); }
 .event-calendar__number { display: inline-flex; align-items: center; justify-content: center; min-width: var(--event-calendar-day-number-size); height: var(--event-calendar-day-number-size); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); border-radius: var(--radius); }
@@ -2606,6 +2620,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .event-calendar__cell--all-day { height: calc(var(--event-calendar-event-height) + var(--space-2)); border-block-start: var(--border-width) solid var(--color-border); }
 .event-calendar__cell--hour { border-block-start: var(--border-width) solid var(--color-border); }
 .event-calendar__cell--outside { background: var(--color-surface); }
+.event-calendar__cell--weekend { background: var(--color-surface); }
 .event-calendar__cell--outside .event-calendar__number { font-weight: var(--font-weight-regular); }
 .event-calendar__cell--outside .event-calendar__number:not(.event-calendar__number--today) { color: var(--color-text-subtle); }
 .event-calendar__cell--outside .event-calendar__event { opacity: 0.6; }
@@ -2812,6 +2827,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .stat-tile__delta--good { color: var(--color-success); }
 .stat-tile__delta--bad { color: var(--color-danger); }
 .stat-tile__sparkline { margin-top: var(--space-2); }
+/* Beside the value: pushed to the end of the row; an svg's baseline is its bottom, so it sits on the value's baseline. */
+.stat-tile__sparkline--end { flex: none; width: var(--stat-tile-trend-width); height: var(--stat-tile-trend-height); margin: 0; margin-inline-start: auto; }
 
 /* ---- Chart ----
    BarChart, LineChart, AreaChart, DonutChart, FunnelChart and ScatterChart. Optional header (title, description, caption at the end), legend above, the SVG plot filling its box, a tooltip with the
@@ -3176,7 +3193,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .phone-input__field:dir(rtl) .input__control { text-align: right; }
 .phone-input__country { flex: none; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
 .phone-input__flag { color: var(--color-text); }
-.popover__panel.phone-input__panel { display: flex; flex-direction: column; width: anchor-size(width); min-width: var(--phone-input-list-width); max-height: var(--phone-input-list-max-height); padding: 0; overflow: hidden; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); }
+/* Never taller than the room left between the field and the screen edge (100% is that area), opening on
+   whichever side has more of it; the list scrolls inside. */
+.popover__panel.phone-input__panel { display: flex; flex-direction: column; width: anchor-size(width); min-width: var(--phone-input-list-width); max-height: min(var(--phone-input-list-max-height), calc(100% - var(--space-2))); padding: 0; overflow: hidden; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); position-try-order: most-height; }
 .phone-input__search { flex: none; padding: var(--list-padding) var(--list-padding) 0; }
 .phone-input__search .input { border-radius: var(--menu-item-radius); }
 .phone-input__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }

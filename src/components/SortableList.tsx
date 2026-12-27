@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { ButtonProps } from "./Button";
 import { cx } from "./cx";
 import { useSortable } from "./useSortable";
@@ -29,6 +29,9 @@ export type SortableListProps<T> = {
 /** A vertical list you reorder by dragging, or with Alt+Up / Alt+Down. You render the items. */
 export function SortableList<T>({ items, getId, getLabel = getId, renderItem, onReorder, handle, "aria-label": ariaLabel, className }: SortableListProps<T>) {
   const [message, setMessage] = useState("");
+  // The browser doesn't update :hover during a native drag, so a grip that moved away from the pointer stays lit
+  // until the mouse moves after the drop. Grip hover is off from drag start until then.
+  const [settling, setSettling] = useState(false);
   const { dragging, containerProps, itemProps } = useSortable<HTMLUListElement>({
     ids: items.map(getId),
     orientation: "vertical",
@@ -40,9 +43,15 @@ export function SortableList<T>({ items, getId, getLabel = getId, renderItem, on
     // Moved from a control inside the item: focus stays on that control.
     focusTarget: (item) => (item.contains(document.activeElement) ? (document.activeElement as HTMLElement) : handle ? item.querySelector<HTMLElement>(".sortable-list__handle") : item),
   });
+  useEffect(() => {
+    if (!settling || dragging !== null) return;
+    const done = () => setSettling(false);
+    document.addEventListener("pointermove", done, { once: true });
+    return () => document.removeEventListener("pointermove", done);
+  }, [settling, dragging]);
 
   return (
-    <div className={cx("sortable-list", className)}>
+    <div className={cx("sortable-list", settling && "sortable-list--settling", className)}>
       <ul role="list" aria-label={ariaLabel} className="sortable-list__items" {...containerProps}>
         {items.map((item) => {
           const id = getId(item);
@@ -63,6 +72,7 @@ export function SortableList<T>({ items, getId, getLabel = getId, renderItem, on
                   const r = li.getBoundingClientRect();
                   e.dataTransfer.setDragImage(li, e.clientX - r.left, e.clientY - r.top);
                   onDragStart(e);
+                  setSettling(true);
                 },
               }
             : {};

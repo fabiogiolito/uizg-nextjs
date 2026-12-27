@@ -13,7 +13,8 @@ export const addMonths = (d: Date, n: number) => {
 export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
 export const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
-type WeekLocale = Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+type WeekInfo = { firstDay: number; weekend?: number[] };
+type WeekLocale = Intl.Locale & { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo };
 export function localeWeekStart(locale: string) {
   try {
     const l = new Intl.Locale(locale) as WeekLocale;
@@ -21,6 +22,16 @@ export function localeWeekStart(locale: string) {
     if (first) return first % 7; // Intl counts 1 (Monday) to 7 (Sunday)
   } catch {}
   return 0; // ponytail: browsers without Intl week info start on Sunday; pass weekStartsOn to override
+}
+
+/** The locale's weekend as Date.getDay() numbers, e.g. [6, 0]; Saturday and Sunday where Intl doesn't say. */
+export function localeWeekend(locale: string) {
+  try {
+    const l = new Intl.Locale(locale) as WeekLocale;
+    const weekend = (l.getWeekInfo?.() ?? l.weekInfo)?.weekend;
+    if (weekend?.length) return weekend.map((d) => d % 7);
+  } catch {}
+  return [6, 0];
 }
 
 export const startOfWeek = (d: Date, weekStart: number) => addDays(d, -((d.getDay() - weekStart + 7) % 7));

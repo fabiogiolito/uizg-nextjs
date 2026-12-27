@@ -910,6 +910,7 @@ export function EventCalendarDemo({ p }: { p: Props }) {
       weekStartsOn={p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined}
       locale={str(p.locale) || undefined}
       hours={{ start: num(p.start, 7), end: num(p.end, 20) }}
+      weekends={opt(p.weekends, "show")}
     />
   );
 }

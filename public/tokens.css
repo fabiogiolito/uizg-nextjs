@@ -254,6 +254,8 @@
   --app-shell-header-height: calc(var(--control-height) + var(--space-4));
   --app-shell-nav-width: 280px;
   --sparkline-height: var(--space-8);
+  --stat-tile-trend-width: calc(var(--space-8) * 2.5);
+  --stat-tile-trend-height: var(--space-6);
   --sparkline-stroke-width: 1.5px;
   --plan-card-min-width: 220px;
   /* Carousel: space between slides, corner of the scroll area (so the focus ring follows rounded cards), dot size. */
