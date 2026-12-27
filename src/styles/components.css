@@ -1291,7 +1291,7 @@ body {
 /* The page behind an open modal does not scroll. A non-modal one (modal={false}) sits beside the page instead,
    above it but below popovers. */
 html:has(.modal:modal) { overflow: hidden; }
-.modal[open]:not(:modal) { z-index: 50; }
+.modal[open]:not(:modal) { z-index: var(--z-panel); }
 /* Menus and lists take focus as a whole when opened with the pointer; items show the focus ring. */
 .dropdown__list:focus { outline: none; }
 /* Menus of items (dropdowns, the command palette): items cap their radius so a large --radius doesn't make them

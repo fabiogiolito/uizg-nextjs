@@ -297,6 +297,8 @@
 
   /* ---- Layers ----
      Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
+  /* Non-modal Modal and Drawer: over sticky bars, under the popovers and menus opened from inside them. */
+  --z-panel: 15;
   --z-hover-card: 20;
   /* Below dropdowns, so a menu opened from inside a popover sits on top of it. */
   --z-popover: 25;
