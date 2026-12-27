@@ -2714,7 +2714,6 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .funnel__step--vertical { inset-inline: auto; inset-block: 0; flex-direction: column-reverse; text-align: center; }
 .funnel__step--vertical .funnel__label { max-width: 100%; padding-inline: 2px; }
 .funnel__step--vertical .funnel__figures { align-items: center; margin: 0; }
-.funnel__step--vertical .funnel__figures > span { white-space: normal; }
 @media (prefers-reduced-motion: reduce) { .funnel__bar { transition: none; } }
 
 /* ---- Scatter chart ----

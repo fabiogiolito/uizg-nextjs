@@ -45,7 +45,8 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
   // Rows too short for two lines put the value and conversion side by side; columns too narrow break the conversion in two.
   const inline = horizontal && band < line * 2;
   const figuresW = inline ? valueW + conversionW + (valueW && conversionW ? PAD : 0) : Math.max(valueW, conversionW);
-  const figuresH = (showValues ? line : 0) + (showConversion ? line * (conversionW > band ? 2 : 1) : 0);
+  const split = !horizontal && conversionW > band;
+  const figuresH = (showValues ? line : 0) + (showConversion ? line * (split ? 2 : 1) : 0);
   // The bars' area across the steps: between the labels and the figures.
   const start = horizontal ? Math.min(width / 3, widest(steps.map((s) => s.label))) + PAD : figuresH + PAD;
   const end = horizontal ? width - (figuresW && figuresW + PAD) : height - line - PAD;
@@ -55,20 +56,27 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
 
   const a = active?.i;
   const name = "Funnel chart";
+  const tipRows = a === undefined ? [] : [
+    { label: "", value: formatter(values[a]) },
+    ...(a && share[a] ? [{ label: `of ${steps[0].label}`, value: share[a] }] : []),
+    ...(change[a] ? [{ label: `from ${steps[a - 1].label}`, value: change[a] }] : []),
+  ].map((row) => ({ ...row, color: steps[a].color ?? color }));
+  // The tooltip goes over a dimmed neighbour rather than the active bar: the row below (above for the last ones), or the column beside it.
+  const tipFor = (i: number): [number, number] => {
+    const tipH = line * (tipRows.length + 1) + PAD * 2;
+    const [from, to] = [band * i, band * (i + 1)];
+    if (horizontal) return [center, to + tipH <= height ? to + tipH / 2 : from - tipH / 2];
+    if (to <= width / 2) return [to, center];
+    if (from > width / 2) return [from, center];
+    return [(from + to) / 2, center + half(values[i]) + tipH / 2];
+  };
   return (
     <ChartFrame chart={chart} name={name} className={cx("funnel", className)}
       props={{ ...rest, formatter, data: [], index: "Step", series: [], legend: false }}
       summary={`${name}. ${steps.map((s, i) => `${s.label} ${formatter(values[i])}${i && share[i] ? ` (${share[i]})` : ""}`).join(", ")}`}
       tableData={{ head: ["Step", "Value", "Of first step", "From previous step"], rows: steps.map((s, i) => [s.label, formatter(values[i]), share[i], change[i]]) }}
-      tipAt={a === undefined ? undefined : horizontal ? [center + half(values[a]), band * (a + 0.5)] : [band * (a + 0.5), center]}
-      tip={a === undefined ? undefined : {
-        title: steps[a].label,
-        rows: [
-          { label: "", value: formatter(values[a]) },
-          ...(a && share[a] ? [{ label: `of ${steps[0].label}`, value: share[a] }] : []),
-          ...(change[a] ? [{ label: `from ${steps[a - 1].label}`, value: change[a] }] : []),
-        ].map((r) => ({ ...r, color: steps[a].color ?? color })),
-      }}
+      tipAt={a === undefined ? undefined : tipFor(a)}
+      tip={a === undefined ? undefined : { title: steps[a].label, rows: tipRows }}
       onPoint={(x, y) => { const i = Math.floor((horizontal ? y : x) / band); return i >= 0 && i < steps.length ? i : null; }}>
       <svg width={width} height={height} aria-hidden="true">
         <g className={horizontal ? "chart__grow-x" : "chart__grow-y"} style={{ transformOrigin: horizontal ? `${center}px 0` : `0 ${center}px` }}>
@@ -88,7 +96,7 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
             {(showValues || showConversion) && (
               <span className={cx("funnel__figures", inline && "funnel__figures--inline")}>
                 {showValues && <Text as="span" size="sm" weight="medium" numeric>{formatter(values[i])}</Text>}
-                {showConversion && share[i] && <Text as="span" size="xs" tone="muted" numeric><span>{share[i]}</span>{change[i] && <> <span>· {change[i]}</span></>}</Text>}
+                {showConversion && share[i] && <Text as="span" size="xs" tone="muted" numeric><span>{share[i]}</span>{change[i] && (split ? <><br /><span>{change[i]}</span></> : <span> · {change[i]}</span>)}</Text>}
               </span>
             )}
           </div>
