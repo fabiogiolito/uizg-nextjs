@@ -1645,6 +1645,19 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
 .composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
 
+/* ---- Sortable list ---- */
+.sortable-list { position: relative; min-width: 0; }
+.sortable-list__items { display: flex; flex-direction: column; gap: var(--sortable-list-gap); margin: 0; padding: 0; list-style: none; }
+.sortable-list__item { border-radius: var(--card-radius); }
+.sortable-list__item[draggable="true"], .sortable-list__handle { cursor: grab; }
+.sortable-list__item--dragging { opacity: 0.4; }
+.sortable-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sortable-list__handle { flex: none; color: var(--color-text-subtle); }
+/* Inside a List: its item spacing and corners. */
+.list > .sortable-list > .sortable-list__items { gap: var(--list-gap); }
+.list > .sortable-list > .sortable-list__items > .sortable-list__item { border-radius: var(--menu-item-radius); }
+.list--bordered .sortable-list__handle { border-radius: var(--menu-item-radius); }
+
 /* ---- Attachment list ---- */
 .attachment-list { display: flex; flex-wrap: wrap; gap: var(--attachment-list-gap); margin: 0; padding: 0; list-style: none; }
 /* One line that scrolls; the padding keeps focus rings and the remove buttons' shadows from being clipped. */

@@ -18,7 +18,7 @@ const SPAN: Record<string, number> = {
   icon: 3, table: 3, 
   pagination: 2, skeleton: 2, breadcrumbs: 2, message: 2,
 };
-const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "collapsible-group", "frame", "calendar", "empty-state"]);
+const TALL = new Set(["side-nav", "tree", "split", "board", "chat", "list", "sortable-list", "collapsible-group", "frame", "calendar", "empty-state"]);
 // People and activity.
 SPAN["activity-feed"] = 2;
 SPAN["member-list"] = 2;
@@ -54,7 +54,7 @@ const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code",
   "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
-  "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "image-viewer", "compare-slider", "hover-card",
+  "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "feedback", "tilt", "emoji-picker", "message", "composer", "mail-compose",

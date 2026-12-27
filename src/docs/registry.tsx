@@ -11,7 +11,7 @@ import {
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
-import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
+import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, SortableListDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
 import { iconNames, type IconName } from "@/components/icons";
@@ -848,6 +848,24 @@ export const registry: DocEntry[] = [
     render: (p) => <AttachmentListDemo key={`${num(p.count, 3)}-${bool(p.uploading)}-${bool(p.failed)}`} p={p} />,
     code: (p) => `<AttachmentList\n  attachments={files}${p.size === "sm" ? '\n  size="sm"' : ""}${p.layout === "scroll" ? '\n  layout="scroll"' : ""}${p.removable ? "\n  onRemove={(id) => setFiles(files.filter((f) => f.id !== id))}" : ""}${p.reorderable ? "\n  onReorder={(ids) => setFiles(ids.map((id) => files.find((f) => f.id === id)!))}" : ""}${p.clickable ? "\n  onClick={(file) => open(file)}" : ""}\n/>`,
     cssBlocks: ["Attachment list"], related: ["attachment", "composer", "drop-zone"],
+  },
+  {
+    slug: "sortable-list", name: "SortableList", group: "Data", description: "A vertical list of items you render, reordered by dragging or from the keyboard.",
+    usage: ["The list is controlled: onReorder receives the items in their new order, so it can be your state setter.", "Set handle and spread handleProps on a Button when items hold buttons, links or fields, so only the grip drags. Without it the whole item drags and takes focus.", "Focus the grip or the item and press Alt+Up / Alt+Down to move it. Each move is announced, like \"Moved Billing to position 2 of 5\"; pass getLabel so it reads the item's name.", "For your own markup or a horizontal list, use the useSortable hook this is built on (DocumentTabs and AttachmentList use it too). Give it ids, orientation and onReorder(ids), spread containerProps on the list and itemProps(id) on each item, and style the item whose id is dragging."],
+    controls: { handle: { type: "boolean", default: true, doc: "Reorder from a grip button only: render <Button {...handleProps} /> in each item. Off: the whole item drags and takes focus." }, example: { type: "select", options: ["list", "cards"], default: "list", doc: "Demo only: List rows or Cards." } },
+    states: [{ name: "Settings list", props: { handle: true, example: "list" } }, { name: "Cards", props: { handle: true, example: "cards" }, description: "Each item is a Card with a grip." }, { name: "Whole item", props: { handle: false, example: "cards" }, description: "No grip: drag a card anywhere, or focus it and press Alt+Up / Alt+Down." }],
+    extraProps: [{ name: "items", type: "T[]" }, { name: "getId", type: "(item: T) => string", description: "A unique, stable id." }, { name: "getLabel", type: "(item: T) => string", default: "getId", description: "Name used in the grip's label and the announcement." }, { name: "renderItem", type: "(item: T, { dragging, handleProps }) => ReactNode", description: "handleProps are Button props for the grip, empty without handle. The dragged item is already dimmed." }, { name: "onReorder", type: "(items: T[]) => void", description: "The items in their new order." }, { name: "aria-label", type: "string" }],
+    render: (p) => <SortableListDemo key={str(p.example)} p={p} />,
+    code: (p) => {
+      const grip = p.handle ? "<Button {...handleProps} />" : "";
+      const args = p.handle ? "(section, { handleProps })" : "(section)";
+      const body = p.example === "cards"
+        ? `    <Card size="sm">\n      <div className="row">${grip && `\n        ${grip}`}\n        <TextPair title={section.title} description={section.description} leading={<Icon name={section.icon} />} />\n      </div>\n    </Card>`
+        : `    <div className="row">${grip && `\n      ${grip}`}\n      <ListItem icon={section.icon} label={section.title} description={section.description} />\n    </div>`;
+      const list = `<SortableList\n  aria-label="Settings sections"\n  items={sections}\n  getId={(section) => section.id}\n  getLabel={(section) => section.title}\n  onReorder={setSections}${p.handle ? "\n  handle" : ""}\n  renderItem={${args} => (\n${body}\n  )}\n/>`;
+      return p.example === "cards" ? list : `<List bordered>\n${list.replace(/^/gm, "  ")}\n</List>`;
+    },
+    cssBlocks: ["Sortable list"], related: ["list", "card", "attachment-list", "document-tabs"],
   },
   /* ---------------- Conversation ---------------- */
   {
