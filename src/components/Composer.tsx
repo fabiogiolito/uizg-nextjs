@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { cx } from "./cx";
-import { Attachment, type AttachmentData } from "./Attachment";
+import type { AttachmentData } from "./Attachment";
+import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { DropZone } from "./DropZone";
 import type { IconType } from "./Icon";
@@ -30,6 +31,8 @@ export type ComposerProps = {
   /** Files and images attached to the draft, shown as thumbnails above the toolbar. */
   attachments?: AttachmentData[];
   onRemoveAttachment?: (id: string) => void;
+  /** Drag or Alt+Arrow to reorder the attachments; receives the ids in their new order. */
+  onReorderAttachments?: (ids: string[]) => void;
   /** When set, the composer is a drop target and files dropped onto it are passed here. */
   onFiles?: (files: File[]) => void;
   /** Accepted file types for dropping. */
@@ -52,7 +55,7 @@ export type ComposerProps = {
  * A growing textarea in a box with a toolbar. Collapsed to one line at rest; on focus or with
  * content it grows and shows the toolbar with the submit button at the bottom right.
  */
-export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onFiles, accept, allowEmpty, submitLabel = "Send", submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, ariaLabel = "Message", className }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onReorderAttachments, onFiles, accept, allowEmpty, submitLabel = "Send", submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, ariaLabel = "Message", className }: ComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (focus) ref.current?.focus();
@@ -88,11 +91,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
         />
       </div>
       {hasAttachments && (
-        <div className="composer__attachments">
-          {attachments!.map((a) => (
-            <Attachment key={a.id} attachment={a} size="sm" onRemove={onRemoveAttachment ? () => onRemoveAttachment(a.id) : undefined} />
-          ))}
-        </div>
+        <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={onRemoveAttachment} onReorder={onReorderAttachments} className="composer__attachments" />
       )}
       {/* Toolbar buttons keep focus on the textarea (Safari does not focus clicked buttons), so the box stays open. */}
       <div className="composer__toolbar" onMouseDown={(e) => e.preventDefault()}>

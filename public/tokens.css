@@ -179,6 +179,7 @@
   --emoji-picker-height: 280px;
   --attachment-size: 64px;
   --attachment-size-sm: 56px;
+  --attachment-list-gap: var(--space-2);
   /* ImageViewer: thumbnail heights and the lightbox backdrop, dark in every theme so photos read the same. */
   --image-viewer-size-sm: var(--attachment-size-sm);
   --image-viewer-size: 96px;

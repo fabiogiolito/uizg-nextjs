@@ -11,7 +11,7 @@ import {
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
 } from "@/components";
-import { DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
+import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
 import { iconNames, type IconName } from "@/components/icons";
@@ -837,14 +837,24 @@ export const registry: DocEntry[] = [
     extraProps: [{"name": "attachment", "type": "{ id, type: \"image\" | \"file\", name, url?, size? }"}, {"name": "onRemove", "type": "() => void", "description": "Shows the corner remove button."}, {"name": "onClick", "type": "() => void", "description": "Makes the thumbnail a button."}],
     render: (p) => <Attachment attachment={{ id: "a", type: opt(p.type, "file"), name: str(p.name), url: p.type === "image" ? "https://picsum.photos/seed/coffee1/160" : undefined, size: "120 KB" }} size={opt(p.size, "md")} onRemove={bool(p.removable) ? () => {} : undefined} />,
     code: (p) => `<Attachment attachment={{ id: "a", type: "${str(p.type)}", name: "${str(p.name)}"${p.type === "image" ? ', url: "…"' : ""}, size: "120 KB" }}${p.size === "sm" ? ' size="sm"' : ""}${p.removable ? " onRemove={remove}" : ""} />`,
-    cssBlocks: ["Attachment"], related: ["drop-zone", "composer"],
+    cssBlocks: ["Attachment"], related: ["attachment-list", "drop-zone", "composer"],
+  },
+  {
+    slug: "attachment-list", name: "AttachmentList", group: "Data", description: "A row of Attachments that can be removed, clicked and reordered, wrapping or scrolling when it runs out of room.",
+    usage: ["The list is controlled: update your array in onRemove and onReorder.", "Drag an item onto another to reorder, or focus it and press Alt+Left / Alt+Right. Delete or Backspace removes the focused item.", "Use layout=\"scroll\" where height is tight, like a composer; \"wrap\" shows everything."],
+    controls: { layout: { type: "select", options: ["wrap", "scroll"], default: "wrap" }, size: { type: "select", options: ["sm", "md"], default: "md" }, count: { type: "number", default: 3, min: 1, max: 6, step: 1, doc: "Number of sample attachments." }, removable: { type: "boolean", default: true, doc: "Pass onRemove." }, reorderable: { type: "boolean", default: true, doc: "Pass onReorder." }, clickable: { type: "boolean", doc: "Pass onClick." } },
+    states: [{ name: "Default", props: {} }, { name: "Scroll", props: { layout: "scroll", count: 6 }, description: "One line that scrolls sideways." }, { name: "Wrap", props: { count: 6 }, description: "Flows onto more lines." }, { name: "Read only", props: { removable: false, reorderable: false, clickable: true }, description: "No remove or reorder; clicking opens an item." }],
+    extraProps: [{ name: "attachments", type: "AttachmentData[]", description: "{ id, type: \"image\" | \"file\", name, url?, size? }" }, { name: "onRemove", type: "(id) => void", description: "Shows each item's remove button." }, { name: "onReorder", type: "(ids: string[]) => void", description: "The ids in their new order." }, { name: "onClick", type: "(attachment) => void", description: "Makes each item a button." }, { name: "aria-label", type: "string", default: "\"Attachments\"" }],
+    render: (p) => <AttachmentListDemo key={num(p.count, 3)} p={p} />,
+    code: (p) => `<AttachmentList\n  attachments={files}${p.size === "sm" ? '\n  size="sm"' : ""}${p.layout === "scroll" ? '\n  layout="scroll"' : ""}${p.removable ? "\n  onRemove={(id) => setFiles(files.filter((f) => f.id !== id))}" : ""}${p.reorderable ? "\n  onReorder={(ids) => setFiles(ids.map((id) => files.find((f) => f.id === id)!))}" : ""}${p.clickable ? "\n  onClick={(file) => open(file)}" : ""}\n/>`,
+    cssBlocks: ["Attachment list"], related: ["attachment", "composer", "drop-zone"],
   },
   /* ---------------- Conversation ---------------- */
   {
     slug: "composer", name: "Composer", group: "Conversation", description: "Growing textarea in a box with a ghost toolbar, attachments and a drop target.",
     controls: { placeholder: { type: "text", default: "Message…" }, submitLabel: { type: "text", default: "Send" }, expanded: { type: "boolean" }, attachments: { type: "boolean" }, tools: { type: "boolean", default: true } },
     extraProps: [{"name": "value / onChange", "type": "string / (value) => void"}, {"name": "leading", "type": "ReactNode", "description": "Inline before the textarea, e.g. a sparkle icon."}, {"name": "onAttach / onDictate", "type": "() => void", "description": "Show the attach and dictate (voice-to-text) buttons at the bottom left, as in Chat. onRecord still works as a deprecated alias of onDictate."}, {"name": "onSubmit", "type": "() => void", "description": "Enter or the Send button; Shift+Enter inserts a line."}, {"name": "tools / actions", "type": "ReactNode", "description": "Left and right toolbar slots."}, {"name": "attachments / onRemoveAttachment", "type": "AttachmentData[] / (id) => void"}, {"name": "onFiles / accept", "type": "(files: File[]) => void / string", "description": "Makes the composer a drop target."}, {"name": "allowEmpty", "type": "boolean", "description": "Submit with attachments but no text."}, {"name": "submitIcon / submitIconPosition", "type": "IconName / \"leading\" | \"trailing\""}, {"name": "focus", "type": "boolean", "description": "Focus the textarea when it turns true."}],
-    render: (p) => <ComposerDemo p={p} />,
+    render: (p) => <ComposerDemo key={String(bool(p.attachments))} p={p} />,
     code: (p) => `<Composer value={draft} onChange={setDraft} onSubmit={send} placeholder="${str(p.placeholder)}"${p.expanded ? " expanded" : ""}${p.attachments ? " attachments={files} onRemoveAttachment={remove}" : ""} onFiles={addFiles}${p.tools ? ' tools={<Button variant="ghost" size="sm" icon="plus" />}' : ""} />`,
     cssBlocks: ["Composer"], related: ["chat", "toolbar", "drop-zone"], previewAlign: "end",
   },

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
-import { Attachment, Badge, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
+import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
@@ -12,6 +12,7 @@ import { ToggleButton } from "@/components";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
+const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
 const opt = <T,>(v: unknown, d: T) => (v === "" || v === undefined ? d : (v as T));
 const people: Option[] = ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Margaret Hamilton"].map((n) => ({ value: n.toLowerCase().replace(" ", "-"), label: n, icon: "user" }));
 
@@ -46,9 +47,35 @@ export function TableDemo({ p }: { p: Props }) {
 export function ComposerDemo({ p }: { p: Props }) {
   const [draft, setDraft] = useState("");
   const [files, setFiles] = useState(bool(p.attachments) ? [{ id: "f1", type: "image" as const, name: "cup.jpg", url: "https://picsum.photos/seed/cup/160" }, { id: "f2", type: "file" as const, name: "brew-log.csv", size: "4 KB" }] : []);
-  return <Composer value={draft} onChange={setDraft} onSubmit={() => setDraft("")} placeholder={str(p.placeholder)} submitLabel={str(p.submitLabel)} expanded={bool(p.expanded)} attachments={files} onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onFiles={() => {}} allowEmpty tools={bool(p.tools) ? <><Button variant="ghost" size="sm" icon="plus" aria-label="Attach" /><Button variant="ghost" size="sm" icon="mic" aria-label="Record" /></> : undefined} />;
+  return <Composer value={draft} onChange={setDraft} onSubmit={() => setDraft("")} placeholder={str(p.placeholder)} submitLabel={str(p.submitLabel)} expanded={bool(p.expanded)} attachments={files} onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))} onReorderAttachments={(ids) => setFiles((f) => ids.map((id) => f.find((x) => x.id === id)!))} onFiles={() => {}} allowEmpty tools={bool(p.tools) ? <><Button variant="ghost" size="sm" icon="plus" aria-label="Attach" /><Button variant="ghost" size="sm" icon="mic" aria-label="Record" /></> : undefined} />;
 }
 
+
+const sampleAttachments: AttachmentData[] = [
+  { id: "a1", type: "image", name: "hands.jpg", url: "https://picsum.photos/seed/hands/160" },
+  { id: "a2", type: "file", name: "brew-log.csv", size: "4 KB" },
+  { id: "a3", type: "image", name: "sea.jpg", url: "https://picsum.photos/seed/sea/160" },
+  { id: "a4", type: "file", name: "pour-over-recipe.pdf", size: "120 KB" },
+  { id: "a5", type: "image", name: "cup.jpg", url: "https://picsum.photos/seed/cup/160" },
+  { id: "a6", type: "file", name: "grinder-settings.md", size: "2 KB" },
+];
+export function AttachmentListDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(sampleAttachments.slice(0, num(p.count, 3)));
+  const [opened, setOpened] = useState<string | null>(null);
+  return (
+    <div className="stack stack--tight" style={{ width: "100%", maxWidth: p.layout === "scroll" ? 280 : 360 }}>
+      <AttachmentList
+        attachments={items}
+        size={opt(p.size, "md")}
+        layout={opt(p.layout, "wrap")}
+        onRemove={bool(p.removable) ? (id) => setItems((xs) => xs.filter((x) => x.id !== id)) : undefined}
+        onReorder={bool(p.reorderable) ? (ids) => setItems((xs) => ids.map((id) => xs.find((x) => x.id === id)!)) : undefined}
+        onClick={bool(p.clickable) ? (a) => setOpened(a.name) : undefined}
+      />
+      {opened && <Text size="sm" tone="muted">Opened {opened}</Text>}
+    </div>
+  );
+}
 
 type Candidate = { id: string; name: string; role: string; age: string; note?: string; accent?: boolean; badge?: string };
 const initialColumns: Record<string, Candidate[]> = {

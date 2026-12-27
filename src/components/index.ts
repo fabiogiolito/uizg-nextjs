@@ -1,4 +1,5 @@
 export { Attachment, type AttachmentData } from "./Attachment";
+export { AttachmentList } from "./AttachmentList";
 export { Autocomplete } from "./Autocomplete";
 export { Avatar, AvatarGroup } from "./Avatar";
 export { AvatarInput, EmojiInput, type AvatarInputProps, type EmojiInputProps } from "./AvatarInput";

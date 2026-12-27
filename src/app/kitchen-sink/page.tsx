@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
-  Attachment,
+  AttachmentList,
   Kbd,
   type AttachmentData,
   Autocomplete,
@@ -1248,11 +1248,11 @@ export default function Home() {
             <TextPair title="Standalone" description="A dashed area you can drop files on or click to browse. Dropped files show below as attachments." />
             <DropZone onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files)])} />
             {dropped.length > 0 && (
-              <div className="row">
-                {dropped.map((a) => (
-                  <Attachment key={a.id} attachment={a} onRemove={() => setDropped((d) => d.filter((x) => x.id !== a.id))} />
-                ))}
-              </div>
+              <AttachmentList
+                attachments={dropped}
+                onRemove={(id) => setDropped((d) => d.filter((x) => x.id !== id))}
+                onReorder={(ids) => setDropped((d) => ids.map((id) => d.find((x) => x.id === id)!))}
+              />
             )}
             <TextPair title="Any element as the target" description="Wrap an element and it becomes the drop target with an overlay while dragging. Images only here." />
             <DropZone accept="image/*" onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files)])}>

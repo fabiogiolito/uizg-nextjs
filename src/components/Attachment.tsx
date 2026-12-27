@@ -35,7 +35,7 @@ export function Attachment({ attachment, size = "md", onRemove, onClick, classNa
     >
       {isImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="attachment__image" src={attachment.url} alt={attachment.name} />
+        <img className="attachment__image" src={attachment.url} alt={attachment.name} draggable={false} />
       ) : (
         <>
           <span className="attachment__ext">{extension(attachment.name)}</span>

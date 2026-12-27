@@ -2,7 +2,8 @@
 
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Attachment, type AttachmentData } from "./Attachment";
+import type { AttachmentData } from "./Attachment";
+import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
 import { Feedback, type FeedbackValue } from "./Feedback";
@@ -98,11 +99,7 @@ export function Message({ direction = "incoming", variant, avatar, name, namePos
         )}
         {tasks && <TaskList title={tasks.title} tasks={tasks.items} className="message__tasks" />}
         {attachments && attachments.length > 0 && (
-          <div className="message__attachments">
-            {attachments.map((a) => (
-              <Attachment key={a.id} attachment={a} size="sm" />
-            ))}
-          </div>
+          <AttachmentList attachments={attachments} size="sm" className="message__attachments" />
         )}
         {!typing && reactions && <Reactions reactions={reactions} onReact={onReact} picker={false} size="sm" className="message__reactions" />}
         {/* With citations the meta shares a row with the citations toggle, and the list expands below. */}

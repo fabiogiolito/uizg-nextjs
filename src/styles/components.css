@@ -1436,7 +1436,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .message__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
 .message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
 .message--plain .message__bubble { padding: var(--space-1) 0; }
-.message__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1); }
+.message__attachments { padding-block: var(--space-1); }
 .message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
 .message__time, .message__actions { opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 /* Name below the content: light and always visible, on the bubble's outer edge (order works with the incoming row-reverse too). */
@@ -1634,13 +1634,22 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: var(--space-3); color: var(--color-text-muted); }
 .composer__leading + .composer__input { padding-inline-start: var(--space-2); }
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
-.composer__attachments { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0 var(--space-3) var(--space-2); }
+.composer__attachments { padding: 0 var(--space-3) var(--space-2); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
 .composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
 .composer__drop > .drop-zone__overlay { border-radius: var(--radius-lg); }
 .composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
 .composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
+
+/* ---- Attachment list ---- */
+.attachment-list { display: flex; flex-wrap: wrap; gap: var(--attachment-list-gap); margin: 0; padding: 0; list-style: none; }
+/* One line that scrolls; the padding keeps focus rings and the remove buttons' shadows from being clipped. */
+.attachment-list--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
+.attachment-list__item { flex-shrink: 0; border-radius: var(--radius); }
+.attachment-list__item[draggable="true"] { cursor: grab; }
+.attachment-list__item--dragging { opacity: 0.4; }
+.attachment-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* ---- Attachment ---- */
 .attachment {

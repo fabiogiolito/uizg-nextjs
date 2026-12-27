@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `AttachmentList`: a row of Attachments with `onRemove`, `onClick` and `onReorder` (drag, or Alt+Left / Alt+Right; Delete removes the focused item), and `layout` "wrap" or "scroll". Composer and Message use it; Composer gains `onReorderAttachments` and scrolls its attachments on one line.
 - Docs theme editor: the globe button builds a theme from a website's CSS (its variables, then body, button, input, link and code styles) through `/api/site-theme`, which only fetches public http(s) addresses. Self-check: `node src/docs/siteTheme.check.mjs`.
 - Removed `UsageMeter`: use Progress with `thresholds` and a Text row for the label and used / limit (see the Build minutes and Over the limit examples on the Progress page).
 - `IconProvider`: wrap the app with `render={(name) => …}` to swap every icon, including chevrons, close buttons and checkmarks inside components, for another library such as Phosphor. Unmapped names stay Lucide; Select option icons stay Lucide.
