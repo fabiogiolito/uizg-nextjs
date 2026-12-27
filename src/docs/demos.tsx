@@ -60,10 +60,11 @@ const sampleAttachments: AttachmentData[] = [
   { id: "a6", type: "file", name: "grinder-settings.md", size: "2 KB" },
 ];
 // Simulated upload: numeric progress climbs every 250ms and clears at 100.
-const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
+const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" || a.error ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
 export function AttachmentListDemo({ p }: { p: Props }) {
   // Uploading: the first spins (size unknown), the second fills a ring.
-  const [items, setItems] = useState(() => sampleAttachments.slice(0, num(p.count, 3)).map((a, i): AttachmentData => (bool(p.uploading) && i < 2 ? { ...a, uploading: i === 0 ? true : 0 } : a)));
+  // Failed: the last one shows an error; retrying restarts its upload.
+  const [items, setItems] = useState(() => sampleAttachments.slice(0, num(p.count, 3)).map((a, i, all): AttachmentData => (bool(p.uploading) && i < 2 ? { ...a, uploading: i === 0 ? true : 0 } : bool(p.failed) && i === all.length - 1 ? { ...a, error: "Upload failed" } : a)));
   const anyProgress = items.some((a) => typeof a.uploading === "number");
   useEffect(() => {
     if (!anyProgress) return;
@@ -80,6 +81,7 @@ export function AttachmentListDemo({ p }: { p: Props }) {
         onRemove={bool(p.removable) ? (id) => setItems((xs) => xs.filter((x) => x.id !== id)) : undefined}
         onReorder={bool(p.reorderable) ? (ids) => setItems((xs) => ids.map((id) => xs.find((x) => x.id === id)!)) : undefined}
         onClick={bool(p.clickable) ? (a) => setOpened(a.name) : undefined}
+        onRetry={(id) => setItems((xs) => xs.map((x) => (x.id === id ? { ...x, error: undefined, uploading: 0 } : x)))}
       />
       {opened && <Text size="sm" tone="muted">Opened {opened}</Text>}
     </div>

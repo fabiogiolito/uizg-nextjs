@@ -15,12 +15,14 @@ export type AttachmentListProps = {
   onClick?: (attachment: AttachmentData) => void;
   /** Drag to reorder, or Alt+Left / Alt+Right on a focused item. Receives the ids in their new order. */
   onReorder?: (ids: string[]) => void;
+  /** Retry button on failed attachments (those with error). */
+  onRetry?: (id: string) => void;
   "aria-label"?: string;
   className?: string;
 };
 
 /** A row of Attachments that can be removed, clicked and reordered. Wraps or scrolls when it runs out of room. */
-export function AttachmentList({ attachments, size = "md", layout = "wrap", onRemove, onClick, onReorder, "aria-label": ariaLabel = "Attachments", className }: AttachmentListProps) {
+export function AttachmentList({ attachments, size = "md", layout = "wrap", onRemove, onClick, onReorder, onRetry, "aria-label": ariaLabel = "Attachments", className }: AttachmentListProps) {
   const [dragging, setDragging] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
   // The item to focus after the next render: the moved one after a reorder, a neighbor after a remove.
@@ -92,7 +94,7 @@ export function AttachmentList({ attachments, size = "md", layout = "wrap", onRe
           onDrop={(e) => e.preventDefault()}
           onDragEnd={() => setDragging(null)}
         >
-          <Attachment attachment={a} size={size} onRemove={onRemove && (() => onRemove(a.id))} onClick={onClick && (() => onClick(a))} />
+          <Attachment attachment={a} size={size} onRemove={onRemove && (() => onRemove(a.id))} onClick={onClick && (() => onClick(a))} onRetry={onRetry && (() => onRetry(a.id))} />
         </li>
       ))}
     </ul>

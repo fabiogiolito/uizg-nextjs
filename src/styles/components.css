@@ -1692,6 +1692,12 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 /* Uploading: the local preview dims under a progress ring. */
 .attachment--uploading > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.5; }
 .attachment__progress { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+/* Failed: danger outline, dimmed preview, and a retry button (or an alert icon) in the middle. */
+.attachment--error { border-color: var(--color-danger); }
+.attachment--error > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.4; }
+.attachment .attachment__retry { pointer-events: auto; min-height: 0; height: calc(var(--icon-size) + var(--space-3)); width: calc(var(--icon-size) + var(--space-3)); border-radius: var(--radius-full); color: var(--color-danger); background: var(--color-raised); box-shadow: var(--shadow-sm); }
+.attachment .attachment__retry:hover { background: var(--color-surface-hover); }
+.attachment__error-icon { color: var(--color-danger); }
 .attachment__progress .circular-progress { border-radius: var(--radius-full); background: var(--color-raised); box-shadow: var(--shadow-sm); }
 
 /* ---- ImageViewer ----

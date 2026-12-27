@@ -33,6 +33,8 @@ export type ComposerProps = {
   onRemoveAttachment?: (id: string) => void;
   /** Drag or Alt+Arrow to reorder the attachments; receives the ids in their new order. */
   onReorderAttachments?: (ids: string[]) => void;
+  /** Retry button on attachments whose upload failed (those with error). */
+  onRetryAttachment?: (id: string) => void;
   /** When set, the composer is a drop target and files dropped onto it are passed here. */
   onFiles?: (files: File[]) => void;
   /** Accepted file types for dropping. */
@@ -55,7 +57,7 @@ export type ComposerProps = {
  * A growing textarea in a box with a toolbar. Collapsed to one line at rest; on focus or with
  * content it grows and shows the toolbar with the submit button at the bottom right.
  */
-export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onReorderAttachments, onFiles, accept, allowEmpty, submitLabel = "Send", submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, ariaLabel = "Message", className }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onReorderAttachments, onRetryAttachment, onFiles, accept, allowEmpty, submitLabel = "Send", submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, ariaLabel = "Message", className }: ComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (focus) ref.current?.focus();
@@ -91,7 +93,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
         />
       </div>
       {hasAttachments && (
-        <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={onRemoveAttachment} onReorder={onReorderAttachments} className="composer__attachments" />
+        <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={onRemoveAttachment} onReorder={onReorderAttachments} onRetry={onRetryAttachment} className="composer__attachments" />
       )}
       {/* Toolbar buttons keep focus on the textarea (Safari does not focus clicked buttons), so the box stays open. */}
       <div className="composer__toolbar" onMouseDown={(e) => e.preventDefault()}>

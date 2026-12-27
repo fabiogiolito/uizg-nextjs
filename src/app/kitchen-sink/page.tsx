@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AttachmentList,
   Kbd,
@@ -180,7 +180,7 @@ const searchPeople = (q: string) =>
 
 /** Turns dropped files into attachment data; images get an object URL for their thumbnail. */
 // Simulated upload: numeric progress climbs every 250ms and clears at 100.
-const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
+const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" || a.error ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
 const toAttachments = (files: File[]): AttachmentData[] =>
   files.map((f) => ({
     id: `${f.name}-${f.size}-${f.lastModified}`,
@@ -291,12 +291,22 @@ export default function Home() {
   ];
   const addSampleFile = () => setDraftFiles((f) => (f.length < sampleFiles.length ? [...f, sampleFiles[f.length]] : f));
   const [dropped, setDropped] = useState<AttachmentData[]>([]);
-  const droppedUploading = dropped.some((a) => typeof a.uploading === "number");
+  // About 1 in 4 dropped files fails at 60% to show the error state; retrying succeeds.
+  const willFail = useRef(new Set<string>());
+  const droppedUploading = dropped.some((a) => typeof a.uploading === "number" && !a.error);
   useEffect(() => {
     if (!droppedUploading) return;
-    const t = setInterval(() => setDropped(tickUploads), 250);
+    const t = setInterval(() => setDropped((d) => tickUploads(d).map((a) => {
+      if (typeof a.uploading !== "number" || a.uploading < 60 || !willFail.current.delete(a.id)) return a;
+      return { ...a, error: "Upload failed" };
+    })), 250);
     return () => clearInterval(t);
   }, [droppedUploading]);
+  const addDropped = (files: File[]) => {
+    const added = toAttachments(files).map((a) => ({ ...a, uploading: 0 }));
+    added.forEach((a) => Math.random() < 0.25 && willFail.current.add(a.id));
+    setDropped((d) => [...d, ...added]);
+  };
   const [standaloneDraft, setStandaloneDraft] = useState("Here are the photos from this morning.");
   const [standaloneFiles, setStandaloneFiles] = useState<AttachmentData[]>(sampleFiles);
   const submitAnswers = (answers: Answers) => {
@@ -1254,16 +1264,17 @@ export default function Home() {
         <Section title="Drop zone">
           <div className="stack">
             <TextPair title="Standalone" description="A dashed area you can drop files on or click to browse. Dropped files show below at once, with a simulated upload." />
-            <DropZone onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files).map((a) => ({ ...a, uploading: 0 }))])} />
+            <DropZone onFiles={addDropped} />
             {dropped.length > 0 && (
               <AttachmentList
                 attachments={dropped}
                 onRemove={(id) => setDropped((d) => d.filter((x) => x.id !== id))}
                 onReorder={(ids) => setDropped((d) => ids.map((id) => d.find((x) => x.id === id)!))}
+                onRetry={(id) => setDropped((d) => d.map((x) => (x.id === id ? { ...x, error: undefined, uploading: 0 } : x)))}
               />
             )}
             <TextPair title="Any element as the target" description="Wrap an element and it becomes the drop target with an overlay while dragging. Images only here." />
-            <DropZone accept="image/*" onFiles={(files) => setDropped((d) => [...d, ...toAttachments(files).map((a) => ({ ...a, uploading: 0 }))])}>
+            <DropZone accept="image/*" onFiles={addDropped}>
               {({ open }) => (
                 <Card title="Cover image" description="Drop an image onto this card, or use the button." trailing={<Button size="sm" icon="image" onClick={open}>Choose</Button>} />
               )}
