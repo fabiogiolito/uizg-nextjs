@@ -1693,7 +1693,8 @@ button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); 
 .attachment--uploading > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.5; }
 .attachment__progress { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 /* Failed: danger outline, dimmed preview, and a retry button (or an alert icon) in the middle. */
-.attachment--error { border-color: var(--color-danger); }
+/* An outline drawn inward, so the thicker edge sits over the image without changing the size. */
+.attachment--error { border-color: transparent; outline: 2px solid var(--color-danger); outline-offset: -2px; }
 .attachment--error > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.4; }
 .attachment .attachment__retry { pointer-events: auto; min-height: 0; height: calc(var(--icon-size) + var(--space-3)); width: calc(var(--icon-size) + var(--space-3)); border-radius: var(--radius-full); color: var(--color-danger); background: var(--color-raised); box-shadow: var(--shadow-sm); }
 .attachment .attachment__retry:hover { background: var(--color-surface-hover); }
