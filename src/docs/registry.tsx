@@ -38,8 +38,8 @@ const carouselSlides = [
   { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
-import { AreaChart, BarChart, DonutChart, Heatmap, LineChart, type ChartDatum } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, heatmapCommits, usdCompact } from "./demos";
+import { AreaChart, BarChart, DonutChart, FunnelChart, Heatmap, LineChart, ScatterChart, type ChartDatum } from "@/components";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, scatterAccounts, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -1239,7 +1239,7 @@ export const registry: DocEntry[] = [
         height: typeof p.height === "number" ? `{${p.height}}` : undefined,
       });
     },
-    cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart"],
+    cssBlocks: ["Chart"], related: ["line-chart", "area-chart", "donut-chart", "funnel-chart"],
   },
   {
     slug: "line-chart", name: "LineChart", group: "Data", description: "One or more series as lines over shared categories, usually time, curved or straight.",
@@ -1249,7 +1249,7 @@ export const registry: DocEntry[] = [
     extraProps: chartShared,
     render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
     code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
-    cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "sparkline"],
+    cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "scatter-chart", "sparkline"],
   },
   {
     slug: "area-chart", name: "AreaChart", group: "Data", description: "Filled areas over shared categories, a single series or stacked into a total.",
@@ -1270,6 +1270,32 @@ export const registry: DocEntry[] = [
     render: (p) => <DonutChart data={chartDevices} index="period" series={chartDeviceSeries} variant={opt(p.variant, "donut")} gap={bool(p.gap)} legendPosition={opt(p.legendPosition, "bottom")} centerValue={str(p.centerValue) || undefined} centerLabel={str(p.centerLabel) || undefined} formatter={compact} height={200} {...chartHeader(p)} {...chartNote(p)} />,
     code: (p) => jsx("DonutChart", { data: "{[{ desktop: 5840, mobile: 4120, tablet: 960 }]}", index: q("period"), series: '{[{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }]}', variant: p.variant === "pie" ? q("pie") : undefined, legendPosition: p.legendPosition === "right" ? q("right") : undefined, centerValue: p.centerValue ? q(str(p.centerValue)) : undefined, centerLabel: p.centerLabel ? q(str(p.centerLabel)) : undefined, gap: p.gap === false ? "{false}" : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["bar-chart", "stat-tile"],
+  },
+  {
+    slug: "funnel-chart", name: "FunnelChart", group: "Data", description: "Steps of a process as tapered bars, each with its value and its conversion from the first and previous step.",
+    usage: ["Pass the steps in order, usually largest first; each bar narrows to the size of the next one.", "The conversion reads share of the first step, then change from the previous one: \"62% · −18%\".", "Use vertical when the steps read left to right and their labels are short.", "Hover or tab to it and use the arrow keys to step through; screen readers get a summary and a hidden table."],
+    controls: { ...chartHeaderControls("Signup funnel", "Last 30 days"), orientation: { type: "select", options: ["horizontal", "vertical"], default: "horizontal" }, showValues: { type: "boolean", default: true, doc: "Each step's value next to its bar. Off, it stays in the tooltip." }, showConversion: { type: "boolean", default: true, doc: "Share of the first step and change from the previous one. Off, it stays in the tooltip." }, color: { type: "select", options: ["--chart-1", "--chart-3", "--chart-6", "--chart-7", "--color-primary"], default: "--chart-1", tsType: "string", doc: "Color of every step without its own. Defaults to --chart-1." }, stepColors: { type: "boolean", doc: "Demo: a color on each step." } },
+    states: [{ name: "Signup funnel", props: {} }, { name: "Vertical", props: { orientation: "vertical" } }, { name: "Without conversion", props: { showConversion: false } }],
+    extraProps: [{ name: "steps", type: "{ label, value, color? }[]", description: "In order. color overrides the chart's color for that step." }, ...chartShared.filter((x) => ["formatter", "label", "table", "height"].includes(x.name))],
+    render: (p) => <FunnelChart steps={bool(p.stepColors) ? funnelSignup.map((s, i) => ({ ...s, color: `var(--chart-${i + 1})` })) : funnelSignup} orientation={opt(p.orientation, "horizontal")} showValues={p.showValues !== false} showConversion={p.showConversion !== false} color={`var(${opt(p.color, "--chart-1")})`} {...chartHeader(p)} {...(typeof p.height === "number" ? { height: p.height } : {})} />,
+    code: (p) => jsx("FunnelChart", { steps: `{[\n${funnelSignup.map((s, i) => `    { label: "${s.label}", value: ${s.value}${bool(p.stepColors) ? `, color: "var(--chart-${i + 1})"` : ""} },`).join("\n")}\n  ]}`, orientation: p.orientation === "vertical" ? q("vertical") : undefined, showValues: p.showValues === false ? "{false}" : undefined, showConversion: p.showConversion === false ? "{false}" : undefined, color: p.color && p.color !== "--chart-1" ? q(`var(${str(p.color)})`) : undefined, ...chartHeaderCode(p) }),
+    cssBlocks: ["Funnel chart", "Chart"], related: ["bar-chart", "steps", "stat-tile"],
+  },
+  {
+    slug: "scatter-chart", name: "ScatterChart", group: "Data", description: "Points of one or more series on two value axes, with optional bubble sizes and trend lines.",
+    usage: ["Use it to show how two measures relate; for change over time use a LineChart.", "Give points a size to draw bubbles, their area in proportion to it; sizeLabel names it in the tooltip.", "Legend items show and hide their series; the axes stay put.", "Hover, or tab to the plot and use the arrow keys to move between points from left to right. Screen readers get a summary and a hidden table of every point."],
+    controls: { ...chartHeaderControls("Support load", "Accounts by plan type"), ...axisControls, xLabel: { type: "text", default: "Seats", doc: "Name of the x axis, also in the tooltip and data table." }, yLabel: { type: "text", default: "Tickets a month", doc: "Name of the y axis, also in the tooltip and data table." }, showTrend: { type: "boolean", doc: "A least-squares line through each series." }, bubbles: { type: "boolean", doc: "Demo: a size on each point, for open projects." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series. Its items toggle their series." } },
+    states: [{ name: "Default", props: {} }, { name: "Bubbles", props: { bubbles: true } }, { name: "With trend line", props: { showTrend: true } }],
+    extraProps: [
+      { name: "series", type: "{ name, points: { x, y, label?, size? }[], color? }[]", description: "Colors default to the --chart-1 to --chart-8 palette, in order." },
+      { name: "sizeLabel", type: "string", default: '"Size"', description: "What size stands for, in the tooltip and data table." },
+      { name: "formatter", type: "(value: number) => string", description: "Formats y values on the axis, in the tooltip and in the data table." },
+      { name: "xFormatter", type: "(value: number) => string", description: "The same for x values." },
+      ...chartShared.filter((x) => ["label", "table", "height"].includes(x.name)),
+    ],
+    render: (p) => <ScatterChart series={bool(p.bubbles) ? scatterAccounts : scatterAccounts.map((s) => ({ ...s, points: s.points.map(({ label, x, y }) => ({ label, x, y })) }))} sizeLabel="Projects" xLabel={str(p.xLabel) || undefined} yLabel={str(p.yLabel) || undefined} showTrend={bool(p.showTrend)} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
+    code: (p) => jsx("ScatterChart", { series: `{[\n${scatterAccounts.map((s) => `    { name: "${s.name}", points: [{ x: ${s.points[0].x}, y: ${s.points[0].y}, label: "${s.points[0].label}"${bool(p.bubbles) ? `, size: ${s.points[0].size}` : ""} }, …] },`).join("\n")}\n  ]}`, xLabel: p.xLabel ? q(str(p.xLabel)) : undefined, yLabel: p.yLabel ? q(str(p.yLabel)) : undefined, sizeLabel: bool(p.bubbles) ? q("Projects") : undefined, showTrend: bool(p.showTrend), legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
+    cssBlocks: ["Scatter chart", "Chart"], related: ["line-chart", "bar-chart", "heatmap"],
   },
   {
     slug: "heatmap", name: "Heatmap", group: "Data", description: "A grid of cells shaded by value, like a contribution graph: a column per week from dated values, or any rows × columns grid.",

@@ -6,7 +6,7 @@ import { Badge } from "./Badge";
 import { describeTrend } from "./Sparkline";
 import { Text } from "./Text";
 
-/* Shared pieces of BarChart, LineChart, AreaChart and DonutChart: props, scales, axes, the frame with legend, tooltip and data table. */
+/* Shared pieces of BarChart, LineChart, AreaChart, DonutChart, FunnelChart and ScatterChart: props, scales, axes, the frame with legend, tooltip and data table. */
 
 export type ChartSeries = { key: string; label: string; color?: string };
 export type ChartDatum = Record<string, string | number>;
@@ -106,14 +106,15 @@ export function HighlightPill({ label, at, horizontal }: { label?: string; at: [
   return label ? <Badge variant="flat" color="primary" className={cx("chart__highlight", horizontal && "chart__highlight--side")} style={{ left: at[0], top: at[1] }} aria-hidden="true">{label}</Badge> : null;
 }
 
-/** 0 up to a round number at or above max, in 1/2/5 steps. ponytail: no negative values, add a domain min when a chart needs them. */
-export function niceTicks(max: number, count = 4) {
-  if (!(max > 0)) return [0, 1];
-  const raw = max / count;
+/** Round numbers in 1/2/5 steps that cover min (0 by default) to max. */
+export function niceTicks(max: number, count = 4, min = 0) {
+  if (!(max > min)) return [min, min + 1];
+  const raw = (max - min) / count;
   const mag = 10 ** Math.floor(Math.log10(raw));
   const r = raw / mag;
   const step = (r > 5 ? 10 : r > 2 ? 5 : r > 1 ? 2 : 1) * mag;
-  return Array.from({ length: Math.ceil(max / step - 1e-9) + 1 }, (_, i) => +(i * step).toPrecision(12));
+  const first = Math.floor(min / step + 1e-9);
+  return Array.from({ length: Math.ceil(max / step - 1e-9) - first + 1 }, (_, i) => +((first + i) * step).toPrecision(12));
 }
 
 /** Line through points; curved uses monotone cubic interpolation, which never overshoots the data. */
@@ -255,11 +256,16 @@ export function summarize(name: string, props: ChartProps) {
  * Legend, the focusable plot with its tooltip, and the hidden data table. The plot is one image to
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
  */
-export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, footer, className, children }: {
+export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, hiddenSeries, onToggleSeries, tableData, footer, className, children }: {
   chart: ChartState; props: ChartProps; name: string;
   /** right: the plot on the left and the legend stacked beside it, with legendValues next to each item. */
   legendSide?: "bottom" | "right";
   legendValues?: string[];
+  /** Makes each legend item a button that shows or hides its series; hiddenSeries holds the keys that are off. */
+  onToggleSeries?: (key: string) => void;
+  hiddenSeries?: string[];
+  /** Data table for charts whose data isn't one row per category; the first cell of each row names it. */
+  tableData?: { head: string[]; rows: string[][] };
   /** Where the tooltip points at for the active index. */
   tipAt?: [number, number];
   /** Tooltip content; defaults to the active category with every series. */
@@ -284,6 +290,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
     setActive(i === null ? null : { i, y });
   };
   const left = tipAt ? tipAt[0] > width / 2 : false;
+  const cells = tableData ?? { head: [index, ...series.map((s) => s.label)], rows: data.map((row) => [String(row[index] ?? ""), ...series.map((s) => formatter(value(row, s.key)))]) };
   const summaryText = summary ?? summarize(name, props);
   // With a title, the title names the plot and the description and series summary describe it.
   const a11y = title
@@ -314,7 +321,9 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
       </div>
       {legend && (
         <ul className="chart__legend">
-          {series.map((s, i) => (
+          {series.map((s, i) => onToggleSeries ? (
+            <li key={s.key}><button type="button" className="chart__legend-toggle" aria-pressed={!hiddenSeries?.includes(s.key)} onClick={() => onToggleSeries(s.key)}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}</button></li>
+          ) : (
             <li key={s.key}><span className="chart__key" style={{ background: seriesColor(s, i) }} />{s.label}{legendSide === "right" && legendValues && <span className="chart__legend-value">{legendValues[i]}</span>}</li>
           ))}
         </ul>
@@ -327,8 +336,8 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
       {table && (
         <table className="visually-hidden">
           <caption>{name}</caption>
-          <thead><tr><th scope="col">{index}</th>{series.map((s) => <th key={s.key} scope="col">{s.label}</th>)}</tr></thead>
-          <tbody>{data.map((row, r) => <tr key={r}><th scope="row">{row[index]}</th>{series.map((s) => <td key={s.key}>{formatter(value(row, s.key))}</td>)}</tr>)}</tbody>
+          <thead><tr>{cells.head.map((h, i) => <th key={i} scope="col">{h}</th>)}</tr></thead>
+          <tbody>{cells.rows.map(([head, ...row], r) => <tr key={r}><th scope="row">{head}</th>{row.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
         </table>
       )}
     </div>

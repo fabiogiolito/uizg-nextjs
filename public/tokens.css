@@ -264,6 +264,9 @@
   /* Ring around points so they read where they cross a line; match it to what the chart sits on. */
   --chart-surface: var(--color-raised);
   /* Heatmap: cell size (cells shrink to fit narrow containers), space between cells, cell corners, and the empty cell. */
+  /* Bubbles let the ones behind show through; trend lines sit back from the points. */
+  --scatter-bubble-opacity: 0.6;
+  --scatter-trend-opacity: 0.7;
   --heatmap-cell-size: calc(var(--space-unit) * 3);
   --heatmap-gap: calc(var(--space-unit) * 0.75);
   --heatmap-radius: min(var(--radius-sm), 3px);
