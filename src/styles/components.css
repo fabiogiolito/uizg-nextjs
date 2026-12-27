@@ -1874,6 +1874,9 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 .data-list--gap-sm { row-gap: var(--space-1); }
 .data-list--gap-lg { row-gap: var(--space-4); }
 .data-list--sm { --data-label-size: var(--font-size-xs); font-size: var(--font-size-sm); row-gap: var(--space-1); }
+/* Gap steps for the small size (the plain gap rules above lose to --sm, which comes later). */
+.data-list--sm.data-list--gap-sm { row-gap: calc(var(--space-1) / 2); }
+.data-list--sm.data-list--gap-lg { row-gap: var(--space-3); }
 /* Divided rows use padding instead of the row gap, so the gap variants still apply. */
 .data-list--divided { row-gap: 0; }
 .data-list--divided .data-list__label, .data-list--divided .data-list__value { --data-row-pad: var(--space-2); padding-block: var(--data-row-pad); border-bottom: var(--border-width) solid var(--color-border); }
