@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `EventCalendar`: events by month, week or day for scheduling and booking, with "+N more" popovers, side-by-side overlaps, a current-time line, `onEventClick` and `onSlotClick`, and arrow keys between days and slots; `--event-calendar-*` tokens. The date helpers moved from Calendar to `dates.ts` (self-check: `node src/components/dates.check.mjs`).
 - Padded containers stay concentric with the controls inside at any `--radius` / `--space-unit`: `--card-radius` is now `min(--radius-lg, --radius + --card-padding)` and Card, Frame, Modal, Drawer, Popover and collapsible panels use it; Composer, Toast and TaskList cap the same way by their own padding. Attachment tiles keep their padding at large space units.
 - Attachment: `uploading` on the data (true spins, 0–100 fills a ring over a dimmed local preview), `error` for a failed upload with `onRetry` (AttachmentList `onRetry`, Composer `onRetryAttachment`), and the remove button shows on hover or focus with a mouse, always on touch screens.
 - New `AttachmentList`: a row of Attachments with `onRemove`, `onClick` and `onReorder` (drag, or Alt+Left / Alt+Right; Delete removes the focused item), and `layout` "wrap" or "scroll". Composer and Message use it; Composer gains `onReorderAttachments` and scrolls its attachments on one line.

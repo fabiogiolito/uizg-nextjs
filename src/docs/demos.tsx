@@ -8,7 +8,7 @@ import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { ToggleButton } from "@/components";
+import { EventCalendar, ToggleButton, type CalendarEvent, type CalendarView } from "@/components";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -711,6 +711,41 @@ export function MailComposeDemo({ p }: { p: Record<string, unknown> }) {
         <Button icon="clock">Schedule</Button>
         <Button variant="ghost" icon="copy" aria-label="Copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }} />
       </>}
+    />
+  );
+}
+
+/** Events around today: day offset, start and end hour (null for all day). */
+const calendarEvents = (): CalendarEvent[] => {
+  const now = new Date();
+  const at = (day: number, hour = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, 0, hour * 60);
+  const rows: [string, number, number | null, number, CalendarEvent["color"]?][] = [
+    ["Standup", 0, 9, 9.5, "primary"], ["Design review", 0, 10, 11.5, "success"], ["Interview: Ada", 0, 10.5, 12, "warning"], ["Lunch with Grace", 0, 12.5, 13.5], ["Ship 0.11", 0, 15, 16, "danger"],
+    ["Standup", 1, 9, 9.5, "primary"], ["Roadmap", 1, 13, 14.5, "success"], ["Standup", -1, 9, 9.5, "primary"], ["1:1 with Alan", -1, 14, 14.5], ["Offsite", 2, null, 4, "success"],
+    ["Budget", -3, 11, 12, "warning"], ["Flight to Lisbon", 5, 6, 9, "danger"], ["Dentist", 8, 16, 17], ["Sprint planning", 7, 10, 11, "primary"], ["Sprint planning", -7, 10, 11, "primary"],
+    ["Company holiday", -9, null, -8, "warning"], ["Retro", -10, 15, 16, "success"], ["Onboarding", 12, 9, 12, "primary"], ["Board meeting", 15, 13, 15, "danger"], ["Team dinner", -14, 19, 21],
+  ];
+  return rows.map(([title, day, start, end, color], i) => ({ id: String(i), title, color, allDay: start === null, start: at(day, start ?? 0), end: start === null ? at(end) : at(day, end) }));
+};
+
+export function EventCalendarDemo({ p }: { p: Props }) {
+  const [events, setEvents] = useState(calendarEvents);
+  const [view, setView] = useState(opt<CalendarView>(p.view, "month"));
+  const add = (start: Date) => {
+    const allDay = start.getHours() === 0;
+    const end = allDay ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1) : new Date(start.getTime() + 36e5);
+    setEvents((list) => [...list, { id: crypto.randomUUID(), title: "New event", start, end, allDay, color: "primary" }]);
+  };
+  return (
+    <EventCalendar
+      events={events}
+      view={view}
+      onViewChange={setView}
+      onEventClick={(e) => toast(e.title)}
+      onSlotClick={bool(p.addOnClick) ? add : undefined}
+      weekStartsOn={p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined}
+      locale={str(p.locale) || undefined}
+      hours={{ start: num(p.start, 7), end: num(p.end, 20) }}
     />
   );
 }

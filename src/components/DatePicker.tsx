@@ -2,7 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { cx } from "./cx";
-import { addDays, addMonths, Calendar, startOfDay, useHydrated, useLocale, type DateRange } from "./Calendar";
+import { Calendar, useHydrated, useLocale, type DateRange } from "./Calendar";
+import { addDays, addMonths, startOfDay } from "./dates";
 import { Icon, type IconType } from "./Icon";
 import { useFieldControl } from "./Input";
 import { List, ListItem } from "./List";

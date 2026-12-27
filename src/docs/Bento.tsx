@@ -43,7 +43,8 @@ SPAN.marquee = 2;
 Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2 });
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
-const ROWS: Record<string, number> = { board: 3, "side-nav": 3 };
+const ROWS: Record<string, number> = { board: 3, "side-nav": 3, "event-calendar": 3 };
+SPAN["event-calendar"] = 3;
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
 // Media.
 Object.assign(SPAN, { "audio-player": 2, "video-player": 2 });
@@ -55,7 +56,7 @@ const ORDER = [
   "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "drawer", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "bar-chart", "line-chart", "area-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "image-viewer", "compare-slider", "hover-card",
-  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "collapsible-group",
+  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "feedback", "tilt", "emoji-picker", "message", "composer", "mail-compose",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",

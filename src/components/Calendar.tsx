@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type Keyboard
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { addDays, addMonths, dayKey, localeWeekStart, sameDay, startOfDay } from "./dates";
 
 export type DateRange = { start: Date; end: Date };
 
@@ -35,18 +36,8 @@ export type CalendarProps = CalendarBase &
     | { range: true; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (range: DateRange) => void }
   );
 
-/* ---- Date helpers: local calendar days, no time of day. ---- */
-export const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
-/** Same day n months later, clamped to the month's length (Jan 31 + 1 month is Feb 28). */
-export const addMonths = (d: Date, n: number) => {
-  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
-  return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
-};
-export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
-const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
 const noSubscribe = () => () => {};
 /** The given locale, or the browser's. The server renders en-US and the client corrects it after hydration. */
@@ -56,16 +47,6 @@ export function useLocale(locale?: string) {
 }
 /** False on the server and during hydration, for text whose formatting differs between Node's and the browser's Intl. */
 export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
-
-type WeekLocale = Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
-function localeWeekStart(locale: string) {
-  try {
-    const l = new Intl.Locale(locale) as WeekLocale;
-    const first = (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay;
-    if (first) return first % 7; // Intl counts 1 (Monday) to 7 (Sunday)
-  } catch {}
-  return 0; // ponytail: browsers without Intl week info start on Sunday; pass weekStartsOn to override
-}
 
 /**
  * A month grid following the WAI-ARIA date grid pattern. One day is in the tab order; arrows move by

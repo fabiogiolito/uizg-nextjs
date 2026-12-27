@@ -2484,6 +2484,82 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 /* Beats the in-range hover, so a range end being picked by hover is solid like a picked one. */
 .calendar__day.calendar__day--selected, .calendar__cell .calendar__day--selected:hover { color: var(--color-primary-contrast); background: var(--color-primary); }
 
+/* ---- Event calendar ----
+   Month, week and day are tables of cells. A button fills each cell (the day or half-hour slot) and the
+   events sit over it. In week and day view an event hangs from the slot it starts in: rows are exactly
+   half an hour tall, so its offset and height are multiples of the hour height. */
+.event-calendar { container: event-calendar / inline-size; display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
+/* Before hydration: holds the place of a month. */
+.event-calendar--pending { min-height: calc(var(--event-calendar-row-height) * 6 + var(--control-height) * 2 + var(--space-3)); }
+.event-calendar__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
+.event-calendar__nav { display: flex; }
+.event-calendar__title { flex: 1; white-space: nowrap; }
+.event-calendar__frame { position: relative; overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.event-calendar__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.event-calendar__grid--week { min-width: calc(var(--event-calendar-gutter-width) + var(--event-calendar-day-min-width) * 7); }
+.event-calendar__head { height: var(--control-height); padding: 0 var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; white-space: nowrap; }
+.event-calendar__grid--time .event-calendar__head { height: calc(var(--control-height) + var(--space-2)); }
+.event-calendar__number { display: inline-flex; align-items: center; justify-content: center; min-width: var(--event-calendar-day-number-size); height: var(--event-calendar-day-number-size); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); border-radius: var(--radius); }
+.event-calendar__number--today { color: var(--color-primary-contrast); background: var(--color-primary); }
+
+.event-calendar__cell { position: relative; height: calc(var(--event-calendar-hour-height) / 2); padding: 0; vertical-align: top; border-inline-start: var(--border-width) solid var(--color-border); }
+.event-calendar__cell--day { height: var(--event-calendar-row-height); border-block-start: var(--border-width) solid var(--color-border); }
+.event-calendar__cell--day:first-child { border-inline-start: 0; }
+.event-calendar__cell--all-day { height: calc(var(--event-calendar-event-height) + var(--space-2)); border-block-start: var(--border-width) solid var(--color-border); }
+.event-calendar__cell--hour { border-block-start: var(--border-width) solid var(--color-border); }
+.event-calendar__cell--outside { background: var(--color-surface); }
+.event-calendar__cell--outside .event-calendar__number { font-weight: var(--font-weight-regular); }
+.event-calendar__cell--outside .event-calendar__number:not(.event-calendar__number--today) { color: var(--color-text-subtle); }
+.event-calendar__cell--outside .event-calendar__event { opacity: 0.6; }
+.event-calendar__slot { position: absolute; inset: 0; width: 100%; padding: 0; background: transparent; border: 0; cursor: pointer; transition: background var(--ease-snap-duration) var(--ease-snap); }
+.event-calendar__slot:hover { background: var(--color-surface-hover); }
+.event-calendar__slot[aria-disabled] { background: transparent; cursor: default; }
+/* Inset, so the ring is not covered by the cells around it. */
+.event-calendar__slot:focus-visible { outline: none; box-shadow: inset var(--focus-ring); }
+
+/* Lets clicks between the events through to the cell's button. */
+.event-calendar__stack { position: relative; display: flex; flex-direction: column; gap: var(--list-gap); padding: var(--space-1); pointer-events: none; }
+.event-calendar__stack > :is(button, .popover) { pointer-events: auto; }
+.event-calendar__date { display: flex; }
+
+.event-calendar__event { --event-accent: var(--color-text-muted); position: relative; display: flex; align-items: center; gap: var(--space-1); flex: none; width: 100%; min-width: 0; height: var(--event-calendar-event-height); padding-block: 0; padding-inline: calc(var(--event-calendar-event-edge) + var(--space-1)) var(--space-1); overflow: hidden; font: inherit; font-size: var(--font-size-sm); line-height: var(--line-height); font-variant-numeric: tabular-nums; color: var(--color-text); text-align: start; background: color-mix(in srgb, var(--event-accent) 14%, var(--color-raised)); border: 0; border-radius: var(--event-calendar-event-radius); cursor: pointer; transition: background var(--ease-snap-duration) var(--ease-snap); }
+.event-calendar__event::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--event-calendar-event-edge); background: var(--event-accent); }
+.event-calendar__event:hover { background: color-mix(in srgb, var(--event-accent) 24%, var(--color-raised)); }
+.event-calendar__event--primary { --event-accent: var(--color-primary); }
+.event-calendar__event--success { --event-accent: var(--color-success); }
+.event-calendar__event--warning { --event-accent: var(--color-warning); }
+.event-calendar__event--danger { --event-accent: var(--color-danger); }
+.event-calendar__event-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-weight-medium); }
+.event-calendar__event-time { flex: none; color: var(--color-text-muted); white-space: nowrap; }
+
+/* Side by side when they overlap, with a strip left at the end of the day to click the slot behind. */
+.event-calendar__event--placed { --event-column-width: calc((100% - var(--space-2)) / var(--event-columns)); position: absolute; z-index: 1; inset-block-start: calc(var(--event-offset) * var(--event-calendar-hour-height)); inset-inline-start: calc(var(--event-column-width) * var(--event-column)); flex-direction: column; align-items: stretch; gap: 0; width: calc(var(--event-column-width) - 1px); height: calc(var(--event-hours) * var(--event-calendar-hour-height) - 1px); padding-block: var(--space-1); }
+.event-calendar__event--placed .event-calendar__event-time { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.event-calendar__event--short { flex-direction: row; align-items: center; gap: var(--space-1); padding-block: 0; }
+.event-calendar__event--short .event-calendar__event-time { flex: 0 1000 auto; min-width: 0; }
+.event-calendar__event:focus-visible, .event-calendar__more-button:focus-visible { outline: none; z-index: 2; box-shadow: var(--focus-ring); }
+
+.event-calendar__more { display: flex; }
+.event-calendar__more-button { flex: 1; min-width: 0; height: var(--event-calendar-event-height); padding: 0 var(--space-1); overflow: hidden; font: inherit; font-size: var(--font-size-sm); color: var(--color-text-muted); text-align: start; text-overflow: ellipsis; white-space: nowrap; background: transparent; border: 0; border-radius: var(--event-calendar-event-radius); cursor: pointer; }
+.event-calendar__more-button:hover, .popover--open > .event-calendar__more-button { color: var(--color-text); background: var(--color-surface-hover); }
+.event-calendar__list { display: flex; flex-direction: column; gap: var(--space-1); }
+.event-calendar__list > .text { margin-block-end: var(--space-1); }
+
+/* Stays in place while a narrow week scrolls sideways under it. */
+.event-calendar__gutter { position: sticky; inset-inline-start: 0; z-index: 4; width: var(--event-calendar-gutter-width); padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); text-align: end; vertical-align: top; white-space: nowrap; background: var(--color-raised); }
+.event-calendar__gutter:is(th) { border-block-start: var(--border-width) solid var(--color-border); }
+.event-calendar__now { position: absolute; z-index: 3; inset-block-start: calc(var(--event-offset) * var(--event-calendar-hour-height)); inset-inline: 0; height: 0; border-block-start: 2px solid var(--event-calendar-now-color); translate: 0 -1px; pointer-events: none; }
+.event-calendar__now::before { content: ""; position: absolute; inset-block-start: -1px; inset-inline-start: 0; width: var(--space-2); height: var(--space-2); translate: 0 -50%; background: var(--event-calendar-now-color); border-radius: var(--radius-full); }
+
+@container event-calendar (max-width: 719px) {
+  .event-calendar__cell--day .event-calendar__event-time { display: none; }
+}
+@container event-calendar (max-width: 479px) {
+  .event-calendar__cell--day .event-calendar__stack { padding-inline: 1px; }
+  .event-calendar__cell--day .event-calendar__event-title { text-overflow: clip; }
+}
+@media (prefers-reduced-motion: reduce) { .event-calendar__slot, .event-calendar__event { transition: none; } }
+
 /* ---- Date picker ----
    The trigger is a button dressed as an Input. The panel may hold two months and a preset list, so it
    is allowed wider than other popovers. */
