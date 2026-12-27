@@ -125,6 +125,7 @@ function range(name: string, original: number, unit: string) {
   if (!unit) return original <= 1 ? { min: 0, max: 1, step: 0.05 } : { min: 0.8, max: Math.max(3, original * 2), step: 0.05 };
   if (original < 4) return { min: 0, max: 6, step: 0.5 };
   if (name === "--font-size-base") return { min: 10, max: 24, step: 1 };
+  if (name === "--space-unit") return { min: 4, max: 8, step: 1 };
   return { min: 0, max: Math.max(32, original * 3), step: 1 };
 }
 

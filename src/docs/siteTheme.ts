@@ -262,13 +262,13 @@ export function themeFromCss(css: string, html = ""): SiteTheme {
     .flatMap((v) => v.split(/\s+/)).map((v) => px(v, size ?? 16)).concat(htmlButtons.flatMap((e) => Object.values(padOf(e.d))))
     .filter((n): n is number => !!n && n > 0 && n <= 48);
   if (pads.length >= 2) {
-    const unit = [4, 5, 6, 3].map((u) => ({ u, hits: pads.filter((p) => Math.abs(p / u - Math.round(p / u)) < 0.05).length }))
+    const unit = [4, 5, 6, 8].map((u) => ({ u, hits: pads.filter((p) => Math.abs(p / u - Math.round(p / u)) < 0.05).length }))
       .sort((a, b) => b.hits - a.hits)[0];
     if (unit.hits / pads.length >= 0.6) set("--space-unit", `${unit.u}px`, "button and input padding");
   }
   if (!tokens["--space-unit"]) {
     const step = px(varNamed([/^--(base-size|space|spacing|size)-(4|1)$/i, /^--spacing$/]) ?? "");
-    if (step && step >= 3 && step <= 6) set("--space-unit", round(step), "spacing scale variable");
+    if (step && step >= 4 && step <= 8) set("--space-unit", round(step), "spacing scale variable");
   }
 
   // Border width and control height from buttons and inputs.
