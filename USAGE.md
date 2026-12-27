@@ -71,6 +71,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Composer `mentions` (also on Chat): suggestion menus at the caret, e.g. `[{ trigger: "@", items: people }, { trigger: "/", items: commands, onSelect: run }]`. `items` is an `Option[]` or a function, sync or async; picking inserts the label as plain text.
+- New `Markdown`: renders a markdown string (an AI reply, a comment) with uizg elements, including while it streams in. HTML shows as text and only http(s) and mailto links work. Self-check: `node src/components/markdown.check.mjs`. CodeBlock's styles now ship in `uizg/styles.css`.
 - Padded containers stay concentric with the controls inside at any `--radius` / `--space-unit`: `--card-radius` is now `min(--radius-lg, --radius + --card-padding)` and Card, Frame, Modal, Drawer, Popover and collapsible panels use it; Composer, Toast and TaskList cap the same way by their own padding. Attachment tiles keep their padding at large space units.
 - Attachment: `uploading` on the data (true spins, 0–100 fills a ring over a dimmed local preview), `error` for a failed upload with `onRetry` (AttachmentList `onRetry`, Composer `onRetryAttachment`), and the remove button shows on hover or focus with a mouse, always on touch screens.
 - New `AttachmentList`: a row of Attachments with `onRemove`, `onClick` and `onReorder` (drag, or Alt+Left / Alt+Right; Delete removes the focused item), and `layout` "wrap" or "scroll". Composer and Message use it; Composer gains `onReorderAttachments` and scrolls its attachments on one line.

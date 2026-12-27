@@ -26,12 +26,15 @@ export type SuggestionSource = {
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 
-/** Shared state for Autocomplete and TokenInput: query, filtered or loaded results, loading, open, active item. */
-export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery = 1 }: SuggestionSource) {
+/**
+ * Shared state for Autocomplete, TokenInput and Composer mentions: query, filtered or loaded results, loading, open, active item.
+ * `scope` names the source when it can change (a mention trigger), so results loaded for one never show for another.
+ */
+export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery = 1 }: SuggestionSource, scope = "") {
   const [query, setQueryState] = useState("");
   const [open, setOpen] = useState(false);
   // Async results are stored with the query they answer, so "loading" is derived: the current query has no answer yet.
-  const [loaded, setLoaded] = useState<{ query: string; options: Option[] } | null>(null);
+  const [loaded, setLoaded] = useState<{ scope: string; query: string; options: Option[] } | null>(null);
   const [activeState, setActive] = useState(0);
   const requestRef = useRef(0);
 
@@ -41,7 +44,8 @@ export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate,
   };
 
   const wantsLoad = !!loadOptions && open && query.length >= minQuery;
-  const loading = wantsLoad && loaded?.query !== query;
+  const answer = loaded?.scope === scope && loaded.query === query ? loaded.options : undefined;
+  const loading = wantsLoad && !answer;
 
   // Debounced fetch; state is only set inside the async callback, and stale responses are ignored.
   useEffect(() => {
@@ -49,15 +53,15 @@ export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate,
     const id = ++requestRef.current;
     const t = setTimeout(() => {
       loadOptions!(query).then((result) => {
-        if (requestRef.current === id) setLoaded({ query, options: result });
+        if (requestRef.current === id) setLoaded({ scope, query, options: result });
       });
     }, 200);
     return () => clearTimeout(t);
-  }, [wantsLoad, loading, query, loadOptions]);
+  }, [wantsLoad, loading, scope, query, loadOptions]);
 
   const q = query.trim().toLowerCase();
   const results = loadOptions
-    ? (query.length >= minQuery && loaded?.query === query ? loaded.options : [])
+    ? (query.length >= minQuery ? answer ?? [] : [])
     : (options ?? []).filter((o) => !q || o.label.toLowerCase().includes(q));
   const exact = results.some((o) => o.label.toLowerCase() === q);
   const canCreate = !!allowCreate && q.length > 0 && !exact;

@@ -50,6 +50,18 @@ body {
   padding: 0 var(--space-1);
 }
 
+/* ---- Code block ---- */
+.code-block { position: relative; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.code-block__pre { margin: 0; padding: var(--space-3) var(--card-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
+.code-block__code { white-space: pre; }
+.code-block .code-block__copy { position: absolute; top: var(--space-2); right: var(--space-2); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
+.code-block:hover .code-block__copy, .code-block:focus-within .code-block__copy { opacity: 1; }
+.tok-tag { color: var(--color-primary); }
+.tok-attr { color: var(--color-text-muted); }
+.tok-string { color: var(--color-success); }
+.tok-brace { color: var(--color-warning); }
+.tok-comment { color: var(--color-text-subtle); }
+
 /* ---- Kbd ----
    Each key is a small raised chip in the surrounding text's size; a thicker bottom edge reads as a keycap. */
 .kbd { display: inline-flex; align-items: center; gap: calc(var(--space-unit) * 0.5); font: inherit; vertical-align: middle; }
@@ -1463,6 +1475,26 @@ body:has(.modal:modal) { overflow: hidden; }
 .message__typing-dot:nth-child(3) { animation-delay: 0.4s; }
 @keyframes chat-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 
+/* ---- Markdown ----
+   Only the rhythm between blocks; the blocks are Text, CodeBlock, Blockquote, Divider and table styles. */
+.markdown { min-width: 0; font-size: var(--font-size-base); line-height: var(--line-height-relaxed); white-space: normal; overflow-wrap: anywhere; }
+.markdown--sm { --markdown-gap: var(--space-2); font-size: var(--font-size-sm); }
+.markdown .blockquote { margin-block: 0; }
+.markdown.markdown > * + *, .markdown :is(li, .markdown__task-content, .blockquote__text) > * + * { margin-block-start: var(--markdown-gap); }
+.markdown.markdown > * + .markdown__heading { margin-block-start: calc(var(--markdown-gap) * 1.5); }
+.markdown.markdown > .markdown__heading + * { margin-block-start: calc(var(--markdown-gap) * 0.5); }
+.markdown__list { margin: 0; padding-inline-start: var(--space-6); }
+.markdown__list > li::marker { color: var(--color-text-muted); }
+.markdown li + li, .markdown li > .text + .markdown__list, .markdown__task-content > .text + .markdown__list { margin-block-start: var(--space-1); }
+/* The checkbox takes the marker's place. It can't be changed, but its state reads at full strength. */
+.markdown__task { display: flex; gap: var(--space-2); margin-inline-start: calc(var(--space-6) * -1); }
+.markdown__task-content { flex: 1; min-width: 0; }
+.markdown__task > .checkbox { flex: none; height: calc(1em * var(--line-height-relaxed)); align-items: center; cursor: default; }
+.markdown__task > .checkbox > .checkbox__input:disabled + .checkbox__box { opacity: 1; }
+/* Cells wrap between words; a table that still doesn't fit scrolls sideways. */
+.markdown :is(.table__cell, .table__head-cell) { white-space: normal; overflow-wrap: break-word; user-select: auto; vertical-align: top; }
+.markdown--sm .table { font-size: var(--font-size-sm); }
+
 /* ---- Reactions ----
    Emoji chips are small flat Buttons (primary tint and border when you reacted); the picker is a Popover grid. */
 .reactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
@@ -1632,11 +1664,14 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .chat__composer:focus-within { box-shadow: var(--shadow-lg), var(--focus-ring); }
 .composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) var(--space-4); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
 .composer__input::placeholder { color: var(--color-text-subtle); }
-.composer__field { display: flex; align-items: flex-start; }
+.composer__field { position: relative; display: flex; align-items: flex-start; }
 /* Aligned with the first line of text: the input's top padding plus half the line-height minus the icon. */
 .composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: var(--space-3); color: var(--color-text-muted); }
 .composer__leading + .composer__input { padding-inline-start: var(--space-2); }
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
+/* Mentions: an unseen copy of the text, laid over the textarea, whose trigger is where the menu anchors. */
+.composer__mirror { position: absolute; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; opacity: 0; pointer-events: none; transition: none; }
+.composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 .composer__attachments { padding: 0 var(--space-3) var(--space-2); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
 .composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }

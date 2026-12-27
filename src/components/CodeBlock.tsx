@@ -28,7 +28,7 @@ const wrap = (cls: string, text: string) => `<span class="${cls}">${esc(text)}</
 function highlight(code: string, language: string): string {
   if (language === "bash") return esc(code);
   if (language === "css") {
-    const re = /(\/\*[\s\S]*?\*\/)|(--[\w-]+)|(^|[\s,}])([.#:][\w:().-]+(?:[\s>+~,]+[.#:]?[\w:().-]+)*)(?=\s*[,{])|("[^"]*")/gm;
+    const re = /(\/\*[\s\S]*?\*\/)|(--[\w-]+)|(^|[\s,}])([.#:][\w:().-]+(?:[\s>+~,]+[\w:().#-]+)*)(?=\s*[,{])|("[^"]*")/gm;
     return replaceAll(code, re, (m) => {
       if (m[1]) return wrap("tok-comment", m[1]);
       if (m[2]) return wrap("tok-attr", m[2]);
