@@ -866,7 +866,7 @@ body {
 /* ---- Frame ----
    A surface with a small inset; its radius is the card radius plus that inset, so corners stay
    concentric with the cards inside. */
-.frame { display: flex; flex-direction: column; gap: var(--frame-padding); padding: var(--frame-padding); background: var(--color-surface); border-radius: calc(var(--radius-lg) + var(--frame-padding)); }
+.frame { display: flex; flex-direction: column; gap: var(--frame-padding); padding: var(--frame-padding); background: var(--color-surface); border-radius: calc(var(--card-radius) + var(--frame-padding)); }
 .frame--row { flex-direction: row; align-items: stretch; }
 /* Colored frames: the accent at 5% over the page background, opaque so cards inside stay crisp. */
 .frame--primary { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-bg)); }
@@ -1138,7 +1138,7 @@ body {
 .reveal:not(.reveal--open) .reveal__inner { overflow-clip-margin: 0; }
 .collapsible--inline .collapsible__content > .reveal__inner > * { padding: var(--space-2) var(--button-h-padding) var(--space-3); }
 /* Panel: the whole header is the click target, content expands inside the bordered box. */
-.collapsible--panel { background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.collapsible--panel { background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); box-shadow: var(--shadow-sm); }
 .collapsible--panel .collapsible__trigger { padding: var(--card-padding); border-radius: inherit; }
 .collapsible--panel.collapsible--open .collapsible__trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
 .collapsible--panel .collapsible__content > .reveal__inner > * { padding: 0 var(--card-padding) var(--card-padding); }
@@ -1279,7 +1279,7 @@ body {
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
   /* At most concentric around its contents: a control's radius plus the padding around it. */
-  border-radius: min(var(--radius-lg), var(--radius) + var(--card-padding));
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -1337,7 +1337,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .drawer--bottom { width: calc(100vw - var(--drawer-inset) * 2); max-width: none; height: var(--drawer-size, auto); max-height: 85vh; inset: auto var(--drawer-inset) var(--drawer-inset); border-inline: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .drawer--bottom.drawer--resizable { max-height: calc(100vh - var(--drawer-inset) * 2); }
 /* Inset: off the edges by the layout gap, bordered and rounded all round like a modal. */
-.drawer--inset, .drawer--inset:modal { --drawer-inset: var(--layout-gap); border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius) + var(--card-padding)); }
+.drawer--inset, .drawer--inset:modal { --drawer-inset: var(--layout-gap); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); }
 /* Dividers only between the parts that are there: under a header, above a footer. */
 .drawer .modal__header + .modal__body { border-top: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
 .drawer .modal__body:has(+ .modal__footer) { border-bottom: var(--border-width) solid var(--color-border); }
@@ -1578,7 +1578,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .citations__list { counter-reset: citation; }
 
 /* ---- Task list ---- */
-.task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius) + var(--space-3)); box-shadow: var(--shadow-sm); }
 .task-list__header { display: flex; align-items: center; gap: var(--inline-gap); width: 100%; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
 .task-list__header:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 /* Planning: the title exists but the breakdown is still being written. Surface background, no expand. */
@@ -1624,7 +1624,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose--readonly .input__control { cursor: default; }
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
-.composer { display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
+.composer { --composer-radius: min(var(--radius-lg), var(--radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .composer:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 /* The main chat composer gets a larger shadow so it stands out from the messages. */
 .chat__composer { box-shadow: var(--shadow-lg); }
@@ -1640,7 +1640,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
 .composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
-.composer__drop > .drop-zone__overlay { border-radius: var(--radius-lg); }
+.composer__drop > .drop-zone__overlay { border-radius: var(--composer-radius); }
 .composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
 .composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
 
@@ -1663,7 +1663,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
   gap: var(--space-1);
   width: var(--attachment-size);
   height: var(--attachment-size);
-  padding: var(--space-1);
+  padding: min(var(--space-1), 4px);
   font: inherit;
   color: var(--color-text-muted);
   background: var(--color-surface);
@@ -1674,7 +1674,8 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 }
 .attachment--sm { --attachment-size: var(--attachment-size-sm); }
 /* Files are 2:1 with the format on top and the name below, left aligned. */
-.attachment--file { width: calc(var(--attachment-size) * 2); align-items: flex-start; justify-content: flex-end; gap: 0; padding: var(--space-2); }
+/* The tile has a fixed size, so its padding stops growing past 8px with a large --space-unit. */
+.attachment--file { width: calc(var(--attachment-size) * 2); align-items: flex-start; justify-content: flex-end; gap: 0; padding: min(var(--space-2), 8px); }
 button.attachment { cursor: pointer; }
 button.attachment:hover { border-color: var(--color-border-strong); }
 button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring); }
@@ -1840,7 +1841,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-lg);
   font-family: var(--font-primary);
   font-size: var(--font-size-base);
@@ -1940,7 +1941,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: min(var(--radius-lg), var(--radius) + var(--space-3));
   box-shadow: var(--shadow-lg);
   animation: toast-in var(--ease-out-duration) var(--ease-out);
 }

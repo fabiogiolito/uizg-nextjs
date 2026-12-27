@@ -117,8 +117,9 @@
   /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
   --card-padding-scale: 1;
   --card-padding: calc(var(--space-4) * var(--card-padding-scale));
-  /* Card corners. Follows --radius; set it alone for big round cards next to small controls. */
-  --card-radius: var(--radius-lg);
+  /* Corners of padded containers (Card, Modal, Popover, Toast, Composer, panels): concentric with the controls inside,
+     so --radius plus the padding, never more than --radius-lg. Set it alone for big round cards next to small controls. */
+  --card-radius: min(var(--radius-lg), var(--radius) + var(--card-padding));
   --frame-padding: var(--space-1);
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
