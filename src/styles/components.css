@@ -2656,11 +2656,16 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .stat-tile__sparkline { margin-top: var(--space-2); }
 
 /* ---- Chart ----
-   BarChart, LineChart, AreaChart and DonutChart. Optional header (title, description, caption at the end), legend above, the SVG plot filling its box, a tooltip with the
+   BarChart, LineChart, AreaChart, DonutChart, FunnelChart and ScatterChart. Optional header (title, description, caption at the end), legend above, the SVG plot filling its box, a tooltip with the
    Tooltip look. Marks grow from the baseline or sweep in on mount; reduced motion shows them at once. */
 .chart { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; font-size: var(--font-size-sm); line-height: var(--line-height); }
 .chart__legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: var(--font-size-sm); }
 .chart__legend li { display: inline-flex; align-items: center; gap: var(--space-2); }
+.chart__legend-toggle { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; cursor: pointer; transition: color var(--ease-out-duration) var(--ease-out), opacity var(--ease-out-duration) var(--ease-out); }
+.chart__legend-toggle:hover { color: var(--color-text); }
+.chart__legend-toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.chart__legend-toggle[aria-pressed="false"] { text-decoration: line-through; }
+.chart__legend-toggle[aria-pressed="false"] .chart__key { opacity: 0.3; }
 .chart__key { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 2px; }
 .chart__key--line { width: 12px; height: var(--chart-stroke-width); border-radius: var(--radius-full); }
 .chart__body { display: flex; flex-direction: column; gap: var(--space-3); min-height: 0; }
@@ -2671,7 +2676,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__legend-value { margin-inline-start: auto; padding-inline-start: var(--space-4); color: var(--color-text); font-variant-numeric: tabular-nums; }
 .chart__plot { position: relative; height: var(--chart-height); min-height: 0; border-radius: var(--radius-sm); outline: none; touch-action: pan-y; }
 .chart__plot:focus-visible { box-shadow: var(--focus-ring); }
-.chart__plot > svg { position: absolute; inset: 0; overflow: visible; }
+/* Plots keep left-to-right axes in RTL; without this, text-anchor flips and tick labels land inside the plot. */
+.chart__plot > svg { position: absolute; inset: 0; overflow: visible; direction: ltr; }
 .chart__tick { fill: var(--color-text-muted); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
 .chart__grid { stroke: var(--chart-grid-color); stroke-width: 1px; shape-rendering: crispEdges; }
 .chart__band { fill: var(--color-text); opacity: 0.05; }
@@ -2710,6 +2716,27 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice, .chart__highlight { animation: none; }
   .chart__tooltip { transition: none; }
 }
+
+/* ---- Funnel chart ----
+   A Chart with one tapered bar per step. Labels and figures sit beside the bars (above and below when vertical),
+   never on them, so any step color works. */
+.funnel__bar { transition: opacity var(--ease-out-duration) var(--ease-out); }
+.funnel__bar--dim { opacity: 0.4; }
+.funnel__step { position: absolute; inset-inline: 0; display: flex; align-items: center; justify-content: space-between; direction: ltr; pointer-events: none; }
+.funnel__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.funnel__figures { display: flex; flex-direction: column; align-items: flex-end; margin-inline-start: auto; }
+.funnel__figures span { white-space: nowrap; }
+.funnel__figures--inline { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.funnel__step--vertical { inset-inline: auto; inset-block: 0; flex-direction: column-reverse; text-align: center; }
+.funnel__step--vertical .funnel__label { max-width: 100%; padding-inline: 2px; }
+.funnel__step--vertical .funnel__figures { align-items: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .funnel__bar { transition: none; } }
+
+/* ---- Scatter chart ----
+   A Chart with a point per datum on two value axes, bubbles when points have a size, and an optional trend line per series. */
+.scatter__bubble { fill-opacity: var(--scatter-bubble-opacity); stroke-width: 1px; }
+.scatter__trend { opacity: var(--scatter-trend-opacity); }
+.scatter__active { stroke: var(--color-text); }
 
 /* ---- Heatmap ----
    A Chart whose plot is a grid of cells, a column per week or per grid column. Steps mix the color into
