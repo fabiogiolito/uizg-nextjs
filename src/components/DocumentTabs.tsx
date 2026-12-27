@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { scrollIntoNearest } from "./scroll";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
 import { panelId, tabId } from "./Tabs";
+import { useSortable } from "./useSortable";
 
 export type DocumentTab = {
   value: string;
@@ -48,12 +49,14 @@ const name = (label: ReactNode, fallback: string) => (typeof label === "string" 
  */
 export function DocumentTabs({ items, value, defaultValue, onChange, onClose, onReorder, onAdd, addLabel = "New tab", id, "aria-label": ariaLabel, className }: DocumentTabsProps) {
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.value);
-  const [dragging, setDragging] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  // A tab to focus after the next render: the moved tab after a reorder, a neighbor after a close.
-  const refocus = useRef<string | null>(null);
   const active = value ?? internal;
+  const { dragging, containerProps, itemProps, focusAfterRender } = useSortable<HTMLDivElement>({
+    ids: items.map((i) => i.value),
+    orientation: "horizontal",
+    onReorder: onReorder && ((values) => onReorder(values)),
+  });
+  const { ref: listRef } = containerProps;
   const domId = (v: string) => (id ? tabId(id, v) : undefined);
   const tabStop = items.some((i) => i.value === focused) ? focused : items.some((i) => i.value === active) ? active : items[0]?.value;
 
@@ -61,44 +64,27 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
     setInternal(v);
     onChange?.(v);
   };
-  const tabEl = (v: string) => listRef.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(v)}"]`);
 
   useEffect(() => {
-    if (active) scrollIntoNearest(tabEl(active));
-  }, [active]);
-  useEffect(() => {
-    if (!refocus.current) return;
-    tabEl(refocus.current)?.focus();
-    refocus.current = null;
-  });
+    if (active) scrollIntoNearest(listRef.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(active)}"]`));
+  }, [active, listRef]);
 
   const close = (tab: DocumentTab) => {
     if (tab.closable === false || !onClose) return;
     // Keep keyboard focus in the list when the focused tab goes away.
     if (listRef.current?.contains(document.activeElement)) {
       const i = items.indexOf(tab);
-      refocus.current = (items[i + 1] ?? items[i - 1])?.value ?? null;
+      focusAfterRender((items[i + 1] ?? items[i - 1])?.value ?? null);
     }
     onClose(tab.value);
   };
-  const move = (from: number, to: number) => {
-    if (!onReorder || to < 0 || to >= items.length || from === to) return;
-    const order = items.map((i) => i.value);
-    order.splice(to, 0, ...order.splice(from, 1));
-    onReorder(order);
-  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    containerProps.onKeyDown(e);
+    if (e.defaultPrevented) return;
     const el = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
-    const tab = items.find((i) => i.value === el?.dataset.value);
-    if (!el || !tab) return;
-    const i = items.indexOf(tab);
-    const rtl = getComputedStyle(el).direction === "rtl";
-    if (e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight") && onReorder) {
-      e.preventDefault();
-      refocus.current = tab.value;
-      return move(i, i + ((e.key === "ArrowRight") !== rtl ? 1 : -1));
-    }
+    const tab = items.find((i) => i.value === el?.dataset.id);
+    if (!tab) return;
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       return close(tab);
@@ -111,20 +97,6 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
     if (!target) return;
     e.preventDefault();
     target.focus();
-  };
-
-  // Dragging reorders live: crossing the middle of another tab moves the dragged one to its place.
-  const onDragOver = (e: DragEvent<HTMLElement>, over: DocumentTab) => {
-    if (!dragging) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = "move";
-    const from = items.findIndex((i) => i.value === dragging);
-    const to = items.indexOf(over);
-    if (from === to) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-    const pastMiddle = (e.clientX > r.left + r.width / 2) !== rtl;
-    if ((to > from) === pastMiddle) move(from, to);
   };
 
   return (
@@ -144,18 +116,18 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
           const isActive = tab.value === active;
           const closable = tab.closable !== false && !!onClose;
           const label = name(tab.label, tab.value);
+          const sortable = itemProps(tab.value, label);
           return (
             <div
               key={tab.value}
+              {...sortable}
               role="tab"
               id={domId(tab.value)}
-              data-value={tab.value}
               aria-controls={id && panelId(id, tab.value)}
               aria-selected={isActive}
-              aria-keyshortcuts={[closable && "Delete", onReorder && "Alt+ArrowLeft Alt+ArrowRight"].filter(Boolean).join(" ") || undefined}
+              aria-keyshortcuts={[closable && "Delete", sortable["aria-keyshortcuts"]].filter(Boolean).join(" ") || undefined}
               tabIndex={tab.value === tabStop ? 0 : -1}
               title={tab.title}
-              draggable={!!onReorder}
               className={cx("document-tabs__tab", isActive && "document-tabs__tab--active", tab.dirty && "document-tabs__tab--dirty", dragging === tab.value && "document-tabs__tab--dragging")}
               onFocus={() => setFocused(tab.value)}
               onClick={() => select(tab.value)}
@@ -164,14 +136,6 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
               onAuxClick={(e) => {
                 if (e.button === 1) close(tab);
               }}
-              onDragStart={(e) => {
-                e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/plain", label);
-                setDragging(tab.value);
-              }}
-              onDragOver={(e) => onDragOver(e, tab)}
-              onDrop={(e) => e.preventDefault()}
-              onDragEnd={() => setDragging(null)}
             >
               {tab.icon && <Icon name={tab.icon} className="document-tabs__icon" />}
               <span className="document-tabs__label">{tab.label}</span>

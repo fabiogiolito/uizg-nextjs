@@ -71,6 +71,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `SortableList`: a vertical list of items you render, reordered by dragging or with Alt+Up / Alt+Down, with an optional grip (`handle` and `handleProps`) and moves announced to screen readers. `--sortable-list-gap`.
+- New `useSortable` hook: the drag and Alt+Arrow reordering behind SortableList, DocumentTabs and AttachmentList, for your own horizontal or vertical lists.
 - Padded containers stay concentric with the controls inside at any `--radius` / `--space-unit`: `--card-radius` is now `min(--radius-lg, --radius + --card-padding)` and Card, Frame, Modal, Drawer, Popover and collapsible panels use it; Composer, Toast and TaskList cap the same way by their own padding. Attachment tiles keep their padding at large space units.
 - Attachment: `uploading` on the data (true spins, 0–100 fills a ring over a dimmed local preview), `error` for a failed upload with `onRetry` (AttachmentList `onRetry`, Composer `onRetryAttachment`), and the remove button shows on hover or focus with a mouse, always on touch screens.
 - New `AttachmentList`: a row of Attachments with `onRemove`, `onClick` and `onReorder` (drag, or Alt+Left / Alt+Right; Delete removes the focused item), and `layout` "wrap" or "scroll". Composer and Message use it; Composer gains `onReorderAttachments` and scrolls its attachments on one line.

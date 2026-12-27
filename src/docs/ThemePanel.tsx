@@ -69,6 +69,7 @@ const COMPONENTS: Section[] = [
   { id: "reactions", title: "Reactions", icon: "smilePlus", groups: ["Sizing"], match: /^--reactions/ },
   { id: "skeleton", title: "Skeleton", icon: "rectangleHorizontal", groups: ["Sizing"], match: /^--skeleton/ },
   { id: "slider", title: "Slider", icon: "slidersHorizontal", groups: ["Sizing"], match: /^--slider/ },
+  { id: "sortable-list", title: "Sortable list", icon: "gripVertical", groups: ["Sizing"], match: /^--sortable-list/ },
   { id: "sparkline", title: "Sparkline", icon: "trendingUp", groups: ["Sizing"], match: /^--sparkline/ },
   { id: "status-bar", title: "Status bar", icon: "panelBottom", groups: ["Sizing"], match: /^--status-bar/ },
   { id: "switch", title: "Switch", icon: "toggleLeft", groups: ["Sizing"], match: /^--switch/ },

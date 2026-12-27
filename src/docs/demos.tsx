@@ -8,7 +8,7 @@ import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { ToggleButton } from "@/components";
+import { Icon, SortableList, ToggleButton, type IconName } from "@/components";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -86,6 +86,38 @@ export function AttachmentListDemo({ p }: { p: Props }) {
       {opened && <Text size="sm" tone="muted">Opened {opened}</Text>}
     </div>
   );
+}
+
+const sortableSettings = [
+  { id: "general", icon: "settings", title: "General", description: "Name, language and time zone" },
+  { id: "billing", icon: "creditCard", title: "Billing", description: "Plan, invoices and payment method" },
+  { id: "members", icon: "users", title: "Members", description: "Invites, roles and access" },
+  { id: "notifications", icon: "bell", title: "Notifications", description: "Email, push and digests" },
+  { id: "security", icon: "lock", title: "Security", description: "Password, sessions and passkeys" },
+] satisfies { id: string; icon: IconName; title: string; description: string }[];
+export function SortableListDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(sortableSettings);
+  const cards = p.example === "cards";
+  const list = (
+    <SortableList
+      aria-label="Settings sections"
+      items={items}
+      getId={(s) => s.id}
+      getLabel={(s) => s.title}
+      onReorder={setItems}
+      handle={bool(p.handle)}
+      renderItem={(s, { handleProps }) => {
+        const row = (
+          <div className="row" style={{ flexWrap: "nowrap", gap: "var(--space-1)" }}>
+            {bool(p.handle) && <Button {...handleProps} />}
+            {cards ? <TextPair title={s.title} description={s.description} leading={<Icon name={s.icon} />} /> : <ListItem icon={s.icon} label={s.title} description={s.description} />}
+          </div>
+        );
+        return cards ? <Card size="sm">{row}</Card> : row;
+      }}
+    />
+  );
+  return <div style={{ width: "100%", maxWidth: 360 }}>{cards ? list : <List bordered>{list}</List>}</div>;
 }
 
 type Candidate = { id: string; name: string; role: string; age: string; note?: string; accent?: boolean; badge?: string };
