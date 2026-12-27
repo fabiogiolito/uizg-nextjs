@@ -65,7 +65,6 @@ import {
   ToggleButton,
   ToolbarGroup,
   ToolbarSeparator,
-  TokenEditor,
   TokenInput,
   type Option,
   type TokenItem,
@@ -337,10 +336,6 @@ export default function Home() {
   };
   return (
     <main className="showcase">
-      <aside className="showcase__column showcase__column--sticky">
-        <TokenEditor />
-      </aside>
-
       <div className="showcase__column">
         <Section title="Typography">
           <div className="stack stack--tight">
