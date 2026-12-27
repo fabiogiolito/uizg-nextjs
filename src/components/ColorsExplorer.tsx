@@ -74,7 +74,7 @@ export function ColorsExplorer({ tokens, dark }: { tokens: TokenInfo[]; dark: Re
               const hsla = theme === "dark" && dark[name] ? null : parseHsl((mounted ? getOverride(name) : null) ?? t.value);
               return (
                 <div key={name} className="stack stack--tight">
-                  <Swatch color={resolved[name] ?? "transparent"} label={resolved[name] ?? "…"} name={name.replace("--color-", "")} />
+                  <Swatch color={resolved[name] ?? "transparent"} label={resolved[name] ?? "…"} name={<code>{name}</code>} />
                   {hsla ? (
                     <ColorPicker size="sm" value={hsla} onChange={(v) => setToken(name, toHsl(v))} noAlpha label={toHsl(hsla)} />
                   ) : (
