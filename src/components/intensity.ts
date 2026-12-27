@@ -1,4 +1,4 @@
-/* Shared by Heatmap and CohortChart: value → shade of one color in even steps. Pure, so cohortChart.check.mjs can import it. */
+/* Shared by Heatmap and HeatmapTable: value → shade of one color in even steps. Pure, so heatmapTable.check.mjs can import it. */
 
 /** Step from 0 (empty) to steps - 1 (fullest) for a value out of max. Any value above 0 gets at least step 1. */
 export const intensity = (value: number, max: number, steps: number) =>
@@ -8,11 +8,18 @@ export const intensity = (value: number, max: number, steps: number) =>
 export const shade = (level: number, steps: number, color: string) =>
   level ? `color-mix(in srgb, ${color} ${Math.round((level / (steps - 1)) * 100)}%, var(--heatmap-empty-color))` : undefined;
 
-/** Average per period weighted by cohort size, over the cohorts that have reached it. Null when none has. */
-export function weightedAverages(cohorts: { size: number; values: (number | null)[] }[]): (number | null)[] {
-  return Array.from({ length: Math.max(0, ...cohorts.map((c) => c.values.length)) }, (_, i) => {
-    const reached = cohorts.filter((c) => c.values[i] != null);
-    const people = reached.reduce((s, c) => s + c.size, 0);
-    return people > 0 ? reached.reduce((s, c) => s + c.values[i]! * c.size, 0) / people : null;
+type Row = { size?: number; values: (number | null)[] };
+
+/** A row's values as percentages of its size. Null where there's no value or no size to divide by. */
+export const percentOfSize = ({ size, values }: Row) => values.map((v) => (v == null || !size ? null : (v / size) * 100));
+
+/** Average per column over the rows with a value there, weighted by size when every row has one. Null when there's nothing to average. */
+export function averages(rows: Row[]): (number | null)[] {
+  const weighted = rows.every((row) => row.size !== undefined);
+  const weight = (row: Row) => (weighted ? row.size! : 1);
+  return Array.from({ length: Math.max(0, ...rows.map((row) => row.values.length)) }, (_, c) => {
+    const filled = rows.filter((row) => row.values[c] != null);
+    const total = filled.reduce((s, row) => s + weight(row), 0);
+    return total > 0 ? filled.reduce((s, row) => s + row.values[c]! * weight(row), 0) / total : null;
   });
 }

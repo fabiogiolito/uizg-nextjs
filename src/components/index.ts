@@ -105,7 +105,7 @@ export { DonutChart, type DonutChartProps } from "./DonutChart";
 export { FunnelChart, type FunnelChartProps, type FunnelStep } from "./FunnelChart";
 export { ScatterChart, type ScatterChartProps, type ScatterSeries, type ScatterPoint } from "./ScatterChart";
 export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./Heatmap";
-export { CohortChart, type CohortChartProps, type Cohort, type CohortHighlight } from "./CohortChart";
+export { HeatmapTable, type HeatmapTableProps, type HeatmapTableRow, type HeatmapTableHighlight } from "./HeatmapTable";
 export type { ChartDatum, ChartSeries, ChartProps, ChartReference, ChartHighlight } from "./chart";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
 export { Gauge, type GaugeProps } from "./Gauge";

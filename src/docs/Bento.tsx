@@ -42,8 +42,8 @@ SPAN.carousel = 2;
 TALL.add("carousel");
 SPAN.marquee = 2;
 // Charts: a dashboard row.
-Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2, "cohort-chart": 3, "scatter-chart": 2, "funnel-chart": 2 });
-for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "cohort-chart", "funnel-chart", "scatter-chart"]) TALL.add(slug);
+Object.assign(SPAN, { "bar-chart": 2, "line-chart": 2, "area-chart": 2, "heatmap-table": 3, "scatter-chart": 2, "funnel-chart": 2 });
+for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "heatmap-table", "funnel-chart", "scatter-chart"]) TALL.add(slug);
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3, "side-nav": 3, "event-calendar": 3 };
 SPAN["event-calendar"] = 3;
@@ -58,7 +58,7 @@ const ORDER = [
   "button", "input", "checkbox", "radio", "switch", "select", "textarea", "badge", "avatar", "avatar-group", "avatar-input", "emoji-input", "link", "text", "text-pair", "icon", "kbd", "code", "relative-time",
   "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "phone-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "confirm-dialog", "drawer", "tour", "list", "collapsible",
-  "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "cohort-chart", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "compare-slider", "hover-card",
+  "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "heatmap-table", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "feedback", "tilt", "emoji-picker", "message", "markdown", "composer", "mail-compose",
@@ -66,7 +66,9 @@ const ORDER = [
 ];
 // Grid-only tweaks: props over the defaults, a tight surface Card around the preview (panel), or a Card on a surface tile (card).
 const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; card?: boolean }> = { "filter-bar": { props: { search: "none" }, panel: true }, checkbox: { start: true }, "mail-compose": { props: { drafts: false } }, tour: { props: { still: true } } };
-for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "cohort-chart", "funnel-chart", "scatter-chart"]) GRID[slug] = { card: true };
+for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "heatmap-table", "funnel-chart", "scatter-chart"]) GRID[slug] = { card: true };
+// The dataset with enough rows to fill the tile.
+GRID["heatmap-table"].props = { data: "retention", title: "Retention", description: "People still active each month after joining" };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
 

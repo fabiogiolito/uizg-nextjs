@@ -30,6 +30,25 @@ import { ConfirmDialogDemo, EventCalendarDemo, TourDemo, TourStill } from "./dem
 const heatmapDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const heatmapHourLabels = Array.from({ length: 12 }, (_, c) => `${c * 2}:00`);
 const heatmapHours = heatmapDays.map((_, r) => heatmapHourLabels.map((_, c) => Math.max(0, Math.round((r > 4 ? 4 : 12) * Math.sin(((c - 3) / 9) * Math.PI)) + ((r * 7 + c * 3) % 4))));
+// HeatmapTable's datasets, each with the rows and column its highlight control picks and its props as code.
+const heatmapTables: Record<string, { props: HeatmapTableProps; rows: [string, string]; column: string; code: Record<string, string> }> = {
+  activity: {
+    props: { columns: heatmapHourLabels, rows: heatmapDays.map((label, r) => ({ label, values: heatmapHours[r] })) },
+    rows: ["Tue", "Sat"], column: "12:00",
+    code: { columns: '{["8:00", "10:00", "12:00"]}', rows: '{[{ label: "Mon", values: [4, 11, 12] }, { label: "Tue", values: [7, 10, 11] }]}' },
+  },
+  sales: {
+    props: { rowHeader: "Region", columns: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], rows: regionSales, formatter: usdCompact },
+    rows: ["Europe", "Asia Pacific"], column: "Nov",
+    code: { rowHeader: q("Region"), columns: '{["Jan", "Feb", "Mar"]}', rows: '{[{ label: "North America", values: [412000, 398000, 441000] }, { label: "Europe", values: [338000, 321000, 356000] }]}', formatter: "{usdCompact}" },
+  },
+  retention: {
+    props: { rowHeader: "Joined", sizeHeader: "People", columns: (i) => `M${i + 1}`, rows: retention, valueAs: "percentOfSize" },
+    rows: ["Jan", "Jun"], column: "M3",
+    code: { rowHeader: q("Joined"), sizeHeader: q("People"), columns: "{(i) => `M${i + 1}`}", rows: '{[{ label: "Jan", size: 1240, values: [670, 558, 471] }, { label: "Feb", size: 1310, values: [681, 563] }]}', valueAs: q("percentOfSize") },
+  },
+};
+const heatmapTable = (p: Props) => heatmapTables[str(p.data)] ?? heatmapTables.activity;
 const carouselSlides = [
   { title: "Mountains", description: "Above the tree line by noon.", hue: 210 },
   { title: "Coast", description: "Cliffs, coves and cold water.", hue: 180 },
@@ -39,8 +58,8 @@ const carouselSlides = [
   { title: "Canyons", description: "Red walls and narrow light.", hue: 15 },
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
-import { AreaChart, BarChart, CohortChart, DonutChart, FunnelChart, Heatmap, LineChart, ScatterChart, type ChartDatum } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, retentionCohorts, scatterAccounts, usdCompact } from "./demos";
+import { AreaChart, BarChart, DonutChart, FunnelChart, Heatmap, HeatmapTable, LineChart, ScatterChart, type ChartDatum, type HeatmapTableProps } from "@/components";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, regionSales, retention, scatterAccounts, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -1491,48 +1510,55 @@ export const registry: DocEntry[] = [
       description: p.description ? q(str(p.description)) : undefined,
       trailing: p.trailing === "total" && p.layout !== "grid" ? '{<Text size="sm"><Text as="strong" size="sm" weight="bold">489</Text> <Text as="span" size="sm" tone="muted">commits</Text></Text>}' : undefined,
     }),
-    cssBlocks: ["Heatmap", "Chart"], related: ["bar-chart", "calendar", "sparkline"],
+    cssBlocks: ["Heatmap", "Chart"], related: ["heatmap-table", "bar-chart", "calendar"],
   },
   {
-    slug: "cohort-chart", name: "CohortChart", group: "Data", description: "A retention table: one row per group that joined together, one cell per period since, shaded by how many stayed.",
-    usage: ["Values are percentages of the cohort's size. Pass formatter to show raw values, such as revenue per cohort, instead.", "Give each cohort only the periods it has reached; the rest of its row stays empty.", "Use scale=\"column\" to compare cohorts within a period, when the first one would otherwise take all the strong color.", "Hover a cell, or tab to the table and use the arrow keys (Home and End for the ends of a row), to pick out its row and column with a tooltip.", "When it doesn't fit it scrolls sideways with the label and size columns in place. They're painted with --chart-surface, so set that to the background behind the chart."],
+    slug: "heatmap-table", name: "HeatmapTable", group: "Data", description: "A table of numbers with each cell shaded by its value: activity by weekday and hour, sales by region and month, retention by signup month.",
+    usage: ["Pass columns (their headers) and rows of { label, values }. Values show as they are; use formatter for currency, units or percentages.", "Rows can be shorter than the columns, and null leaves a gap.", "For retention, give each row a size and set valueAs=\"percentOfSize\": values stay plain counts and show as a share of their row's size.", "Use scale=\"column\" to compare rows within a column, when one column would otherwise take all the strong color.", "Hover a cell, or tab to the table and use the arrow keys (Home and End for the ends of a row), to pick out its row and column with a tooltip.", "When it doesn't fit it scrolls sideways with the label and size columns in place. They're painted with --chart-surface, so set that to the background behind the table.", "Use Heatmap instead for a compact calendar or grid without numbers in the cells."],
     controls: {
-      ...chartHeaderControls("Retention", "People still active each month after joining"),
-      highlight: { type: "select", options: ["none", "cohorts", "period", "both"], default: "none", tsType: "{ cohorts?: (number | string | { at, color? })[]; period?: number }", doc: "Emphasizes cohorts, by position or label and each in its own color, and/or one period by position. The rest dims." },
+      ...chartHeaderControls("Busiest hours", "Messages by weekday and time"),
+      data: { type: "select", options: ["activity", "sales", "retention"], default: "activity", doc: "Demo: messages by weekday and hour, sales by region and month, or retention by signup month." },
+      highlight: { type: "select", options: ["none", "rows", "column", "both"], default: "none", tsType: "{ rows?: (number | string | { at, color? })[]; column?: number | string }", doc: "Emphasizes rows, each in its own color, and/or one column, by position or label. The rest dims." },
       scale: { type: "select", options: ["table", "column"], default: "table", doc: "The strongest color is the highest value in the table, or in each column." },
       color: { type: "select", options: ["--chart-1", "--chart-3", "--chart-6", "--chart-7", "--color-primary"], default: "--chart-1", tsType: "string", doc: "Color of the strongest cells. Defaults to --chart-1." },
-      showAverage: { type: "boolean", doc: "Adds an Average row, weighted by cohort size." },
-      hideSize: { type: "boolean", doc: "Hides the size column." },
+      showAverage: { type: "boolean", doc: "Adds an Average row, weighted by size when every row has one." },
+      hideSize: { type: "boolean", doc: "Hides the size column, which shows when rows have a size." },
     },
     states: [
-      { name: "Retention", props: {} },
-      { name: "Highlight", props: { highlight: "both" }, description: "Two cohorts in their own colors and one month." },
-      { name: "Column scale", props: { scale: "column" }, description: "Each month shaded on its own, so later months compare too." },
-      { name: "With average", props: { showAverage: true } },
+      { name: "Weekday × hour", props: {} },
+      { name: "Region × month", props: { data: "sales", title: "Sales", description: "By region, last 12 months", color: "--chart-3" }, description: "A formatter for currency." },
+      { name: "Retention", props: { data: "retention", title: "Retention", description: "People still active each month after joining", showAverage: true }, description: "Rows with a size, values as a percentage of it, and an average weighted by it. Later rows have fewer months." },
+      { name: "Highlight", props: { data: "sales", title: "Sales", description: "By region, last 12 months", highlight: "both" }, description: "Two rows in their own colors and one column." },
+      { name: "Column scale", props: { data: "retention", title: "Retention", description: "People still active each month after joining", scale: "column" }, description: "Each column shaded on its own, so later months compare too." },
     ],
     extraProps: [
-      { name: "cohorts", type: "{ label: string; size: number; values: (number | null)[] }[]", description: "One per row. null leaves a gap." },
-      { name: "periodLabel", type: "string | (index: number) => string", default: '"Month"', description: 'The unit, for Month 1, 2, 3, …, or a function naming each period, e.g. i => ["D1", "D7", "D30"][i].' },
-      { name: "labelHeader", type: "string", default: '"Joined"', description: "Header of the label column." },
-      { name: "sizeHeader", type: "string", default: '"People"', description: 'Header of the size column, and what the tooltip counts ("876 people").' },
-      { name: "formatter", type: "(value: number) => string", description: "Formats raw values. Without it values are percentages of size." },
+      { name: "rows", type: "{ label: string; values: (number | null)[]; size?: number }[]", description: "One per row. null leaves a gap; size is the total behind the row." },
+      { name: "columns", type: "string[] | (index: number) => string", description: "Column headers, or a function naming each by position, e.g. i => `Week ${i + 1}`." },
+      { name: "rowHeader", type: "string", description: "Header of the label column." },
+      { name: "sizeHeader", type: "string", default: '"Size"', description: 'Header of the size column. When set, the tooltip counts in it too ("670 people").' },
+      { name: "valueAs", type: '"value" | "percentOfSize"', default: '"value"', description: "Shows values as they are, or as a percentage of their row's size." },
+      { name: "formatter", type: "(value: number) => string", description: "Formats what the cells show: the value, or the percentage with percentOfSize." },
       { name: "label", type: "string", description: "Accessible name when there's no title." },
     ],
-    render: (p) => (
-      <CohortChart cohorts={retentionCohorts} color={`var(${opt(p.color, "--chart-1")})`} scale={opt(p.scale, "table")} showAverage={bool(p.showAverage)} hideSize={bool(p.hideSize)}
-        highlight={{ cohorts: p.highlight === "cohorts" || p.highlight === "both" ? ["Jan", { at: "Jun", color: "var(--chart-2)" }] : undefined, period: p.highlight === "period" || p.highlight === "both" ? 2 : undefined }} {...chartHeader(p)} />
-    ),
+    render: (p) => {
+      const { props, rows: [first, second], column } = heatmapTable(p);
+      return (
+        <HeatmapTable {...props} color={`var(${opt(p.color, "--chart-1")})`} scale={opt(p.scale, "table")} showAverage={bool(p.showAverage)} hideSize={bool(p.hideSize)}
+          highlight={{ rows: p.highlight === "rows" || p.highlight === "both" ? [first, { at: second, color: "var(--chart-2)" }] : undefined, column: p.highlight === "column" || p.highlight === "both" ? column : undefined }} {...chartHeader(p)} />
+      );
+    },
     code: (p) => {
-      const parts = [p.highlight === "cohorts" || p.highlight === "both" ? 'cohorts: ["Jan", { at: "Jun", color: "var(--chart-2)" }]' : "", p.highlight === "period" || p.highlight === "both" ? "period: 2" : ""].filter(Boolean);
-      return jsx("CohortChart", {
-        cohorts: '{[{ label: "Jan", size: 1240, values: [54, 45, 38] }, { label: "Feb", size: 1310, values: [52, 43] }]}',
+      const { code, rows: [first, second], column } = heatmapTable(p);
+      const parts = [p.highlight === "rows" || p.highlight === "both" ? `rows: ["${first}", { at: "${second}", color: "var(--chart-2)" }]` : "", p.highlight === "column" || p.highlight === "both" ? `column: "${column}"` : ""].filter(Boolean);
+      return jsx("HeatmapTable", {
+        ...code,
         highlight: parts.length ? `{{ ${parts.join(", ")} }}` : undefined,
         scale: p.scale === "column" ? q("column") : undefined,
         color: p.color && p.color !== "--chart-1" ? q(`var(${str(p.color)})`) : undefined,
         showAverage: bool(p.showAverage), hideSize: bool(p.hideSize), ...chartHeaderCode(p),
       });
     },
-    cssBlocks: ["Cohort chart", "Chart"], related: ["heatmap", "table", "line-chart"],
+    cssBlocks: ["Heatmap table", "Chart"], related: ["heatmap", "table", "line-chart"],
   },
   {
     slug: "plan-card", name: "PlanCard", group: "Blocks", description: "A pricing plan: name, price and period, a call to action and the features it includes. Highlight one, mark the current one.",
