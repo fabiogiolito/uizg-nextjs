@@ -54,6 +54,8 @@ function TourDialog({ steps, onClose, onStepChange }: Omit<TourProps, "open">) {
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();
+    // showModal focuses the first button, which is Skip.
+    nextRef.current?.focus({ preventScroll: true });
     // Closing before React removes the dialog is what gives focus back.
     return () => dialog?.close();
   }, []);
