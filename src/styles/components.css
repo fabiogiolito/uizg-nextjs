@@ -981,7 +981,9 @@ body {
 .list--bleed { --list-bleed: calc(var(--button-h-padding) * 0.86); margin-inline: calc(-1 * (var(--list-padding) + var(--list-bleed) + var(--border-width))); }
 .list--bleed-md { --list-bleed: var(--button-h-padding); }
 .list--bleed-lg { --list-bleed: calc(var(--button-h-padding) * 1.15); }
-.list--bordered { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-raised); }
+/* Bordered: concentric like a Dropdown menu, items capped at --menu-item-radius so a large --radius can't push them past the corners. */
+.list--bordered { border: var(--border-width) solid var(--color-border); border-radius: calc(var(--menu-item-radius) + var(--list-padding)); background: var(--color-raised); }
+.list--bordered .list__item { border-radius: var(--menu-item-radius); }
 .list__item { padding-block: calc(var(--button-v-padding) / 2); }
 .list__item .button__label { white-space: normal; }
 .list__item .text-pair { flex: 1; }
