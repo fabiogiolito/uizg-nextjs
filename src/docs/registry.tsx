@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { BoardDemo, CommandPaletteDemo, ComposerDemo, DrawerDemo, ModalDemo, PaginationDemo, SplitDemo, TableDemo } from "./demos";
 import { MemberListDemo, NotificationCenterDemo, demoActivity } from "./demos";
 import { ActivityFeed } from "@/components";
@@ -1339,24 +1339,24 @@ export const registry: DocEntry[] = [
       thresholds: { type: "boolean", doc: "Demo: warning from 70, danger from 90." },
       ticks: { type: "boolean", default: true, doc: "Tick marks along the unfilled part instead of a solid track. A number sets how many." },
       unit: { type: "text", default: "%" },
-      center: { type: "select", options: ["value", "custom", "none"], default: "value", tsType: "ReactNode", doc: "Replaces the value and unit; null leaves the center empty." },
+      center: { type: "select", options: ["value", "custom", "icon", "none"], default: "value", tsType: "ReactNode", doc: "Replaces the value and unit, e.g. with text or an Icon; null leaves the center empty." },
       label: { type: "text", default: "Storage" },
     },
     states: [
       { name: "Default", props: {} },
       { name: "Thresholds", props: { value: 82, thresholds: true }, description: "Turns warning from 70 and danger from 90." },
       { name: "No ticks", props: { ticks: false, color: "primary", value: 64 } },
-      { name: "Custom center", props: { center: "custom", size: "lg", value: 72 } },
+      { name: "Custom center", props: { center: "custom", size: "lg", value: 72 } }, { name: "Icon center", props: { center: "icon", value: 58, color: "primary", label: "Battery" }, description: "An Icon in the center, sized from the gauge." },
       { name: "Small", props: { size: "sm", value: 30 } },
     ],
     extraProps: [{ name: "min / max", type: "number", default: "0 / 100" }, { name: "thresholds", type: "{ at: number; color }[]", description: "Color by value; the last entry at or below value wins over color." }, { name: "formatter", type: "(value: number) => string", description: "Formats the value in the center and for screen readers." }],
     render: (p) => {
       const value = num(p.value, 46);
-      const center = p.center === "custom" ? <><Text size="title" numeric>{value}</Text><Text size="xs" tone="muted">of 100 GB</Text></> : p.center === "none" ? null : undefined;
+      const center = p.center === "custom" ? <><Text size="title" numeric>{value}</Text><Text size="xs" tone="muted">of 100 GB</Text></> : p.center === "icon" ? <span style={{ "--icon-size": "calc(var(--gauge-size) * 0.3)" } as CSSProperties}><Icon name="batteryMedium" /></span> : p.center === "none" ? null : undefined;
       return <Gauge value={value} size={opt(p.size, "md")} color={opt(p.color, "default")} thresholds={bool(p.thresholds) ? [{ at: 70, color: "warning" }, { at: 90, color: "danger" }] : undefined} ticks={bool(p.ticks)} unit={str(p.unit) || undefined} center={center} label={str(p.label) || undefined} />;
     },
     code: (p) => {
-      const g = jsx("Gauge", { value: `{${num(p.value, 46)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, thresholds: p.thresholds ? '{[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]}' : undefined, ticks: p.ticks ? undefined : "{false}", unit: p.unit ? q(str(p.unit)) : undefined, center: p.center === "custom" ? "{<><Text size=\"title\" numeric>72</Text><Text size=\"xs\" tone=\"muted\">of 100 GB</Text></>}" : p.center === "none" ? "{null}" : undefined, label: p.label ? q(str(p.label)) : undefined });
+      const g = jsx("Gauge", { value: `{${num(p.value, 46)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, color: p.color !== "default" ? q(str(p.color)) : undefined, thresholds: p.thresholds ? '{[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]}' : undefined, ticks: p.ticks ? undefined : "{false}", unit: p.unit ? q(str(p.unit)) : undefined, center: p.center === "custom" ? "{<><Text size=\"title\" numeric>72</Text><Text size=\"xs\" tone=\"muted\">of 100 GB</Text></>}" : p.center === "icon" ? "{<Icon name=\"batteryMedium\" />}" : p.center === "none" ? "{null}" : undefined, label: p.label ? q(str(p.label)) : undefined });
       return g;
     },
     cssBlocks: ["Gauge"], related: ["progress", "circular-progress", "donut-chart"],
