@@ -15,7 +15,8 @@ export type AvatarProps = {
   /** Shown instead of initials when there is no image or emoji. */
   icon?: IconType;
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
-  shape?: "circle" | "square";
+  /** rounded: corners at 30% of the size, rounder than square at every size. */
+  shape?: "circle" | "rounded" | "square";
   presence?: Presence;
   /** Small element overlaid at the bottom right, e.g. a company logo. */
   badge?: ReactNode;
@@ -44,7 +45,7 @@ export function Avatar({ name, src, emoji, icon, size = "md", shape = "circle", 
       className={cx(
         "avatar",
         size !== "md" && `avatar--${size}`,
-        shape === "square" && "avatar--square",
+        shape !== "circle" && `avatar--${shape}`,
         presence && "avatar--presence",
         !!badge && "avatar--badge",
         className,

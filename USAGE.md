@@ -71,6 +71,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- Avatar `shape="rounded"`: corners at 30% of the size, between circle and square; also on AvatarInput and EmojiInput.
 - CircularProgress: progress as a circle at Avatar sizes (`xs` to `2xl`), with `showValue` in the middle, `thresholds`, `inverted` for one that starts full and empties (thresholds then apply at or below their mark) and an indeterminate spin; `--circular-progress-thickness`. Progress drops `shape="ring"`: use CircularProgress.
 - Charts `reference` and `highlight`: dashed lines at fixed values with a label at the end (`{ value: 854, label: "avg 854" }`, one or an array), and one bar or point picked out by position or category with a small pill above it (`{ at: "18:00", label: "Best" }`). `xAxis="ends"` shows only the first and last labels. On BarChart, LineChart and AreaChart.
 - Heatmap: a grid of cells shaded in `steps` of one `color`, like a contribution graph. Pass `{ date, value }[]` for a column per week with weekdays as rows, or `number[][]` with `rowLabels` / `columnLabels`. Tooltip and arrow keys per cell, a Less / More legend (`hideLegend`), and `--heatmap-cell-size`, `--heatmap-gap`, `--heatmap-radius`, `--heatmap-empty-color`.

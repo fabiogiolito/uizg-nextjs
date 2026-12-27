@@ -1174,6 +1174,7 @@ body {
 .avatar--xl { --avatar-size: var(--avatar-size-xl); }
 .avatar--2xl { --avatar-size: var(--avatar-size-2xl); }
 .avatar--square { --avatar-radius: var(--radius); }
+.avatar--rounded { --avatar-radius: 30%; }
 .avatar__body {
   display: flex;
   align-items: center;
@@ -1196,6 +1197,7 @@ body {
 .avatar-input { position: relative; display: inline-flex; }
 .avatar-input__button { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: var(--radius-full); background: none; color: inherit; cursor: pointer; }
 .avatar-input__button:has(.avatar--square) { border-radius: var(--radius); }
+.avatar-input__button:has(.avatar--rounded) { border-radius: 30%; }
 .avatar-input__button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .avatar-input__button:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .avatar-input .avatar__badge { --avatar-badge-size: max(20px, calc(var(--avatar-size) * 0.32)); border-color: var(--color-bg); border-radius: var(--radius-full); transition: transform var(--ease-snap-duration) var(--ease-snap); }
@@ -1220,7 +1222,7 @@ body {
 /* A badge (e.g. a logo) hangs off the bottom-right corner, in the avatar's shape, with a background-colored
    border separating it from the avatar. */
 .avatar__badge { --avatar-badge-size: calc(var(--avatar-size) * 0.45); position: absolute; right: calc(var(--avatar-outline) * -2); bottom: calc(var(--avatar-outline) * -1); display: flex; box-sizing: content-box; width: var(--avatar-badge-size); height: var(--avatar-badge-size); border: var(--avatar-outline) solid var(--color-raised); border-radius: calc(var(--avatar-radius) * 0.6); overflow: hidden; }
-.avatar--badge:not(.avatar--square) .avatar__badge { border-radius: var(--radius-full); }
+.avatar--badge:not(.avatar--square, .avatar--rounded) .avatar__badge { border-radius: var(--radius-full); }
 .avatar__badge > * { width: 100%; height: 100%; object-fit: cover; }
 .avatar--presence .avatar__body {
   mask: radial-gradient(
