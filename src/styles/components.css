@@ -51,8 +51,8 @@ body {
 }
 
 /* ---- Code block ---- */
-.code-block { position: relative; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
-.code-block__pre { margin: 0; padding: var(--space-3) var(--card-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
+.code-block { position: relative; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); }
+.code-block__pre { direction: ltr; margin: 0; padding: var(--space-3) var(--card-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
 .code-block__code { white-space: pre; }
 .code-block .code-block__copy { position: absolute; top: var(--space-2); right: var(--space-2); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .code-block:hover .code-block__copy, .code-block:focus-within .code-block__copy { opacity: 1; }
@@ -1488,7 +1488,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .markdown li + li, .markdown li > .text + .markdown__list, .markdown__task-content > .text + .markdown__list { margin-block-start: var(--space-1); }
 /* The checkbox takes the marker's place. It can't be changed, but its state reads at full strength. */
 .markdown__task { display: flex; gap: var(--space-2); margin-inline-start: calc(var(--space-6) * -1); }
-.markdown__task-content { flex: 1; min-width: 0; }
+.markdown .markdown__task-content { flex: 1; min-width: 0; margin-block-start: 0; }
 .markdown__task > .checkbox { flex: none; height: calc(1em * var(--line-height-relaxed)); align-items: center; cursor: default; }
 .markdown__task > .checkbox > .checkbox__input:disabled + .checkbox__box { opacity: 1; }
 /* Cells wrap between words; a table that still doesn't fit scrolls sideways. */
@@ -2213,7 +2213,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 .table--fixed { table-layout: fixed; }
 .table__head-cell, .table__foot-cell {
   position: relative;
-  text-align: left;
+  text-align: start;
   padding: var(--table-cell-v-padding) var(--table-cell-h-padding);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -2233,7 +2233,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 .table__row:hover .table__cell { background: var(--color-surface); }
 .table__cell--mono, .table__head-cell--mono, .table__foot-cell--mono { font-family: var(--font-secondary); font-size: var(--font-size-sm); }
 .table__cell--center, .table__head-cell--center, .table__foot-cell--center { text-align: center; }
-.table__cell--end, .table__head-cell--end, .table__foot-cell--end { text-align: right; }
+.table__cell--end, .table__head-cell--end, .table__foot-cell--end { text-align: end; }
 
 /* Selection */
 .table__cell--select, .table__head-cell--select, .table__foot-cell--select { text-align: center; cursor: default; user-select: none; }
