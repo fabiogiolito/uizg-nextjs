@@ -1,0 +1,43 @@
+// Self-check for PhoneInput's parsing and RelativeTime's text: node src/docs/phone.check.mjs
+import assert from "node:assert/strict";
+import { countryName, detectCountry, flagEmoji, formatNational, phoneCountries, phoneCountry, phoneValidity, splitPhone, stripTrunk } from "../components/phoneCountries.ts";
+import { formatRelative } from "../components/formatRelative.ts";
+
+assert.equal(new Set(phoneCountries.map((c) => c.code)).size, phoneCountries.length);
+for (const c of phoneCountries) assert.ok(/^[A-Z]{2}\d{1,4}$/.test(c.code + c.dial) && countryName(c.code) !== c.code, c.code);
+assert.equal(flagEmoji("US"), "🇺🇸");
+assert.equal(detectCountry("14155550123").code, "US");
+assert.equal(detectCountry("12425550123").code, "BS");
+assert.equal(detectCountry("4479").code, "GB");
+assert.equal(detectCountry("35"), undefined);
+assert.equal(splitPhone("+14165550123", phoneCountry("CA")).country.code, "CA");
+assert.equal(stripTrunk(phoneCountry("GB"), "07911123456"), "7911123456");
+assert.equal(stripTrunk(phoneCountry("IT"), "0612345678"), "0612345678");
+assert.equal(stripTrunk(phoneCountry("RU"), "89123456789"), "9123456789");
+assert.equal(formatNational("US", "415"), "(415");
+assert.equal(formatNational("US", "4155550123"), "(415) 555-0123");
+assert.equal(formatNational("US", "41555501234"), "(415) 555-01234");
+assert.equal(formatNational("BR", "11987654321"), "(11) 98765-4321");
+assert.equal(formatNational("KE", "712345678"), "712 345 678");
+assert.equal(formatNational("KE", "7123456"), "712 3456");
+assert.equal(phoneValidity(""), null);
+assert.equal(phoneValidity("+14155550123"), null);
+assert.equal(phoneValidity("+1415555"), "too-short");
+assert.equal(phoneValidity("+141555501234"), "too-long");
+assert.equal(phoneValidity("4155550123"), "invalid");
+assert.equal(phoneValidity("+999123"), "invalid");
+
+const now = new Date(2026, 2, 10, 12);
+const rel = (ms, numeric) => formatRelative(new Date(now.getTime() + ms), now, "en-US", numeric);
+const M = 60_000, H = 60 * M, D = 24 * H;
+assert.equal(rel(-5000), "just now");
+assert.equal(rel(-5000, "always"), "just now");
+assert.equal(rel(-3 * M), "3 min ago");
+assert.equal(rel(-59.6 * M), "1 hour ago");
+assert.equal(rel(2 * H - 1), "in 2 hours");
+assert.equal(rel(-D), "yesterday");
+assert.equal(rel(-D, "always"), "1 day ago");
+assert.equal(rel(-6 * D), "6 days ago");
+assert.equal(formatRelative(new Date(2026, 1, 4), now, "en-US"), "Feb 4");
+assert.equal(formatRelative(new Date(2025, 2, 4), now, "en-US"), "Mar 4, 2025");
+console.log("ok");

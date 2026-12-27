@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Avatar } from "./Avatar";
 import { Icon, type IconType } from "./Icon";
+import { RelativeTime } from "./RelativeTime";
 import { Text } from "./Text";
 
 export type ActivityActor = { name: string; avatar?: string };
@@ -27,47 +28,13 @@ export type ActivityFeedProps = {
   events: ActivityEvent[];
   /** Split events under a heading per day: Today, Yesterday, then the date. */
   groupByDay?: boolean;
-  /** Reference time for relative timestamps. Defaults to the current time. */
+  /** Fixed reference time for relative timestamps. Defaults to the clock, and they keep up with it. */
   now?: Date;
   /** BCP 47 locale for times and dates. Defaults to the browser's. */
   locale?: string;
   "aria-label"?: string;
   className?: string;
 };
-
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60],
-];
-
-/** "3 hours ago", "yesterday", "in 2 days", "now": the largest whole unit, via Intl.RelativeTimeFormat. */
-export function formatRelative(date: Date, now = new Date(), locale?: string) {
-  const seconds = (date.getTime() - now.getTime()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  for (const [unit, size] of UNITS) {
-    if (Math.abs(seconds) >= size) return rtf.format(Math.trunc(seconds / size), unit);
-  }
-  return rtf.format(0, "second");
-}
-
-export type RelativeTimeProps = { time: Date | string | number; now?: Date; locale?: string; className?: string };
-
-/**
- * A timestamp as relative text in a <time> element, with the machine-readable date and the full
- * date and time in a tooltip. The text depends on the clock, so server and client may differ.
- */
-export function RelativeTime({ time, now, locale, className }: RelativeTimeProps) {
-  const date = new Date(time);
-  return (
-    <time
-      dateTime={date.toISOString()}
-      title={date.toLocaleString(locale, { dateStyle: "full", timeStyle: "short" })}
-      className={cx("relative-time", className)}
-      suppressHydrationWarning
-    >
-      {formatRelative(date, now, locale)}
-    </time>
-  );
-}
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 function dayLabel(d: Date, now: Date, locale?: string) {
@@ -109,7 +76,7 @@ export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, 
               {e.target && <> {e.target}</>}
               <Text as="span" size="sm" tone="subtle" className="activity-feed__time">
                 <span aria-hidden> · </span>
-                <RelativeTime time={e.time} now={now} locale={locale} />
+                <RelativeTime date={e.time} now={nowProp} locale={locale} />
               </Text>
             </p>
             {e.content && <div className="activity-feed__content">{e.content}</div>}

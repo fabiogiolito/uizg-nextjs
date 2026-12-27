@@ -2,7 +2,6 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
-import { RelativeTime } from "./ActivityFeed";
 import { Avatar } from "./Avatar";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
@@ -10,8 +9,11 @@ import { EmptyState } from "./EmptyState";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
 import { Popover } from "./Popover";
+import { RelativeTime } from "./RelativeTime";
 import { TabPanel, Tabs } from "./Tabs";
 import { Text } from "./Text";
+import { Tooltip } from "./Tooltip";
+import { formatFullDate } from "./formatRelative";
 
 export type NotificationItem = {
   id: string;
@@ -39,7 +41,7 @@ export type NotificationCenterProps = {
   defaultFilter?: "all" | "unread";
   /** Panel heading. */
   title?: string;
-  /** Reference time for relative timestamps. */
+  /** Fixed reference time for relative timestamps. Defaults to the clock, and they keep up with it. */
   now?: Date;
   align?: "start" | "center" | "end";
   size?: "sm" | "md" | "lg";
@@ -127,7 +129,10 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
                     <span className="notification-center__text">
                       <span className="notification-center__item-title">{n.title}</span>
                       {n.description && <span className="notification-center__description">{n.description}</span>}
-                      <RelativeTime time={n.time} now={now} className="notification-center__time" />
+                      {/* Inside a button the time can't be a Tab stop of its own, so the tooltip is on hover only. */}
+                      <Tooltip content={formatFullDate(new Date(n.time))} className="notification-center__time">
+                        <RelativeTime date={n.time} now={now} hideTooltip />
+                      </Tooltip>
                     </span>
                     {!n.read && <span className="notification-center__dot" role="img" aria-label="Unread" />}
                   </button>

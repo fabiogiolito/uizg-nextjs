@@ -8,6 +8,10 @@ export type Option = {
   label: string;
   description?: ReactNode;
   icon?: IconType;
+  /** Shown at the end of the row, e.g. a code. */
+  trailing?: ReactNode;
+  /** Extra text the query matches besides the label. */
+  keywords?: string;
   disabled?: boolean;
 };
 
@@ -58,7 +62,7 @@ export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate,
   const q = query.trim().toLowerCase();
   const results = loadOptions
     ? (query.length >= minQuery && loaded?.query === query ? loaded.options : [])
-    : (options ?? []).filter((o) => !q || o.label.toLowerCase().includes(q));
+    : (options ?? []).filter((o) => !q || `${o.label} ${o.keywords ?? ""}`.toLowerCase().includes(q));
   const exact = results.some((o) => o.label.toLowerCase() === q);
   const canCreate = !!allowCreate && q.length > 0 && !exact;
   const count = results.length + (canCreate ? 1 : 0);

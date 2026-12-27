@@ -8,7 +8,7 @@ import { Chat, Cite, type ChatMessage, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { ToggleButton } from "@/components";
+import { PhoneInput, phoneValidity, ToggleButton } from "@/components";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -294,6 +294,18 @@ export function PaginationDemo({ p }: { p: Props }) {
   const [page, setPage] = useState(1);
   const total = typeof p.total === "number" ? p.total : 340;
   return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "sm")} />;
+}
+
+export function PhoneInputDemo({ p }: { p: Props }) {
+  const [value, setValue] = useState(str(p.value));
+  // Not while the number is still being typed: only once the field is left.
+  const [checked, setChecked] = useState(!!value);
+  const problem = checked ? phoneValidity(value) : null;
+  return (
+    <Field label="Phone number" error={!!problem} hint={problem ? `This number is ${problem === "too-long" ? "too long" : "too short"}.` : "We only call about your order."}>
+      <PhoneInput value={value} onChange={(v) => { setValue(v); setChecked(false); }} onBlur={() => setChecked(true)} defaultCountry={opt(p.defaultCountry, "US")} size={opt(p.size, "md")} disabled={bool(p.disabled)} />
+    </Field>
+  );
 }
 
 /* People and activity: ActivityFeed, NotificationCenter, MemberList. */
