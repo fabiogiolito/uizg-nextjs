@@ -1669,14 +1669,10 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose .mail-compose__field :is(.input, .input:focus-within), .mail-compose .mail-compose__field:is(.input, .input:focus-within) { padding-inline: 0; border-color: transparent; background: transparent; box-shadow: none; }
 .mail-compose .mail-compose__field.input--multiline { padding: 0; border: 0; }
 .mail-compose__subject { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; font: inherit; color: var(--color-text); }
-/* Below the scrolling body, as wide as the card, so its line is too. The line shows while the body has more text under it: its
-   color is animated by the body's scroll, up to the last pixel. A body that doesn't scroll has no timeline, so no line; neither do
-   browsers without scroll-driven animations. */
-.mail-compose { timeline-scope: --mail-compose-body; }
+/* Below the scrolling body, as wide as the card, so its line is too. MailCompose adds the line while the body has more text under it. */
 .mail-compose .mail-compose__body > .input__control { padding-inline: 0; }
-.mail-compose__body > textarea { scroll-timeline: --mail-compose-body block; }
-.mail-compose__footer { margin-inline: calc(var(--card-pad-x) * -1); border-top: var(--border-width) solid transparent; animation: mail-compose-divider linear; animation-timeline: --mail-compose-body; animation-range: 0% calc(100% - 1px); }
-@keyframes mail-compose-divider { from, to { border-top-color: var(--color-border); } }
+.mail-compose__footer { margin-inline: calc(var(--card-pad-x) * -1); border-top: var(--border-width) solid transparent; }
+.mail-compose__footer--divider { border-top-color: var(--color-border); }
 .mail-compose__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--card-pad-x) 0; }
 /* As in Composer. */
 .mail-compose__attachments.mail-compose__attachments { margin: 0; padding: var(--space-1) var(--card-pad-x) var(--space-3); scroll-padding-inline: var(--card-pad-x); }

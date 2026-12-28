@@ -263,7 +263,7 @@
   --activity-feed-gap: var(--space-4);
   --notification-center-width: 380px;
   --notification-center-max-height: 420px;
-  --mail-compose-body-max-height: 320px;
+  --mail-compose-body-max-height: 300px;
   --unread-dot-size: calc(var(--space-unit) * 2);
   /* SaaS page layouts. */
   --app-shell-header-height: calc(var(--control-height) + var(--space-4));

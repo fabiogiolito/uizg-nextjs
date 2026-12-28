@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { AttachmentData } from "./Attachment";
 import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
@@ -89,6 +89,13 @@ export function MailCompose(props: MailComposeProps) {
 
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const bodyUsed = useRef(false);
+  // A line above the footer while text is hidden below the fold. JS rather than a scroll-driven animation, which Safari lacks.
+  const [more, setMore] = useState(false);
+  const checkMore = () => {
+    const el = bodyRef.current;
+    if (el) setMore(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+  };
+  useEffect(checkMore);
   const insertVariable = (o: Option) => {
     const el = bodyRef.current;
     if (!el) return;
@@ -131,9 +138,9 @@ export function MailCompose(props: MailComposeProps) {
       {showBcc && row("bcc", "Bcc:", tokens("bcc", { value: props.bcc, defaultValue: props.defaultBcc, onChange: props.onBccChange }))}
       {row("subject", "Subject:", <input id={`${id}-subject`} className="mail-compose__subject" readOnly={readOnly} value={subject} defaultValue={defaultSubject} onChange={(e) => onSubjectChange?.(e.target.value)} />)}
       <Card>
-        <Textarea ref={bodyRef} aria-label="Message" className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} />
+        <Textarea ref={bodyRef} aria-label="Message" className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} onScroll={checkMore} />
         {(hasAttachments || hasActions) && (
-          <div className="mail-compose__footer">
+          <div className={cx("mail-compose__footer", more && "mail-compose__footer--divider")}>
             {hasAttachments && (
               <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={readOnly ? undefined : onRemoveAttachment} onReorder={readOnly ? undefined : onReorderAttachments} onRetry={readOnly ? undefined : onRetryAttachment} className="mail-compose__attachments" />
             )}

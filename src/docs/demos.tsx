@@ -877,7 +877,7 @@ const mailVariables: Option[] = [
   { value: "sender", label: "Your name", icon: "penLine" },
 ];
 const mailTemplate = "Hello {{first_name}},\n\nYour plan for {{company}} renews on {{renewal_date}} with {{seats}} seats. The new price list and a summary of this year are attached.\n\nWant to change anything before then? Just reply to this email.\n\nBest,\n{{sender}}";
-const longMail = `Hi Sam,\n\nHere is where the report stands, region by region.\n\n${["North", "South", "East", "West", "Central", "Coastal"].map((r, i) => `${r}: the numbers for this quarter are in and checked against last year. ${i % 2 ? "Two stores reported late, so their totals are estimates until Tuesday." : "Nothing looks out of place, and the summary is ready to read."}`).join("\n\n")}\n\nThanks,\nAlex`;
+const longMail = `Hi Sam,\n\nHere is where the report stands, region by region.\n\n${["North", "South", "East", "West", "Central", "Coastal", "Mountain", "Lakes", "Islands", "Metro"].map((r, i) => `${r}: the numbers for this quarter are in and checked against last year. ${i % 2 ? "Two stores reported late, so their totals are estimates until Tuesday." : "Nothing looks out of place, and the summary is ready to read."}`).join("\n\n")}\n\nThanks,\nAlex`;
 const mailFiles: AttachmentData[] = [
   { id: "prices", type: "file", name: "price-list.pdf", size: "240 KB" },
   { id: "summary", type: "image", name: "year-summary.jpg", url: "https://picsum.photos/seed/summary/160", size: "1.2 MB" },
