@@ -10,6 +10,7 @@ import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter,
 import type { Props } from "./types";
 import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
 import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
+import { Timeline, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
 import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
 // The panel alone, for the still picture on the home page; not in the package index.
 import { TourPanel } from "@/components/Tour";
@@ -701,7 +702,7 @@ const chatStart: ChatMessage[] = [
   { id: "3", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Why does my pour-over taste sour?" },
   { id: "4", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Medium roast, 1:16 ratio." },
   { id: "5", direction: "incoming", name: "Barista bot", time: daysAgo(1, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
-  { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp." },
+  { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp. @Grace Hopper had the same.", mentions: ["@Grace Hopper"] },
   { id: "7", direction: "incoming", name: "Barista bot", time: daysAgo(0, 8, 6), content: <Markdown>{"Then brew a little **hotter**:\n\n1. Heat the water to `94 °C`\n2. Pour in *three* even stages\n3. Aim for about 3 minutes\n\nStill sharp? See the [brewing guide](https://example.com/brewing)."}</Markdown>, reactions: [{ emoji: "🙏", count: 1, reacted: true, users: ["You"] }] },
 ];
 
@@ -744,9 +745,9 @@ export function ChatDemo({ p }: { p: Props }) {
       namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}
-      mentions={[mentionPeople]}
+      mentions={[mentionPeople, { trigger: "/", items: commands.filter((c) => c.value !== "clear") }]}
       onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
-      onSend={bool(p.composer) ? (text) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text }]) : undefined}
+      onSend={bool(p.composer) ? (text, _files, mentions) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text, mentions }]) : undefined}
     />
   );
 }
@@ -802,6 +803,10 @@ export const chartSources = [{ key: "organic", label: "Organic search" }, { key:
 /* Hourly requests for one day: 20,501 in all, an average of 854 an hour. */
 export const chartRequests = [200, 160, 140, 130, 150, 230, 370, 630, 920, 1160, 1260, 1200, 1340, 1480, 1420, 1340, 1240, 1410, 1630, 1310, 980, 780, 610, 411].map((requests, h) => ({ hour: `${String(h).padStart(2, "0")}:00`, requests }));
 export const chartRequestSeries = [{ key: "requests", label: "Requests" }];
+/* People on a team each month, March 2022 to October 2026. */
+const teamSizes = [...Array(8).fill(1), 2, 2, 2, ...Array(12).fill(3), ...Array(10).fill(2), 3, 4, ...Array(12).fill(3), ...Array(9).fill(2)] as number[];
+export const chartTeam = teamSizes.map((people, i) => ({ month: `${new Date(2022, 2 + i, 1).toLocaleString("en-US", { month: "short" })} '${22 + Math.floor((2 + i) / 12)}`, people }));
+export const chartTeamSeries = [{ key: "people", label: "People" }];
 export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const funnelSignup = [
@@ -1207,5 +1212,50 @@ export function ImageCropperDemo({ p }: { p: Props }) {
         </div>
       )}
     </div>
+  );
+}
+
+const timelineGroups: TimelineGroup[] = [{ id: "design", label: "Design" }, { id: "backend", label: "Backend", color: "success" }, { id: "launch", label: "Launch", color: "warning" }];
+/** A launch around today, as day offsets; the end is exclusive, and a milestone has none. */
+const timelineItems = (): TimelineItem[] => {
+  const now = new Date();
+  const at = (day: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
+  const rows: [string, string, string, string, number, number?, Partial<TimelineItem>?][] = [
+    ["research", "Research synthesis", "design", "Jordan Diaz", -7, -2, { done: true }],
+    ["onboarding", "Onboarding flows", "design", "Maya Singh", -3, 2, { progress: 55, dependsOn: ["research"] }],
+    ["pricing", "New pricing table", "design", "Jordan Diaz", 2, 6, { progress: 20, dependsOn: ["onboarding"] }],
+    ["webhooks", "Webhook retries", "backend", "Rui Nakamura", -6, 1, { progress: 70 }],
+    ["limits", "Rate limits per key", "backend", "Rui Nakamura", 1, 6, { dependsOn: ["webhooks"] }],
+    ["export", "Export over 10k rows", "backend", "Ada King", -5, -2, { progress: 80, overdue: true }],
+    ["docs", "Docs & migration guide", "launch", "Ada King", 4, 9],
+    ["beta", "Beta with 20 teams", "launch", "Maya Singh", 6, undefined, { dependsOn: ["pricing"] }],
+    ["public", "Public launch", "launch", "Jordan Diaz", 10, undefined, { dependsOn: ["beta", "docs"] }],
+  ];
+  return rows.map(([id, label, group, person, start, end, rest]) => ({ id, label, group, start: at(start), end: end === undefined ? undefined : at(end), trailing: <Avatar name={person} size="xs" />, ...rest }));
+};
+
+export function TimelineDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(() => (bool(p.compact) ? timelineItems().filter((i) => i.group !== "launch") : timelineItems()));
+  const [view, setView] = useState(opt<TimelineView>(p.view, "3weeks"));
+  const grouped = p.groups !== false;
+  const launch = items.find((i) => i.id === "public");
+  return (
+    <>
+      <Timeline
+        title={str(p.title) || undefined}
+        description={str(p.title) && launch ? `7 tasks · 2 milestones · ships ${launch.start.toLocaleDateString(str(p.locale) || undefined, { month: "short", day: "numeric" })}` : undefined}
+        rowHeader="Task"
+        items={items}
+        groups={grouped ? timelineGroups.slice(0, bool(p.compact) ? 2 : 3) : undefined}
+        view={view}
+        onViewChange={setView}
+        onChange={bool(p.readOnly) ? undefined : setItems}
+        onItemClick={(item) => toast(item.label)}
+        weekStartsOn={p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined}
+        locale={str(p.locale) || undefined}
+      />
+      {/* The home page, which shows the compact version, already has one. */}
+      {!bool(p.compact) && <Toaster />}
+    </>
   );
 }

@@ -89,6 +89,8 @@ export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
 export { Calendar, type DateRange } from "./Calendar";
 export { EventCalendar, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView, type EventCalendarProps } from "./EventCalendar";
+export { Timeline, type TimelineProps, type TimelineItem, type TimelineGroup, type TimelineView, type TimelineColor } from "./Timeline";
+export { shiftDependents, type Schedulable } from "./timelineSchedule";
 export { DatePicker, DateRangePicker, dateRangePresets, type DateRangePreset } from "./DatePicker";
 export { ActivityFeed, type ActivityEvent } from "./ActivityFeed";
 export { RelativeTime, type RelativeTimeProps } from "./RelativeTime";
@@ -108,7 +110,8 @@ export { FunnelChart, type FunnelChartProps, type FunnelStep } from "./FunnelCha
 export { ScatterChart, type ScatterChartProps, type ScatterSeries, type ScatterPoint } from "./ScatterChart";
 export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./Heatmap";
 export { HeatmapTable, type HeatmapTableProps, type HeatmapTableRow, type HeatmapTableHighlight } from "./HeatmapTable";
-export type { ChartDatum, ChartSeries, ChartProps, ChartReference, ChartHighlight } from "./chart";
+export type { ChartDatum, ChartSeries, ChartProps, ChartHighlight } from "./chart";
+export type { ChartAnnotation } from "./chartAnnotations";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
 export { Gauge, type GaugeProps } from "./Gauge";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";

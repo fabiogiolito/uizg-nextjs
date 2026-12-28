@@ -47,6 +47,8 @@ for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "hea
 // Rows a tall tile spans beyond the default 2.
 const ROWS: Record<string, number> = { board: 3, "side-nav": 3, "event-calendar": 3 };
 SPAN["event-calendar"] = 3;
+SPAN.timeline = 3;
+TALL.add("timeline");
 for (const slug of ["panes", "inspector", "questionnaire"]) TALL.add(slug);
 TALL.add("tour");
 TALL.add("image-cropper");
@@ -60,7 +62,7 @@ const ORDER = [
   "divider", "card", "tooltip", "spinner", "progress", "circular-progress", "skeleton", "slider", "rating", "number-input", "password-input", "phone-input", "one-time-code-input", "segmented", "tabs", "button-group", "toggle-button", "copy-button",
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "confirm-dialog", "drawer", "tour", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "heatmap-table", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "image-cropper", "compare-slider", "hover-card",
-  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "collapsible-group",
+  "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "timeline", "collapsible-group",
   "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "feedback", "tilt", "emoji-picker", "message", "markdown", "composer", "mail-compose",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
@@ -70,6 +72,7 @@ const GRID: Record<string, { props?: Props; panel?: boolean; start?: boolean; ca
 for (const slug of ["bar-chart", "line-chart", "area-chart", "donut-chart", "heatmap-table", "funnel-chart", "scatter-chart"]) GRID[slug] = { card: true };
 // The dataset with enough rows to fill the tile.
 GRID["heatmap-table"].props = { data: "retention", title: "Retention", description: "People still active each month after joining" };
+GRID.timeline = { props: { compact: true, title: "" } };
 const rank = (slug: string) => (ORDER.indexOf(slug) + 1 || ORDER.length + 1);
 const ordered = [...registry].sort((a, b) => rank(a.slug) - rank(b.slug));
 

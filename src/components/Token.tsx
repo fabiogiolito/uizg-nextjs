@@ -33,9 +33,10 @@ export function Token({ label, meta, icon, variant = "badge", size = "md", onRem
       {meta && <span className="token__meta">{meta}</span>}
     </>
   );
-  // A div: the Dropdown inside renders a div, which is not valid inside a span.
+  // A span, so it can sit in a paragraph; a div with a menu, since the Dropdown inside renders a div.
+  const Tag = menu ? "div" : "span";
   return (
-    <div
+    <Tag
       className={cx("token", `token--${variant}`, size === "sm" && "token--sm", draggable && "token--draggable", dragging && "token--dragging", className)}
       draggable={draggable}
       {...rest}
@@ -50,6 +51,6 @@ export function Token({ label, meta, icon, variant = "badge", size = "md", onRem
       {onRemove && (
         <Button size="sm" variant="ghost" icon="x" aria-label="Remove" className="token__remove" onMouseDown={(e) => e.preventDefault()} onClick={onRemove} />
       )}
-    </div>
+    </Tag>
   );
 }
