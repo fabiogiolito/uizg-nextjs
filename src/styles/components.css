@@ -733,7 +733,7 @@ body {
 .token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--radius); box-shadow: var(--button-shadow); }
 .token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--radius); }
 /* In running text a token selects and copies with the words around it (a flex one would copy on its own line), and a long one wraps. */
-.mention-token { display: inline-block; max-width: 100%; line-height: calc(var(--token-height) - 2 * var(--border-width)); white-space: normal; user-select: auto; }
+.mention-token { display: inline-block; padding-inline: var(--space-2); border-radius: var(--radius-sm); max-width: 100%; line-height: calc(var(--token-height) - 2 * var(--border-width)); white-space: normal; user-select: auto; }
 .token__icon { color: var(--color-text-muted); }
 .token__meta { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
 /* With a menu the token body is the trigger: it takes over the token's inline padding so the hover fills the chip. */
@@ -1688,7 +1688,22 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
    anchors. Its text must break exactly like the textarea's, which ignores inherited letter and word spacing and the like. */
 .composer__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
 /* Token's badge look drawn with shadows, so it takes no space and the text stays in place. Browsers round thin borders up to a pixel but not shadows, hence the max. */
-.composer__token { --composer-token-pad: 2px; background: var(--color-surface); border-radius: var(--radius-full); box-shadow: 0 0 0 var(--composer-token-pad) var(--color-surface), 0 0 0 calc(var(--composer-token-pad) + max(1px, var(--border-width))) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.composer__token {
+  /* Shadows can't add width, so the chip grows sideways into the spaces around the mention (a space is about 0.27em) with two
+     shadows shifted left and right, and only a little up and down. The radius is reduced by the spread so the outer corner is --radius-sm. */
+  --composer-token-v: 2px;
+  --composer-token-b: max(1px, var(--border-width));
+  --composer-token-h: calc(0.2em - var(--composer-token-v) - var(--composer-token-b));
+  background: var(--color-surface);
+  border-radius: max(0px, calc(var(--radius-sm) - var(--composer-token-v)));
+  box-shadow:
+    calc(var(--composer-token-h) * -1) 0 0 var(--composer-token-v) var(--color-surface),
+    var(--composer-token-h) 0 0 var(--composer-token-v) var(--color-surface),
+    calc(var(--composer-token-h) * -1) 0 0 calc(var(--composer-token-v) + var(--composer-token-b)) var(--color-border),
+    var(--composer-token-h) 0 0 calc(var(--composer-token-v) + var(--composer-token-b)) var(--color-border);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 .composer__attachments { padding: 0 var(--space-3) var(--space-2); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
