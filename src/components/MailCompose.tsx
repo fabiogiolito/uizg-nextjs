@@ -1,11 +1,19 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import type { AttachmentData } from "./Attachment";
+import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { Card } from "./Card";
+import { DropZone } from "./DropZone";
+import { Dropdown } from "./Dropdown";
+import { ListItem } from "./List";
+import { variableText } from "./mentions";
 import { Textarea } from "./Textarea";
 import { Token } from "./Token";
 import { TokenInput, type TokenItem } from "./TokenInput";
+import { Tooltip } from "./Tooltip";
+import type { Mention } from "./useMentions";
 import type { Option } from "./useSuggestions";
 import { cx } from "./cx";
 
@@ -38,7 +46,27 @@ export type MailComposeProps = {
   body?: string;
   defaultBody?: string;
   onBodyChange?: (body: string) => void;
-  /** Show the draft without editing: recipients can't be removed or added, subject and body are read-only. */
+  /** The body scrolls past this height, with attachments and actions staying in view. Any CSS length; --mail-compose-body-max-height by default. */
+  bodyMaxHeight?: string | number;
+  /**
+   * Variables for the body, for email templates. The body stores each as {{value}} and shows a token with its label. Typing { opens a
+   * menu of them, and an Insert variable button sits next to the actions. Fill them in with fillVariables(body, values).
+   */
+  variables?: Option[];
+  /** Files and images attached to the draft, shown between the body and the actions. */
+  attachments?: AttachmentData[];
+  onRemoveAttachment?: (id: string) => void;
+  /** Drag or Alt+Arrow to reorder the attachments; receives the ids in their new order. */
+  onReorderAttachments?: (ids: string[]) => void;
+  /** Retry button on attachments whose upload failed (those with error). */
+  onRetryAttachment?: (id: string) => void;
+  /** Shows an attach button next to the actions. */
+  onAttach?: () => void;
+  /** When set, the card is a drop target and files dropped onto it are passed here. */
+  onFiles?: (files: File[]) => void;
+  /** Accepted file types for dropping. */
+  accept?: string;
+  /** Show the draft without editing: recipients and attachments can't be removed or added, subject and body are read-only. */
   readOnly?: boolean;
   /** Any row before the fields, e.g. a choice of drafts. */
   prepend?: ReactNode;
@@ -47,13 +75,33 @@ export type MailComposeProps = {
   className?: string;
 };
 
-/** An email draft in a card: From, To, Cc, Bcc, subject and body as flat rows separated by lines, with actions under the body. */
+const variableMentions = (variables: Option[]): Mention[] =>
+  // "{{" too, for people who type the stored form.
+  ["{{", "{"].map((trigger) => ({ trigger, items: variables, toText: (o) => variableText(o.value) }));
+
+/** An email draft in a card: From, To, Cc, Bcc, subject and body as flat rows separated by lines, with attachments and actions under the body. */
 export function MailCompose(props: MailComposeProps) {
-  const { from, hideCcBcc, recipients, subject, defaultSubject, onSubjectChange, body, defaultBody, onBodyChange, readOnly, prepend, actions, className } = props;
+  const { from, hideCcBcc, recipients, subject, defaultSubject, onSubjectChange, body, defaultBody, onBodyChange, bodyMaxHeight = "var(--mail-compose-body-max-height)", variables, attachments, onRemoveAttachment, onReorderAttachments, onRetryAttachment, onAttach, onFiles, accept, readOnly, prepend, actions, className } = props;
   const id = useId();
   const has = (v?: TokenItem[], d?: TokenItem[]) => !!(v ?? d)?.length;
   const [showCc, setShowCc] = useState(has(props.cc, props.defaultCc));
   const [showBcc, setShowBcc] = useState(has(props.bcc, props.defaultBcc));
+
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const bodyUsed = useRef(false);
+  const insertVariable = (o: Option) => {
+    const el = bodyRef.current;
+    if (!el) return;
+    // Before the body has had a caret, the end is a better place than the start.
+    if (!bodyUsed.current) el.setSelectionRange(el.value.length, el.value.length);
+    el.focus();
+    // Deprecated, but the only way to insert that counts as typing, so the body handles it as such.
+    document.execCommand("insertText", false, variableText(o.value));
+  };
+  const canInsert = !readOnly && !!variables?.length;
+  const canAttach = !readOnly && !!onAttach;
+  const hasAttachments = !!attachments?.length;
+  const hasActions = !!actions || canInsert || canAttach;
 
   const row = (key: string, label: string, field: ReactNode, end?: ReactNode) => (
     <Card sizeY="sm">
@@ -68,7 +116,7 @@ export function MailCompose(props: MailComposeProps) {
     ? <div id={`${id}-${key}`} className="mail-compose__field mail-compose__tokens">{(r.value ?? r.defaultValue ?? []).map((t) => <Token key={t.value} label={t.label} icon={t.icon} />)}</div>
     : <TokenInput id={`${id}-${key}`} className="mail-compose__field" value={r.value} defaultValue={r.defaultValue} onChange={r.onChange} options={recipients ?? []} allowCreate openOnFocus={!!recipients?.length} />;
 
-  return (
+  const card = (
     <Card sections className={cx("mail-compose", readOnly && "mail-compose--readonly", className)}>
       {prepend && <Card sizeY="sm" className="mail-compose__prepend">{prepend}</Card>}
       {from && row("from", "From:", <div id={`${id}-from`} className="mail-compose__field mail-compose__from">{from}</div>)}
@@ -83,9 +131,33 @@ export function MailCompose(props: MailComposeProps) {
       {showBcc && row("bcc", "Bcc:", tokens("bcc", { value: props.bcc, defaultValue: props.defaultBcc, onChange: props.onBccChange }))}
       {row("subject", "Subject:", <input id={`${id}-subject`} className="mail-compose__subject" readOnly={readOnly} value={subject} defaultValue={defaultSubject} onChange={(e) => onSubjectChange?.(e.target.value)} />)}
       <Card>
-        <Textarea aria-label="Message" className="mail-compose__field" readOnly={readOnly} minHeight="8em" maxHeight="none" value={body} defaultValue={defaultBody} onChange={(e) => onBodyChange?.(e.target.value)} />
-        {actions && <div className="mail-compose__actions">{actions}</div>}
+        <Textarea ref={bodyRef} aria-label="Message" className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} />
+        {(hasAttachments || hasActions) && (
+          <div className="mail-compose__footer">
+            {hasAttachments && (
+              <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={readOnly ? undefined : onRemoveAttachment} onReorder={readOnly ? undefined : onReorderAttachments} onRetry={readOnly ? undefined : onRetryAttachment} className="mail-compose__attachments" />
+            )}
+            {hasActions && (
+              <div className="mail-compose__actions">
+                {actions}
+                {canAttach && (
+                  <Tooltip content="Attach" side="top">
+                    <Button variant="ghost" icon="paperclip" aria-label="Attach" onClick={onAttach} />
+                  </Tooltip>
+                )}
+                {canInsert && (
+                  <Dropdown label="Insert variable" icon="braces" variant="ghost">
+                    {variables!.map((o) => <ListItem key={o.value} icon={o.icon} label={o.label} description={o.description} trailing={o.trailing} disabled={o.disabled} onClick={() => insertVariable(o)} />)}
+                  </Dropdown>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </Card>
     </Card>
   );
+
+  if (!onFiles || readOnly) return card;
+  return <DropZone onFiles={onFiles} accept={accept} className="mail-compose__drop">{card}</DropZone>;
 }

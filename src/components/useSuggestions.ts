@@ -31,7 +31,7 @@ export type SuggestionSource = {
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 
 /**
- * Shared state for Autocomplete, TokenInput and Composer mentions: query, filtered or loaded results, loading, open, active item.
+ * Shared state for Autocomplete, TokenInput and mentions: query, filtered or loaded results, loading, open, active item.
  * `scope` names the source when it can change (a mention trigger), so results loaded for one never show for another.
  */
 export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery = 1 }: SuggestionSource, scope = "") {
