@@ -27,8 +27,8 @@ export type ChatProps = {
   messages: ChatMessage[];
   /** Shows a typing indicator after the last message. */
   typing?: boolean;
-  /** Renders a composer; called with the text and any draft attachments on submit. */
-  onSend?: (text: string, attachments: AttachmentData[]) => void;
+  /** Renders a composer; called on submit with the text, any draft attachments and the mentions picked in the text ("@Ada Lovelace"). Store those in the message's mentions to show them as Tokens. */
+  onSend?: (text: string, attachments: AttachmentData[], mentions: string[]) => void;
   /** Draft attachments shown in the composer. */
   draftAttachments?: AttachmentData[];
   onRemoveDraftAttachment?: (id: string) => void;
@@ -108,8 +108,8 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages.length, typing]);
 
-  const submit = () => {
-    onSend?.(draft.trim(), draftAttachments ?? []);
+  const submit = (picked: string[]) => {
+    onSend?.(draft.trim(), draftAttachments ?? [], picked);
     setDraft("");
   };
 

@@ -7,6 +7,7 @@ import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
 import { Feedback, type FeedbackValue } from "./Feedback";
+import { MentionText } from "./MentionText";
 import { ReactionPicker, Reactions, type ReactionData } from "./Reactions";
 import { TaskList, type Task } from "./TaskList";
 import type { IconType } from "./Icon";
@@ -45,6 +46,8 @@ export type MessageProps = {
   onFeedback?: (value: FeedbackValue) => void;
   /** Emojis in the add-reaction picker. */
   reactionEmojis?: string[];
+  /** Mentions in text content that show as Tokens, exactly as written: "@Ada Lovelace", "/summarize". For Markdown content, pass them to Markdown. */
+  mentions?: string[];
   /** Shows a typing indicator instead of the content, without time or actions. */
   typing?: boolean;
   /** Animate in, for messages that arrive after the list renders. */
@@ -58,7 +61,7 @@ const formatTime = (d: Date) =>
   new Intl.DateTimeFormat("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" }).format(d);
 
 /** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
-export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, feedback, onFeedback, reactionEmojis, typing, animate, className, children }: MessageProps) {
+export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, feedback, onFeedback, reactionEmojis, mentions, typing, animate, className, children }: MessageProps) {
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
   const nameBelow = name && namePosition === "bottom";
   const showMeta = !typing && (time || actions.length > 0 || onReact || onFeedback);
@@ -95,7 +98,7 @@ export function Message({ direction = "incoming", variant, avatar, name, namePos
             <span className="message__typing-dot" />
           </div>
         ) : (
-          children && <div className="message__bubble">{children}</div>
+          children && <div className="message__bubble">{typeof children === "string" ? <MentionText text={children} mentions={mentions} /> : children}</div>
         )}
         {tasks && <TaskList title={tasks.title} tasks={tasks.items} className="message__tasks" />}
         {attachments && attachments.length > 0 && (

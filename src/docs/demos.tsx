@@ -701,7 +701,7 @@ const chatStart: ChatMessage[] = [
   { id: "3", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Why does my pour-over taste sour?" },
   { id: "4", direction: "outgoing", name: "You", time: daysAgo(1, 9, 12), content: "Medium roast, 1:16 ratio." },
   { id: "5", direction: "incoming", name: "Barista bot", time: daysAgo(1, 9, 13), content: <>Sour usually means under-extraction <Cite title="Extraction basics" />. Try a finer grind first.</>, citations: [{ title: "Extraction basics", source: "baristahustle.com" }] },
-  { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp." },
+  { id: "6", direction: "outgoing", name: "You", time: daysAgo(0, 8, 5), content: "Finer grind helped, still a little sharp. @Grace Hopper had the same.", mentions: ["@Grace Hopper"] },
   { id: "7", direction: "incoming", name: "Barista bot", time: daysAgo(0, 8, 6), content: <Markdown>{"Then brew a little **hotter**:\n\n1. Heat the water to `94 °C`\n2. Pour in *three* even stages\n3. Aim for about 3 minutes\n\nStill sharp? See the [brewing guide](https://example.com/brewing)."}</Markdown>, reactions: [{ emoji: "🙏", count: 1, reacted: true, users: ["You"] }] },
 ];
 
@@ -744,9 +744,9 @@ export function ChatDemo({ p }: { p: Props }) {
       namePosition={p.namePosition === "bottom" ? "bottom" : undefined}
       typing={bool(p.typing)}
       maxHeight={320}
-      mentions={[mentionPeople]}
+      mentions={[mentionPeople, { trigger: "/", items: commands.filter((c) => c.value !== "clear") }]}
       onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
-      onSend={bool(p.composer) ? (text) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text }]) : undefined}
+      onSend={bool(p.composer) ? (text, _files, mentions) => text && setMessages((all) => [...all, { id: String(all.length + 1), direction: "outgoing", name: "You", time: new Date(), content: text, mentions }]) : undefined}
     />
   );
 }
