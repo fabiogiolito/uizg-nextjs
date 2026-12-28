@@ -9,6 +9,7 @@ import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
+import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
 import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
 // The panel alone, for the still picture on the home page; not in the package index.
 import { TourPanel } from "@/components/Tour";
@@ -1048,6 +1049,163 @@ export function EventCalendarDemo({ p }: { p: Props }) {
         weekends={opt(p.weekends, "show")}
       />
       {!editable && <Toaster />}
+    </div>
+  );
+}
+
+const cropPresets = [{ value: "16:9", label: "16:9" }, { value: "4:3", label: "4:3" }, { value: "1:1", label: "1:1" }, { value: "free", label: "Free" }];
+/** "3:2", "1.91:1", "16/9", "1.5" or "free"; null when it is none of those. */
+export function parseAspect(text: string): number | "free" | null {
+  if (text.trim().toLowerCase() === "free") return "free";
+  const m = text.trim().match(/^(\d*\.?\d+)(?:\s*[:/x×]\s*(\d*\.?\d+))?$/i);
+  const ratio = m ? Number(m[1]) / Number(m[2] ?? 1) : NaN;
+  return ratio >= 0.05 && ratio <= 20 ? ratio : null;
+}
+const fileSize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`);
+
+/** An object URL for the current crop, redrawn once the cropper has been still for a moment. */
+function useCropPreview(src: string, area: CropArea | null) {
+  const [url, setUrl] = useState<string>();
+  useEffect(() => {
+    if (!area) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const blob = await cropImage(src, area, { type: "image/webp", size: 256 }).catch(() => null);
+      if (blob && !stale) setUrl(URL.createObjectURL(blob));
+    }, 80);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [src, area]);
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  return url;
+}
+
+type CropPhoto = { src: string; name: string; type: string };
+type CropResult = { src: string; url: string; name: string; width: number; height: number; bytes: number };
+
+/** Choose a photo, crop it to a preset or typed ratio, save it with cropImage and download it. In the page, or in a Modal. */
+export function ImageCropperDemo({ p }: { p: Props }) {
+  const round = p.shape === "round";
+  const sample = round ? "pug" : "fjord";
+  const [picked, setPicked] = useState<CropPhoto | null>(null);
+  const photo = picked ?? { src: `/images/${sample}.jpg`, name: `${sample}.jpg`, type: "image/jpeg" };
+  const [area, setArea] = useState<CropArea | null>(null);
+  const [saved, setResult] = useState<CropResult | null>(null);
+  const [error, setError] = useState("");
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  // Another example can show another sample.
+  const result = saved?.src === photo.src ? saved : null;
+  const preview = useCropPreview(photo.src, round ? area : null);
+
+  // The sidebar's aspect and the one here edit the same thing; the last one typed wins.
+  const given = str(p.aspect, "1:1");
+  const [seen, setSeen] = useState(given);
+  const [text, setText] = useState(given);
+  const [lastAspect, setLastAspect] = useState<number | "free">(parseAspect(given) ?? 1);
+  const type = (next: string) => {
+    setText(next);
+    const parsed = parseAspect(next);
+    if (parsed) setLastAspect(parsed);
+  };
+  if (seen !== given) {
+    setSeen(given);
+    type(given);
+  }
+  const invalid = !parseAspect(text);
+
+  const dropResult = () => {
+    if (saved) URL.revokeObjectURL(saved.url);
+    setResult(null);
+    setError("");
+  };
+  const pick = (file?: File) => {
+    if (!file) return;
+    if (picked) URL.revokeObjectURL(picked.src);
+    dropResult();
+    setArea(null);
+    setPicked({ src: URL.createObjectURL(file), name: file.name, type: file.type });
+    if (p.modal) setOpen(true);
+  };
+  const save = async () => {
+    if (!area) return;
+    try {
+      const blob = await cropImage(photo.src, area, { type: photo.type === "image/jpeg" ? "image/jpeg" : "image/png" });
+      const turned = area.rotation % 180 !== 0;
+      dropResult();
+      setResult({ src: photo.src, url: URL.createObjectURL(blob), name: `${photo.name.replace(/\.[^.]+$/, "")}-cropped.${blob.type === "image/png" ? "png" : "jpg"}`, width: turned ? area.height : area.width, height: turned ? area.width : area.height, bytes: blob.size });
+      setOpen(false);
+    } catch {
+      setError("This photo could not be cropped.");
+    }
+  };
+
+  const cropper = (
+    <DropZone accept="image/*" multiple={false} title="Drop to crop" onFiles={([file]) => pick(file)}>
+      <ImageCropper src={photo.src} aspect={lastAspect} shape={round ? "round" : "rect"} maxZoom={num(p.maxZoom, 3)} rotatable={bool(p.rotatable)} hideZoom={bool(p.hideZoom)} onChange={setArea} />
+    </DropZone>
+  );
+  // The home page tile: just the cropper and its live result.
+  if (p.compact)
+    return (
+      <div className="stack" style={{ "--image-cropper-height": "280px" } as CSSProperties}>
+        {cropper}
+        <div className="row" style={{ justifyContent: "center" }}>
+          {(["xl", "lg", "md"] as const).map((size) => <Avatar key={size} name="Pug" src={preview} size={size} />)}
+        </div>
+      </div>
+    );
+
+  const ratio = !round && (
+    <Field label="Aspect ratio" error={invalid} hint={invalid ? "Type width:height, such as 3:2 or 1.91:1." : undefined}>
+      <div className="row">
+        <Segmented size="sm" aria-label="Aspect ratio presets" items={cropPresets} value={cropPresets.find((o) => parseAspect(o.value) === lastAspect)?.value ?? ""} onChange={type} />
+        <Input size="sm" aria-label="Custom aspect ratio" value={text} onChange={(e) => type(e.target.value)} placeholder="3:2" containerStyle={{ width: 96 }} />
+      </div>
+    </Field>
+  );
+  const failure = error && <Text size="sm" role="alert">{error}</Text>;
+  const choose = <Button icon="image" onClick={() => input.current?.click()}>Choose photo</Button>;
+  const saveButton = <Button variant="fill" color="primary" disabled={!area} onClick={save}>Save</Button>;
+  return (
+    <div className="stack" dir={bool(p.rtl) ? "rtl" : undefined}>
+      <input ref={input} type="file" accept="image/*" hidden aria-label="Photo to crop" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+      <div className="row">
+        {choose}
+        {bool(p.modal) && <Button variant="ghost" icon="crop" onClick={() => setOpen(true)}>Crop this one</Button>}
+        <Text as="span" size="sm" tone="muted" style={{ overflowWrap: "anywhere" }}>{photo.name}</Text>
+      </div>
+      {bool(p.modal) ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {!result && <img src={photo.src} alt="The photo to crop" style={{ alignSelf: "flex-start", maxHeight: 200, borderRadius: "var(--radius)" }} />}
+          <Modal open={open} onClose={() => setOpen(false)} dismissible={false} title="Crop photo" footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>{saveButton}</>}>
+            {open && <div className="stack">{cropper}{ratio}{failure}</div>}
+          </Modal>
+        </>
+      ) : (
+        <>
+          {cropper}
+          {ratio}
+          <div className="row">
+            {round && <><Avatar name="Preview" src={preview} size="2xl" /><Avatar name="Preview" src={preview} size="xl" /><Avatar name="Preview" src={preview} size="md" /></>}
+            {saveButton}
+          </div>
+          {failure}
+        </>
+      )}
+      {result && (
+        <div className="stack" role="status">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={result.url} alt="The cropped photo" style={{ alignSelf: "flex-start", maxHeight: 240, borderRadius: round ? "50%" : "var(--radius)" }} />
+          <div className="row">
+            <Text as="span" size="sm" numeric>{result.width} × {result.height} px, {fileSize(result.bytes)}</Text>
+            <a href={result.url} download={result.name} className="link">Download</a>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

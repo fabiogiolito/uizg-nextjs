@@ -192,6 +192,12 @@
   --compare-slider-radius: var(--radius-lg);
   --compare-slider-knob: 40px;
   --compare-slider-label-bg: hsl(0 0% 0% / 0.4);
+  /* ImageCropper: height, room around the frame, and what surrounds the crop, dark in every theme so photos read the same. */
+  --image-cropper-height: 320px;
+  --image-cropper-padding: var(--space-6);
+  --image-cropper-bg: hsl(0 0% 16%);
+  --image-cropper-overlay: hsl(0 0% 0% / 0.55);
+  --image-cropper-line: hsl(0 0% 100% / 0.9);
   --table-cell-h-padding: var(--space-3);
   --table-cell-v-padding: var(--space-2);
   --table-plain-bg: var(--color-bg);

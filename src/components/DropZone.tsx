@@ -13,7 +13,7 @@ export type DropZoneProps = {
   accept?: string;
   multiple?: boolean;
   disabled?: boolean;
-  /** Standalone zone copy. */
+  /** Standalone zone copy. With children, title is the text shown while files are dragged over. */
   title?: ReactNode;
   description?: ReactNode;
   /** Wrap an element to make it the drop target. A function also receives drag state and an open() for the file picker. */
@@ -36,7 +36,7 @@ const matches = (file: File, accept?: string) => {
  * Drop files here. Standalone it is a dashed area that also opens a file picker on click; with
  * children it turns them into the drop target and shows an overlay while files are dragged over.
  */
-export function DropZone({ onFiles, accept, multiple = true, disabled, title = "Drop files here", description = "or click to browse", children, className }: DropZoneProps) {
+export function DropZone({ onFiles, accept, multiple = true, disabled, title, description = "or click to browse", children, className }: DropZoneProps) {
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
   const inputId = useId();
@@ -101,7 +101,7 @@ export function DropZone({ onFiles, accept, multiple = true, disabled, title = "
         {typeof children === "function" ? children({ dragging, open }) : children}
         <div className="drop-zone__overlay" aria-hidden>
           <Icon name="file" className="drop-zone__overlay-icon" />
-          <span>Drop to attach</span>
+          <span>{title ?? "Drop to attach"}</span>
         </div>
         {input}
       </div>
@@ -117,7 +117,7 @@ export function DropZone({ onFiles, accept, multiple = true, disabled, title = "
       {...handlers}
     >
       <Icon name="file" className="drop-zone__icon" />
-      <TextPair align="center" title={title} description={description} />
+      <TextPair align="center" title={title ?? "Drop files here"} description={description} />
       {input}
     </button>
   );

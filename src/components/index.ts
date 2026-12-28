@@ -2,6 +2,8 @@ export { Attachment, type AttachmentData } from "./Attachment";
 export { AttachmentList } from "./AttachmentList";
 export { Autocomplete } from "./Autocomplete";
 export { Avatar, AvatarGroup, DateAvatar } from "./Avatar";
+export { ImageCropper, type ImageCropperProps } from "./ImageCropper";
+export { cropImage, type CropArea, type CropImageOptions, type CropPoint, type CropRotation } from "./crop";
 export { AvatarInput, EmojiInput, type AvatarInputProps, type EmojiInputProps } from "./AvatarInput";
 export { Badge } from "./Badge";
 export { Banner } from "./Banner";
