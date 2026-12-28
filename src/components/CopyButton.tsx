@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { cloneElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./Button";
 import { Tooltip } from "./Tooltip";
 
@@ -58,5 +58,7 @@ export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter
       {children ? (copied ? copiedLabel : children) : null}
     </Button>
   );
-  return children ? button : <Tooltip content={copied ? copiedLabel : (ariaLabel ?? "Copy")} open={copied}>{button}</Tooltip>;
+  if (children) return button;
+  // The tooltip's wrapper takes the class, so a parent that positions the button (CodeBlock's corner) moves the wrapper too.
+  return <Tooltip content={copied ? copiedLabel : (ariaLabel ?? "Copy")} open={copied} className={rest.className}>{cloneElement(button, { className: undefined })}</Tooltip>;
 }
