@@ -732,6 +732,8 @@ body {
 /* Variants mirror Button: default is raised, outline is just the border. Badge stays a filled pill. */
 .token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--radius); box-shadow: var(--button-shadow); }
 .token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--radius); }
+/* In running text a token selects and copies with the words around it (a flex one would copy on its own line), and a long one wraps. */
+.mention-token { display: inline-block; max-width: 100%; line-height: calc(var(--token-height) - 2 * var(--border-width)); white-space: normal; user-select: auto; }
 .token__icon { color: var(--color-text-muted); }
 .token__meta { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
 /* With a menu the token body is the trigger: it takes over the token's inline padding so the hover fills the chip. */
@@ -1677,13 +1679,16 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .chat__composer:focus-within { box-shadow: var(--shadow-lg), var(--focus-ring); }
 .composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) var(--space-4); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
 .composer__input::placeholder { color: var(--color-text-subtle); }
-.composer__field { position: relative; display: flex; align-items: flex-start; }
+.composer__field { position: relative; isolation: isolate; display: flex; align-items: flex-start; }
 /* Aligned with the first line of text: the input's top padding plus half the line-height minus the icon. */
 .composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: var(--space-3); color: var(--color-text-muted); }
-.composer__leading + .composer__input { padding-inline-start: var(--space-2); }
+.composer__leading ~ .composer__input { padding-inline-start: var(--space-2); }
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
-/* Mentions: an unseen copy of the text, laid over the textarea, whose trigger is where the menu anchors. */
-.composer__mirror { position: absolute; overflow: hidden; white-space: pre-wrap; overflow-wrap: break-word; opacity: 0; pointer-events: none; transition: none; }
+/* Mentions: a copy of the text behind the textarea, unseen except for the token backgrounds, whose trigger is where the menu
+   anchors. Its text must break exactly like the textarea's, which ignores inherited letter and word spacing and the like. */
+.composer__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
+/* Token's badge look drawn with shadows, so it takes no space and the text stays in place. Browsers round thin borders up to a pixel but not shadows, hence the max. */
+.composer__token { --composer-token-pad: 2px; background: var(--color-surface); border-radius: var(--radius-full); box-shadow: 0 0 0 var(--composer-token-pad) var(--color-surface), 0 0 0 calc(var(--composer-token-pad) + max(1px, var(--border-width))) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 .composer__attachments { padding: 0 var(--space-3) var(--space-2); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */

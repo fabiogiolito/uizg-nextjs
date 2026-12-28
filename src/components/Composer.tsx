@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref, type RefObject, type SyntheticEvent, type UIEvent } from "react";
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode, type Ref, type RefObject, type SyntheticEvent, type UIEvent } from "react";
 import { cx } from "./cx";
 import type { AttachmentData } from "./Attachment";
 import { AttachmentList } from "./AttachmentList";
@@ -10,6 +10,7 @@ import { DropZone } from "./DropZone";
 import type { IconType } from "./Icon";
 import { Toolbar, ToolbarGroup } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
+import { deleteWhole, mentionRanges, mentionsIn, snapCaret } from "./mentions";
 import { useAnchoredMenu, useSuggestions, type Option } from "./useSuggestions";
 
 export type ComposerMention = {
@@ -19,13 +20,15 @@ export type ComposerMention = {
   items: Option[] | ((query: string) => Promise<Option[]> | Option[]);
   /** Called after the item's label is inserted, so a command can run, and replace or clear the value. */
   onSelect?: (item: Option) => void;
+  /** Picked items show as a token that is deleted and stepped over as one. On by default; false leaves plain text. */
+  token?: boolean;
 };
 
 export type ComposerProps = {
   value: string;
   onChange: (value: string) => void;
-  /** Called on submit click or Enter (Shift+Enter inserts a line break). */
-  onSubmit: () => void;
+  /** Called on submit click or Enter (Shift+Enter inserts a line break), with the mentions picked in the text, e.g. ["@Ada Lovelace"]. */
+  onSubmit: (mentions: string[]) => void;
   placeholder?: string;
   /** Element inline before the textarea, e.g. an AI sparkle icon. */
   leading?: ReactNode;
@@ -76,14 +79,14 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
     if (focus) ref.current?.focus();
   }, [focus]);
 
+  const mention = useMentions(mentions, value, onChange, ref);
   const dictate = onDictate ?? onRecord;
   const hasAttachments = !!attachments?.length;
   const canSubmit = !!value.trim() || (allowEmpty && hasAttachments);
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    if (canSubmit) onSubmit();
+    if (canSubmit) onSubmit(mention.picked);
   };
-  const mention = useMentions(mentions, value, onChange, ref);
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (mention.onKeyDown(e)) return;
     if (e.key === "Enter" && !e.shiftKey) {
@@ -100,17 +103,14 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
           ref={ref}
           className="composer__input"
           value={value}
-          onChange={(e) => {
-            onChange(e.target.value);
-            mention.sync(e.target, true);
-          }}
+          onChange={(e) => mention.change(e.target)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           aria-label={ariaLabel}
           rows={1}
           {...mention.inputProps}
         />
-        {mention.menu}
+        {mention.layers}
       </div>
       {hasAttachments && (
         <AttachmentList attachments={attachments!} size="sm" layout="scroll" onRemove={onRemoveAttachment} onReorder={onReorderAttachments} onRetry={onRetryAttachment} className="composer__attachments" />
@@ -160,16 +160,16 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
   );
 }
 
-/** The word before the caret when it starts with one of the triggers. */
-function mentionAt(el: HTMLTextAreaElement, mentions: ComposerMention[]) {
+/** The word before the caret when it starts with one of the triggers and isn't a picked mention already. */
+function mentionAt(el: HTMLTextAreaElement, mentions: ComposerMention[], picked: string[]) {
   if (el.selectionStart !== el.selectionEnd) return;
   const word = /\S*$/.exec(el.value.slice(0, el.selectionStart))![0];
   const trigger = mentions.find((m) => word.startsWith(m.trigger))?.trigger;
-  if (trigger === undefined) return;
+  if (trigger === undefined || mentionRanges(el.value, picked).some((r) => r.end === el.selectionStart)) return;
   return { trigger, start: el.selectionStart - word.length, query: word.slice(trigger.length) };
 }
 
-/** The suggestion menu of a Composer: which trigger is being typed, its keys, and the menu anchored to it. */
+/** The mentions of a Composer: the picked ones, kept whole while editing, and the suggestion menu for the trigger being typed. */
 function useMentions(mentions: ComposerMention[] | undefined, value: string, onChange: (value: string) => void, inputRef: RefObject<HTMLTextAreaElement | null>) {
   const [{ trigger, start }, setTyping] = useState({ trigger: "", start: 0 });
   const items = mentions?.find((m) => m.trigger === trigger)?.items;
@@ -187,15 +187,31 @@ function useMentions(mentions: ComposerMention[] | undefined, value: string, onC
   // Start of the word whose menu was closed with Escape: it stays closed while that word is typed.
   const dismissed = useRef<number | null>(null);
   const caret = useRef<number | null>(null);
+  // Picked mentions as inserted ("@Ada Lovelace"). The value stays a plain string; wherever it has one of these, that is a token.
+  const [picked, setPicked] = useState<string[]>([]);
+  const ranges = mentionRanges(value, picked);
+  // Where the moving end of the selection was, and whether a key (not the pointer) moved it since.
+  const focusAt = useRef(0);
+  const byKey = useRef(false);
+  const pressed = useRef(false);
 
-  // Lay the mirror over the textarea before the menu measures its anchor.
+  // Lay the mirror behind the textarea before the menu measures its anchor, and again whenever the textarea resizes.
+  const mirrored = open || ranges.length > 0;
   useLayoutEffect(() => {
     const el = inputRef.current;
     const mirror = mirrorRef.current;
-    if (!open || !el || !mirror) return;
-    Object.assign(mirror.style, { left: `${el.offsetLeft}px`, top: `${el.offsetTop}px`, width: `${el.clientWidth}px`, height: `${el.clientHeight}px` });
-    mirror.scrollTop = el.scrollTop;
-  });
+    if (!mirrored || !el || !mirror) return;
+    const lay = () => {
+      // Computed sizes keep their fractions, so both wrap at the same pixel; the border stands in for a scrollbar.
+      const { width, height } = getComputedStyle(el);
+      Object.assign(mirror.style, { width, height, borderInlineEndWidth: `${el.offsetWidth - el.clientWidth}px` });
+      mirror.scrollTop = el.scrollTop;
+    };
+    lay();
+    const observer = new ResizeObserver(lay);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mirrored, value, inputRef]);
   // A controlled textarea moves its caret to the end when the value is replaced; put it after the inserted label.
   useLayoutEffect(() => {
     if (caret.current === null) return;
@@ -207,7 +223,7 @@ function useMentions(mentions: ComposerMention[] | undefined, value: string, onC
   /** Follows the caret. Typing opens the menu; moving the caret only updates or closes it. */
   const sync = (el: HTMLTextAreaElement, typed: boolean) => {
     if (!mentions) return;
-    const at = mentionAt(el, mentions);
+    const at = mentionAt(el, mentions, picked);
     if (!at) {
       dismissed.current = null;
       s.setOpen(false);
@@ -219,18 +235,74 @@ function useMentions(mentions: ComposerMention[] | undefined, value: string, onC
     s.setOpen(true);
   };
 
+  /** Typing or deleting. A deletion that reaches into a mention takes all of it; any other edit to its text makes it plain again. */
+  const change = (el: HTMLTextAreaElement) => {
+    const whole = deleteWhole(value, el.value, el.selectionStart, ranges);
+    const next = whole?.value ?? el.value;
+    onChange(next);
+    if (picked.length) setPicked(mentionsIn(next, picked));
+    if (!whole) return sync(el, true);
+    caret.current = whole.caret;
+    s.setOpen(false);
+  };
+
+  /** Keeps the caret and both ends of a selection out of mentions. */
+  const snap = (el: HTMLTextAreaElement) => {
+    const { selectionStart: from, selectionEnd: to, selectionDirection: direction } = el;
+    const backward = direction === "backward";
+    const previous = byKey.current ? focusAt.current : undefined;
+    let [a, b] = [from, to];
+    if (from === to) a = b = snapCaret(ranges, from, previous);
+    else {
+      // The end being moved by key steps over a mention; otherwise the selection grows to take it whole.
+      const moving = (end: boolean) => previous !== undefined && end !== backward;
+      a = moving(false) ? snapCaret(ranges, from, previous) : (ranges.find((r) => from > r.start && from < r.end)?.start ?? from);
+      b = moving(true) ? snapCaret(ranges, to, previous) : (ranges.find((r) => to > r.start && to < r.end)?.end ?? to);
+    }
+    if (a !== from || b !== to) el.setSelectionRange(a, b, direction);
+    focusAt.current = backward ? a : b;
+  };
+
+  // React's onSelect waits for keyup or mouseup, so a held arrow key or a touch handle would leave the caret inside a mention.
+  useEffect(() => {
+    if (!ranges.length) return;
+    const onSelection = () => {
+      const el = inputRef.current;
+      if (el && el === document.activeElement && el.value === value && !pressed.current) snap(el);
+    };
+    const release = () => { pressed.current = false; };
+    document.addEventListener("selectionchange", onSelection);
+    document.addEventListener("pointerup", release);
+    document.addEventListener("pointercancel", release);
+    return () => {
+      document.removeEventListener("selectionchange", onSelection);
+      document.removeEventListener("pointerup", release);
+      document.removeEventListener("pointercancel", release);
+    };
+  });
+
   const pick = (o: Option) => {
     if (o.disabled) return;
     const text = trigger + o.label;
+    const mention = mentions?.find((m) => m.trigger === trigger);
     const after = value.slice(start + trigger.length + s.query.length);
-    onChange(`${value.slice(0, start)}${text}${/^\s/.test(after) ? "" : " "}${after}`);
+    const next = `${value.slice(0, start)}${text}${/^\s/.test(after) ? "" : " "}${after}`;
+    onChange(next);
+    setPicked(mentionsIn(next, mention?.token === false ? picked : [...picked, text]));
     caret.current = start + text.length + 1;
     s.setOpen(false);
-    mentions?.find((m) => m.trigger === trigger)?.onSelect?.(o);
+    mention?.onSelect?.(o);
   };
 
   /** Returns true when the key was for the menu. */
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    byKey.current = true;
+    const el = e.currentTarget;
+    // Next to a mention, select it and let the browser delete it, which keeps undo. Other deletions go through change.
+    if ((e.key === "Backspace" || e.key === "Delete") && !e.metaKey && !e.nativeEvent.isComposing && el.selectionStart === el.selectionEnd) {
+      const r = ranges.find((x) => (e.key === "Backspace" ? x.end : x.start) === el.selectionStart);
+      if (r) el.setSelectionRange(r.start, r.end);
+    }
     if (!open || e.nativeEvent.isComposing || e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return false;
     if (e.key === "ArrowDown") s.move(1);
     else if (e.key === "ArrowUp") s.move(-1);
@@ -249,26 +321,44 @@ function useMentions(mentions: ComposerMention[] | undefined, value: string, onC
   const { role: _role, "aria-expanded": _expanded, ...aria } = comboboxProps(listId, open, s.active, s.count);
   void _role; void _expanded;
 
+  // The mirror's text in pieces: tokens, and the trigger being typed, which the menu anchors to.
+  const marks = [...ranges.filter((r) => !open || r.start !== start).map((r) => ({ ...r, anchor: false })), ...(open ? [{ start, end: start + trigger.length, anchor: true }] : [])].sort((a, b) => a.start - b.start);
+
   return {
-    sync,
+    picked: mentionsIn(value, picked),
+    change,
     onKeyDown,
     inputProps: mentions && {
       ...aria,
       "aria-haspopup": "listbox" as const,
-      onSelect: (e: SyntheticEvent<HTMLTextAreaElement>) => sync(e.currentTarget, false),
+      onPointerDown: () => {
+        byKey.current = false;
+        pressed.current = ranges.length > 0;
+      },
+      onSelect: (e: SyntheticEvent<HTMLTextAreaElement>) => {
+        snap(e.currentTarget);
+        sync(e.currentTarget, false);
+      },
       onBlur: () => s.setOpen(false),
       onScroll: (e: UIEvent<HTMLTextAreaElement>) => { if (mirrorRef.current) mirrorRef.current.scrollTop = e.currentTarget.scrollTop; },
     },
-    menu: open && (
+    layers: mirrored && (
       <>
         <div ref={mirrorRef} className="composer__input composer__mirror" aria-hidden>
-          {value.slice(0, start)}
-          <span ref={anchorRef} style={anchorStyle}>{trigger}</span>
-          {value.slice(start + trigger.length)}
+          {marks.map((m, i) => (
+            <Fragment key={m.start}>
+              {value.slice(marks[i - 1]?.end ?? 0, m.start)}
+              <span ref={m.anchor ? anchorRef : undefined} style={m.anchor ? anchorStyle : undefined} className={m.anchor ? undefined : "composer__token"}>{value.slice(m.start, m.end)}</span>
+            </Fragment>
+          ))}
+          {/* A block drops its last line break; the textarea doesn't. */}
+          {`${value.slice(marks.at(-1)?.end ?? 0)}\n`}
         </div>
-        <div ref={menuRef} popover="manual" className="dropdown__menu autocomplete__menu composer__menu" style={menuStyle}>
-          <SuggestionMenu id={listId} results={s.results} active={s.active} loading={s.loading} canCreate={false} query={s.query} onPick={pick} onHover={s.setActive} />
-        </div>
+        {open && (
+          <div ref={menuRef} popover="manual" className="dropdown__menu autocomplete__menu composer__menu" style={menuStyle}>
+            <SuggestionMenu id={listId} results={s.results} active={s.active} loading={s.loading} canCreate={false} query={s.query} onPick={pick} onHover={s.setActive} />
+          </div>
+        )}
       </>
     ),
   };
