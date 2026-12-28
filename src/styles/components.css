@@ -1693,7 +1693,8 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 /* The narrow padding characters around a mention give the side room; the border is an inset shadow, which takes no room, so the text stays put. */
 .composer__token { padding-block: 1px; background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 max(1px, var(--border-width)) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
-.composer__attachments { padding: 0 var(--space-3) var(--space-2); }
+/* Doubled class: AttachmentList's own reset comes later in the file. Lined up with the text; the block padding keeps focus rings unclipped by the scroll. */
+.composer__attachments.composer__attachments { margin: 0; padding: var(--space-1) var(--space-4) var(--space-3); scroll-padding-inline: var(--space-4); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
 .composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
