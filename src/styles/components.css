@@ -2673,6 +2673,102 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 }
 @media (prefers-reduced-motion: reduce) { .event-calendar__slot, .event-calendar__event { transition: none; } }
 
+/* ---- Timeline ----
+   Rows of a sticky label and a track. Everything on the axis is placed in days from its start, times the
+   width of a day: a share of the frame, so the view's days fit it, but never under the minimum. */
+.timeline { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
+/* Before hydration: holds the place of the rows. */
+.timeline--pending { min-height: calc(var(--timeline-row-height) * (var(--timeline-rows) + 2) + var(--control-height) + var(--space-3)); }
+.timeline__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
+.timeline__heading { flex: 1 1 calc(var(--space-unit) * 40); display: flex; flex-direction: column; gap: var(--text-pair-gap); }
+.timeline__heading:empty { flex-basis: 0; }
+.timeline__nav { display: flex; }
+.timeline__frame { container: timeline / inline-size; isolation: isolate; flex: 1; min-height: 0; overflow: auto; overscroll-behavior-x: contain; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.timeline__grid { --timeline-label: min(var(--timeline-label-width), 40cqi); --timeline-day: max(var(--timeline-day-min-width), (100cqi - var(--timeline-label)) / var(--timeline-fit)); width: calc(var(--timeline-label) + var(--timeline-day) * var(--timeline-count)); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+
+.timeline__head { position: sticky; inset-block-start: 0; z-index: 4; background: var(--color-raised); border-block-end: var(--border-width) solid var(--color-border); }
+.timeline__head-row { display: flex; }
+.timeline__corner, .timeline__name { position: sticky; inset-inline-start: 0; z-index: 3; flex: none; display: flex; align-items: center; gap: var(--space-2); width: var(--timeline-label); padding-inline: var(--space-3); background: var(--color-raised); border-inline-end: var(--border-width) solid var(--color-border); }
+.timeline__corner { align-items: flex-end; padding-block-end: var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); }
+.timeline__axis { display: flex; }
+.timeline__week { display: grid; grid-template-columns: repeat(7, var(--timeline-day)); row-gap: var(--space-2); padding-block: var(--space-2); font-family: var(--font-secondary); font-size: var(--font-size-xs); color: var(--color-text-subtle); }
+/* Stays readable while its week scrolls out under the labels. */
+.timeline__week-label { grid-column: 1 / -1; justify-self: start; position: sticky; inset-inline-start: var(--timeline-label); padding-inline: var(--space-2); text-transform: uppercase; white-space: nowrap; }
+.timeline__day { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+.timeline__day > :last-child { color: var(--color-text); }
+.timeline__day--weekend > :last-child { color: var(--color-text-subtle); }
+.timeline__day--today > :last-child { color: var(--timeline-today-color); font-weight: var(--font-weight-bold); }
+
+.timeline__body { position: relative; }
+.timeline__columns { position: absolute; inset-block: 0; inset-inline-start: var(--timeline-label); display: flex; pointer-events: none; }
+.timeline__column { flex: none; width: var(--timeline-day); border-inline-start: var(--border-width) solid color-mix(in srgb, var(--color-border) 50%, transparent); }
+.timeline__column--weekend { background: var(--color-surface); }
+.timeline__today { position: absolute; inset-block: 0; inset-inline-start: calc((var(--timeline-at) + 0.5) * var(--timeline-day) - 0.5px); width: 1px; background: var(--timeline-today-color); }
+.timeline__today::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: calc(0.5px - var(--space-unit) * 0.75); width: calc(var(--space-unit) * 1.5); height: calc(var(--space-unit) * 1.5); background: inherit; border-radius: var(--radius-full); }
+.timeline__arrows { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; fill: none; stroke: var(--timeline-arrow-color); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+/* By attribute: Next compiles :dir(rtl) to a list of languages, which misses a dir="rtl" container. */
+[dir="rtl"] .timeline__nav .icon { scale: -1 1; }
+[dir="rtl"] .timeline__arrows { transform: scaleX(-1); }
+
+.timeline__row { display: flex; height: var(--timeline-row-height); }
+.timeline__name-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timeline__row--done .timeline__name-label { color: var(--color-text-muted); }
+.timeline__row--group .timeline__name { padding-inline: var(--space-1); }
+/* Under a heading, labels line up with the heading's text. */
+.timeline__row--group ~ .timeline__row .timeline__name { padding-inline-start: calc(var(--space-3) + var(--space-2) + var(--space-unit) * 1.5); }
+.timeline__toggle { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: calc(100% - var(--space-1)); padding-inline: var(--space-2); color: var(--color-text-muted); text-align: start; border-radius: var(--radius); }
+.timeline__toggle:hover { color: var(--color-text); background: var(--color-surface-hover); }
+.timeline__toggle .timeline__name-label { flex: 0 1 auto; }
+.timeline__count { flex: 1; color: var(--color-text-subtle); }
+.timeline__chevron { transition: rotate var(--ease-snap-duration) var(--ease-snap); }
+.timeline__toggle[aria-expanded="false"] .timeline__chevron { rotate: -90deg; }
+[dir="rtl"] .timeline__toggle[aria-expanded="false"] .timeline__chevron { rotate: 90deg; }
+.timeline__dot { flex: none; width: calc(var(--space-unit) * 1.5); height: calc(var(--space-unit) * 1.5); background: var(--timeline-accent); border-radius: var(--radius-full); }
+
+.timeline__track { position: relative; flex: 1; min-width: 0; }
+/* The scroll margin keeps a focused bar out from under the labels. */
+.timeline__bar { scroll-margin-inline-start: var(--timeline-label); position: absolute; z-index: 1; inset-block-start: calc((var(--timeline-row-height) - var(--timeline-bar-height)) / 2); inset-inline-start: calc(var(--timeline-at) * var(--timeline-day) + 1px); display: flex; align-items: center; gap: var(--space-2); width: calc(var(--timeline-length) * var(--timeline-day) - 2px); height: var(--timeline-bar-height); padding-inline: min(var(--space-2), (var(--timeline-day) - 2px - var(--space-unit) * 1.5) / 2); line-height: var(--line-height); text-align: start; white-space: nowrap; background: color-mix(in srgb, var(--timeline-accent) 14%, var(--color-raised)); border-radius: var(--timeline-bar-radius); }
+.timeline__bar:hover, .timeline__bar--dragging { background: color-mix(in srgb, var(--timeline-accent) 20%, var(--color-raised)); }
+.timeline__bar:focus-visible, .timeline__toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.timeline__bar--movable { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.timeline__bar--dragging { z-index: 2; cursor: grabbing; box-shadow: var(--shadow); }
+.timeline__bar--dragging:is(.timeline__bar--start, .timeline__bar--end), .timeline__bar--dragging .timeline__edge { cursor: inherit; }
+.timeline__bar--dragging:is(.timeline__bar--start, .timeline__bar--end) { cursor: ew-resize; }
+.timeline__progress { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.timeline__progress::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--timeline-progress); background: color-mix(in srgb, var(--timeline-accent) 20%, transparent); }
+.timeline__bar > .timeline__dot { position: relative; }
+.timeline__text { position: relative; flex: 1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+/* Also stays readable while its bar scrolls out under the labels. */
+.timeline__label { position: sticky; inset-inline-start: calc(var(--timeline-label) + var(--space-2)); flex: none; font-weight: var(--font-weight-medium); }
+.timeline__meta { flex: none; margin-inline-start: auto; font-family: var(--font-secondary); font-size: var(--font-size-xs); color: var(--color-text-muted); }
+.timeline__meta .icon { font-size: var(--font-size-sm); }
+/* After the bar when it doesn't fit inside. The halo keeps it readable over lines and arrows. */
+.timeline__bar--outside .timeline__text { position: absolute; inset-inline-start: 100%; padding-inline-start: var(--space-2); text-shadow: 0 0 2px var(--color-raised), 0 0 2px var(--color-raised), 0 0 3px var(--color-raised), 0 0 3px var(--color-raised); pointer-events: none; }
+.timeline__bar--outside .timeline__label { position: static; }
+
+.timeline__bar--done { --timeline-accent: var(--color-text-subtle) !important; }
+.timeline__bar--done .timeline__label { color: var(--color-text-muted); }
+.timeline__bar--late { box-shadow: inset 0 0 0 1px var(--color-danger); }
+.timeline__bar--late:focus-visible { box-shadow: inset 0 0 0 1px var(--color-danger), var(--focus-ring); }
+.timeline__bar--late .timeline__meta { color: var(--color-danger); }
+
+/* A milestone's button is a square around the diamond, in the middle of its day. */
+.timeline__bar--milestone { inset-inline-start: calc((var(--timeline-at) + 0.5) * var(--timeline-day) - var(--timeline-bar-height) / 2); justify-content: center; width: var(--timeline-bar-height); padding: 0; }
+.timeline__bar--milestone, .timeline__bar--milestone:hover { background: none; box-shadow: none; }
+.timeline__bar--milestone:focus-visible { box-shadow: var(--focus-ring); }
+.timeline__diamond { width: calc(var(--timeline-bar-height) * 0.55); height: calc(var(--timeline-bar-height) * 0.55); rotate: 45deg; background: var(--color-text); border-radius: 2px; }
+.timeline__bar--milestone.timeline__bar--done .timeline__diamond { background: var(--color-text-subtle); }
+.timeline__bar--milestone.timeline__bar--late .timeline__diamond { background: var(--color-danger); }
+
+/* The handles take at most a quarter of the bar each, so there is always a middle to move it by. */
+.timeline__edge { position: absolute; inset-block: 0; inset-inline-start: 0; width: min(var(--space-2), 25%); cursor: ew-resize; }
+.timeline__edge--end { inset-inline: auto 0; }
+.timeline__edge::before { content: ""; position: absolute; inset-block: 25%; inset-inline-start: 2px; width: 2px; background: var(--timeline-accent); border-radius: var(--radius-full); opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.timeline__edge--end::before { inset-inline: auto 2px; }
+.timeline__bar:hover .timeline__edge::before, .timeline__bar--dragging .timeline__edge::before { opacity: 1; }
+@media (pointer: coarse) { .timeline__edge { width: min(var(--space-4), 25%); } }
+@media (prefers-reduced-motion: reduce) { .timeline__chevron, .timeline__edge::before { transition: none; } }
+
 /* ---- Date picker ----
    The trigger is a button dressed as an Input. The panel may hold two months and a preset list, so it
    is allowed wider than other popovers. */

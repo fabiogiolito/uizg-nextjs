@@ -9,6 +9,7 @@ import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, type IconName, type CalendarEvent, type CalendarView } from "@/components";
+import { Timeline, Toaster, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
 import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
 // The panel alone, for the still picture on the home page; not in the package index.
 import { TourPanel } from "@/components/Tour";
@@ -912,5 +913,50 @@ export function EventCalendarDemo({ p }: { p: Props }) {
       hours={{ start: num(p.start, 7), end: num(p.end, 20) }}
       weekends={opt(p.weekends, "show")}
     />
+  );
+}
+
+const timelineGroups: TimelineGroup[] = [{ id: "design", label: "Design" }, { id: "backend", label: "Backend", color: "success" }, { id: "launch", label: "Launch", color: "warning" }];
+/** A launch around today, as day offsets; the end is exclusive, and a milestone has none. */
+const timelineItems = (): TimelineItem[] => {
+  const now = new Date();
+  const at = (day: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
+  const rows: [string, string, string, string, number, number?, Partial<TimelineItem>?][] = [
+    ["research", "Research synthesis", "design", "Jordan Diaz", -7, -2, { done: true }],
+    ["onboarding", "Onboarding flows", "design", "Maya Singh", -3, 2, { progress: 55, dependsOn: ["research"] }],
+    ["pricing", "New pricing table", "design", "Jordan Diaz", 2, 6, { progress: 20, dependsOn: ["onboarding"] }],
+    ["webhooks", "Webhook retries", "backend", "Rui Nakamura", -6, 1, { progress: 70 }],
+    ["limits", "Rate limits per key", "backend", "Rui Nakamura", 1, 6, { dependsOn: ["webhooks"] }],
+    ["export", "Export over 10k rows", "backend", "Ada King", -5, -2, { progress: 80, overdue: true }],
+    ["docs", "Docs & migration guide", "launch", "Ada King", 4, 9],
+    ["beta", "Beta with 20 teams", "launch", "Maya Singh", 6, undefined, { dependsOn: ["pricing"] }],
+    ["public", "Public launch", "launch", "Jordan Diaz", 10, undefined, { dependsOn: ["beta", "docs"] }],
+  ];
+  return rows.map(([id, label, group, person, start, end, rest]) => ({ id, label, group, start: at(start), end: end === undefined ? undefined : at(end), trailing: <Avatar name={person} size="xs" />, ...rest }));
+};
+
+export function TimelineDemo({ p }: { p: Props }) {
+  const [items, setItems] = useState(() => (bool(p.compact) ? timelineItems().filter((i) => i.group !== "launch") : timelineItems()));
+  const [view, setView] = useState(opt<TimelineView>(p.view, "3weeks"));
+  const grouped = p.groups !== false;
+  const launch = items.find((i) => i.id === "public");
+  return (
+    <>
+      <Timeline
+        title={str(p.title) || undefined}
+        description={str(p.title) && launch ? `7 tasks · 2 milestones · ships ${launch.start.toLocaleDateString(str(p.locale) || undefined, { month: "short", day: "numeric" })}` : undefined}
+        rowHeader="Task"
+        items={items}
+        groups={grouped ? timelineGroups.slice(0, bool(p.compact) ? 2 : 3) : undefined}
+        view={view}
+        onViewChange={setView}
+        onChange={bool(p.readOnly) ? undefined : setItems}
+        onItemClick={(item) => toast(item.label)}
+        weekStartsOn={p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined}
+        locale={str(p.locale) || undefined}
+      />
+      {/* The home page, which shows the compact version, already has one. */}
+      {!bool(p.compact) && <Toaster />}
+    </>
   );
 }
