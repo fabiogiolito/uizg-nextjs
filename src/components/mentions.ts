@@ -36,15 +36,15 @@ export function deleteWhole(before: string, after: string, caret: number, ranges
 }
 
 /**
- * Padding shown on each side of a mention in Composer, never part of its value. A figure space is as wide as a digit, about
- * --space-2 at the base size, and lines don't break next to it, so it stays with the mention.
- * ponytail: a figure space the user pastes is dropped too; tell them apart by position if someone needs it.
+ * Padding shown on each side of a mention in Composer, never part of its value. A narrow no-break space is about a fifth of an em,
+ * roughly --space-1 at the base size, and lines don't break next to it, so it stays with the mention.
+ * ponytail: a narrow no-break space the user pastes is dropped too; tell them apart by position if someone needs it.
  */
-export const MENTION_PAD = "\u2007";
+export const MENTION_PAD = "\u202f";
 
 /** The text without padding, and with the plain spaces padMentions replaced. ponytail: a no-break space in a mention's own label becomes plain too. */
 export const unpad = (text: string) =>
-  text.replace(/\u2007([^\u2007]*)\u2007/g, (_, mention: string) => mention.replaceAll("\u00a0", " ")).replaceAll(MENTION_PAD, "");
+  text.replace(/\u202f([^\u202f]*)\u202f/g, (_, mention: string) => mention.replaceAll("\u00a0", " ")).replaceAll(MENTION_PAD, "");
 
 /** The text with padding around its ranges, and no-break spaces (as long and as wide as plain ones) in them, so each wraps whole. */
 export const padMentions = (text: string, ranges: TextRange[]) =>

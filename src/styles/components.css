@@ -733,7 +733,8 @@ body {
 .token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--radius); box-shadow: var(--button-shadow); }
 .token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--radius); }
 /* In running text a token selects and copies with the words around it (a flex one would copy on its own line), and a long one wraps. */
-.mention-token { display: inline-block; padding-inline: var(--space-2); border-radius: var(--radius-sm); max-width: 100%; line-height: calc(var(--token-height) - 2 * var(--border-width)); white-space: normal; user-select: auto; }
+/* Sent mentions match Composer's chip: the text's own size and line, the same narrow side room (a narrow no-break space, about 0.125em), border and radius. */
+.mention-token { display: inline; min-height: 0; padding: 0 0.125em; font: inherit; line-height: inherit; border-radius: var(--radius-sm); white-space: normal; user-select: auto; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .token__icon { color: var(--color-text-muted); }
 .token__meta { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
 /* With a menu the token body is the trigger: it takes over the token's inline padding so the hover fills the chip. */
@@ -1689,6 +1690,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
 /* Token's badge look without taking space, so the text stays in place: the sides are padding characters in the text itself
    (MENTION_PAD), and vertical padding on inline text doesn't move lines. Browsers round thin borders up to a pixel but not shadows, hence the max. */
+/* The narrow padding characters around a mention give the side room; the border is an inset shadow, which takes no room, so the text stays put. */
 .composer__token { padding-block: 1px; background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 max(1px, var(--border-width)) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 .composer__attachments { padding: 0 var(--space-3) var(--space-2); }
