@@ -108,7 +108,8 @@ export { FunnelChart, type FunnelChartProps, type FunnelStep } from "./FunnelCha
 export { ScatterChart, type ScatterChartProps, type ScatterSeries, type ScatterPoint } from "./ScatterChart";
 export { Heatmap, type HeatmapProps, type HeatmapDatum } from "./Heatmap";
 export { HeatmapTable, type HeatmapTableProps, type HeatmapTableRow, type HeatmapTableHighlight } from "./HeatmapTable";
-export type { ChartDatum, ChartSeries, ChartProps, ChartReference, ChartHighlight } from "./chart";
+export type { ChartDatum, ChartSeries, ChartProps, ChartHighlight } from "./chart";
+export type { ChartAnnotation } from "./chartAnnotations";
 export { PlanCard, PlanCards, type PlanCardProps, type PlanFeature } from "./PlanCard";
 export { Gauge, type GaugeProps } from "./Gauge";
 export { FilterBar, type FilterBarProps, type FilterField, type Filter } from "./FilterBar";

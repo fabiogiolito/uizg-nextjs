@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useLayoutEffect, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Badge } from "./Badge";
+import { annotatedValues, annotationBox, annotationColor, categoryIndex, describeAnnotations, placeAnnotations, textWidth, type ChartAnnotation, type MarkerSize, type PlacedAnnotation } from "./chartAnnotations";
 import { describeTrend } from "./Sparkline";
 import { Text } from "./Text";
 
@@ -10,8 +11,6 @@ import { Text } from "./Text";
 
 export type ChartSeries = { key: string; label: string; color?: string };
 export type ChartDatum = Record<string, string | number>;
-/** A dashed line across the plot at value, with an optional label at its end. */
-export type ChartReference = { value: number; label?: string };
 /** One category picked out: by position in data, or by its index field (e.g. "18:00"), with an optional pill above it. */
 export type ChartHighlight = { at: number | string; label?: string };
 
@@ -35,8 +34,6 @@ export type ChartProps = {
   trailing?: ReactNode;
   /** Accessible name when there's no title. Defaults to a summary of each series. */
   label?: string;
-  /** Dashed lines at fixed values, like an average or a target. */
-  reference?: ChartReference | ChartReference[];
   /** Picks out one category with a small pill label above it. A number or string is shorthand for { at }. */
   highlight?: number | string | ChartHighlight;
   /** Plot height in px or any CSS length. Defaults to --chart-height. */
@@ -44,7 +41,7 @@ export type ChartProps = {
   className?: string;
 };
 
-/** For charts with axes. Each defaults to true; false hides it. */
+/** For charts with axes. xAxis, yAxis and grid default to true; false hides them. */
 export type AxisProps = {
   /** Labels along the bottom. Off gives their room to the plot; "ends" shows only the first and last. */
   xAxis?: boolean | "ends";
@@ -52,6 +49,8 @@ export type AxisProps = {
   yAxis?: boolean;
   /** Gridlines at each value tick. */
   grid?: boolean;
+  /** Lines and shaded bands on either axis, like a target, a launch or a period, each with an optional label or marker. */
+  annotations?: ChartAnnotation[];
 };
 
 export const BAR_MAX = 24;
@@ -65,7 +64,6 @@ export const value = (d: ChartDatum, key: string) => {
   const n = Number(d[key]);
   return Number.isFinite(n) ? n : 0;
 };
-export const references = ({ reference }: ChartProps) => (reference === undefined ? [] : Array.isArray(reference) ? reference : [reference]);
 /** The highlighted index and label, or null when there's none or it matches no category. */
 export function highlighted({ highlight, data, index }: ChartProps) {
   if (highlight === undefined) return null;
@@ -76,28 +74,71 @@ export function highlighted({ highlight, data, index }: ChartProps) {
 /** Room above the plot for the highlight pill. */
 export const pillRoom = (props: ChartProps, font: number) => (highlighted(props)?.label ? font * 2 : 0);
 
-/** Dashed reference lines across the value axis, each label at the end of its line. */
-export function References({ props, box, scale, horizontal, font }: { props: ChartProps; box: Box; scale: (v: number) => number; horizontal?: boolean; font: number }) {
+/** Annotation bands and lines, drawn behind the data, with each label above the plot or to its right. */
+export function Annotations({ placed, box, pill = 0, chart: { width, font } }: { placed: PlacedAnnotation[]; box: Box; pill?: number; chart: ChartState }) {
+  const id = useId();
   const { x0, x1, y0, y1 } = box;
+  // Upright lines run on through the highlight's room, up to their label or marker.
+  const top = y0 - pill;
   return (
-    <g className="chart__references" aria-hidden="true">
-      {references(props).map((r, k) => {
-        const v = scale(r.value);
-        // ponytail: label width estimated from character count, as in plotBox.
-        const room = r.label ? r.label.length * font * 0.55 + PAD : 0;
-        return horizontal ? (
-          <g key={k}>
-            <line className="chart__reference" x1={v} x2={v} y1={y0 + (r.label ? font + PAD / 2 : 0)} y2={y1} />
-            {r.label && <text className="chart__tick" x={v} y={y0} textAnchor="middle" dominantBaseline="hanging">{r.label}</text>}
-          </g>
-        ) : (
-          <g key={k}>
-            <line className="chart__reference" x1={x0} x2={x1 - room} y1={v} y2={v} />
-            {r.label && <text className="chart__tick" x={x1} y={v} textAnchor="end" dominantBaseline="middle">{r.label}</text>}
+    <g className="chart__annotations" aria-hidden="true">
+      {[...placed].sort((a, b) => Number(b.band) - Number(a.band)).map(({ annotation: { label, color, fade, marker }, i, upright, band, from, to, dashed }) => {
+        const mid = (from + to) / 2;
+        const half = label ? textWidth(label, font) / 2 : 0;
+        const stop = (offset: number, opacity: number) => <stop offset={offset} stopColor="var(--chart-annotation-color)" stopOpacity={opacity} />;
+        return (
+          <g key={i} style={color ? { "--chart-annotation-color": annotationColor(color) } as CSSProperties : undefined}>
+            {band && fade && (
+              <linearGradient id={`${id}-${i}`} gradientUnits="userSpaceOnUse" x1={upright ? from : 0} x2={upright ? to : 0} y1={upright ? 0 : from} y2={upright ? 0 : to}>
+                {fade !== "end" && <>{stop(0, 0)}{stop(0.3, 1)}</>}
+                {fade !== "start" && <>{stop(0.7, 1)}{stop(1, 0)}</>}
+              </linearGradient>
+            )}
+            {band
+              ? <rect className="chart__annotation-band" x={upright ? from : x0} y={upright ? y0 : Math.min(from, to)} width={Math.max(0, upright ? to - from : x1 - x0)} height={Math.max(0, upright ? y1 - y0 : Math.abs(to - from))} fill={fade ? `url(#${id}-${i})` : "var(--chart-annotation-color)"} />
+              : <line className={cx("chart__annotation-line", dashed && "chart__annotation-line--dashed")} x1={upright ? from : x0} x2={upright ? from : x1} y1={upright ? top : from} y2={upright ? y1 : from} />}
+            {label && !marker && (upright
+              ? <text className="chart__tick" x={Math.max(half, Math.min(width - half, mid))} y={top - PAD / 2} textAnchor="middle">{label}</text>
+              : <text className="chart__tick" x={x1 + PAD} y={mid} dominantBaseline="middle">{label}</text>)}
           </g>
         );
       })}
     </g>
+  );
+}
+
+/** Annotation markers, in front of the data: on top of upright lines, at the right end of the others. */
+export function AnnotationMarkers({ placed, box, pill = 0, chart }: { placed: PlacedAnnotation[]; box: Box; pill?: number; chart: ChartState }) {
+  return placed.map((p) => p.annotation.marker ? <AnnotationMarker key={p.i} p={p} box={box} pill={pill} chart={chart} /> : null);
+}
+
+function AnnotationMarker({ p: { annotation: { marker, label, color }, i, upright, from, to }, box, pill, chart }: { p: PlacedAnnotation; box: Box; pill: number; chart: ChartState }) {
+  const [el, setEl] = useState<HTMLSpanElement | null>(null);
+  const [hovered, setHovered] = useState(false);
+  const { setMarkers, setActive, width: plotWidth } = chart;
+  useLayoutEffect(() => {
+    if (!el) return;
+    // The plot leaves room for the marker, whatever its size.
+    const ro = new ResizeObserver(() => setMarkers((m) => ({ ...m, [i]: { width: el.offsetWidth, height: el.offsetHeight } })));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el, i, setMarkers]);
+  const { width, height } = chart.markers[i] ?? { width: 0, height: 0 };
+  const mid = (from + to) / 2;
+  const x = upright ? Math.max(width / 2, Math.min(plotWidth - width / 2, mid)) : box.x1 + width / 2;
+  const y = upright ? box.y0 - pill - height / 2 : mid;
+  const left = x > plotWidth / 2;
+  return (
+    <>
+      <span ref={setEl} aria-hidden="true" className={cx("chart__marker", !!label && "chart__marker--labelled", !!color && "chart__marker--colored")}
+        style={{ left: x, top: y, ...(color ? { "--chart-annotation-color": annotationColor(color) } : {}) } as CSSProperties}
+        onPointerEnter={() => { setActive(null); setHovered(true); }} onPointerLeave={() => setHovered(false)} onPointerMove={(e) => e.stopPropagation()}>
+        {marker}
+      </span>
+      {label && hovered && (
+        <div aria-hidden="true" className={cx("tooltip__content tooltip__content--visible chart__tooltip", left && "chart__tooltip--left")} style={{ left: x + (left ? -width / 2 : width / 2), top: y }}>{label}</div>
+      )}
+    </>
   );
 }
 
@@ -213,6 +254,8 @@ export function useChart(count: number) {
   const [size, setSize] = useState<Size>({ width: 0, height: 0, font: 12 });
   const [active, setActive] = useState<{ i: number; y?: number } | null>(null);
   const [focused, setFocused] = useState(false);
+  // Measured sizes of the annotation markers, by position in annotations.
+  const [markers, setMarkers] = useState<Record<number, MarkerSize>>({});
   useLayoutEffect(() => {
     if (!el) return;
     const ro = new ResizeObserver(([e]) => setSize({ width: e.contentRect.width, height: e.contentRect.height, font: parseFloat(getComputedStyle(el).fontSize) || 12 }));
@@ -229,7 +272,7 @@ export function useChart(count: number) {
     }
   };
   return {
-    setPlot, ...size, active, setActive, focused,
+    setPlot, ...size, active, setActive, focused, markers, setMarkers,
     plotProps: {
       tabIndex: 0,
       onKeyDown,
@@ -244,11 +287,14 @@ export type ChartState = ReturnType<typeof useChart>;
 type TipRow = { label: string; value: string; color: string };
 
 /** One sentence per series for the accessible name, e.g. "Revenue: up from $12K to $30K, low $11K, high $30K". */
-export function summarize(name: string, props: ChartProps) {
+export function summarize(name: string, props: ChartProps & AxisProps) {
   const { data, index, series, formatter = defaultFormat } = props;
   const range = data.length ? `, ${data[0][index]} to ${data[data.length - 1][index]}` : "";
   const h = highlighted(props);
-  const extra = [...references(props).map((r) => `Reference line ${r.label ?? formatter(r.value)}`), ...(h ? [`Highlighted ${data[h.i][index]}${h.label ? `: ${h.label}` : ""}`] : [])];
+  const names = data.map((d) => String(d[index]));
+  // Positions between two categories, or past the ends, read as the nearest one.
+  const xName = (x: number | string) => names[Math.max(0, Math.min(names.length - 1, Math.round(categoryIndex(names, x))))] ?? null;
+  const extra = [...describeAnnotations(props.annotations, xName, formatter), ...(h ? [`Highlighted ${data[h.i][index]}${h.label ? `: ${h.label}` : ""}`] : [])];
   return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}${extra.map((e) => `. ${e}`).join("")}`;
 }
 
@@ -271,7 +317,7 @@ export function ChartHeader({ id, title, description, trailing }: { id: string }
  * assistive tech; arrow keys step through categories and the tooltip text is announced.
  */
 export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, legendSide, legendValues, hiddenSeries, onToggleSeries, tableData, footer, className, children }: {
-  chart: ChartState; props: ChartProps; name: string;
+  chart: ChartState; props: ChartProps & AxisProps; name: string;
   /** right: the plot on the left and the legend stacked beside it, with legendValues next to each item. */
   legendSide?: "bottom" | "right";
   legendValues?: string[];
@@ -362,10 +408,10 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
     if (stacked) base[i] = hi;
     return [lo, hi] as const;
   }));
-  const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi), ...references(props).map((r) => r.value)));
+  const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi), ...annotatedValues(props.annotations, "y")));
   const labels = data.map((d) => String(d[index]));
-  const box = plotBox(chart, ticks.map(formatter), labels, false, true, props);
-  box.y0 += pillRoom(props, chart.font);
+  const pill = pillRoom(props, chart.font);
+  const box = annotationBox(plotBox(chart, ticks.map(formatter), labels, false, true, props), props.annotations, chart.markers, { ...chart, pill });
   const h = highlighted(props);
   const hTop = h ? Math.max(...layers.map((pts) => pts[h.i][1])) : 0;
   const { x0, x1, y0, y1 } = box;
@@ -373,6 +419,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
   const step = data.length > 1 ? (x1 - x0) / (data.length - 1) : 0;
   const x = (i: number) => (data.length > 1 ? x0 + i * step : (x0 + x1) / 2);
   const y = (v: number) => y1 - (v / top) * (y1 - y0);
+  const placed = placeAnnotations(props.annotations, box, (v) => x(categoryIndex(labels, v)), y);
   const a = chart.active;
   return (
     <ChartFrame chart={chart} props={props} name={name} className={className}
@@ -380,6 +427,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
       onPoint={(px) => (data.length ? Math.max(0, Math.min(data.length - 1, Math.round(step ? (px - x0) / step : 0))) : null)}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
         <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
+        <Annotations placed={placed} box={box} pill={pill} chart={chart} />
         {a && <line className="chart__crosshair" x1={x(a.i)} x2={x(a.i)} y1={y0} y2={y1} />}
         <g className="chart__reveal">
           {layers.map((pts, j) => {
@@ -394,10 +442,10 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
             );
           })}
         </g>
-        <References props={props} box={box} scale={y} font={chart.font} />
         {layers.map((pts, j) => pts.map(([, hi], i) => ((points || a?.i === i || h?.i === i) ? <circle key={`${j}-${i}`} className="chart__point" cx={x(i)} cy={y(hi)} r={4} fill={seriesColor(series[j], j)} /> : null)))}
       </svg>
       {h && <HighlightPill label={h.label} at={[x(h.i), y(hTop) - 8]} />}
+      <AnnotationMarkers placed={placed} box={box} pill={pill} chart={chart} />
     </ChartFrame>
   );
 }

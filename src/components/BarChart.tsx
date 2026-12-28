@@ -1,6 +1,7 @@
 "use client";
 
-import { Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, references, References, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
+import { AnnotationMarkers, Annotations, Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
+import { annotatedValues, annotationBox, categoryIndex, placeAnnotations } from "./chartAnnotations";
 
 export type BarChartProps = ChartProps & AxisProps & {
   /** vertical: columns rising from the bottom. horizontal: bars from the left, categories down the side. */
@@ -17,10 +18,10 @@ export function BarChart(props: BarChartProps) {
   const horizontal = orientation === "horizontal";
   const chart = useChart(data.length);
   const tops = data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key)))));
-  const ticks = niceTicks(Math.max(0, ...tops, ...references(props).map((r) => r.value)));
+  const ticks = niceTicks(Math.max(0, ...tops, ...annotatedValues(props.annotations, "y")));
   const labels = data.map((d) => String(d[index]));
-  const box = plotBox(chart, ticks.map(formatter), labels, horizontal, false, props);
-  if (!horizontal) box.y0 += pillRoom(props, chart.font);
+  const pill = horizontal ? 0 : pillRoom(props, chart.font);
+  const box = annotationBox(plotBox(chart, ticks.map(formatter), labels, horizontal, false, props), props.annotations, chart.markers, { ...chart, horizontal, pill });
   const h = highlighted(props);
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
@@ -34,6 +35,12 @@ export function BarChart(props: BarChartProps) {
   const group = k * bar + GAP * (k - 1);
   const mid = (i: number) => bandStart + band * (i + 0.5);
 
+  // Lines cross the middle of a category; bands cover whole ones, from the start of the first to the end of the last.
+  const placed = placeAnnotations(props.annotations, box, (v, side) => {
+    const i = categoryIndex(labels, v);
+    return mid(Number.isInteger(i) ? i + side / 2 : i);
+  }, scale, horizontal);
+
   const a = chart.active;
   const tipAt: [number, number] | undefined = a ? (horizontal ? [x1, mid(a.i)] : [mid(a.i) + (mid(a.i) > chart.width / 2 ? -group / 2 : group / 2), a.y ?? (y0 + y1) / 2]) : undefined;
 
@@ -45,6 +52,7 @@ export function BarChart(props: BarChartProps) {
           ? <rect className="chart__band" x={x0} y={bandStart + band * a.i} width={x1 - x0} height={band} />
           : <rect className="chart__band" x={bandStart + band * a.i} y={y0} width={band} height={y1 - y0} />)}
         <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
+        <Annotations placed={placed} box={box} pill={pill} chart={chart} />
         <g className={horizontal ? "chart__grow-x" : "chart__grow-y"} style={{ transformOrigin: horizontal ? `${x0}px 0` : `0 ${y1}px` }}>
           {data.map((d, i) => {
             let acc = 0;
@@ -63,9 +71,9 @@ export function BarChart(props: BarChartProps) {
             });
           })}
         </g>
-        <References props={props} box={box} scale={scale} horizontal={horizontal} font={chart.font} />
       </svg>
       {h && <HighlightPill label={h.label} horizontal={horizontal} at={horizontal ? [scale(tops[h.i]) + 6, mid(h.i)] : [mid(h.i), scale(tops[h.i]) - 6]} />}
+      <AnnotationMarkers placed={placed} box={box} pill={pill} chart={chart} />
     </ChartFrame>
   );
 }
