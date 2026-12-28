@@ -19,6 +19,8 @@ let openTooltip: { current: () => void } | null = null;
 export type TooltipProps = {
   content: ReactNode;
   side?: "top" | "bottom" | "left" | "right";
+  /** Show it regardless of hover and focus, e.g. "Copied" for a moment after a click. */
+  open?: boolean;
   className?: string;
   /** The element that shows the tooltip on hover or focus. */
   children: ReactNode;
@@ -31,11 +33,12 @@ export type TooltipProps = {
  * is over it, and closes on Escape or a click. Touch never opens it, so keep essential information
  * out of tooltips.
  */
-export function Tooltip({ content, side = "top", className, children }: TooltipProps) {
+export function Tooltip({ content, side = "top", open, className, children }: TooltipProps) {
   const id = useId();
   const anchorName = `--tooltip-${id.replace(/[^a-zA-Z0-9]/g, "")}`;
   const wrapRef = useRef<HTMLSpanElement>(null);
-  const [shown, setShownState] = useState(false);
+  const [hovered, setShownState] = useState(false);
+  const shown = hovered || !!open;
   const [pos, setPos] = useState<CSSProperties>();
   const mounted = useMounted();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -56,7 +59,7 @@ export function Tooltip({ content, side = "top", className, children }: TooltipP
       if (openTooltip && openTooltip !== hideNow) openTooltip.current();
       openTooltip = hideNow;
       setShownState(true);
-    } else if (shown) hideNow.current();
+    } else if (hovered) hideNow.current();
   };
   const enter = (e: PointerEvent) => {
     if (e.pointerType === "touch") return;

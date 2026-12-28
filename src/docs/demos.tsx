@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
-import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
+import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, CopyButton, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
 import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type ReactionData } from "@/components";
 import { InfiniteScroll, MailCompose } from "@/components";
@@ -915,7 +915,7 @@ export function MailComposeDemo({ p }: { p: Record<string, unknown> }) {
         actions={p.actions === false ? undefined : <>
           <Button variant="fill" color="primary" icon="send" onClick={() => toast("Sent")}>Send now</Button>
           <Button icon="clock">Schedule</Button>
-          <Button variant="ghost" icon="copy" aria-label="Copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }} />
+          <CopyButton variant="ghost" value={body} aria-label="Copy text" />
         </>}
       />
     </>

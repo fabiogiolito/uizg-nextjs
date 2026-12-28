@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./Button";
+import { Tooltip } from "./Tooltip";
 
 export type CopyButtonProps = Omit<ButtonProps, "onClick" | "icon" | "children" | "value"> & {
   /** Text to copy: a string, a promise of one, or a function returning either. */
@@ -17,7 +18,7 @@ export type CopyButtonProps = Omit<ButtonProps, "onClick" | "icon" | "children" 
   onCopied?: (text: string) => void;
 };
 
-/** A Button that copies text to the clipboard and briefly confirms it. */
+/** A Button that copies text to the clipboard and briefly confirms it. Icon-only, its tooltip says what it does, then "Copied". */
 export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter = 2000, iconPosition = "leading", onCopied, "aria-label": ariaLabel, ...rest }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,7 +45,7 @@ export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter
     timer.current = setTimeout(() => setCopied(false), resetAfter);
   };
 
-  return (
+  const button = (
     <Button
       {...rest}
       icon={iconPosition === "leading" ? (copied ? "check" : "copy") : undefined}
@@ -57,4 +58,5 @@ export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter
       {children ? (copied ? copiedLabel : children) : null}
     </Button>
   );
+  return children ? button : <Tooltip content={copied ? copiedLabel : (ariaLabel ?? "Copy")} open={copied}>{button}</Tooltip>;
 }
