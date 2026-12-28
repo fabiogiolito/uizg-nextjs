@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Checkbox, ColorPicker, NumberInput, DocumentTabs, Inspector, InspectorRow, InspectorSection, Pane, Panes, Segmented, Select, TabPanel, Tree, type DocumentTab } from "@/components";
 import { Avatar, Board, BoardColumn, BoardItem, Button, CommandPalette, Composer, DataList, Drawer, Dropdown, Field, HoverCard, Input, Kbd, List, ListItem, ListSection, Modal, Pagination, Split, Table, Text, TextPair, toast, type Column, type Command, type Option } from "@/components";
 import { Attachment, AttachmentList, Badge, type AttachmentData, Card, MemberList, NotificationCenter, SideNav, type ActivityEvent, type Member, type NotificationItem } from "@/components";
@@ -8,10 +8,11 @@ import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type Reac
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, type IconName, type CalendarEvent, type CalendarView } from "@/components";
+import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
 import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
 // The panel alone, for the still picture on the home page; not in the package index.
 import { TourPanel } from "@/components/Tour";
+import { addDays, localeWeekStart, startOfDay, weekDays } from "@/components/dates";
 
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const bool = (v: unknown) => !!v;
@@ -892,25 +893,161 @@ const calendarEvents = (): CalendarEvent[] => {
   return rows.map(([title, day, start, end, color], i) => ({ id: String(i), title, color, allDay: start === null, start: at(day, start ?? 0), end: start === null ? at(end) : at(day, end) }));
 };
 
-export function EventCalendarDemo({ p }: { p: Props }) {
-  const [events, setEvents] = useState(calendarEvents);
-  const [view, setView] = useState(opt<CalendarView>(p.view, "month"));
-  const add = (start: Date) => {
-    const allDay = start.getHours() === 0;
-    const end = allDay ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1) : new Date(start.getTime() + 36e5);
-    setEvents((list) => [...list, { id: crypto.randomUUID(), title: "New event", start, end, allDay, color: "primary" }]);
-  };
+type Meeting = { icon: IconName; tone: string; location: string; attendees: string[]; join?: { label: string; color: "primary" | "warning" } };
+
+/** This week's meetings, for the custom cards. */
+const meetings = (locale: string, weekStartsOn?: 0 | 1): CalendarEvent<Meeting>[] => {
+  const week = weekDays(new Date(), weekStartsOn ?? localeWeekStart(locale));
+  const at = (day: number, hour: number) => new Date(week[day].getFullYear(), week[day].getMonth(), week[day].getDate(), 0, hour * 60);
+  const team = ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson", "Margaret Hamilton", "Edsger Dijkstra"];
+  const work = { icon: "briefcaseBusiness", tone: "warning" } as const;
+  const data = { icon: "chartLine", tone: "danger" } as const;
+  const rows: [string, number, number, number, Meeting][] = [
+    ["Webinar: Growing with client feedback, pilot group A", 0, 9, 12.5, { ...work, location: "Zoom", attendees: team, join: { label: "Join on Zoom", color: "primary" } }],
+    ["API strategy workshop", 1, 8.5, 9, { ...work, location: "Room 2", attendees: team.slice(0, 3) }],
+    ["Client feedback call, pilot group A", 1, 11, 12.5, { ...work, location: "Phone", attendees: team.slice(1, 5) }],
+    ["Analytics deep dive: task completion trends", 2, 9, 12.5, { ...data, location: "Google Meet", attendees: team.slice(2, 4), join: { label: "Open Meet", color: "warning" } }],
+    ["Shop review", 3, 11, 11.5, { ...work, location: "Room 1", attendees: team.slice(0, 2) }],
+    ["Quarterly planning", 4, 9.5, 12, { ...data, location: "Zoom", attendees: team.slice(1), join: { label: "Join on Zoom", color: "primary" } }],
+  ];
+  return [
+    { id: "freeze", title: "Dashboard: release freeze", start: at(2, 0), end: at(3, 0), allDay: true, color: "warning" },
+    ...rows.map(([title, day, start, end, meeting], i) => ({ id: `meeting-${i}`, title, start: at(day, start), end: at(day, end), data: meeting })),
+  ];
+};
+
+const oneLine = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } as const;
+
+/** Title and time in little room; a longer meeting adds its icon, attendees and a button at the bottom. */
+function MeetingCard({ event, info, locale }: { event: CalendarEvent<Meeting>; info: CalendarEventInfo; locale: string }) {
+  const { title, start, end, data } = event;
+  const time = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" }).formatRange(start, end);
+  const hours = (end.getTime() - start.getTime()) / 36e5;
+  if (info.allDay || info.view === "month" || !data) return <Text as="span" size="sm" weight="medium" style={oneLine}>{title}</Text>;
+  if (info.compact) {
+    return (
+      <>
+        <Text as="span" size="sm" weight="medium" style={{ ...oneLine, lineHeight: 1.3 }}>{title}</Text>
+        <Text as="span" size="xs" tone="muted" style={{ ...oneLine, lineHeight: 1.3 }}>{time}</Text>
+      </>
+    );
+  }
   return (
-    <EventCalendar
-      events={events}
-      view={view}
-      onViewChange={setView}
-      onEventClick={(e) => toast(e.title)}
-      onSlotClick={bool(p.addOnClick) ? add : undefined}
-      weekStartsOn={p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined}
-      locale={str(p.locale) || undefined}
-      hours={{ start: num(p.start, 7), end: num(p.end, 20) }}
-      weekends={opt(p.weekends, "show")}
-    />
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)", height: "100%", padding: "var(--space-1)" }}>
+      <span style={{ color: `var(--color-${data.tone})`, lineHeight: 0 }}><Icon name={data.icon} /></span>
+      <Text as="span" size="sm" weight="medium">{title}</Text>
+      <Text as="span" size="xs" tone="muted">{time}</Text>
+      {hours >= 2 && <Text as="span" size="xs" tone="muted">{data.location}</Text>}
+      <AvatarGroup size="sm" max={4}>{data.attendees.map((name) => <Avatar key={name} name={name} size="sm" />)}</AvatarGroup>
+      {data.join && <Button size="xs" variant="fill" color={data.join.color} style={{ marginTop: "auto" }} onClick={() => toast(`${data.join?.label}: ${title}`)}>{data.join.label}</Button>}
+    </div>
+  );
+}
+
+const eventColors = (["primary", "success", "warning", "danger", "default"] as const).map((c) => ({
+  value: c,
+  title: c === "default" ? "Gray" : c[0].toUpperCase() + c.slice(1),
+  label: <span style={{ width: 12, height: 12, borderRadius: "50%", background: c === "default" ? "var(--color-text-muted)" : `var(--color-${c})` }} />,
+}));
+
+/** The form in the event's popover. The end of an all-day event is shown as its last day. */
+function EventForm<T>({ draft, onChange, onSave, onDelete, locale }: { draft: CalendarEvent<T>; onChange: (draft: CalendarEvent<T>) => void; onSave: () => void; onDelete: () => void; locale?: string }) {
+  const { start, end, allDay } = draft;
+  const lastDay = addDays(end, -1);
+  const setAllDay = (on: boolean) => {
+    const nine = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9);
+    onChange({ ...draft, allDay: on, start: on ? startOfDay(start) : nine, end: on ? addDays(new Date(end.getTime() - 1), 1) : new Date(nine.getTime() + 36e5) });
+  };
+  // Moving the start keeps the length; an end before the start is moved after it.
+  const setStart = (d: Date) => onChange({ ...draft, start: d, end: allDay ? addDays(d, Math.round((end.getTime() - start.getTime()) / 864e5)) : new Date(d.getTime() + end.getTime() - start.getTime()) });
+  const setEnd = (d: Date) => onChange({ ...draft, end: allDay ? addDays(d, 1) : d > start ? d : new Date(start.getTime() + 18e5) });
+  return (
+    <form
+      style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSave();
+      }}
+    >
+      <Field label="Title"><Input required placeholder="Event title" value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} /></Field>
+      <Switch label="All day" checked={!!allDay} onChange={(e) => setAllDay(e.target.checked)} />
+      <Field label="Start"><DatePicker block time={!allDay} locale={locale} value={start} onChange={setStart} /></Field>
+      <Field label="End"><DatePicker block time={!allDay} locale={locale} min={startOfDay(start)} value={allDay ? lastDay : end} onChange={setEnd} /></Field>
+      <Field label="Color"><Segmented block items={eventColors} value={draft.color ?? "default"} onChange={(c) => onChange({ ...draft, color: c as CalendarEvent["color"] })} /></Field>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <Button variant="ghost" color="danger" onClick={onDelete}>Delete</Button>
+        <Button type="submit" variant="fill" color="primary">Save</Button>
+      </div>
+    </form>
+  );
+}
+
+export function EventCalendarDemo({ p }: { p: Props }) {
+  const locale = str(p.locale) || undefined;
+  const weekStartsOn = p.weekStartsOn === "0" ? 0 : p.weekStartsOn === "1" ? 1 : undefined;
+  const cards = bool(p.customCards);
+  const editable = bool(p.addOnClick);
+  const cardLocale = locale ?? globalThis.navigator?.language ?? "en";
+  const [events, setEvents] = useState<CalendarEvent<Meeting>[]>(() => (cards ? meetings(cardLocale, weekStartsOn) : (calendarEvents() as CalendarEvent<Meeting>[])));
+  const [view, setView] = useState(opt<CalendarView>(p.view, "month"));
+  // The event in the popover, as edited so far, and whether it was just created.
+  const [draft, setDraft] = useState<CalendarEvent<Meeting> | null>(null);
+  const [isNew, setIsNew] = useState(false);
+
+  const create = (range: CalendarRange) => {
+    const event: CalendarEvent<Meeting> = { id: crypto.randomUUID(), title: "", color: "primary", ...range };
+    setEvents((list) => [...list, event]);
+    setDraft(event);
+    setIsNew(true);
+  };
+  const save = () => draft && setEvents((list) => list.map((e) => (e.id === draft.id ? { ...draft, title: draft.title.trim() } : e)));
+  const remove = () => draft && setEvents((list) => list.filter((e) => e.id !== draft.id));
+  const onOpenEventChange = (id: string | null) => {
+    // Closing keeps a new event once it has a title, and drops unsaved changes to an existing one.
+    if (isNew && draft?.title.trim()) save();
+    else if (isNew) remove();
+    setIsNew(false);
+    setDraft((id && events.find((e) => e.id === id)) || null);
+  };
+
+  return (
+    // Taller hours and wider days for the cards: half an hour has room for two lines, and the week scrolls sideways.
+    <div style={cards ? ({ width: "100%",  "--event-calendar-hour-height": "calc(var(--space-unit) * 22)", "--event-calendar-day-min-width": "calc(var(--space-unit) * 42)" } as CSSProperties) : { display: "contents" }}>
+      <EventCalendar
+        events={events}
+        view={view}
+        onViewChange={setView}
+        onEventClick={editable ? undefined : (e) => toast(e.title)}
+        onRangeSelect={editable ? create : undefined}
+        openEventId={draft?.id ?? null}
+        onOpenEventChange={onOpenEventChange}
+        renderEventPopover={
+          editable
+            ? (_, close) =>
+                draft && (
+                  <EventForm
+                    draft={draft}
+                    onChange={setDraft}
+                    locale={locale}
+                    onSave={() => {
+                      save();
+                      close();
+                    }}
+                    onDelete={() => {
+                      remove();
+                      close();
+                    }}
+                  />
+                )
+            : undefined
+        }
+        renderEvent={cards ? (event, info) => <MeetingCard event={event} info={info} locale={cardLocale} /> : undefined}
+        weekStartsOn={weekStartsOn}
+        locale={locale}
+        hours={{ start: num(p.start, 7), end: num(p.end, 20) }}
+        weekends={opt(p.weekends, "show")}
+      />
+      {!editable && <Toaster />}
+    </div>
   );
 }
