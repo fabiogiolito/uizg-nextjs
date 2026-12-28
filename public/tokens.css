@@ -279,6 +279,8 @@
   --chart-stroke-width: 2px;
   --chart-area-opacity: 0.16;
   --chart-grid-color: var(--color-border);
+  /* Shading of annotation bands. */
+  --chart-annotation-opacity: 0.1;
   /* Ring around points so they read where they cross a line; match it to what the chart sits on. */
   --chart-surface: var(--color-raised);
   /* Heatmap: cell size (cells shrink to fit narrow containers), space between cells, cell corners, and the empty cell. */

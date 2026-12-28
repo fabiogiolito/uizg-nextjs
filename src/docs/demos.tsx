@@ -800,6 +800,10 @@ export const chartSources = [{ key: "organic", label: "Organic search" }, { key:
 /* Hourly requests for one day: 20,501 in all, an average of 854 an hour. */
 export const chartRequests = [200, 160, 140, 130, 150, 230, 370, 630, 920, 1160, 1260, 1200, 1340, 1480, 1420, 1340, 1240, 1410, 1630, 1310, 980, 780, 610, 411].map((requests, h) => ({ hour: `${String(h).padStart(2, "0")}:00`, requests }));
 export const chartRequestSeries = [{ key: "requests", label: "Requests" }];
+/* People on a team each month, March 2022 to October 2026. */
+const teamSizes = [...Array(8).fill(1), 2, 2, 2, ...Array(12).fill(3), ...Array(10).fill(2), 3, 4, ...Array(12).fill(3), ...Array(9).fill(2)] as number[];
+export const chartTeam = teamSizes.map((people, i) => ({ month: `${new Date(2022, 2 + i, 1).toLocaleString("en-US", { month: "short" })} '${22 + Math.floor((2 + i) / 12)}`, people }));
+export const chartTeamSeries = [{ key: "people", label: "People" }];
 export const chartDevices = [{ desktop: 5840, mobile: 4120, tablet: 960 }];
 export const chartDeviceSeries = [{ key: "desktop", label: "Desktop" }, { key: "mobile", label: "Mobile" }, { key: "tablet", label: "Tablet" }];
 export const funnelSignup = [

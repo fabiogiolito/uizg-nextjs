@@ -2857,7 +2857,16 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__grid { stroke: var(--chart-grid-color); stroke-width: 1px; shape-rendering: crispEdges; }
 .chart__band { fill: var(--color-text); opacity: 0.05; }
 .chart__crosshair { stroke: var(--color-border-strong); stroke-width: 1px; shape-rendering: crispEdges; }
-.chart__reference { stroke: var(--color-border-strong); stroke-width: 1px; stroke-dasharray: 3 3; shape-rendering: crispEdges; }
+/* Annotations: color sets --chart-annotation-color on each one. Markers sit on the end of their line; icons take its color and avatars get a ring in it. */
+.chart__plot { --chart-annotation-color: var(--color-text-subtle); }
+.chart__annotation-band { fill-opacity: var(--chart-annotation-opacity); }
+.chart__annotation-line { stroke: var(--chart-annotation-color); stroke-width: 1px; shape-rendering: crispEdges; }
+.chart__annotation-line--dashed { stroke-dasharray: 3 3; }
+.chart__marker { position: absolute; display: inline-flex; width: max-content; translate: -50% -50%; color: var(--chart-annotation-color); line-height: 1; animation: chart-fade var(--ease-out-duration) var(--ease-out) both; }
+/* The marker's own tooltip replaces any the content has, such as an Avatar's title. */
+.chart__marker--labelled > * { pointer-events: none; }
+.chart__marker--colored:has(> .avatar) { padding: 2px; }
+.chart__marker--colored > .avatar > .avatar__body { box-shadow: 0 0 0 2px var(--chart-annotation-color); }
 /* Highlight pill: a small Badge centred over its bar or point, fading in once the bars have grown. */
 .chart__highlight { position: absolute; translate: -50% -100%; height: auto; padding-block: 1px; font-size: var(--font-size-xs); pointer-events: none; animation: chart-fade var(--ease-out-duration) var(--ease-out) var(--ease-in-out-duration) both; }
 .chart__highlight--side { translate: 0 -50%; }
@@ -2888,7 +2897,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__center-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); }
 .chart__center-label { color: var(--color-text-muted); }
 @media (prefers-reduced-motion: reduce) {
-  .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice, .chart__highlight { animation: none; }
+  .chart__grow-y, .chart__grow-x, .chart__reveal, .chart__slice, .chart__highlight, .chart__marker { animation: none; }
   .chart__tooltip { transition: none; }
 }
 
