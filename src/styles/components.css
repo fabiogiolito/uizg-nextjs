@@ -1670,7 +1670,11 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose .mail-compose__field.input--multiline { padding: 0; border: 0; }
 .mail-compose__subject { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; font: inherit; color: var(--color-text); }
 /* Below the scrolling body, as wide as the card, so its line is too. MailCompose adds the line while the body has more text under it. */
-.mail-compose .mail-compose__body > .input__control { padding-inline: 0; }
+/* The body scrolls edge to edge, under the line above it; its own padding keeps the text where the card's would. The mirror behind it shares the class. */
+.mail-compose__main.mail-compose__main { padding-top: 0; padding-inline: 0; }
+.mail-compose__main > .card__body { display: flex; flex-direction: column; }
+.mail-compose .mail-compose__body > .input__control { padding: var(--card-pad-y) var(--card-pad-x) var(--space-3); }
+.mail-compose__main .mail-compose__footer { margin-inline: 0; }
 .mail-compose__footer { margin-inline: calc(var(--card-pad-x) * -1); border-top: var(--border-width) solid transparent; }
 .mail-compose__footer--divider { border-top-color: var(--color-border); }
 .mail-compose__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--card-pad-x) 0; }

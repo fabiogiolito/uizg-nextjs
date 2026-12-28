@@ -137,7 +137,7 @@ export function MailCompose(props: MailComposeProps) {
       {showCc && row("cc", "Cc:", tokens("cc", { value: props.cc, defaultValue: props.defaultCc, onChange: props.onCcChange }))}
       {showBcc && row("bcc", "Bcc:", tokens("bcc", { value: props.bcc, defaultValue: props.defaultBcc, onChange: props.onBccChange }))}
       {row("subject", "Subject:", <input id={`${id}-subject`} className="mail-compose__subject" readOnly={readOnly} value={subject} defaultValue={defaultSubject} onChange={(e) => onSubjectChange?.(e.target.value)} />)}
-      <Card>
+      <Card className="mail-compose__main">
         <Textarea ref={bodyRef} aria-label="Message" className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} onScroll={checkMore} />
         {(hasAttachments || hasActions) && (
           <div className={cx("mail-compose__footer", more && "mail-compose__footer--divider")}>
