@@ -1,6 +1,6 @@
 // Self-check for the calendar date helpers: node src/components/dates.check.mjs
 import assert from "node:assert/strict";
-import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, startOfWeek, weekDays } from "./dates.ts";
+import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, slotRange, startOfWeek, weekDays } from "./dates.ts";
 
 // Clocks change in March and November in New York, in October and April in Sydney, and at midnight itself in Santiago.
 for (const zone of ["America/New_York", "Australia/Sydney", "America/Santiago", "UTC"]) {
@@ -51,4 +51,12 @@ assert.deepEqual(
 assert.deepEqual(layout([ev("night", at(7, 22), at(8, 1))]).placed, [["night", 0, 60, 0, 1]], "continues from the day before");
 const fall = (h, m) => new Date(2026, 10, 1, h, m); // 1:00 to 2:00 happens twice
 assert.deepEqual(layout([ev("a", fall(1, 30), new Date(fall(1, 15).getTime() + 36e5))], fall(0, 0)).placed, [["a", 90, 120, 0, 1]], "never ends before it starts");
+
+const slots = (a, b) => slotRange(a, b, 30);
+assert.deepEqual(slots({ day: at(9), at: 540 }, { day: at(9), at: 660 }), { start: at(9, 9), end: at(9, 11, 30), allDay: false }, "both slots are included");
+assert.deepEqual(slots({ day: at(9), at: 660 }, { day: at(9), at: 540 }), slots({ day: at(9), at: 540 }, { day: at(9), at: 660 }), "dragging up is the same as down");
+assert.deepEqual(slots({ day: at(9), at: 1410 }, { day: at(9), at: 1410 }).end, at(10), "the last slot ends at midnight");
+assert.deepEqual(slots({ day: at(10), at: -1 }, { day: at(7), at: -1 }), { start: at(7), end: at(11), allDay: true }, "whole days end at the next midnight, across a clock change");
+const skipped = slots({ day: at(8), at: 150 }, { day: at(8), at: 150 });
+assert.ok(skipped.end > skipped.start, "never empty in the skipped hour");
 console.log("dates ok");

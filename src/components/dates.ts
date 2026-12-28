@@ -91,3 +91,15 @@ export function layoutDay<T extends Span>(events: T[], day: Date, from: number, 
   close();
   return { placed, rest };
 }
+
+/** A day and the minutes since midnight its slot starts at; negative for the whole day. */
+export type Slot = { day: Date; at: number };
+/** The time from one slot through another, whichever comes first. The end is exclusive: midnight after the last day for whole days. */
+export function slotRange(a: Slot, b: Slot, minutes: number): { start: Date; end: Date; allDay: boolean } {
+  const [first, last] = a.day < b.day || (sameDay(a.day, b.day) && a.at <= b.at) ? [a, b] : [b, a];
+  if (a.at < 0) return { start: startOfDay(first.day), end: addDays(last.day, 1), allDay: true };
+  const on = ({ day }: Slot, min: number) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min);
+  const start = on(first, first.at);
+  // In the hour skipped when clocks go forward, the wall-clock end can come before the start.
+  return { start, end: new Date(Math.max(on(last, last.at + minutes).getTime(), start.getTime() + minutes * 60000)), allDay: false };
+}
