@@ -35,18 +35,17 @@
 /* ---- Tokens explorer ---- */
 .token-explorer { display: flex; flex-direction: column; gap: var(--section-gap); }
 .token-group { display: flex; flex-direction: column; gap: var(--space-3); }
-.token-table { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; table-layout: fixed; }
-.token-table .table__cell { white-space: normal; vertical-align: top; }
-.token-table__name { width: 26%; }
-.token-table__value { width: 30%; }
-.token-table__result { width: 18%; }
-.token-table__code { font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text); }
+.docs__main:has(.token-explorer) { max-width: none; }
+.token-table .table__cell { vertical-align: top; }
+/* Every cell's first line is as tall as the inputs and swatches, so text lines up with them across the row. */
+.token-table .row { min-height: var(--control-height-sm); }
+.token-table__edit { flex-wrap: nowrap; }
+.token-table__code { min-width: 0; font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text); overflow-wrap: anywhere; }
+/* Clears the sticky navbar when a "Used by" link jumps to a token. */
+.token-table__code[id] { scroll-margin-top: calc(var(--control-height) + var(--space-8)); }
 .token-table__code--changed { color: var(--color-primary); }
-.token-table__comment { margin-top: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-subtle); line-height: var(--line-height-relaxed); }
-.token-table__input { width: 220px; max-width: 100%; }
-.token-table__result code { font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
-.token-table__relations { display: flex; flex-direction: column; gap: var(--space-1); }
-.token-table__formula { display: block; overflow-wrap: anywhere; white-space: normal; }
+.token-table__comment { display: block; margin-top: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-subtle); line-height: var(--line-height-relaxed); }
+.token-usage { max-height: 360px; padding: 0; overflow-y: auto; }
 
 /* ---- Colors page ---- */
 .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-4); align-items: start; }
