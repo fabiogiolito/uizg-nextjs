@@ -34,3 +34,24 @@ export function deleteWhole(before: string, after: string, caret: number, ranges
   if (from === caret && to === end) return;
   return { value: before.slice(0, from) + before.slice(to), caret: from };
 }
+
+/**
+ * Padding shown on each side of a mention in Composer, never part of its value. A figure space is as wide as a digit, about
+ * --space-2 at the base size, and lines don't break next to it, so it stays with the mention.
+ * ponytail: a figure space the user pastes is dropped too; tell them apart by position if someone needs it.
+ */
+export const MENTION_PAD = "\u2007";
+
+/** The text without padding, and with the plain spaces padMentions replaced. ponytail: a no-break space in a mention's own label becomes plain too. */
+export const unpad = (text: string) =>
+  text.replace(/\u2007([^\u2007]*)\u2007/g, (_, mention: string) => mention.replaceAll("\u00a0", " ")).replaceAll(MENTION_PAD, "");
+
+/** The text with padding around its ranges, and no-break spaces (as long and as wide as plain ones) in them, so each wraps whole. */
+export const padMentions = (text: string, ranges: TextRange[]) =>
+  ranges.map((r, i) => text.slice(ranges[i - 1]?.end ?? 0, r.start) + MENTION_PAD + text.slice(r.start, r.end).replaceAll(" ", "\u00a0") + MENTION_PAD).join("") + text.slice(ranges.at(-1)?.end ?? 0);
+
+/** Where the ranges are in the padded text, padding included. */
+export const padRanges = (ranges: TextRange[]): TextRange[] => ranges.map((r, i) => ({ start: r.start + 2 * i, end: r.end + 2 * i + 2 }));
+
+/** Where a caret outside the ranges is in the padded text. */
+export const padCaret = (ranges: TextRange[], caret: number) => caret + 2 * ranges.filter((r) => r.end <= caret).length;

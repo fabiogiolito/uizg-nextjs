@@ -1,6 +1,6 @@
 // Self-check for mentions: node src/components/mentions.check.mjs
 import assert from "node:assert/strict";
-import { deleteWhole, mentionRanges, mentionsIn, snapCaret } from "./mentions.ts";
+import { deleteWhole, MENTION_PAD, mentionRanges, mentionsIn, padCaret, padMentions, padRanges, snapCaret, unpad } from "./mentions.ts";
 
 const found = (text, ...mentions) => mentionRanges(text, mentions).map((r) => text.slice(r.start, r.end));
 assert.deepEqual(found("hi @Ada Lovelace, @Ada", "@Ada", "@Ada Lovelace"), ["@Ada Lovelace", "@Ada"]);
@@ -22,4 +22,21 @@ assert.deepEqual(deleteWhole(text, "hi Ada x", 3, ranges), { value: "hi  x", car
 assert.equal(deleteWhole(text, "hi  x", 3, ranges), undefined);
 assert.equal(deleteWhole(text, "h @Ada x", 1, ranges), undefined);
 assert.equal(deleteWhole(text, "hi @AdaZ x", 8, ranges), undefined);
+
+const two = "@Ada, hi @Bob!";
+const bare = mentionRanges(two, ["@Ada", "@Bob"]);
+const padded = padMentions(two, bare);
+assert.equal(padded, "_@Ada_, hi _@Bob_!".replaceAll("_", MENTION_PAD));
+assert.equal(unpad(padded), two);
+const full = "a b @Ada Lovelace c d\u00a0e";
+const wrapped = padMentions(full, mentionRanges(full, ["@Ada Lovelace"]));
+assert.equal(wrapped, "a b _@Ada\u00a0Lovelace_ c d\u00a0e".replaceAll("_", MENTION_PAD));
+assert.equal(unpad(wrapped), full);
+assert.equal(padMentions("plain", []), "plain");
+assert.deepEqual(padRanges(bare).map((r) => unpad(padded.slice(r.start, r.end))), ["@Ada", "@Bob"]);
+assert.deepEqual(padRanges(bare), [{ start: 0, end: 6 }, { start: 11, end: 17 }]);
+assert.deepEqual([0, 4, 9, 13, 14].map((c) => padCaret(bare, c)), [0, 6, 11, 17, 18]);
+assert.deepEqual([0, 4, 9, 13, 14].map((c) => unpad(padded.slice(0, padCaret(bare, c))).length), [0, 4, 9, 13, 14]);
+// Losing only the padding takes the whole mention.
+assert.deepEqual(deleteWhole(padded, padded.slice(0, 5) + padded.slice(6), 5, padRanges(bare)), { value: padded.slice(6), caret: 0 });
 console.log("mentions ok");
