@@ -1844,6 +1844,62 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { .image-viewer__thumb img { transition: none; } }
 
+/* ---- ImageCropper ----
+   The image moves under a centered frame whose huge shadow dims everything outside it. Placed from the
+   physical center, so it works the same in RTL. */
+.image-cropper { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; min-width: 0; }
+.image-cropper__stage {
+  position: relative;
+  height: var(--image-cropper-height);
+  padding: var(--image-cropper-padding);
+  background: var(--image-cropper-bg);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.image-cropper__stage--dragging { cursor: grabbing; }
+.image-cropper__stage:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; box-shadow: var(--focus-ring); }
+.image-cropper__image { position: absolute; top: 50%; left: 50%; max-width: none; pointer-events: none; }
+.image-cropper__frame { position: absolute; top: 50%; left: 50%; box-shadow: 0 0 0 1px var(--image-cropper-line), 0 0 0 9999px var(--image-cropper-overlay); }
+.image-cropper__frame--round { border-radius: 50%; }
+/* Rule of thirds, while the crop is being moved. */
+.image-cropper__grid { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity var(--ease-out-duration) var(--ease-out); }
+.image-cropper__stage--dragging .image-cropper__grid { opacity: 0.6; }
+.image-cropper__grid::before, .image-cropper__grid::after { content: ""; position: absolute; border: 0 solid var(--image-cropper-line); }
+.image-cropper__grid::before { inset: 0 33.33%; border-inline-width: 1px; }
+.image-cropper__grid::after { inset: 33.33% 0; border-block-width: 1px; }
+/* Each handle is a 24px target; the bar or corner drawn in it hugs the frame. */
+.image-cropper__handle { --handle: 24px; position: absolute; width: var(--handle); height: var(--handle); touch-action: none; }
+.image-cropper__handle::after { content: ""; position: absolute; inset: calc(50% - 3px); border: 0 solid var(--image-cropper-line); }
+.image-cropper__handle:is(.image-cropper__handle--n, .image-cropper__handle--s) { left: calc(var(--handle) / 2); width: calc(100% - var(--handle)); cursor: ns-resize; }
+.image-cropper__handle:is(.image-cropper__handle--e, .image-cropper__handle--w) { top: calc(var(--handle) / 2); height: calc(100% - var(--handle)); cursor: ew-resize; }
+.image-cropper__handle:is(.image-cropper__handle--n, .image-cropper__handle--nw, .image-cropper__handle--ne) { top: calc(var(--handle) / -2); }
+.image-cropper__handle:is(.image-cropper__handle--s, .image-cropper__handle--sw, .image-cropper__handle--se) { bottom: calc(var(--handle) / -2); }
+.image-cropper__handle:is(.image-cropper__handle--w, .image-cropper__handle--nw, .image-cropper__handle--sw) { left: calc(var(--handle) / -2); }
+.image-cropper__handle:is(.image-cropper__handle--e, .image-cropper__handle--ne, .image-cropper__handle--se) { right: calc(var(--handle) / -2); }
+.image-cropper__handle:is(.image-cropper__handle--nw, .image-cropper__handle--se) { cursor: nwse-resize; }
+.image-cropper__handle:is(.image-cropper__handle--ne, .image-cropper__handle--sw) { cursor: nesw-resize; }
+.image-cropper__handle:is(.image-cropper__handle--n, .image-cropper__handle--s)::after { inset-inline: calc(50% - min(8px, 25%)); }
+.image-cropper__handle:is(.image-cropper__handle--e, .image-cropper__handle--w)::after { inset-block: calc(50% - min(8px, 25%)); }
+.image-cropper__handle--n::after { border-top-width: 3px; }
+.image-cropper__handle--s::after { border-bottom-width: 3px; }
+.image-cropper__handle--w::after { border-left-width: 3px; }
+.image-cropper__handle--e::after { border-right-width: 3px; }
+.image-cropper__handle--nw::after { inset: calc(50% - 3px) 0 0 calc(50% - 3px); border-width: 3px 0 0 3px; }
+.image-cropper__handle--ne::after { inset: calc(50% - 3px) calc(50% - 3px) 0 0; border-width: 3px 3px 0 0; }
+.image-cropper__handle--sw::after { inset: 0 0 calc(50% - 3px) calc(50% - 3px); border-width: 0 0 3px 3px; }
+.image-cropper__handle--se::after { inset: 0 calc(50% - 3px) calc(50% - 3px) 0; border-width: 0 3px 3px 0; }
+.image-cropper__error { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--space-4); text-align: center; color: var(--image-cropper-line); }
+.image-cropper__controls { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.image-cropper__controls > .icon { flex: none; }
+.image-cropper__controls > .slider { flex: 1; min-width: 0; }
+.image-cropper__rotate { flex: none; margin-inline-start: auto; }
+@media (prefers-reduced-motion: reduce) { .image-cropper__grid { transition: none; } }
+
 /* ---- Swatch ---- */
 .swatch { display: inline-flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .swatch__color { display: flex; align-items: flex-end; width: 100%; min-width: 96px; height: 56px; padding: var(--space-1); border-radius: min(var(--radius), var(--radius-max) * 0.75); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 12px 12px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }

@@ -71,6 +71,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.11.0
+- New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.
+- DropZone `title` with children: the text shown while files are dragged over (still "Drop to attach" by default).
 - New `Timeline`: items as bars on a date axis (a roadmap, a production plan, booking lanes), with collapsible `groups`, milestones, `progress`, done and late states, and `dependsOn` arrows. With `onChange`, bars move and resize by dragging (press and hold on touch) or with Alt+Left / Alt+Right and Shift, and push the items that depend on them. `view` is "week", "3weeks" or "month". The cascade is exported as `shiftDependents(items, changedId)` (self-check: `node src/components/timelineSchedule.check.mjs`). Tokens: `--timeline-*`.
 - New `SortableList`: a vertical list of items you render, reordered by dragging or with Alt+Up / Alt+Down, with an optional grip (`handle` and `handleProps`) and moves announced to screen readers. `--sortable-list-gap`.
 - New `useSortable` hook: the drag and Alt+Arrow reordering behind SortableList, DocumentTabs and AttachmentList, for your own horizontal or vertical lists.
