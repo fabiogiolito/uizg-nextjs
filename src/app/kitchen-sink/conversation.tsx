@@ -5,17 +5,10 @@ import {
   Badge, Blockquote, Button, Card, Chat, Cite, Composer, Markdown, Questionnaire, ReactionPicker, TaskList, Text, Tilt, toast, type Answers,
   type AttachmentData, type ChatMessage, type Question,
 } from "@/components";
+import { toAttachments } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
 
 /** Turns dropped files into attachment data; images get an object URL for their thumbnail. */
-const toAttachments = (files: File[]): AttachmentData[] =>
-  files.map((f) => ({
-    id: `${f.name}-${f.size}-${f.lastModified}`,
-    type: f.type.startsWith("image/") ? "image" : "file",
-    name: f.name,
-    url: f.type.startsWith("image/") ? URL.createObjectURL(f) : undefined,
-    size: f.size > 1024 * 1024 ? `${(f.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`,
-  }));
 
 const at = (h: number, m: number) => { const d = new Date(); d.setHours(h, m, 0, 0); return d; };
 const initialChat: ChatMessage[] = [

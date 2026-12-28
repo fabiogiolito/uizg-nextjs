@@ -123,7 +123,7 @@ export function TableDemo({ p }: { p: Props }) {
     : columns;
   return <Table columns={cols} rowAnchors={bool(p.rowAnchors)} rows={rows} rowKey={(r) => r.id} editable={bool(p.editable)} selectable={bool(p.selectable)} reorderable={bool(p.reorderable)} resizable={bool(p.resizable)} fill={bool(p.fill)} columnMenu={bool(p.columnMenu)} bordered={bool(p.bordered)} compact={bool(p.compact)} spacious={bool(p.spacious)} plain={bool(p.plain)} maxHeight={280} onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))} />;
 }
-const mentionPeople: ComposerMention = { trigger: "@", items: people };
+export const mentionPeople: ComposerMention = { trigger: "@", items: people };
 const commands: Option[] = [
   { value: "summarize", label: "summarize", description: "Sum up the conversation so far", icon: "fileText" },
   { value: "translate", label: "translate", description: "Translate the last message", icon: "globe" },
@@ -853,36 +853,72 @@ export const heatmapCommits = [0,9,5,0,7,6,0,6,8,6,8,7,9,0,0,9,8,0,9,5,6,7,0,7,1
   .map((value, i) => ({ date: new Date(2026, 7, 30 + i), value }));
 export const commits = (n: number) => `${n} commit${n === 1 ? "" : "s"}`;
 
+/** Picked or dropped files as Attachments, with a preview for images. */
+export const toAttachments = (files: File[]): AttachmentData[] =>
+  files.map((f) => ({
+    id: `${f.name}-${f.lastModified}-${Math.random()}`,
+    type: f.type.startsWith("image/") ? "image" : "file",
+    name: f.name,
+    url: f.type.startsWith("image/") ? URL.createObjectURL(f) : undefined,
+    size: f.size > 1024 * 1024 ? `${(f.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`,
+  }));
+
 const mailDrafts = [
   { key: "A", label: "Gentle ask", body: "Hi Sam,\n\nI'm making good progress on the report, but a couple of the regional numbers didn't line up, and I'd like to get the analysis right. Would it be possible to push the deadline to Tuesday?\n\nIf Friday really matters, just say so and I'll make it work. Either way, I'll send what I have on Friday.\n\nThanks so much,\nAlex" },
   { key: "B", label: "Offer a trade-off", body: "Hi Sam,\n\nI can deliver the report on Friday without the regional breakdown, or the full version on Tuesday. Which works better for you?\n\nThanks,\nAlex" },
   { key: "C", label: "Be direct", body: "Hi Sam,\n\nThe report needs until Tuesday to be accurate. I'll send a draft on Friday.\n\nAlex" },
 ];
 
+const mailVariables: Option[] = [
+  { value: "first_name", label: "First name", icon: "user" },
+  { value: "company", label: "Company", icon: "building2" },
+  { value: "renewal_date", label: "Renewal date", icon: "calendar" },
+  { value: "seats", label: "Seats", icon: "users" },
+  { value: "sender", label: "Your name", icon: "penLine" },
+];
+const mailTemplate = "Hello {{first_name}},\n\nYour plan for {{company}} renews on {{renewal_date}} with {{seats}} seats. The new price list and a summary of this year are attached.\n\nWant to change anything before then? Just reply to this email.\n\nBest,\n{{sender}}";
+const longMail = `Hi Sam,\n\nHere is where the report stands, region by region.\n\n${["North", "South", "East", "West", "Central", "Coastal"].map((r, i) => `${r}: the numbers for this quarter are in and checked against last year. ${i % 2 ? "Two stores reported late, so their totals are estimates until Tuesday." : "Nothing looks out of place, and the summary is ready to read."}`).join("\n\n")}\n\nThanks,\nAlex`;
+const mailFiles: AttachmentData[] = [
+  { id: "prices", type: "file", name: "price-list.pdf", size: "240 KB" },
+  { id: "summary", type: "image", name: "year-summary.jpg", url: "https://picsum.photos/seed/summary/160", size: "1.2 MB" },
+];
+
 export function MailComposeDemo({ p }: { p: Record<string, unknown> }) {
   const [draft, setDraft] = useState(0);
-  const [body, setBody] = useState(mailDrafts[0].body);
+  const [body, setBody] = useState(p.variables ? mailTemplate : p.longBody ? longMail : mailDrafts[0].body);
+  const [files, setFiles] = useState(p.attachments ? mailFiles : []);
+  const input = useRef<HTMLInputElement>(null);
+  const addFiles = (added: File[]) => setFiles((f) => [...f, ...toAttachments(added)]);
   const pick = (i: number) => { setDraft(i); setBody(mailDrafts[i].body); };
   return (
-    <MailCompose
-      from={p.from === "select" ? <Select size="sm" look="button" aria-label="From" options={[{ value: "alex@work.com", label: "Alex Kim <alex@work.com>" }, { value: "alex@home.com", label: "Alex Kim <alex@home.com>" }]} />
-        : p.from === "fixed" ? "Alex Kim <alex@work.com>" : undefined}
-      defaultTo={[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}
-      recipients={[{ value: "jordan@example.com", label: "Jordan Lee" }, { value: "riley@example.com", label: "Riley Park" }]}
-      hideCcBcc={p.ccBcc === false}
-      defaultSubject="Quick question on Friday's deadline"
-      body={body}
-      onBodyChange={setBody}
-      readOnly={p.readOnly === true}
-      prepend={p.drafts === false ? undefined : mailDrafts.map((d, i) => (
-        <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>
-      ))}
-      actions={p.actions === false ? undefined : <>
-        <Button variant="fill" color="primary" icon="send" onClick={() => toast("Sent")}>Send now</Button>
-        <Button icon="clock">Schedule</Button>
-        <Button variant="ghost" icon="copy" aria-label="Copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }} />
-      </>}
-    />
+    <>
+      {bool(p.attachments) && <input ref={input} type="file" multiple hidden aria-label="Files to attach" onChange={(e) => { addFiles([...e.target.files ?? []]); e.target.value = ""; }} />}
+      <MailCompose
+        from={p.from === "select" ? <Select size="sm" look="button" aria-label="From" options={[{ value: "alex@work.com", label: "Alex Kim <alex@work.com>" }, { value: "alex@home.com", label: "Alex Kim <alex@home.com>" }]} />
+          : p.from === "fixed" ? "Alex Kim <alex@work.com>" : undefined}
+        defaultTo={[{ value: "sam@example.com", label: "Sam Carter", icon: <Avatar name="Sam Carter" size="xs" /> }]}
+        recipients={[{ value: "jordan@example.com", label: "Jordan Lee" }, { value: "riley@example.com", label: "Riley Park" }]}
+        hideCcBcc={p.ccBcc === false}
+        defaultSubject={p.variables ? "Your plan renews soon" : "Quick question on Friday's deadline"}
+        body={body}
+        onBodyChange={setBody}
+        variables={p.variables ? mailVariables : undefined}
+        attachments={files}
+        onRemoveAttachment={(id) => setFiles((f) => f.filter((x) => x.id !== id))}
+        onReorderAttachments={(ids) => setFiles((f) => ids.map((id) => f.find((x) => x.id === id)!))}
+        onAttach={p.attachments ? () => input.current?.click() : undefined}
+        onFiles={p.attachments ? addFiles : undefined}
+        readOnly={p.readOnly === true}
+        prepend={p.drafts === false ? undefined : mailDrafts.map((d, i) => (
+          <ToggleButton key={d.key} variant="ghost" pressed={draft === i} onPressedChange={() => pick(i)} leading={<Kbd>{d.key}</Kbd>}>{d.label}</ToggleButton>
+        ))}
+        actions={p.actions === false ? undefined : <>
+          <Button variant="fill" color="primary" icon="send" onClick={() => toast("Sent")}>Send now</Button>
+          <Button icon="clock">Schedule</Button>
+          <Button variant="ghost" icon="copy" aria-label="Copy" onClick={() => { navigator.clipboard?.writeText(body); toast("Copied"); }} />
+        </>}
+      />
+    </>
   );
 }
 

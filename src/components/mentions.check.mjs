@@ -1,6 +1,6 @@
 // Self-check for mentions: node src/components/mentions.check.mjs
 import assert from "node:assert/strict";
-import { deleteWhole, MENTION_PAD, mentionRanges, mentionsIn, padCaret, padMentions, padRanges, snapCaret, unpad } from "./mentions.ts";
+import { deleteWhole, fillVariables, MENTION_PAD, mentionRanges, mentionsIn, padCaret, padMentions, padRanges, snapCaret, unpad, variableText } from "./mentions.ts";
 
 const found = (text, ...mentions) => mentionRanges(text, mentions).map((r) => text.slice(r.start, r.end));
 assert.deepEqual(found("hi @Ada Lovelace, @Ada", "@Ada", "@Ada Lovelace"), ["@Ada Lovelace", "@Ada"]);
@@ -39,4 +39,19 @@ assert.deepEqual([0, 4, 9, 13, 14].map((c) => padCaret(bare, c)), [0, 6, 11, 17,
 assert.deepEqual([0, 4, 9, 13, 14].map((c) => unpad(padded.slice(0, padCaret(bare, c))).length), [0, 4, 9, 13, 14]);
 // Losing only the padding takes the whole mention.
 assert.deepEqual(deleteWhole(padded, padded.slice(0, 5) + padded.slice(6), 5, padRanges(bare)), { value: padded.slice(6), caret: 0 });
+
+// Chips: stored as "{{name}}", shown by their label.
+const chips = [{ text: variableText("name"), label: "First name" }, { text: variableText("co"), label: "$& Co" }];
+const mail = "Hi {{name}}s, {{co}}{{name}} {{other}} @Ada";
+const inMail = mentionRanges(mail, ["@Ada"], chips);
+const shownMail = padMentions(mail, inMail);
+assert.equal(shownMail, "Hi _First\u00a0name_s, _$&\u00a0Co__First\u00a0name_ {{other}} _@Ada_".replaceAll("_", MENTION_PAD));
+assert.equal(unpad(shownMail, chips), mail);
+// A stray narrow no-break space doesn't pair with a chip's padding.
+assert.equal(unpad(`a${MENTION_PAD}! ${shownMail}`, chips), `a! ${mail}`);
+assert.deepEqual(padRanges(inMail).map((r) => unpad(shownMail.slice(r.start, r.end), chips)), ["{{name}}", "{{co}}", "{{name}}", "@Ada"]);
+assert.deepEqual([0, 3, 11, 14, 20, 28, mail.length].map((c) => unpad(shownMail.slice(0, padCaret(inMail, c)), chips).length), [0, 3, 11, 14, 20, 28, mail.length]);
+assert.deepEqual(mentionsIn(mail, [], chips), ["{{name}}", "{{co}}"]);
+
+assert.equal(fillVariables("{{a}} {{b}}{{a}} {{toString}} {a}", { a: "$&", b: 0 }), "$& 0$& {{toString}} {a}");
 console.log("mentions ok");

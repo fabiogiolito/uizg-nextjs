@@ -119,6 +119,10 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Tooltip: once one is showing, hovering another opens it at once and closes the first, so a toolbar of icon buttons only waits once.
 - EmojiPicker: a searchable emoji grid in categories with quick picks, keyboard navigation and a curated default set (`emojiCategories`). Reactions' add-reaction button now opens it, with `emojis` as the quick row.
 - Token: an avatar icon and the remove button are circles of the same size, each the same distance from the pill's top, bottom and side edges.
+- MailCompose `variables`: an `Option[]` for email templates. The body stores `{{value}}` and shows a chip with the label; type `{` or use the new Insert variable button. `fillVariables(body, { name: "Ada" })` fills them in.
+- MailCompose: a long body scrolls inside the card past `--mail-compose-body-max-height` (or `bodyMaxHeight`), with the actions always in view and a line above them while more text sits underneath.
+- MailCompose `attachments`, with `onRemoveAttachment`, `onReorderAttachments`, `onRetryAttachment`, `onAttach`, `onFiles` and `accept` as in Composer: files between the body and the actions, an attach button and dropping files on the card.
+- Textarea `mentions`: the same menus and chips as Composer, from the shared `useMentions`. Read the text with the new `onValueChange`. A mention's new `toText` sets what the value stores while the chip shows the label (also in Composer and Chat).
 - MailCompose: an email draft card with From, To, Cc/Bcc rows of recipient tokens, subject and body as flat fields, readOnly, a prepend row and actions.
 - CompareSlider: two versions of an image with a draggable divider, optional Before/After labels, keyboard and controlled value.
 - BarChart `fill` widens the bars to fill each category's space instead of capping them at 24px.

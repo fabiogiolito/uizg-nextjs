@@ -65,6 +65,8 @@ export { Toolbar, ToolbarGroup, ToolbarSeparator } from "./Toolbar";
 export { Token } from "./Token";
 export { TokenInput, type TokenItem } from "./TokenInput";
 export type { Option } from "./useSuggestions";
+export type { Mention } from "./useMentions";
+export { fillVariables } from "./mentions";
 export { TextPair } from "./TextPair";
 export { TokenEditor } from "./TokenEditor";
 export { Tooltip } from "./Tooltip";

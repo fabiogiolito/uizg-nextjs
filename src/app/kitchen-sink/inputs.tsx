@@ -6,6 +6,7 @@ import {
   NumberInput, OneTimeCodeInput, PasswordInput, PhoneInput, Radio, Rating, RelativeTime, Segmented, Select, Slider, Switch, Text, TextPair, Textarea,
   TimePicker, Token, TokenInput, toHsl, type AttachmentData, type HSLA, type Option, type TokenItem,
 } from "@/components";
+import { toAttachments } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
 
 const seconds = (n: number) => new Promise((done) => setTimeout(done, n * 1000));
@@ -230,14 +231,6 @@ function TokenInputExamples() {
 
 // Simulated upload: numeric progress climbs every 250ms and clears at 100.
 const tickUploads = (xs: AttachmentData[]) => xs.map((a) => (typeof a.uploading !== "number" || a.error ? a : a.uploading >= 100 ? { ...a, uploading: undefined } : { ...a, uploading: Math.min(100, a.uploading + 6 + Math.random() * 14) }));
-const toAttachments = (files: File[]): AttachmentData[] =>
-  files.map((f) => ({
-    id: `${f.name}-${f.size}-${f.lastModified}`,
-    type: f.type.startsWith("image/") ? "image" : "file",
-    name: f.name,
-    url: f.type.startsWith("image/") ? URL.createObjectURL(f) : undefined,
-    size: f.size > 1024 * 1024 ? `${(f.size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`,
-  }));
 
 function DropZoneExamples() {
   const [dropped, setDropped] = useState<AttachmentData[]>([]);

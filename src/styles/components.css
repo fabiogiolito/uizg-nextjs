@@ -409,10 +409,13 @@ body {
 .input--xs { font-size: var(--font-size-xs); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
 .input--multiline { height: auto; align-items: flex-start; }
-.input--multiline .input__control { field-sizing: content; resize: none; padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
+.input--multiline .input__control { field-sizing: content; resize: none; padding-inline: 2px; /* the browser's own, set for the mirror too */ padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
 .input--multiline:is(.input--sm, .input--xs) .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
 .input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
 .input--lg { height: var(--control-height-lg); --button-height: var(--control-height-lg); --input-pad: calc(var(--input-h-padding) * 1.15); --input-button-inset: calc((var(--control-height-lg) - var(--control-height)) / 2 - var(--border-width)); }
+/* Mentions: the mirror's static position is the textarea's own, at the start of the field's content. */
+.input--multiline { position: relative; isolation: isolate; }
+.input--multiline > .mentions__mirror { inset: auto; }
 .input--mono .input__control { font-family: var(--font-secondary); }
 
 /* ---- Select ----
@@ -1664,9 +1667,21 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose__label { flex: none; color: var(--color-text-muted); }
 .mail-compose__row > .mail-compose__field { flex: 1; min-width: 0; }
 .mail-compose .mail-compose__field :is(.input, .input:focus-within), .mail-compose .mail-compose__field:is(.input, .input:focus-within) { padding-inline: 0; border-color: transparent; background: transparent; box-shadow: none; }
-.mail-compose .mail-compose__field.input--multiline { padding: 0; }
+.mail-compose .mail-compose__field.input--multiline { padding: 0; border: 0; }
 .mail-compose__subject { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; font: inherit; color: var(--color-text); }
-.mail-compose__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+/* Below the scrolling body, as wide as the card, so its line is too. The line shows while the body has more text under it: its
+   color is animated by the body's scroll, up to the last pixel. A body that doesn't scroll has no timeline, so no line; neither do
+   browsers without scroll-driven animations. */
+.mail-compose { timeline-scope: --mail-compose-body; }
+.mail-compose .mail-compose__body > .input__control { padding-inline: 0; }
+.mail-compose__body > textarea { scroll-timeline: --mail-compose-body block; }
+.mail-compose__footer { margin-inline: calc(var(--card-pad-x) * -1); border-top: var(--border-width) solid transparent; animation: mail-compose-divider linear; animation-timeline: --mail-compose-body; animation-range: 0% calc(100% - 1px); }
+@keyframes mail-compose-divider { from, to { border-top-color: var(--color-border); } }
+.mail-compose__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--card-pad-x) 0; }
+/* As in Composer. */
+.mail-compose__attachments.mail-compose__attachments { margin: 0; padding: var(--space-1) var(--card-pad-x) var(--space-3); scroll-padding-inline: var(--card-pad-x); }
+.mail-compose__attachments + .mail-compose__actions { padding-top: 0; }
+.mail-compose__drop > .drop-zone__overlay { border-radius: var(--card-radius); }
 .mail-compose__prepend > .card__body { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .mail-compose__tokens, .mail-compose__from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .mail-compose__cc-buttons { display: flex; flex: none; margin-inline-end: calc(var(--space-2) * -1); }
@@ -1685,14 +1700,6 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: var(--space-3); color: var(--color-text-muted); }
 .composer__leading ~ .composer__input { padding-inline-start: var(--space-2); }
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
-/* Mentions: a copy of the text behind the textarea, unseen except for the token backgrounds, whose trigger is where the menu
-   anchors. Its text must break exactly like the textarea's, which ignores inherited letter and word spacing and the like. */
-.composer__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
-/* Token's badge look without taking space, so the text stays in place: the sides are padding characters in the text itself
-   (MENTION_PAD), and vertical padding on inline text doesn't move lines. Browsers round thin borders up to a pixel but not shadows, hence the max. */
-/* The narrow padding characters around a mention give the side room; the border is an inset shadow, which takes no room, so the text stays put. */
-.composer__token { padding-block: 1px; background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 max(1px, var(--border-width)) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.composer__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 /* Doubled class: AttachmentList's own reset comes later in the file. Lined up with the text; the block padding keeps focus rings unclipped by the scroll. */
 .composer__attachments.composer__attachments { margin: 0; padding: var(--space-1) var(--space-4) var(--space-3); scroll-padding-inline: var(--space-4); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
@@ -1701,6 +1708,16 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .composer__drop > .drop-zone__overlay { border-radius: var(--composer-radius); }
 .composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
 .composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
+
+/* ---- Mentions ----
+   Used by Composer and Textarea, whose own classes give the mirror its text styles: a copy of the text behind the textarea, unseen except for the token backgrounds, whose trigger is where the menu
+   anchors. Its text must break exactly like the textarea's, which ignores inherited letter and word spacing and the like. */
+.mentions__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
+/* Token's badge look without taking space, so the text stays in place: the sides are padding characters in the text itself
+   (MENTION_PAD), and vertical padding on inline text doesn't move lines. Browsers round thin borders up to a pixel but not shadows, hence the max. */
+/* The narrow padding characters around a mention give the side room; the border is an inset shadow, which takes no room, so the text stays put. */
+.mentions__token { padding-block: 1px; background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 max(1px, var(--border-width)) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mentions__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
 
 /* ---- Sortable list ---- */
 .sortable-list { position: relative; min-width: 0; }
