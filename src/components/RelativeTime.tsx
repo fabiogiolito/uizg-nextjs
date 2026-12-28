@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore, type HTMLAttributes, type Ref } from "react";
 import { cx } from "./cx";
-import { formatFullDate, formatRelative } from "./formatRelative";
+import { formatCompact, formatFullDate, formatRelative } from "./formatRelative";
 import { Tooltip } from "./Tooltip";
 
 const FAST = 30_000;
@@ -59,6 +59,8 @@ export type RelativeTimeProps = Omit<HTMLAttributes<HTMLTimeElement>, "children"
   locale?: string;
   /** "auto" says "yesterday", "always" says "1 day ago". */
   numeric?: "auto" | "always";
+  /** The shortest form: "now", "5m", "3h", "1d", "2w", "2mo", "1y". The tooltip still has the full date. */
+  compact?: boolean;
   /** No tooltip with the full date, and no Tab stop for it. Use it inside buttons and links. */
   hideTooltip?: boolean;
   /** Fixed reference time instead of the clock; the text then never updates. */
@@ -72,7 +74,7 @@ export type RelativeTimeProps = Omit<HTMLAttributes<HTMLTimeElement>, "children"
  * server renders the plain UTC date, which doesn't depend on the clock; the relative text replaces it
  * on hydration.
  */
-export function RelativeTime({ date: dateProp, locale, numeric = "auto", hideTooltip, now, className, ...rest }: RelativeTimeProps) {
+export function RelativeTime({ date: dateProp, locale, numeric = "auto", compact, hideTooltip, now, className, ...rest }: RelativeTimeProps) {
   const time = new Date(dateProp).getTime();
   const valid = !Number.isNaN(time);
   const live = valid && !now;
@@ -80,7 +82,7 @@ export function RelativeTime({ date: dateProp, locale, numeric = "auto", hideToo
   // The snapshot is the text itself, so a tick only re-renders the instances whose text changed.
   const text = useSyncExternalStore(
     subscribe,
-    () => (valid ? formatRelative(new Date(time), now, locale, numeric) : ""),
+    () => (valid ? (compact ? formatCompact(new Date(time), now) : formatRelative(new Date(time), now, locale, numeric)) : ""),
     () => (valid ? new Date(time).toLocaleDateString(locale ?? "en-US", { dateStyle: "medium", timeZone: "UTC" }) : ""),
   );
   // Not a date: show what was given rather than crash the page.

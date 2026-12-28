@@ -119,7 +119,7 @@ for (const at of stages) {
 
 // Moments around when the page loaded, for RelativeTime.
 const fromNow = (minutes: number) => Date.now() + minutes * 60000;
-const relativeTimes: Record<string, number> = { Now: fromNow(0), Minutes: fromNow(-3), Yesterday: fromNow(-24 * 60), "Last year": fromNow(-365 * 24 * 60), Future: fromNow(120) };
+const relativeTimes: Record<string, number> = { Now: fromNow(0), Minutes: fromNow(-3), Yesterday: fromNow(-24 * 60), "Months ago": fromNow(-62 * 24 * 60), "Last year": fromNow(-365 * 24 * 60), Future: fromNow(120) };
 
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
@@ -1370,11 +1370,11 @@ export const registry: DocEntry[] = [
   {
     slug: "relative-time", name: "RelativeTime", group: "Data", description: "A time as people say it: just now, 3 min ago, yesterday, in 2 hours, then a short date. Keeps itself up to date.",
     usage: ["Reads as a relative time for a week either way, then as a short date, with the year when it isn't this one.", "Updates every 30 seconds within an hour of now and hourly after that. All of them share one timer, which stops while the page is hidden.", "The full date and time shows in a tooltip on hover and focus. Inside a button or link, set hideTooltip: there it can't be a Tab stop of its own.", "The server renders the plain date in UTC and the browser swaps in the relative text, so hydration always matches."],
-    controls: { date: { type: "select", options: Object.keys(relativeTimes), default: "Now", tsType: "Date | string | number", doc: "Anything new Date() takes. The demo picks from a few moments." }, numeric: { type: "select", options: ["auto", "always"], default: "auto", doc: "\"yesterday\" or \"1 day ago\"." }, locale: { type: "select", options: ["", "en-US", "fr", "de", "ja", "ar"], default: "", tsType: "string", doc: "Defaults to the browser's." }, hideTooltip: { type: "boolean" } },
-    states: Object.keys(relativeTimes).map((name) => ({ name, props: { date: name } })),
+    controls: { date: { type: "select", options: Object.keys(relativeTimes), default: "Now", tsType: "Date | string | number", doc: "Anything new Date() takes. The demo picks from a few moments." }, numeric: { type: "select", options: ["auto", "always"], default: "auto", doc: "\"yesterday\" or \"1 day ago\"." }, compact: { type: "boolean", doc: "The shortest form: now, 5m, 3h, 1d, 2w, 2mo, 1y." }, locale: { type: "select", options: ["", "en-US", "fr", "de", "ja", "ar"], default: "", tsType: "string", doc: "Defaults to the browser's." }, hideTooltip: { type: "boolean" } },
+    states: [...Object.keys(relativeTimes).map((name) => ({ name, props: { date: name } as Record<string, unknown> })), { name: "Compact", props: { date: "Months ago", compact: true }, description: "For dense lists: now, 5m, 3h, 1d, 2w, 2mo, 1y." }],
     extraProps: [{ name: "now", type: "Date", description: "Fixed reference time instead of the clock; the text then never updates." }, { name: "…", type: "Plus every native attribute of <time>." }],
-    render: (p) => <RelativeTime key={str(p.date)} date={relativeTimes[str(p.date, "Now")]} numeric={opt(p.numeric, "auto")} locale={str(p.locale) || undefined} hideTooltip={bool(p.hideTooltip)} />,
-    code: (p) => jsx("RelativeTime", { date: "{comment.createdAt}", numeric: p.numeric === "always" ? q("always") : undefined, locale: p.locale ? q(str(p.locale)) : undefined, hideTooltip: bool(p.hideTooltip) }),
+    render: (p) => <RelativeTime key={str(p.date)} date={relativeTimes[str(p.date, "Now")]} numeric={opt(p.numeric, "auto")} compact={bool(p.compact)} locale={str(p.locale) || undefined} hideTooltip={bool(p.hideTooltip)} />,
+    code: (p) => jsx("RelativeTime", { date: "{comment.createdAt}", numeric: p.numeric === "always" ? q("always") : undefined, compact: bool(p.compact), locale: p.locale ? q(str(p.locale)) : undefined, hideTooltip: bool(p.hideTooltip) }),
     cssBlocks: ["Relative time", "Tooltip"], related: ["activity-feed", "notification-center", "tooltip"],
   },
   {

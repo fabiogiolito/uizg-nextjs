@@ -24,5 +24,16 @@ export function formatRelative(date: Date, now = new Date(), locale?: string, nu
   return date.toLocaleDateString(locale, { month: "short", day: "numeric", year: date.getFullYear() === now.getFullYear() ? undefined : "numeric" });
 }
 
+/**
+ * The shortest form, for dense lists: "now", "5m", "3h", "1d", "2w", "2mo", "1y", the same either side of now.
+ * English letters, as in most apps; it never switches to a date.
+ */
+export function formatCompact(date: Date, now = new Date()) {
+  const s = Math.abs(date.getTime() - now.getTime()) / 1000;
+  const units: [number, string][] = [[31_536_000, "y"], [2_592_000, "mo"], [604_800, "w"], [86_400, "d"], [3_600, "h"], [60, "m"]];
+  const [size, unit] = units.find(([size]) => s >= size) ?? [];
+  return size ? `${Math.floor(s / size)}${unit}` : "now";
+}
+
 /** The full date and time, for a tooltip: "Wednesday, March 4, 2026 at 9:30 AM". */
 export const formatFullDate = (date: Date, locale?: string) => date.toLocaleString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
