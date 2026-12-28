@@ -77,6 +77,7 @@ const COMPONENTS: Section[] = [
   { id: "table", title: "Table", icon: "table", groups: ["Sizing"], match: /^--table/ },
   { id: "tilt", title: "Tilt", icon: "rotate3d", groups: ["Sizing"], match: /^--tilt/ },
   { id: "time-picker", title: "Time picker", icon: "clock", groups: ["Sizing"], match: /^--time-(picker|list)/ },
+  { id: "timeline", title: "Timeline", icon: "chartGantt", groups: ["Sizing"], match: /^--timeline/ },
   { id: "title-bar", title: "Title bar", icon: "appWindowMac", groups: ["Sizing"], match: /^--title-bar/ },
   { id: "toast", title: "Toast", icon: "bell", groups: ["Sizing"], match: /^--toast/ },
   { id: "tour", title: "Tour", icon: "mapPin", groups: ["Sizing"], match: /^--tour/ },

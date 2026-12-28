@@ -87,6 +87,8 @@ export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
 export { Calendar, type DateRange } from "./Calendar";
 export { EventCalendar, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView, type EventCalendarProps } from "./EventCalendar";
+export { Timeline, type TimelineProps, type TimelineItem, type TimelineGroup, type TimelineView, type TimelineColor } from "./Timeline";
+export { shiftDependents, type Schedulable } from "./timelineSchedule";
 export { DatePicker, DateRangePicker, dateRangePresets, type DateRangePreset } from "./DatePicker";
 export { ActivityFeed, type ActivityEvent } from "./ActivityFeed";
 export { RelativeTime, type RelativeTimeProps } from "./RelativeTime";
