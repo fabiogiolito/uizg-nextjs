@@ -1215,9 +1215,9 @@ export function ImageCropperDemo({ p }: { p: Props }) {
   );
 }
 
-const timelineGroups: TimelineGroup[] = [{ id: "design", label: "Design" }, { id: "backend", label: "Backend", color: "success" }, { id: "launch", label: "Launch", color: "warning" }];
+export const timelineGroups: TimelineGroup[] = [{ id: "design", label: "Design" }, { id: "backend", label: "Backend", color: "success" }, { id: "launch", label: "Launch", color: "warning" }];
 /** A launch around today, as day offsets; the end is exclusive, and a milestone has none. */
-const timelineItems = (): TimelineItem[] => {
+export const timelineItems = (): TimelineItem[] => {
   const now = new Date();
   const at = (day: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + day);
   const rows: [string, string, string, string, number, number?, Partial<TimelineItem>?][] = [

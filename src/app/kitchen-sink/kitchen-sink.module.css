@@ -1,0 +1,16 @@
+.page { display: flex; flex-direction: column; gap: calc(var(--section-gap) * 1.5); min-width: 0; }
+.index { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); align-items: baseline; }
+.indexLinks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); min-width: 0; }
+.group { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }
+.section { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); }
+/* Clears the sticky docs navbar when jumped to. */
+.group, .section { scroll-margin-top: calc(var(--control-height, 32px) + var(--space-8)); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ks-min, 280px)), 1fr)); gap: var(--space-6) var(--space-4); align-items: start; }
+.example { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.stage { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  .index { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .indexLinks { margin-bottom: var(--space-3); }
+}
+/* For components with a floor width: on a phone they scroll here instead of widening the page. The padding keeps focus rings whole. */
+.scroll { overflow-x: auto; padding: var(--space-1); margin: calc(var(--space-1) * -1); max-width: none; }
