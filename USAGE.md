@@ -82,6 +82,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Icon-only `CopyButton` has a tooltip ("Copy", then "Copied" for a moment after a click). `Tooltip` takes `open` to show it regardless of hover.
 - `Chat` takes rows of your own UI between messages: put `{ id, row, time? }` items in `messages` (exported type `ChatRow`).
 - `TitleBar` `trafficLights="show"` draws the macOS red, yellow and green buttons; `true` still only leaves room for the real ones.
+- SideNav keeps one keyline: lists anywhere in its body and Trees start at the same edge, and a text title in the header starts on the icon line.
+- Counters inside buttons and list items (`--badge-in-button-height`) are smaller: one line of xs text plus a little padding.
 - `Tree` takes `togglePosition`: the chevron now sits after the label by default (`"end"`), so icons line up with nearby nav items; `"start"` keeps the classic file-tree look.
 - `AppShell` without `header` drops the empty top bar (it still shows on narrow layouts for the menu button); with `inset` the panel then starts a frame's padding from the top.
 - `Tree` takes `size` ("sm", "md", "lg") and is now `sm` by default, like List.

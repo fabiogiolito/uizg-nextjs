@@ -19,6 +19,12 @@ const screens = [
   { id: "checkout", name: "Fernhill, a store checkout", uses: "Field, PhoneInput, Select, Choice, Segmented, Switch, NumberInput, Steps and EmptyState.", Body: dynamic(() => import("./checkout").then((m) => m.Checkout), { ssr: false }) },
 ];
 
+// "Ledgerline, a sales CRM" → "Sales CRM": the links say what each app is, not its made-up name.
+const kindOf = (name: string) => {
+  const kind = name.split(", ")[1]?.replace(/^an? /, "") ?? name;
+  return kind[0].toUpperCase() + kind.slice(1);
+};
+
 export default function SampleScreens() {
   return (
     <div className={css.page}>
@@ -26,7 +32,7 @@ export default function SampleScreens() {
         <Text size="display">Sample screens</Text>
         <Text size="lg" tone="muted" relaxed>Whole apps built from the components, to see how they work together. They are live: open the menus, switch the tabs, change the theme.</Text>
         <nav aria-label="On this page" className={css.index}>
-          {screens.map((s) => <Text key={s.id} as="a" size="sm" className="link" href={`#${s.id}`}>{s.name.split(",")[0]}</Text>)}
+          {screens.map((s) => <Text key={s.id} as="a" size="sm" className="link" href={`#${s.id}`}>{kindOf(s.name)}</Text>)}
         </nav>
       </header>
       {screens.map(({ id, name, uses, Body }) => (

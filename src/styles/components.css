@@ -2280,7 +2280,10 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .side-nav__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); }
 .side-nav__callout { flex: none; padding: 0 var(--space-4) var(--space-4); }
 /* No list inset here: items share the header controls' edge, so icons and labels line up down the column. */
-.side-nav__body > .list { padding: 0; }
+/* One keyline down the nav: lists (wherever they sit in the body) and trees start at the body's edge,
+   so every row's icon lines up, and a text title in the header starts on that icon line too. */
+.side-nav__body .list:not(.list .list) { padding: 0; }
+.side-nav__header-content > .text { padding-inline-start: calc(var(--button-h-padding) * 0.86 + var(--border-width)); }
 /* Nav sections are spaced apart, not divided. */
 .side-nav__body .list__section:not(:first-child) { margin-top: var(--space-4); padding-top: 0; border-top: 0; }
 /* Labels truncate rather than wrap: a nav row is one line. */
