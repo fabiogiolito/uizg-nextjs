@@ -1,7 +1,5 @@
-/* Bigger than the docs column: each screen is as wide as the page, up to its real 1280px. No theme editor here. */
+/* Bigger than the docs column: each screen is as wide as the page, up to its real 1280px. The theme editor starts minimized here. */
 :global(.docs__main):has(> .page) { max-width: none; }
-:global(body):has(.page) :global(.tp-theme) { display: none; }
-:global(:root[data-panel="open"] .docs):has(.page) { margin-right: 0; }
 .page { width: 100%; max-width: 1280px; margin-inline: auto; display: flex; flex-direction: column; gap: calc(var(--section-gap) * 1.5); min-width: 0; }
 .index { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
 /* Clears the sticky docs navbar when jumped to. */

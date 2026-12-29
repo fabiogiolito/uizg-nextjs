@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/Button";
 import { Collapsible, CollapsibleGroup } from "@/components/Collapsible";
 import { Drawer } from "@/components/Drawer";
@@ -187,14 +188,26 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
 
 const panelKey = "uizg:panel";
 const panelSub = (l: () => void) => (window.addEventListener(panelKey, l), () => window.removeEventListener(panelKey, l));
+/* Pages that start with the editor minimized, remembered apart from the rest: full-width previews need the room. */
+const minimizedPages = ["/sample-screens"];
+const keyFor = (path: string) => (minimizedPages.includes(path) ? `${panelKey}:${path}` : panelKey);
+const isOpen = (path: string) => {
+  const v = localStorage.getItem(keyFor(path));
+  return minimizedPages.includes(path) ? v === "open" : v !== "closed";
+};
 const setPanelOpen = (open: boolean) => {
-  localStorage.setItem(panelKey, open ? "open" : "closed");
+  localStorage.setItem(keyFor(location.pathname), open ? "open" : "closed");
   window.dispatchEvent(new Event(panelKey));
 };
+/** Whether the editor is open on the current page. */
+function usePanelOpen() {
+  const path = usePathname();
+  return useSyncExternalStore(panelSub, () => isOpen(path), () => !minimizedPages.includes(path));
+}
 
 /** Opens the theme editor; shown in the top bar while the editor is minimized. */
 export function ThemePanelButton() {
-  const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
+  const open = usePanelOpen();
   if (open) return null;
   return <Button className="tp-theme" icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>;
 }
@@ -209,7 +222,7 @@ const pinned = (name: string, allTokens: TokenInfo[]) =>
 
 export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
   const themes = useThemes();
-  const open = useSyncExternalStore(panelSub, () => localStorage.getItem(panelKey) !== "closed", () => true);
+  const open = usePanelOpen();
   const [section, setSectionState] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
   // null: search closed. A string (even empty): the search field replaces the title.
