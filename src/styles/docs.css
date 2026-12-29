@@ -114,6 +114,7 @@
 :root[data-panel="open"] .docs { margin-right: calc(316px + var(--layout-gap) * 2); }
 @media (max-width: 900px) { :root[data-panel="open"] .docs { margin-right: 0; } }
 .tp-theme { font-family: var(--font-primary); font-size: var(--font-size-base); line-height: var(--line-height); color: var(--color-text); }
+.tp-bar { display: inline-flex; align-items: center; gap: var(--space-2); }
 /* The editor is an inset, non-modal Drawer; these only size it and restyle its parts. */
 .tp { --drawer-w: 316px; background: var(--color-bg); }
 .tp .modal__header { padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }

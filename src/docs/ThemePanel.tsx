@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/Button";
+import { ButtonGroup } from "@/components/ButtonGroup";
 import { Collapsible, CollapsibleGroup } from "@/components/Collapsible";
 import { Drawer } from "@/components/Drawer";
 import { ColorPicker } from "@/components/ColorPicker";
@@ -208,8 +209,30 @@ function usePanelOpen() {
 /** Opens the theme editor; shown in the top bar while the editor is minimized. */
 export function ThemePanelButton() {
   const open = usePanelOpen();
+  const themes = useThemes();
+  const mounted = useMounted();
   if (open) return null;
-  return <Button className="tp-theme" icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>;
+  const all = [...builtInThemes, ...themes.custom];
+  const theme = activeTheme(themes);
+  // Previous / next through every theme, wrapping around at the ends.
+  const step = (by: number) => selectTheme(all[(all.findIndex((t) => t.id === theme.id) + by + all.length) % all.length].id);
+  return (
+    <span className="tp-theme tp-bar">
+      <Button icon="paintbrush" onClick={() => setPanelOpen(true)}>Theme</Button>
+      {mounted && (
+        <>
+          <Select value={theme.id} onChange={(e) => selectTheme(e.target.value)} aria-label="Theme">
+            <optgroup label="Built-in">{builtInThemes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
+            {themes.custom.length > 0 && <optgroup label="Yours">{themes.custom.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>}
+          </Select>
+          <ButtonGroup>
+            <Button icon="chevronLeft" aria-label="Previous theme" onClick={() => step(-1)} />
+            <Button icon="chevronRight" aria-label="Next theme" onClick={() => step(1)} />
+          </ButtonGroup>
+        </>
+      )}
+    </span>
+  );
 }
 
 /** Theme editor: pick or create a theme, edit tokens section by section, export a tokens.css. Minimizes to a button. */
