@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from "react";
 import {
-  AppShell, Autocomplete, Avatar, AvatarGroup, Badge, Button, Calendar, Card, Checkbox, DateAvatar, DatePicker, EventCalendar, Field, Input, List, ListItem, ListSection, Popover, RelativeTime, SideNav, Switch,
+  AppShell, Autocomplete, Avatar, AvatarGroup, Badge, Button, Calendar, Checkbox, DateAvatar, DatePicker, EventCalendar, Field, Input, List, ListItem, ListSection, Popover, RelativeTime, SideNav, Switch,
   Text, TextPair, TimePicker, TokenInput, toast, type CalendarEvent, type CalendarRange, type CalendarView,
 } from "@/components";
 import { EventForm } from "@/docs/demos";
@@ -99,7 +99,7 @@ export function Schedule() {
         </>
       }
     >
-      <Card style={{ minHeight: "100%", "--event-calendar-hour-height": "calc(var(--control-height) * 1.62)" } as CSSProperties}>
+      <div style={{ "--event-calendar-hour-height": "calc(var(--control-height) * 1.62)" } as CSSProperties}>
         <EventCalendar
           events={events.filter((e) => shown.includes(e.data!)).map((e) => (e.id === draft?.id ? draft : e))}
           view={view}
@@ -113,7 +113,7 @@ export function Schedule() {
           onOpenEventChange={(id) => setDraft(events.find((e) => e.id === id) ?? null)}
           renderEventPopover={(_, close) => draft && <EventForm draft={draft} onChange={setDraft} onSave={() => { save(draft); close(); }} onDelete={() => { setEvents((all) => all.filter((e) => e.id !== draft.id)); close(); }} />}
         />
-      </Card>
+      </div>
     </AppShell>
   );
 }

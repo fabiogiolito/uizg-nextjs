@@ -15,7 +15,7 @@ export { ContextMenu } from "./ContextMenu";
 export { Button } from "./Button";
 export { ButtonGroup } from "./ButtonGroup";
 export { Card } from "./Card";
-export { Chat, type ChatMessage } from "./Chat";
+export { Chat, type ChatMessage, type ChatRow } from "./Chat";
 export { Markdown, type MarkdownProps } from "./Markdown";
 export { Message, type MessageProps, type MessageAction } from "./Message";
 export { CodeBlock } from "./CodeBlock";

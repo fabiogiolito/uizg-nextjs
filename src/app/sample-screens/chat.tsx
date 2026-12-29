@@ -3,20 +3,21 @@
 import { useState } from "react";
 import {
   AudioPlayer, Avatar, AvatarGroup, Badge, Banner, Blockquote, Button, Chat, Cite, ContextMenu, Dropdown, EmojiInput, Input, List, ListItem, ListSection, Markdown, MemberList, Questionnaire, SideNav, TabPanel, Tabs,
-  Text, TextPair, ToggleButton, AttachmentList, Tooltip, toast, type ChatMessage, type Member, type Question,
+  TaskList, Text, TextPair, ToggleButton, AttachmentList, Tooltip, toast, type ChatMessage, type ChatRow, type Member, type Question,
 } from "@/components";
 import { demoRoles, mentionPeople, toAttachments, toggleReaction } from "@/docs/demos";
 import { at, people } from "./data";
 import css from "./sample-screens.module.css";
 
 const [ada, grace, alan, katherine, margaret] = people;
-const firstMessages = (): ChatMessage[] => [
+const firstMessages = (): (ChatMessage | ChatRow)[] => [
   { id: "1", direction: "incoming", name: grace, time: at(-1, 16.2), content: <Markdown mentions={["@Ada Lovelace"]}>{"The **spring roast** passed the cupping. @Ada Lovelace the final profile:\n\n- First crack at `8:40`\n- Drop at `10:15`, 208 °C\n- Rest *five days* before we ship"}</Markdown>, reactions: [{ emoji: "🎉", count: 4, reacted: true, users: ["You", alan, katherine, margaret] }, { emoji: "☕", count: 2, users: [alan, margaret] }] },
   { id: "2", direction: "outgoing", name: "You", time: at(-1, 16.4), content: "Lovely. I will book the photographer for the bags." },
   { id: "3", direction: "incoming", name: alan, time: at(0, 9.1), content: "Morning! Photos of the farm are in.", attachments: [{ id: "a", type: "image", name: "strawberries.jpg", url: "/images/strawberries.jpg" }, { id: "b", type: "image", name: "valley.jpg", url: "/images/valley.jpg" }, { id: "c", type: "file", name: "shot-list.pdf", size: "88 KB" }], reactions: [{ emoji: "😍", count: 3, users: [grace, katherine, margaret] }] },
   { id: "4", direction: "incoming", name: katherine, time: at(0, 9.3), content: <AudioPlayer src="/media/sample-audio.mp3" size="sm" label="Voice message from Katherine" /> },
   { id: "5", direction: "outgoing", name: "You", time: at(0, 9.4), content: "@Grace Hopper can you check the label copy before noon?", mentions: ["@Grace Hopper"] },
-  { id: "6", direction: "incoming", name: "Roast assistant", time: at(0, 9.45), content: <>Here is what is left before the launch. Bags need five days of rest <Cite title="Resting after roast" />, so Friday is the last day to roast.</>, citations: [{ title: "Resting after roast", source: "handbook" }], tasks: { title: "Launch the spring roast", items: [{ id: "t1", label: "Approve the roast profile", status: "done" }, { id: "t2", label: "Check the label copy", status: "active" }, { id: "t3", label: "Print 400 bags", status: "pending" }] } },
+  { id: "6", direction: "incoming", name: "Roast assistant", time: at(0, 9.45), content: <>Here is what is left before the launch. Bags need five days of rest <Cite title="Resting after roast" />, so Friday is the last day to roast.</>, citations: [{ title: "Resting after roast", source: "handbook" }] },
+  { id: "7", time: at(0, 9.45), row: <TaskList title="Launch the spring roast" tasks={[{ id: "t1", label: "Approve the roast profile", status: "done" }, { id: "t2", label: "Check the label copy", status: "active" }, { id: "t3", label: "Print 400 bags", status: "pending" }]} /> },
 ];
 const poll: Question[] = [{ id: "day", prompt: "When should the tasting be?", options: ["Wednesday", "Thursday", "Friday"], allowOther: true }];
 const members: Member[] = people.map((name, i) => ({ id: name, name, email: `${name.split(" ")[0].toLowerCase()}@roastery.com`, role: i === 0 ? "owner" : i < 3 ? "admin" : "member" }));
@@ -73,11 +74,11 @@ export function TeamChat() {
           <Chat
             grow
             dateTitles
-            messages={messages.map((m) => ({ ...m, avatar: m.direction === "incoming" ? <Avatar size="sm" name={String(m.name)} icon={m.name === "Roast assistant" ? "sparkles" : undefined} /> : undefined }))}
+            messages={messages.map((m) => ("row" in m ? m : { ...m, avatar: m.direction === "incoming" ? <Avatar size="sm" name={String(m.name)} icon={m.name === "Roast assistant" ? "sparkles" : undefined} /> : undefined }))}
             typing={typing}
             onSend={send}
             onEdit={(m, text) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, content: text } : x)))}
-            onReact={(m, emoji) => setMessages((all) => all.map((x) => (x.id === m.id ? { ...x, reactions: toggleReaction(x.reactions, emoji) } : x)))}
+            onReact={(m, emoji) => setMessages((all) => all.map((x) => (x.id === m.id && !("row" in x) ? { ...x, reactions: toggleReaction(x.reactions, emoji) } : x)))}
             mentions={[mentionPeople]}
             placeholder={`Message ${channel}`}
             draftAttachments={draftFiles}

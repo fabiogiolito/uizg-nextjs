@@ -95,6 +95,7 @@ export function Mail() {
                 <input ref={picker} type="file" multiple hidden aria-label="Files to attach" onChange={(e) => { addFiles([...(e.target.files ?? [])]); e.target.value = ""; }} />
                 <MailCompose
                   key={mail.id}
+                  className={css.reply}
                   from={<Select size="sm" look="button" aria-label="From" options={[{ value: "work", label: "Ada Lovelace <ada@roastery.com>" }, { value: "sales", label: "Roastery Sales <sales@roastery.com>" }]} />}
                   defaultTo={[{ value: mail.from, label: mail.from, icon: <Avatar name={mail.from} size="xs" /> }]}
                   recipients={personOptions}

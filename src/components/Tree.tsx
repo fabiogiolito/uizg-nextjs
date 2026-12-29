@@ -26,6 +26,8 @@ export type TreeProps = {
   expanded?: string[];
   defaultExpanded?: string[];
   onExpandedChange?: (expanded: string[]) => void;
+  /** Row size, as Button sizes. Defaults to sm, like List. */
+  size?: "sm" | "md" | "lg";
   "aria-label"?: string;
   className?: string;
 };
@@ -37,7 +39,7 @@ type Row = { node: TreeNode; parent: string | null };
  * visible rows, Right opens a node or steps into it, Left closes it or steps out to the parent, and
  * Home/End jump to the ends. Clicking a row selects it and toggles it when it has children.
  */
-export function Tree({ items, selected: selectedProp, defaultSelected = null, onSelect, expanded: expandedProp, defaultExpanded = [], onExpandedChange, "aria-label": ariaLabel, className }: TreeProps) {
+export function Tree({ items, selected: selectedProp, defaultSelected = null, onSelect, expanded: expandedProp, defaultExpanded = [], onExpandedChange, size = "sm", "aria-label": ariaLabel, className }: TreeProps) {
   const id = useId();
   const [selectedState, setSelectedState] = useState(defaultSelected);
   const [expandedState, setExpandedState] = useState(defaultExpanded);
@@ -113,6 +115,7 @@ export function Tree({ items, selected: selectedProp, defaultSelected = null, on
             tabIndex={tabStop === node.id ? 0 : -1}
             disabled={node.disabled}
             variant="ghost"
+            size={size}
             block
             // The chevron comes before the icon, so both go in the leading slot.
             leading={
@@ -144,7 +147,7 @@ export function Tree({ items, selected: selectedProp, defaultSelected = null, on
     });
 
   return (
-    <div role="tree" aria-label={ariaLabel} className={cx("tree", className)}>
+    <div role="tree" aria-label={ariaLabel} className={cx("tree", size !== "md" && `tree--${size}`, className)}>
       {render(items, 1)}
     </div>
   );

@@ -23,8 +23,17 @@ export type ChatMessage = Omit<MessageProps, "children" | "typing" | "animate" |
   actions?: ChatAction[];
 };
 
+/** Your own UI as its own row between messages: a task list, a tool call, a system note, a card. */
+export type ChatRow = {
+  id: string;
+  row: ReactNode;
+  /** Places the row in a day for dateTitles. */
+  time?: Date;
+};
+
 export type ChatProps = {
-  messages: ChatMessage[];
+  /** Messages, and rows of your own UI in between. */
+  messages: (ChatMessage | ChatRow)[];
   /** Shows a typing indicator after the last message. */
   typing?: boolean;
   /** Renders a composer; called on submit with the text, any draft attachments and the mentions picked in the text ("@Ada Lovelace"). Store those in the message's mentions to show them as Tokens. */
@@ -80,7 +89,8 @@ export type ChatProps = {
 };
 
 // Who sent a message, for grouping: its direction plus its name when the name is text.
-const senderOf = (m: ChatMessage) => {
+const senderOf = (m: ChatMessage | ChatRow | undefined) => {
+  if (!m || "row" in m) return `row|${m?.id}`;
   const name = m.name ?? m.author;
   return `${m.direction}|${typeof name === "string" ? name : name ? m.id : ""}`;
 };
@@ -140,7 +150,12 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
   return (
     <div className={cx("chat", grow && "chat--grow", className)}>
       <div ref={listRef} className="chat__messages" style={maxHeight !== undefined ? { maxHeight } : undefined}>
-        {messages.map(({ id, content, author, name: ownName, avatar: ownAvatar, time, reactions, ...rest }, i) => {
+        {messages.map((item, i) => {
+          if ("row" in item) {
+            const row = <div key={item.id} className="chat__row">{item.row}</div>;
+            return dayTitles[i] ? <Fragment key={item.id}><Divider spacing="sm" className="chat__date">{dayTitles[i]}</Divider>{row}</Fragment> : row;
+          }
+          const { id, content, author, name: ownName, avatar: ownAvatar, time, reactions, ...rest } = item;
           const m = { ...rest, time: hideTime ? undefined : time, reactions: hideReactions ? undefined : reactions, namePosition: rest.namePosition ?? namePosition, variant: rest.variant ?? variant };
           // Consecutive messages from the same sender form a group: the name shows once (first, or last when
           // it sits below), and the avatar once (same message), with its space kept so the group stays aligned.

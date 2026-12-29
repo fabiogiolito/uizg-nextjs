@@ -26,7 +26,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">
   trailingIcon?: IconType;
   /** Content pushed to the end of the button, e.g. a shortcut hint or a badge. */
   trailing?: ReactNode;
-  /** Stretch to the container width and left-align content. */
+  /** Stretch to the container width. Content is left-aligned, or centered on `fill` buttons. */
   block?: boolean;
   children?: ReactNode;
 };

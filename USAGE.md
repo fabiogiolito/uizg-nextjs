@@ -80,6 +80,12 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `FunnelChart`: `steps` (`{ label, value, color? }[]`) as tapered bars, `orientation` "horizontal" or "vertical", each with its value and conversion from the first and previous step ("62% · −18%"); `showValues` and `showConversion` turn those off.
 - New `ScatterChart`: `series` of `{ x, y, label?, size? }` points on two value axes with `xLabel` / `yLabel`, bubbles from `size` (`sizeLabel`), `showTrend` for a least-squares line per series, arrow keys between points and a legend that shows and hides series. Tokens: `--scatter-bubble-opacity`, `--scatter-trend-opacity`.
 - Icon-only `CopyButton` has a tooltip ("Copy", then "Copied" for a moment after a click). `Tooltip` takes `open` to show it regardless of hover.
+- `Chat` takes rows of your own UI between messages: put `{ id, row, time? }` items in `messages` (exported type `ChatRow`).
+- `Tree` takes `size` ("sm", "md", "lg") and is now `sm` by default, like List.
+- Tabs have no space above the tab row any more, only below it for the underline.
+- Filled block buttons center their content.
+- `Banner`'s actions and dismiss button no longer make a one-line banner taller.
+- A SideNav header inside an AppShell now lines up exactly with the shell header's bottom border.
 - `RelativeTime` `compact`: the shortest form for dense lists, "now", "5m", "3h", "1d", "2w", "2mo", "1y", with the full date still in the tooltip.
 - New `RelativeTime`: a `<time>` that reads "just now", "3 min ago", "yesterday" or "in 2 hours", then a short date after a week, and updates itself (one shared timer, paused while the page is hidden), with the full date in a tooltip. `locale`, `numeric`, `hideTooltip`. ActivityFeed and NotificationCenter use it, so their times now keep up with the clock. It replaces the `RelativeTime` ActivityFeed exported: `time` is now `date`, and `formatRelative` abbreviates minutes and gives a date after a week.
 - New `PhoneInput`: a searchable country picker (flag, name, dial code) and a number field in one control. The value is E.164, numbers format as you type, a pasted `+` number picks its country, and `onChange` and the exported `phoneValidity` say when one is too short or too long, for Field's `error`. Self-check: `node src/docs/phone.check.mjs`. Suggestion options also take `trailing` and `keywords`.

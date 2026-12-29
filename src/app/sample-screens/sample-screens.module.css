@@ -28,3 +28,6 @@
 .shortCells { --heatmap-table-cell-height: calc(var(--space-unit) * 5.5); }
 .thumb { display: block; width: 100%; height: 112px; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
 .thumb:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+
+/* Room between the message and the reply under it. */
+.reply { margin-top: var(--space-3); }

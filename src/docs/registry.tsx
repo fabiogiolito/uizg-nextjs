@@ -817,10 +817,10 @@ export const registry: DocEntry[] = [
   {
     slug: "tree", name: "Tree", group: "Navigation", description: "Files and folders with real tree semantics: one tab stop, arrows to move, Right and Left to open and close.",
     usage: ["Pass the structure as data; each node can have an icon, trailing content and children.", "Clicking a row selects it and toggles it when it has children.", "For a short nested nav that never needs keyboard tree behavior, nested ListItems are lighter."],
-    controls: { selection: { type: "boolean", default: true, doc: "Start with a file selected." } },
+    controls: { size: { type: "select", options: ["sm", "md", "lg"], default: "sm" }, selection: { type: "boolean", default: true, doc: "Start with a file selected." } },
     extraProps: [{ name: "items", type: "TreeNode[]", description: "{ id, label, icon?, trailing?, children?, disabled? }" }, { name: "selected / defaultSelected / onSelect", type: "string | null / (id, node) => void" }, { name: "expanded / defaultExpanded / onExpandedChange", type: "string[] / (ids) => void", description: "Ids of open nodes." }, { name: "aria-label", type: "string" }],
-    render: (p) => <div style={{ width: 260 }}><Tree key={String(bool(p.selection))} aria-label="Files" items={files} defaultExpanded={["src", "components"]} defaultSelected={bool(p.selection) ? "tree" : null} /></div>,
-    code: (p) => `<Tree\n  aria-label="Files"\n  items={[\n    { id: "src", label: "src", icon: "folder", children: [\n      { id: "tree", label: "Tree.tsx", icon: "fileCode" },\n    ] },\n    { id: "readme", label: "README.md", icon: "fileText", trailing: "M" },\n  ]}\n  defaultExpanded={["src"]}${p.selection ? '\n  defaultSelected="tree"' : ""}\n  onSelect={(id) => open(id)}\n/>`,
+    render: (p) => <div style={{ width: 260 }}><Tree key={String(bool(p.selection))} size={p.size as "sm" | "md" | "lg"} aria-label="Files" items={files} defaultExpanded={["src", "components"]} defaultSelected={bool(p.selection) ? "tree" : null} /></div>,
+    code: (p) => `<Tree${p.size !== "sm" ? `\n  size="${p.size}"` : ""}\n  aria-label="Files"\n  items={[\n    { id: "src", label: "src", icon: "folder", children: [\n      { id: "tree", label: "Tree.tsx", icon: "fileCode" },\n    ] },\n    { id: "readme", label: "README.md", icon: "fileText", trailing: "M" },\n  ]}\n  defaultExpanded={["src"]}${p.selection ? '\n  defaultSelected="tree"' : ""}\n  onSelect={(id) => open(id)}\n/>`,
     cssBlocks: ["Tree"], related: ["list", "side-nav"],
   },
   /* ---------------- Overlays ---------------- */
