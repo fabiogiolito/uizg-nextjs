@@ -38,7 +38,7 @@ export default function SampleScreens() {
       {screens.map(({ id, name, uses, Body }) => (
         <section key={id} id={id} aria-labelledby={`${id}-title`} className={css.section}>
           <div className="stack stack--tight">
-            <Text as="h2" size="title" id={`${id}-title`}>{name}</Text>
+            <Text as="h2" size="title" id={`${id}-title`}>{kindOf(name)}</Text>
             <Text tone="muted" relaxed>{uses}</Text>
           </div>
           <div className={css.frame}><div className={css.screen}><Body /></div></div>
