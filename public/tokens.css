@@ -227,6 +227,12 @@
      in a frameless window; the control width matches Windows' caption buttons. */
   --title-bar-height: calc(var(--control-height) + var(--space-2));
   --title-bar-traffic-lights-width: 80px;
+  --title-bar-traffic-lights-inset: 13px;
+  --title-bar-traffic-light-size: 12px;
+  --title-bar-traffic-light-gap: 8px;
+  --title-bar-traffic-light-close: #ff5f57;
+  --title-bar-traffic-light-minimize: #febc2e;
+  --title-bar-traffic-light-zoom: #28c840;
   --title-bar-control-width: 46px;
   --status-bar-height: calc(var(--control-height) * 0.75);
   /* Desktop app panels. */

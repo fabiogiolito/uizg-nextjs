@@ -28,6 +28,8 @@ export type TreeProps = {
   onExpandedChange?: (expanded: string[]) => void;
   /** Row size, as Button sizes. Defaults to sm, like List. */
   size?: "sm" | "md" | "lg";
+  /** Where the open/close chevron goes: "end" (after the label) keeps icons lined up with nearby nav items; "start" is the classic file-tree look. */
+  togglePosition?: "start" | "end";
   "aria-label"?: string;
   className?: string;
 };
@@ -39,7 +41,7 @@ type Row = { node: TreeNode; parent: string | null };
  * visible rows, Right opens a node or steps into it, Left closes it or steps out to the parent, and
  * Home/End jump to the ends. Clicking a row selects it and toggles it when it has children.
  */
-export function Tree({ items, selected: selectedProp, defaultSelected = null, onSelect, expanded: expandedProp, defaultExpanded = [], onExpandedChange, size = "sm", "aria-label": ariaLabel, className }: TreeProps) {
+export function Tree({ items, selected: selectedProp, defaultSelected = null, onSelect, expanded: expandedProp, defaultExpanded = [], onExpandedChange, size = "sm", togglePosition = "end", "aria-label": ariaLabel, className }: TreeProps) {
   const id = useId();
   const [selectedState, setSelectedState] = useState(defaultSelected);
   const [expandedState, setExpandedState] = useState(defaultExpanded);
@@ -117,13 +119,16 @@ export function Tree({ items, selected: selectedProp, defaultSelected = null, on
             variant="ghost"
             size={size}
             block
-            // The chevron comes before the icon, so both go in the leading slot.
+            // At the start the chevron comes before the icon, so both go in the leading slot.
             leading={
-              <>
-                <Icon name="chevronRight" className={cx("tree__toggle", !hasChildren && "tree__toggle--leaf", open && "tree__toggle--open")} />
-                {node.icon && <Icon name={node.icon} />}
-              </>
+              togglePosition === "start" ? (
+                <>
+                  <Icon name="chevronRight" className={cx("tree__toggle", !hasChildren && "tree__toggle--leaf", open && "tree__toggle--open")} />
+                  {node.icon && <Icon name={node.icon} />}
+                </>
+              ) : node.icon && <Icon name={node.icon} />
             }
+            trailingIcon={togglePosition === "end" && hasChildren ? "chevronRight" : undefined}
             trailing={node.trailing}
             className={cx("tree__item", selected === node.id && "tree__item--selected")}
             onFocus={() => setFocused(node.id)}
@@ -147,7 +152,7 @@ export function Tree({ items, selected: selectedProp, defaultSelected = null, on
     });
 
   return (
-    <div role="tree" aria-label={ariaLabel} className={cx("tree", size !== "md" && `tree--${size}`, className)}>
+    <div role="tree" aria-label={ariaLabel} className={cx("tree", size !== "md" && `tree--${size}`, togglePosition === "end" && "tree--toggle-end", className)}>
       {render(items, 1)}
     </div>
   );

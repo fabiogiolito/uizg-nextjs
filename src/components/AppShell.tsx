@@ -59,7 +59,7 @@ export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpe
   }, [navOpen]);
 
   return (
-    <div className={cx("app-shell", navOpen && "app-shell--nav-open", !nav && "app-shell--no-nav", inset && "app-shell--inset", className)}>
+    <div className={cx("app-shell", navOpen && "app-shell--nav-open", !nav && "app-shell--no-nav", !header && "app-shell--no-header", inset && "app-shell--inset", className)}>
       {nav && (
         <>
           <div

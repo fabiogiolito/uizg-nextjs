@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   AppShell, Avatar, Badge, BarChart, Button, Card, DateRangePicker, Dropdown, FunnelChart, Gauge, Heatmap, HeatmapTable, LineChart, List, ListItem, ListSection, ScatterChart, Segmented, SideNav, Skeleton, Sparkline, Text, TextPair,
   dateRangePresets, toast, type DateRange,
@@ -30,21 +30,17 @@ export function Analytics() {
           <List>
             <ListSection>{nav("layoutDashboard", "Overview")}{nav("users", "People")}{nav("filter", "Funnels")}{nav("repeat", "Retention")}{nav("flaskConical", "Experiments")}{nav("databaseZap", "Events")}</ListSection>
             <ListSection title="Watching">
-              {metrics.map((m) => <ListItem key={m.name} label={m.name} description={m.value} trailing={<span style={{ display: "block", width: 56, height: 22 }}><Sparkline data={[...m.trend]} color={m.color} variant="area" /></span>} />)}
+              {metrics.map((m) => <ListItem key={m.name} label={m.name} description={m.value} trailing={<span style={{ display: "block", width: 56, "--sparkline-height": "22px" } as CSSProperties}><Sparkline data={[...m.trend]} color={m.color} variant="area" /></span>} />)}
             </ListSection>
           </List>
         </SideNav>
       }
-      header={
-        <>
-          <TextPair title={page} description="Web, iOS and Android" className="grow" />
+    >
+      <div className={css.grid} style={{ minHeight: "100%", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gridTemplateRows: "auto auto auto 1fr" }}>
+        <div className="row" style={{ gridColumn: "1 / -1" }}><TextPair size="title" title={page} description="Web, iOS and Android" className="grow" />
           <DateRangePicker size="sm" aria-label="Period" value={period} onChange={setPeriod} presets={dateRangePresets} />
           <Button size="sm" icon="refresh" aria-label="Refresh" onClick={reload} />
-          <Dropdown size="sm" label="Export" icon="download" align="right"><ListItem icon="table" label="CSV" onClick={() => toast("CSV on its way")} /><ListItem icon="image" label="PNG" onClick={() => toast("PNG on its way")} /></Dropdown>
-        </>
-      }
-    >
-      <div className={css.grid} style={{ minHeight: "100%", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gridTemplateRows: "auto auto 1fr" }}>
+          <Dropdown size="sm" label="Export" icon="download" align="right"><ListItem icon="table" label="CSV" onClick={() => toast("CSV on its way")} /><ListItem icon="image" label="PNG" onClick={() => toast("PNG on its way")} /></Dropdown></div>
         <Card style={{ gridColumn: "span 5" }}>{loading ? <Skeleton shape="rect" height={226} /> : <LineChart title="Weekly active users" trailing={<Badge variant="flat" color="success" icon="trendingUp">8.4%</Badge>} data={chartUsers} index="week" series={chartPlatforms} formatter={compact} height={180} annotations={[{ x: "W4", label: "Version 3", color: "primary" }]} />}</Card>
         <Card style={{ gridColumn: "span 4" }}>{loading ? <Skeleton shape="rect" height={226} /> : <FunnelChart title="From visit to first brew" steps={funnelSignup} formatter={compact} height={208} />}</Card>
         <Card style={{ gridColumn: "span 3" }} title="Health" titleSize="md" trailing={<Badge dot color="success">Good</Badge>}>

@@ -81,6 +81,9 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `ScatterChart`: `series` of `{ x, y, label?, size? }` points on two value axes with `xLabel` / `yLabel`, bubbles from `size` (`sizeLabel`), `showTrend` for a least-squares line per series, arrow keys between points and a legend that shows and hides series. Tokens: `--scatter-bubble-opacity`, `--scatter-trend-opacity`.
 - Icon-only `CopyButton` has a tooltip ("Copy", then "Copied" for a moment after a click). `Tooltip` takes `open` to show it regardless of hover.
 - `Chat` takes rows of your own UI between messages: put `{ id, row, time? }` items in `messages` (exported type `ChatRow`).
+- `TitleBar` `trafficLights="show"` draws the macOS red, yellow and green buttons; `true` still only leaves room for the real ones.
+- `Tree` takes `togglePosition`: the chevron now sits after the label by default (`"end"`), so icons line up with nearby nav items; `"start"` keeps the classic file-tree look.
+- `AppShell` without `header` drops the empty top bar (it still shows on narrow layouts for the menu button); with `inset` the panel then starts a frame's padding from the top.
 - `Tree` takes `size` ("sm", "md", "lg") and is now `sm` by default, like List.
 - Tabs have no space above the tab row any more, only below it for the underline.
 - Filled block buttons center their content.

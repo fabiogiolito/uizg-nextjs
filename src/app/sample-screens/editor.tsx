@@ -37,7 +37,7 @@ export function Editor() {
   return (
     <div className={css.column}>
       <TitleBar
-        trafficLights
+        trafficLights="show"
         leading={<><ToggleButton size="sm" variant="ghost" icon="panelLeft" aria-label="Sidebar" pressed={!sidebar} onPressedChange={(on) => setSidebar(!on)} /><MenuBar aria-label="Paperboard" menus={appMenus} /></>}
         title="Paperboard"
         trailing={<><Button size="sm" variant="ghost" icon="play" aria-label="Preview" onClick={() => toast("Preview")} /><Button size="sm" variant="fill" color="primary" onClick={() => toast("Link copied")}>Share</Button></>}

@@ -10,8 +10,8 @@ export type TitleBarProps = {
   leading?: ReactNode;
   /** End side, before any window controls: search, share, account. */
   trailing?: ReactNode;
-  /** Leave room at the start for the macOS traffic lights of a frameless window. */
-  trafficLights?: boolean;
+  /** macOS traffic lights at the start. true leaves room for the real ones of a frameless window; "show" draws them, for mockups and web previews. */
+  trafficLights?: boolean | "show";
   /** Draw minimize, maximize and close at the end, for frameless windows on Windows and Linux. */
   windowControls?: { onMinimize?: () => void; onMaximize?: () => void; onClose?: () => void };
   className?: string;
@@ -24,6 +24,11 @@ export type TitleBarProps = {
 export function TitleBar({ title, leading, trailing, trafficLights, windowControls, className }: TitleBarProps) {
   return (
     <header className={cx("title-bar", trafficLights && "title-bar--traffic-lights", className)}>
+      {trafficLights === "show" && (
+        <span className="title-bar__lights" aria-hidden>
+          <span /><span /><span />
+        </span>
+      )}
       <div className="title-bar__leading">{leading}</div>
       {title && (
         <Text as="div" size="sm" weight="medium" tone="muted" className="title-bar__title">
