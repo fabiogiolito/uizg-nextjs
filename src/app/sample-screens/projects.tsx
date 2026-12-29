@@ -74,7 +74,7 @@ export function Projects() {
       landmarks={false}
       inset
       nav={
-        <SideNav aria-label="Trackline" collapsible defaultWidth={220} header={<Text as="p" size="title">Trackline</Text>} footer={<Button variant="ghost" block icon="userPlus" onClick={() => toast("Invite link copied")}>Invite people</Button>}>
+        <SideNav aria-label="Trackline" collapsible defaultWidth={220} header={<Text as="p" size="lg" weight="bold">Trackline</Text>} footer={<Button variant="ghost" block icon="userPlus" onClick={() => toast("Invite link copied")}>Invite people</Button>}>
           <div className="stack">
             <List>
               <ListItem icon="inbox" label="Inbox" trailing={<Badge>3</Badge>} />

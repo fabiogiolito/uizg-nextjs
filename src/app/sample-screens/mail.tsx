@@ -53,7 +53,7 @@ export function Mail() {
   const item = (icon: "inbox" | "send" | "fileText" | "archive" | "trash", name: string, count?: number) => <ListItem icon={icon} label={name} trailing={count ? <Badge>{count}</Badge> : undefined} selected={folder === name} onClick={() => setFolder(name)} />;
   return (
     <div className={css.columns}>
-      <SideNav aria-label="Postbox" defaultWidth={210} header={<><Text as="p" size="title">Postbox</Text><Button block icon="penLine" variant="fill" color="primary" onClick={() => toast("New message")}>New message</Button></>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} size="sm" presence="online" />}>{people[0]}</Button>}>
+      <SideNav aria-label="Postbox" defaultWidth={210} header={<><Text as="p" size="lg" weight="bold">Postbox</Text><Button block icon="penLine" variant="fill" color="primary" onClick={() => toast("New message")}>New message</Button></>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} size="sm" presence="online" />}>{people[0]}</Button>}>
         <List>
           <ListSection>{item("inbox", "Inbox", unread)}{item("send", "Sent")}{item("fileText", "Drafts", 2)}{item("archive", "Archive")}{item("trash", "Trash")}</ListSection>
           <ListSection title="Labels">{Object.entries(labelColor).map(([name, color]) => <ListItem key={name} leading={<span style={{ width: 8, height: 8, marginInline: 3, borderRadius: "50%", background: `var(--color-${color})` }} />} label={name} selected={folder === name} onClick={() => setFolder(name)} />)}</ListSection>

@@ -26,7 +26,7 @@ export function Analytics() {
       landmarks={false}
       inset
       nav={
-        <SideNav aria-label="Pulse" collapsible defaultWidth={212} header={<Text as="p" size="title">Pulse</Text>} footer={<Button variant="ghost" block leading={<Avatar name="Roastery" emoji="☕" shape="square" size="sm" />}>Roastery app</Button>}>
+        <SideNav aria-label="Pulse" collapsible defaultWidth={212} header={<Text as="p" size="lg" weight="bold">Pulse</Text>} footer={<Button variant="ghost" block leading={<Avatar name="Roastery" emoji="☕" shape="square" size="sm" />}>Roastery app</Button>}>
           <List>
             <ListSection>{nav("layoutDashboard", "Overview")}{nav("users", "People")}{nav("filter", "Funnels")}{nav("repeat", "Retention")}{nav("flaskConical", "Experiments")}{nav("databaseZap", "Events")}</ListSection>
             <ListSection title="Watching">

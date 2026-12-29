@@ -57,7 +57,7 @@ export function Schedule() {
     <AppShell
       landmarks={false}
       nav={
-        <SideNav aria-label="Dayplan" defaultWidth={276} header={<Text as="p" size="title">Dayplan</Text>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} size="sm" presence="busy" />}>{people[0]}</Button>}>
+        <SideNav aria-label="Dayplan" defaultWidth={276} header={<Text as="p" size="lg" weight="bold">Dayplan</Text>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} size="sm" presence="busy" />}>{people[0]}</Button>}>
           <div className="stack">
             <Calendar value={date} onChange={setDate} />
             <List>

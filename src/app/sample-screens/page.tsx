@@ -14,7 +14,7 @@ const screens = [
   { id: "editor", name: "Paperboard, a desktop design editor", uses: "TitleBar, MenuBar, Panes, Tree, DocumentTabs, Toolbar, Inspector, CodeBlock and StatusBar.", Body: dynamic(() => import("./editor").then((m) => m.Editor), { ssr: false }) },
   { id: "account", name: "Commonroom, account settings", uses: "Field, AvatarInput, PhoneInput, PasswordInput, OneTimeCodeInput, Choice, Switch, Segmented and ConfirmDialog.", Body: dynamic(() => import("./account").then((m) => m.Account), { ssr: false }) },
   { id: "analytics", name: "Pulse, product analytics", uses: "LineChart, FunnelChart, HeatmapTable, ScatterChart, Heatmap, Gauge, BarChart and Sparkline.", Body: dynamic(() => import("./analytics").then((m) => m.Analytics), { ssr: false }) },
-  { id: "media", name: "Fieldnotes, a media library", uses: "VideoPlayer, AudioPlayer, Carousel, ImageViewer, ImageCropper, CompareSlider and AttachmentList.", Body: dynamic(() => import("./library").then((m) => m.Library), { ssr: false }) },
+  { id: "media", name: "Fieldnotes, a photo editor", uses: "CompareSlider, Slider, ImageCropper, Carousel, DropZone and AttachmentList.", Body: dynamic(() => import("./library").then((m) => m.Library), { ssr: false }) },
   { id: "shop", name: "Roastery, a coffee subscription", uses: "Navbar, Steps, PlanCard, Choice, Rating, Collapsible, ConfirmDialog and Tour.", Body: dynamic(() => import("./shop").then((m) => m.Shop), { ssr: false }) },
 ];
 

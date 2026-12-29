@@ -31,7 +31,7 @@ export function Account() {
     <AppShell
       landmarks={false}
       nav={
-        <SideNav aria-label="Commonroom" defaultWidth={228} header={<Text as="p" size="title">Commonroom</Text>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} src={photo} size="sm" />}>{people[0]}</Button>} callout={<Card size="sm"><div className="stack stack--tight"><div className="row"><Text size="sm" className="grow">Storage</Text><Text size="sm" tone="muted" numeric>7.6 of 10 GB</Text></div><Progress size="sm" value={76} thresholds={[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]} hideThresholdLabels label="Storage" /></div></Card>}>
+        <SideNav aria-label="Commonroom" defaultWidth={228} header={<Text as="p" size="lg" weight="bold">Commonroom</Text>} footer={<Button variant="ghost" block leading={<Avatar name={people[0]} src={photo} size="sm" />}>{people[0]}</Button>} callout={<Card size="sm"><div className="stack stack--tight"><div className="row"><Text size="sm" className="grow">Storage</Text><Text size="sm" tone="muted" numeric>7.6 of 10 GB</Text></div><Progress size="sm" value={76} thresholds={[{ at: 70, color: "warning" }, { at: 90, color: "danger" }]} hideThresholdLabels label="Storage" /></div></Card>}>
           <List>
             <ListItem icon="arrowLeft" label="Back to the app" />
             <ListSection title="Account">{nav("circleUserRound", "Profile")}{nav("lock", "Security")}{nav("bell", "Notifications")}{nav("palette", "Appearance")}</ListSection>

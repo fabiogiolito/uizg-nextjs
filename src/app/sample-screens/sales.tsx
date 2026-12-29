@@ -67,7 +67,7 @@ export function Sales() {
         <SideNav
           aria-label="Ledgerline"
           collapsible
-          header={<Text as="p" size="title">Ledgerline</Text>}
+          header={<Text as="p" size="lg" weight="bold">Ledgerline</Text>}
           callout={<Card size="sm" title="Quarter goal" titleSize="md" trailing={<Badge variant="flat" color="success">On track</Badge>}><div className="stack stack--tight"><Progress value={78} color="success" label="Quarter goal" /><Text size="sm" tone="muted">$312K of $400K</Text></div></Card>}
           footer={
             <Dropdown className="grow" side="top" trigger={(props) => <Button {...props} variant="ghost" block leading={<Avatar name={people[0]} size="sm" />} trailingIcon="chevronsUpDown">{people[0]}</Button>}>

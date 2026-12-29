@@ -44,7 +44,8 @@ export function Shop() {
       <Divider />
       <div className={css.scroll} style={{ padding: "var(--page-padding)" }}>
         <div className={css.grid} style={{ gridTemplateColumns: "minmax(0, 1fr) 340px", gap: "calc(var(--layout-gap) * 1.5)", alignItems: "start" }}>
-          <div className="stack">
+          <div className="stack" style={{ gap: "var(--space-8)" }}>
+            <div className="stack">
             <div className="row">
               <TextPair size="title" title="Build your subscription" description="Fresh coffee from small farms, roasted the day before it ships." className="grow" />
               <Text as="span" size="sm" tone="muted">Step 2 of 3</Text>
@@ -58,9 +59,12 @@ export function Shop() {
                 ))}
               </PlanCards>
             </div>
+            </div>
+            <div className="stack">
             <Text as="h3" size="lg" weight="bold">How do you like it?</Text>
             <div id="roastery-roast" className={css.grid} style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
               {roasts.map((r) => <Choice key={r.id} type="radio" name="roastery-roast" title={r.title} description={r.description} icon={r.icon} checked={roast === r.id} onChange={() => setRoast(r.id)} />)}
+            </div>
             </div>
             <div className={css.grid} style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", alignItems: "start" }}>
               <div className="stack">
