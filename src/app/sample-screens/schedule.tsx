@@ -62,12 +62,12 @@ export function Schedule() {
             <Calendar value={date} onChange={setDate} />
             <List>
               <ListSection title="Calendars">
-                <div className="stack stack--tight" style={{ paddingBlock: "var(--space-1)" }}>
+                <div className="stack stack--tight" style={{ padding: "var(--space-1) var(--side-nav-inset)" }}>
                   {kinds.map((k) => <Checkbox key={k.id} label={<span className="row">{k.label}<Badge variant="flat" color={k.color}>{events.filter((e) => e.data === k.id).length}</Badge></span>} checked={shown.includes(k.id)} onChange={(e) => setShown((s) => (e.target.checked ? [...s, k.id] : s.filter((x) => x !== k.id)))} />)}
                 </div>
               </ListSection>
             </List>
-            <List size="md" bleed>
+            <List>
               <ListSection title="Coming up">
                 {upcoming.map((e) => <ListItem key={e.id} leading={<DateAvatar date={e.start} />} label={e.title} description={hour(e.start)} onClick={() => setDate(e.start)} />)}
               </ListSection>

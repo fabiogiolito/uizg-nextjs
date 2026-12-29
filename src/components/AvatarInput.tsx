@@ -55,7 +55,7 @@ export function AvatarInput({ value, defaultValue, onChange, accept = "image/*",
   return (
     <span className={cx("avatar-input", className)}>
       <button type="button" className="avatar-input__button" disabled={disabled} aria-label={src ? `Change ${name.toLowerCase()}` : `Upload ${name.toLowerCase()}`} onClick={() => input.current?.click()}>
-        <Avatar name={name} src={src} icon={placeholderIcon} size={size} shape={shape} badge={<span className="avatar-input__add" aria-hidden><Icon name={src ? "pencil" : "plus"} /></span>} />
+        <Avatar name={name} src={src} icon={placeholderIcon} size={size} shape={shape} badge={<span className={cx("avatar-input__add", src && "avatar-input__add--edit")} aria-hidden><Icon name={src ? "pencil" : "plus"} /></span>} />
       </button>
       <input
         ref={input}
@@ -136,7 +136,7 @@ export function EmojiInput({ value, defaultValue, onChange, name = "Icon", size 
       panelLabel={`Choose ${name.toLowerCase()}`}
       trigger={(props) => (
         <button {...props} type="button" className="avatar-input__button" disabled={disabled} aria-label={emoji ? `Change ${name.toLowerCase()}` : `Choose ${name.toLowerCase()}`}>
-          <Avatar name={name} emoji={emoji} icon={placeholderIcon} size={size} shape={shape} badge={<span className="avatar-input__add" aria-hidden><Icon name={emoji ? "pencil" : "plus"} /></span>} />
+          <Avatar name={name} emoji={emoji} icon={placeholderIcon} size={size} shape={shape} badge={<span className={cx("avatar-input__add", emoji && "avatar-input__add--edit")} aria-hidden><Icon name={emoji ? "pencil" : "plus"} /></span>} />
         </button>
       )}
       content={(close) => (

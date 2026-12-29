@@ -1243,6 +1243,9 @@ body {
 .avatar-input__add { display: grid; place-items: center; color: var(--color-text); background: var(--color-raised); box-shadow: inset 0 0 0 var(--border-width) var(--color-border); }
 .avatar-input__add > .icon { width: 60%; height: 60%; }
 .avatar-input__button:hover .avatar__badge { transform: scale(1.1); }
+/* With a picture or emoji set, the pencil only shows on hover or focus, so it never sits over the avatar at rest. */
+.avatar-input .avatar__badge:has(.avatar-input__add--edit) { opacity: 0; transform: scale(0.6); transition-property: opacity, transform; }
+.avatar-input__button:is(:hover, :focus-visible) .avatar__badge:has(.avatar-input__add--edit) { opacity: 1; transform: scale(1); }
 .avatar--counter .avatar__body { color: var(--color-text-muted); background: var(--color-surface-hover); }
 /* Presence dot sits bottom-right; the body is masked so a ring of background shows around the dot. */
 .avatar__presence {
@@ -2283,7 +2286,9 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 /* One keyline down the nav: lists (wherever they sit in the body) and trees start at the body's edge,
    so every row's icon lines up, and a text title in the header starts on that icon line too. */
 .side-nav__body .list:not(.list .list) { padding: 0; }
-.side-nav__header-content > .text { padding-inline-start: calc(var(--button-h-padding) * 0.86 + var(--border-width)); }
+/* --side-nav-inset: where row content (icons, labels) starts inside the body; use it for your own content too. */
+.side-nav { --side-nav-inset: calc(var(--button-h-padding) * 0.86 + var(--border-width)); }
+.side-nav__header-content > .text { padding-inline-start: var(--side-nav-inset); }
 /* Nav sections are spaced apart, not divided. */
 .side-nav__body .list__section:not(:first-child) { margin-top: var(--space-4); padding-top: 0; border-top: 0; }
 /* Labels truncate rather than wrap: a nav row is one line. */
