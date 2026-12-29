@@ -2266,19 +2266,19 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .side-nav--borderless .side-nav__panel { border-inline-end-color: transparent; }
 /* Without the edge border the dividers are inset to the content width, like the design's floating nav. */
 .side-nav--borderless .side-nav__header, .side-nav--borderless .side-nav__footer { border-color: transparent; }
-.side-nav--borderless .side-nav__header::after, .side-nav--borderless .side-nav__footer::before { content: ""; position: absolute; inset-inline: var(--space-4); height: var(--border-width); background: var(--color-border); }
+.side-nav--borderless .side-nav__header::after, .side-nav--borderless .side-nav__footer::before { content: ""; position: absolute; inset-inline: var(--space-2); height: var(--border-width); background: var(--color-border); }
 .side-nav--borderless .side-nav__header::after { bottom: calc(var(--border-width) * -1); }
 .side-nav--borderless .side-nav__footer { position: relative; }
 .side-nav--borderless .side-nav__footer::before { top: calc(var(--border-width) * -1); }
 .side-nav--dragging, .side-nav--dragging .side-nav__panel { transition: none; user-select: none; }
-.side-nav__header, .side-nav__footer { flex: none; padding: var(--space-4); }
+.side-nav__header, .side-nav__footer { flex: none; padding: var(--space-4) var(--space-2); }
 .side-nav__header { position: relative; border-bottom: var(--border-width) solid var(--color-border); }
 .side-nav__header-content { display: flex; flex-direction: column; gap: var(--space-3); }
 /* The toggle floats over the header's top right, centered on a title-sized first line, so it never narrows the rows below. */
-.side-nav__toggle { position: absolute; top: calc(var(--space-4) + (var(--font-size-title) * var(--line-height) - var(--control-height-sm)) / 2); right: var(--space-3); color: var(--color-text-subtle); }
+.side-nav__toggle { position: absolute; top: calc(var(--space-4) + (var(--font-size-title) * var(--line-height) - var(--control-height-sm)) / 2); right: var(--space-2); color: var(--color-text-subtle); }
 .side-nav__header:has(.side-nav__toggle) .side-nav__header-content > :first-child { padding-inline-end: var(--control-height-sm); }
-.side-nav__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4); }
-.side-nav__callout { flex: none; padding: 0 var(--space-4) var(--space-4); }
+.side-nav__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4) var(--space-2); }
+.side-nav__callout { flex: none; padding: 0 var(--space-2) var(--space-4); }
 /* No list inset here: items share the header controls' edge, so icons and labels line up down the column. */
 /* One keyline down the nav: lists (wherever they sit in the body) and trees start at the body's edge,
    so every row's icon lines up, and a text title in the header starts on that icon line too. */
