@@ -435,7 +435,7 @@ export const demoActivity: ActivityEvent[] = [
   { id: "5", actor: { name: "Katherine Johnson" }, verb: "renamed the project", target: <><del>Atlas</del> → <strong>Atlas 2</strong></>, time: ago(60 * 24 * 4) },
 ];
 
-const demoNotifications: NotificationItem[] = [
+export const demoNotifications: NotificationItem[] = [
   { id: "1", actor: { name: "Ada Lovelace" }, title: <><strong>Ada Lovelace</strong> mentioned you in <strong>Onboarding redesign</strong></>, description: "@corina can you check the copy on step two?", time: ago(4) },
   { id: "2", actor: { name: "Grace Hopper" }, title: <><strong>Grace Hopper</strong> invited you to <strong>Globex</strong></>, time: ago(80) },
   { id: "3", icon: "alertTriangle", title: <><strong>Storage</strong> is 92% full</>, description: "Upgrade your plan or remove old files.", time: ago(60 * 5), read: true },
@@ -456,7 +456,7 @@ export function NotificationCenterDemo({ p }: { p: Props }) {
   );
 }
 
-const demoRoles = [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }];
+export const demoRoles = [{ value: "owner", label: "Owner" }, { value: "admin", label: "Admin" }, { value: "member", label: "Member" }];
 const demoMembers: Member[] = [
   { id: "corina", name: "Corina McCoy", email: "corina@acme.com", role: "owner" },
   { id: "ada", name: "Ada Lovelace", email: "ada@acme.com", role: "admin" },
@@ -869,14 +869,14 @@ const mailDrafts = [
   { key: "C", label: "Be direct", body: "Hi Sam,\n\nThe report needs until Tuesday to be accurate. I'll send a draft on Friday.\n\nAlex" },
 ];
 
-const mailVariables: Option[] = [
+export const mailVariables: Option[] = [
   { value: "first_name", label: "First name", icon: "user" },
   { value: "company", label: "Company", icon: "building2" },
   { value: "renewal_date", label: "Renewal date", icon: "calendar" },
   { value: "seats", label: "Seats", icon: "users" },
   { value: "sender", label: "Your name", icon: "penLine" },
 ];
-const mailTemplate = "Hello {{first_name}},\n\nYour plan for {{company}} renews on {{renewal_date}} with {{seats}} seats. The new price list and a summary of this year are attached.\n\nWant to change anything before then? Just reply to this email.\n\nBest,\n{{sender}}";
+export const mailTemplate = "Hello {{first_name}},\n\nYour plan for {{company}} renews on {{renewal_date}} with {{seats}} seats. The new price list and a summary of this year are attached.\n\nWant to change anything before then? Just reply to this email.\n\nBest,\n{{sender}}";
 const longMail = `Hi Sam,\n\nHere is where the report stands, region by region.\n\n${["North", "South", "East", "West", "Central", "Coastal", "Mountain", "Lakes", "Islands", "Metro"].map((r, i) => `${r}: the numbers for this quarter are in and checked against last year. ${i % 2 ? "Two stores reported late, so their totals are estimates until Tuesday." : "Nothing looks out of place, and the summary is ready to read."}`).join("\n\n")}\n\nThanks,\nAlex`;
 const mailFiles: AttachmentData[] = [
   { id: "prices", type: "file", name: "price-list.pdf", size: "240 KB" },
@@ -993,7 +993,7 @@ const eventColors = (["primary", "success", "warning", "danger", "default"] as c
 }));
 
 /** The form in the event's popover. The end of an all-day event is shown as its last day. */
-function EventForm<T>({ draft, onChange, onSave, onDelete, locale }: { draft: CalendarEvent<T>; onChange: (draft: CalendarEvent<T>) => void; onSave: () => void; onDelete: () => void; locale?: string }) {
+export function EventForm<T>({ draft, onChange, onSave, onDelete, locale }: { draft: CalendarEvent<T>; onChange: (draft: CalendarEvent<T>) => void; onSave: () => void; onDelete: () => void; locale?: string }) {
   const { start, end, allDay } = draft;
   const lastDay = addDays(end, -1);
   const setAllDay = (on: boolean) => {

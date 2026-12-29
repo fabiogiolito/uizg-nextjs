@@ -1,0 +1,30 @@
+/* Bigger than the docs column: each screen is as wide as the page. */
+:global(.docs__main):has(> .page) { max-width: none; }
+.page { display: flex; flex-direction: column; gap: calc(var(--section-gap) * 1.5); min-width: 0; }
+.index { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+/* Clears the sticky docs navbar when jumped to. */
+.section { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; scroll-margin-top: calc(var(--control-height) + var(--space-8)); }
+
+.frame { container-type: inline-size; position: relative; aspect-ratio: 1280 / 900; overflow: clip; background: var(--color-bg); border-radius: var(--card-radius); }
+/* The border lies on top, so the screen keeps the whole frame and its exact proportions. */
+.frame::after { content: ""; position: absolute; inset: 0; z-index: 30; border: var(--border-width) solid var(--color-border); border-radius: inherit; pointer-events: none; }
+/* A 1280 by 900 app at the frame's width. zoom rather than transform: menus and popovers are anchored to their
+   trigger's layout box, which zoom scales and a transform does not. tan(atan2()) divides two lengths into a number. */
+.screen { width: 1280px; height: 900px; zoom: tan(atan2(100cqi, 1280px)); }
+
+/* Layout shared by the screens. Everything else comes from the components. */
+.columns { display: flex; height: 100%; min-height: 0; }
+.columns > * { flex: none; }
+.fill { flex: 1 !important; min-width: 0; min-height: 0; }
+.column { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; }
+.side { border-inline-start: var(--border-width) solid var(--color-border); }
+.bar { display: flex; flex: none; align-items: center; gap: var(--inline-gap); min-height: var(--app-shell-header-height); padding-inline: var(--space-4); border-bottom: var(--border-width) solid var(--color-border); }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.pad { padding: var(--space-4); }
+.grid { display: grid; gap: var(--layout-gap); min-width: 0; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.live { pointer-events: auto; }
+.inspector { min-height: 100%; }
+.shortCells { --heatmap-table-cell-height: calc(var(--space-unit) * 5.5); }
+.thumb { display: block; width: 100%; height: 112px; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: none; cursor: pointer; }
+.thumb:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
