@@ -66,8 +66,12 @@
      Hover is 8 lightness points darker. The -contrast token is what goes on top of the color: black or white, whichever contrasts, with 15% of the color mixed in. */
   --color-primary-hover: hsl(from var(--color-primary) h s calc(l - 8));
   /* Opaque tints of the page background with the primary. Opaque so sticky cells hide what scrolls behind them. */
-  --color-primary-soft: color-mix(in srgb, var(--color-primary) 10%, var(--color-bg));
-  --color-primary-soft-hover: color-mix(in srgb, var(--color-primary) 16%, var(--color-bg));
+  /* Tints come from the readable primary, so a very dark primary still gives a visible tint on a dark page. */
+  --color-primary-soft: color-mix(in srgb, var(--color-primary-text) 10%, var(--color-bg));
+  --color-primary-soft-hover: color-mix(in srgb, var(--color-primary-text) 16%, var(--color-bg));
+  /* Primary as text and icons (links, selected rows, soft tints): its lightness is clamped so it always reads
+     against the page, even when the primary itself is very dark (in dark mode) or very light (in light mode). */
+  --color-primary-text: oklch(from var(--color-primary) min(l, 0.6) c h);
   --color-primary-contrast: color-mix(in hsl, contrast-color(var(--color-primary)) 85%, var(--color-primary));
   --color-success-hover: hsl(from var(--color-success) h s calc(l - 8));
   --color-success-contrast: color-mix(in hsl, contrast-color(var(--color-success)) 85%, var(--color-success));
@@ -410,6 +414,7 @@
     --color-text: hsl(from var(--color-bg) h 12 calc(l + 92));
     --color-text-muted: hsl(from var(--color-bg) h 12 calc(l + 65));
     --color-text-subtle: hsl(from var(--color-bg) h 12 calc(l + 40));
+    --color-primary-text: oklch(from var(--color-primary) max(l, 0.72) c h);
     --shadow-sm: 0 0 0 var(--border-width) var(--color-border);
     --shadow: 0 0 0 var(--border-width) var(--color-border);
     --shadow-lg: 0 0 0 var(--border-width) var(--color-border);
@@ -424,6 +429,7 @@
   --color-text: hsl(from var(--color-bg) h 12 calc(l + 92));
   --color-text-muted: hsl(from var(--color-bg) h 12 calc(l + 65));
   --color-text-subtle: hsl(from var(--color-bg) h 12 calc(l + 40));
+  --color-primary-text: oklch(from var(--color-primary) max(l, 0.72) c h);
   --shadow-sm: 0 0 0 var(--border-width) var(--color-border);
   --shadow: 0 0 0 var(--border-width) var(--color-border);
   --shadow-lg: 0 0 0 var(--border-width) var(--color-border);

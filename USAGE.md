@@ -82,6 +82,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Icon-only `CopyButton` has a tooltip ("Copy", then "Copied" for a moment after a click). `Tooltip` takes `open` to show it regardless of hover.
 - `Chat` takes rows of your own UI between messages: put `{ id, row, time? }` items in `messages` (exported type `ChatRow`).
 - `TitleBar` `trafficLights="show"` draws the macOS red, yellow and green buttons; `true` still only leaves room for the real ones.
+- New `--color-primary-text`: the primary with its lightness clamped so it always reads on the page (darker in light mode, lighter in dark mode). Links, selected rows, badges and other primary-colored text use it, and `--color-primary-soft` tints are mixed from it, so a very dark primary stays readable in dark mode.
 - SideNav exposes `--side-nav-inset`, where row content starts, for lining up your own content in the nav.
 - `AvatarInput` and `EmojiInput` show the pencil badge only on hover or focus once a picture or emoji is set; the plus badge on an empty one stays.
 - SideNav's side padding is halved (`--space-2`), so the title sits as far from the left edge as from the top.
