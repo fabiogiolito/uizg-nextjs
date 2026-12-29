@@ -5,12 +5,12 @@
 /* Clears the sticky docs navbar when jumped to. */
 .section { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; scroll-margin-top: calc(var(--control-height) + var(--space-8)); }
 
-.frame { container-type: inline-size; position: relative; aspect-ratio: 1280 / 900; overflow: clip; background: var(--color-bg); border-radius: var(--card-radius); }
+.frame { container-type: inline-size; position: relative; aspect-ratio: 1280 / 800; overflow: clip; background: var(--color-bg); border-radius: var(--card-radius); }
 /* The border lies on top, so the screen keeps the whole frame and its exact proportions. */
 .frame::after { content: ""; position: absolute; inset: 0; z-index: 30; border: var(--border-width) solid var(--color-border); border-radius: inherit; pointer-events: none; }
-/* A 1280 by 900 app at the frame's width. zoom rather than transform: menus and popovers are anchored to their
+/* A 1280 by 800 app at the frame's width. zoom rather than transform: menus and popovers are anchored to their
    trigger's layout box, which zoom scales and a transform does not. tan(atan2()) divides two lengths into a number. */
-.screen { width: 1280px; height: 900px; zoom: min(1, tan(atan2(100cqi, 1280px))); }
+.screen { width: 1280px; height: 800px; zoom: min(1, tan(atan2(100cqi, 1280px))); }
 
 /* Layout shared by the screens. Everything else comes from the components. */
 .columns { display: flex; height: 100%; min-height: 0; }
