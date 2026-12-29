@@ -16,6 +16,7 @@ const screens = [
   { id: "analytics", name: "Pulse, product analytics", uses: "LineChart, FunnelChart, HeatmapTable, ScatterChart, Heatmap, Gauge, BarChart and Sparkline.", Body: dynamic(() => import("./analytics").then((m) => m.Analytics), { ssr: false }) },
   { id: "media", name: "Fieldnotes, a photo editor", uses: "CompareSlider, Slider, ImageCropper, Carousel, DropZone and AttachmentList.", Body: dynamic(() => import("./library").then((m) => m.Library), { ssr: false }) },
   { id: "shop", name: "Roastery, a coffee subscription", uses: "Navbar, Steps, PlanCard, Choice, Rating, Collapsible, ConfirmDialog and Tour.", Body: dynamic(() => import("./shop").then((m) => m.Shop), { ssr: false }) },
+  { id: "checkout", name: "Fernhill, a store checkout", uses: "Field, PhoneInput, Select, Choice, Segmented, Switch, NumberInput, Steps and EmptyState.", Body: dynamic(() => import("./checkout").then((m) => m.Checkout), { ssr: false }) },
 ];
 
 export default function SampleScreens() {
