@@ -91,6 +91,7 @@ export { InfiniteScroll, type InfiniteScrollProps } from "./InfiniteScroll";
 export { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
+export { QuantityStepper, type QuantityStepperProps } from "./QuantityStepper";
 export { Calendar, type DateRange } from "./Calendar";
 export { EventCalendar, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView, type EventCalendarProps } from "./EventCalendar";
 export { Timeline, type TimelineProps, type TimelineItem, type TimelineGroup, type TimelineView, type TimelineColor } from "./Timeline";

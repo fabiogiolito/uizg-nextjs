@@ -260,6 +260,8 @@
   /* Skeleton text lines are this fraction of the font size, centered in the line height like real text. */
   --skeleton-line-scale: 0.75;
   --number-input-width: calc(var(--space-unit) * 36);
+  /* QuantityStepper, both as an Add button and as − 2 +. */
+  --quantity-stepper-width: calc(var(--control-height) * 3.5);
   /* One day in a Calendar; the grid is seven of these wide. */
   --calendar-cell-size: var(--control-height);
   --calendar-month-gap: var(--space-6);

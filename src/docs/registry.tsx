@@ -9,7 +9,7 @@ import {
   ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
   Textarea, ToggleButton, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
-  Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, Skeleton, type Crumb,
+  Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, QuantityStepper, Skeleton, type Crumb,
 } from "@/components";
 import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, SortableListDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
@@ -1278,7 +1278,17 @@ export const registry: DocEntry[] = [
       const input = jsx("NumberInput", { defaultValue: "{10}", min: `{${num(p.min, 0)}}`, max: `{${num(p.max, 50)}}`, step: num(p.step, 1) !== 1 ? `{${num(p.step, 1)}}` : undefined, unit: p.unit ? q(str(p.unit)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, hideStepper: bool(p.hideStepper), focusableStepper: bool(p.focusableStepper), itemLabel: p.itemLabel ? q(str(p.itemLabel)) : undefined, disabled: bool(p.disabled) }, undefined, p.label ? 1 : 0);
       return p.label ? `<Field label="${str(p.label)}">\n${input}\n</Field>` : input;
     },
-    cssBlocks: ["Number input", "Input"], related: ["input", "slider", "button-group"],
+    cssBlocks: ["Number input", "Input"], related: ["quantity-stepper", "input", "slider", "button-group"],
+  },
+  {
+    slug: "quantity-stepper", name: "QuantityStepper", group: "Inputs", description: "How many of something to buy: an Add button at 0, then − 2 + in the same space.",
+    usage: ["Pressing Add sets 1. Going back to 0, with − or by typing it, brings Add back; an emptied field returns to the last value.", "itemLabel is required, since a page usually has many of these: the buttons read \"Add Chicken bowl\", \"Add one Chicken bowl\" and \"Remove one Chicken bowl\".", "Both states are --quantity-stepper-width wide, or as wide as the container with block, so nothing around it moves.", "When the row has its own remove button, like in a cart, use NumberInput with focusableStepper and min={1} instead."],
+    controls: { itemLabel: { type: "text", default: "Chicken bowl", doc: "What is being counted. Required." }, defaultValue: { type: "number", default: 0, min: 0, max: 99 }, max: { type: "number", default: 12, min: 0 }, size: { type: "select", options: SIZES, default: "md" }, addLabel: { type: "text", default: "", doc: "Text of the button at 0. Defaults to Add, or the LocaleProvider's word for it." }, disabled: { type: "boolean" }, block: { type: "boolean", doc: "Fill the container's width." } },
+    states: [{ name: "Empty", props: {} }, { name: "With a quantity", props: { defaultValue: 2 } }, { name: "At the maximum", props: { defaultValue: 12 }, description: "+ looks disabled but keeps focus." }, { name: "Block", props: { defaultValue: 1, block: true } }],
+    extraProps: [{ name: "value / onValueChange", type: "number / (value: number) => void" }, { name: "className", type: "string" }],
+    render: (p) => <div style={bool(p.block) ? { width: "100%", maxWidth: 260 } : undefined}><QuantityStepper key={`${p.defaultValue}-${p.max}`} itemLabel={str(p.itemLabel)} defaultValue={num(p.defaultValue, 0)} max={num(p.max, 12)} size={opt(p.size, "md")} addLabel={str(p.addLabel) || undefined} disabled={bool(p.disabled)} block={bool(p.block)} /></div>,
+    code: (p) => jsx("QuantityStepper", { itemLabel: q(str(p.itemLabel)), value: "{qty}", onValueChange: "{setQty}", max: `{${num(p.max, 12)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, addLabel: p.addLabel ? q(str(p.addLabel)) : undefined, disabled: bool(p.disabled), block: bool(p.block) }),
+    cssBlocks: ["Quantity stepper", "Number input"], related: ["number-input", "button", "card"],
   },
   {
     slug: "calendar", name: "Calendar", group: "Inputs", description: "A month grid for picking a date or a range, with the full date-grid keyboard pattern and locale-aware names and week start.",

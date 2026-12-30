@@ -5,7 +5,7 @@ import {
   ActionBar, ActivityFeed, AreaChart, AttachmentList, AudioPlayer, Autocomplete, AvatarGroup, AvatarInput, Avatar, Banner, BarChart, Board, BoardColumn, BoardItem, Breadcrumbs, Button, Calendar, Carousel, Chat,
   CircularProgress, Citations, CodeBlock, ColorPicker, CommandPalette, CompareSlider, Composer, ConfirmDialog, ContextMenu, CopyButton, DateAvatar, DatePicker, DateRangePicker, dateRangePresets, DocumentTabs, DonutChart, Drawer, DropZone,
   EmojiInput, EventCalendar, Feedback, Field, FilterBar, FunnelChart, Gauge, Heatmap, HeatmapTable, ImageCropper, ImageViewer, LineChart, List, ListItem, LocaleProvider, MailCompose, Markdown, Marquee, MemberList, Modal, Navbar, NavbarLink,
-  NotificationCenter, NumberInput, OneTimeCodeInput, Pagination, Pane, Panes, PasswordInput, PhoneInput, PlanCard, Progress, Questionnaire, Rating, Reactions, RelativeTime, ScatterChart, Segmented, SideNav, Slider,
+  NotificationCenter, NumberInput, OneTimeCodeInput, Pagination, Pane, Panes, PasswordInput, PhoneInput, PlanCard, Progress, QuantityStepper, Questionnaire, Rating, Reactions, RelativeTime, ScatterChart, Segmented, SideNav, Slider,
   SortableList, Sparkline, Spinner, StatTile, Steps, Table, TaskList, Text, TimePicker, Timeline, TitleBar, toast, Toaster, Token, TokenInput, Tour, VideoPlayer, Waveform, type Filter, type TimelineItem,
 } from "@/components";
 import { ptPT } from "@/components/locales/pt-PT";
@@ -35,6 +35,7 @@ function Fields() {
       <Example title="TimePicker"><TimePicker defaultValue="15:30" aria-label="Hora" /></Example>
       <Example title="NumberInput"><NumberInput aria-label="Peso" defaultValue={2.5} step={0.5} unit="kg" /></Example>
       <Example title="NumberInput, itemLabel"><NumberInput focusableStepper itemLabel="Taça de frango" defaultValue={2} min={1} max={12} /></Example>
+      <Example title="QuantityStepper"><div className="row"><QuantityStepper itemLabel="Taça de frango" max={12} /><QuantityStepper itemLabel="Taça de salmão" defaultValue={2} max={12} /></div></Example>
       <Example title="NumberInput, mixed"><NumberInput aria-label="Largura" mixed /></Example>
       <Example title="PasswordInput"><PasswordInput aria-label="Palavra-passe" strength defaultValue="cafe-forte-2026" /></Example>
       <Example title="OneTimeCodeInput"><OneTimeCodeInput /></Example>

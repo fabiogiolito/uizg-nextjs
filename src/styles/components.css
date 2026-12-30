@@ -2686,11 +2686,19 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .number-input:has(.number-input__unit) .input__control { text-align: end; }
 .number-input__unit { white-space: nowrap; }
 .number-input__step { color: var(--color-text-muted); }
+/* A button reached with Tab shows its own ring, not the field's too. */
+.number-input:has(.number-input__step:focus) { border-color: var(--field-border-color); box-shadow: var(--input-shadow); }
 .number-input__step[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .number-input__step[aria-disabled="true"]:hover { background: transparent; }
 .number-input__scrub { display: flex; align-items: center; gap: var(--space-1); align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); cursor: ew-resize; user-select: none; touch-action: none; }
 .number-input__scrub:hover { color: var(--color-text); }
 .number-input:has(.number-input__scrub) .input__control { text-align: start; }
+
+/* ---- Quantity stepper ----
+   An Add button or a Number input, both as wide as the stepper, so nothing jumps when one replaces the other. */
+.quantity-stepper { position: relative; display: inline-flex; flex: none; width: var(--quantity-stepper-width); max-width: 100%; }
+.quantity-stepper--block { display: flex; flex: 1 1 auto; width: 100%; }
+.quantity-stepper > :is(.button, .number-input) { flex: 1; width: 100%; min-width: 0; max-width: none; }
 
 /* ---- Calendar ----
    One table per month. Days are round-cornered buttons; a range paints a soft band behind the cells,
@@ -3569,6 +3577,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
     --touch-calendar-cell-size: max(var(--calendar-cell-size), min(var(--touch-target), (100vw - var(--space-12)) / 7));
     --touch-app-shell-header-height: max(var(--app-shell-header-height), var(--touch-control-height) + var(--space-4));
     --touch-title-bar-height: max(var(--title-bar-height), var(--touch-control-height) + var(--space-2));
+    --touch-quantity-stepper-width: max(var(--quantity-stepper-width), var(--touch-control-height) * 3.5);
     --touch-document-tabs-height: max(var(--document-tabs-height), var(--touch-control-height) + var(--space-1));
   }
   :root[data-touch="auto"] body {
@@ -3577,6 +3586,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
     --calendar-cell-size: var(--touch-calendar-cell-size);
     --app-shell-header-height: var(--touch-app-shell-header-height);
     --title-bar-height: var(--touch-title-bar-height);
+    --quantity-stepper-width: var(--touch-quantity-stepper-width);
     --document-tabs-height: var(--touch-document-tabs-height);
   }
   /* Rows of menus, lists and trees touch each other, so they grow instead of overlapping hit areas. */
