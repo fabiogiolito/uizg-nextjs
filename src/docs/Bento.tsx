@@ -30,6 +30,7 @@ for (const slug of ["app-shell", "plan-card"]) TALL.add(slug);
 Object.assign(SPAN, { panes: 2, "document-tabs": 2, "menu-bar": 2 });
 SPAN.board = 3;
 SPAN.navbar = 2;
+SPAN["bottom-bar"] = 2;
 SPAN["image-viewer"] = 2;
 SPAN["compare-slider"] = 2;
 SPAN["mail-compose"] = 2;
@@ -63,7 +64,7 @@ const ORDER = [
   "breadcrumbs", "pagination", "infinite-scroll", "token", "swatch", "blockquote", "banner", "toast", "dropdown", "popover", "modal", "confirm-dialog", "drawer", "tour", "list", "collapsible",
   "choice", "steps", "marquee", "carousel", "empty-state", "shimmer", "stat-tile", "gauge", "sparkline", "donut-chart", "heatmap", "heatmap-table", "bar-chart", "line-chart", "area-chart", "scatter-chart", "funnel-chart", "waveform", "audio-player", "data-list", "table", "attachment", "attachment-list", "sortable-list", "image-viewer", "image-cropper", "compare-slider", "hover-card",
   "context-menu", "autocomplete", "token-input", "drop-zone", "color-picker", "time-picker", "date-picker", "date-range-picker", "calendar", "event-calendar", "timeline", "collapsible-group",
-  "tree", "toolbar", "action-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
+  "tree", "toolbar", "action-bar", "bottom-bar", "filter-bar", "navbar", "title-bar", "status-bar", "menu-bar", "document-tabs", "code-block", "frame", "video-player",
   "citations", "task-list", "activity-feed", "member-list", "notification-center", "plan-card", "command-palette", "inspector", "reactions", "feedback", "tilt", "emoji-picker", "message", "markdown", "composer", "mail-compose",
   "chat", "questionnaire", "side-nav", "panes", "split", "board", "app-shell",
 ];

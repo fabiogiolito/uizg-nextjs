@@ -42,6 +42,7 @@ export { MailCompose, type MailComposeProps } from "./MailCompose";
 export { Questionnaire, type Question, type Answers } from "./Questionnaire";
 export { Radio } from "./Radio";
 export { cx } from "./cx";
+export { BottomBar, type BottomBarProps } from "./BottomBar";
 export { ActionBar, type ActionBarProps, type Action } from "./ActionBar";
 export { iconNames, type IconName } from "./icons";
 export type { IconType } from "./Icon";

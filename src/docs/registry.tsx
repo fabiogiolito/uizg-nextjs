@@ -6,7 +6,7 @@ import {
   Message, Attachment, Autocomplete, Avatar, AvatarGroup, DateAvatar, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Checkbox, Choice,
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
-  ActionBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
+  ActionBar, BottomBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
   Textarea, ToggleButton, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, QuantityStepper, Skeleton, type Crumb,
@@ -306,6 +306,26 @@ export const registry: DocEntry[] = [
     extraProps: [{"name": "children", "type": "ReactNode", "description": "The quoted text."}],
     render: (p) => <Blockquote cite={str(p.cite) || undefined} href={str(p.href) || undefined} size={opt(p.size, "md")}>{str(p.children)}</Blockquote>,
     cssBlocks: ["Blockquote"],
+  },
+  {
+    slug: "bottom-bar", name: "BottomBar", group: "Layout", description: "A bar that stays at the bottom of a phone screen with a summary and the page's main action.",
+    usage: ["Make it the last child of the page's scrolling wrapper. It is sticky, so it takes its own space and never covers the end of the page.", "By default it only shows up to 640px wide, for pages that have room for a side column on larger screens; show=\"always\" keeps it at any width.", "On phones with a home indicator the bar grows to clear it. This needs export const viewport = { viewportFit: \"cover\" } in the app's layout; without it the browser keeps the whole page clear instead.", "Bottom toasts sit above the bar, and a field that gets focus scrolls clear of it. It publishes its height as --bottom-bar-height on <html>; turn offsetToasts off when the bar isn't at the bottom of the window, as in this preview.", "Without children the actions fill the width."],
+    controls: { children: { type: "boolean", default: true, tsType: "ReactNode", doc: "Summary at the start, e.g. a TextPair." }, actions: { type: "boolean", default: true, tsType: "ReactNode", doc: "Buttons at the end." }, show: { type: "select", options: ["narrow", "always"], default: "narrow", doc: "narrow hides it above 640px. The preview always shows it." }, offsetToasts: { type: "boolean", default: true, doc: "Keep bottom toasts above the bar. Always off in the preview." } },
+    states: [{ name: "Cart", props: {} }, { name: "Only actions", props: { children: false }, description: "The buttons share the width." }],
+    extraProps: [{ name: "aria-label", type: "string", description: "Names the bar and makes it a region landmark." }, { name: "className", type: "string" }],
+    render: (p) => (
+      <div style={{ width: "100%", maxWidth: 390, marginInline: "auto", border: "var(--border-width) solid var(--color-border)" }}>
+        <BottomBar aria-label="Order" show="always" offsetToasts={false} actions={bool(p.actions) ? <>{!bool(p.children) && <Button size="lg">Keep shopping</Button>}<Button size="lg" variant="fill" color="primary">Checkout</Button></> : undefined}>
+          {bool(p.children) && <TextPair title="€24.50" description="3 items" />}
+        </BottomBar>
+      </div>
+    ),
+    code: (p) => {
+      const checkout = '<Button size="lg" variant="fill" color="primary">Checkout</Button>';
+      const attrs = ['  aria-label="Order"', p.show === "always" && '  show="always"', !p.offsetToasts && "  offsetToasts={false}", p.actions && (p.children ? `  actions={${checkout}}` : `  actions={\n    <>\n      <Button size="lg">Keep shopping</Button>\n      ${checkout}\n    </>\n  }`)].filter(Boolean).join("\n");
+      return p.children ? `<BottomBar\n${attrs}\n>\n  <TextPair title="€24.50" description="3 items" />\n</BottomBar>` : `<BottomBar\n${attrs}\n/>`;
+    },
+    cssBlocks: ["Bottom bar"], related: ["navbar", "action-bar", "toast"],
   },
   {
     slug: "navbar", name: "Navbar", group: "Layout", description: "Top navigation bar: brand, page links and actions in one row.",
