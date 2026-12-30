@@ -13,7 +13,7 @@ type Resolved = Record<string, { computed: string; hex: string | null }>;
 
 // Order matters: the first matching group wins.
 const groups: Array<{ title: string; test: RegExp }> = [
-  { title: "Typography", test: /^--(font|title-scale|display-scale|line-height|letter-spacing)/ },
+  { title: "Typography", test: /^--(font|heading|title-scale|display-scale|line-height|letter-spacing)/ },
   { title: "Color", test: /^--color/ },
   { title: "Effects", test: /(shadow|focus-ring|opacity)/ },
   { title: "Spacing", test: /^--(space|inline|button|input|stack|section|card|page|text-pair|list)/ },

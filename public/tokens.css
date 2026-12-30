@@ -19,6 +19,9 @@
   --font-primary: var(--font-inter), system-ui, sans-serif;
   --font-secondary: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
+  /* Titles: display and title Text, and the title of a TextPair (cards, modals) at lg and title. Follows --font-primary until set. */
+  --font-heading: var(--font-primary);
+
   --font-size-base: 14px;
   --font-size-sm: round(calc(var(--font-size-base) * 0.86), 1px);
   --font-size-xs: round(calc(var(--font-size-base) * 0.72), 1px);
@@ -37,6 +40,11 @@
   --letter-spacing: 0;
   --letter-spacing-tight: -0.02em;
   --letter-spacing-wide: 0.06em;
+
+  /* Weight of the same titles as --font-heading. */
+  --heading-weight: var(--font-weight-bold);
+  /* Tracking of the large titles (display and title sizes). */
+  --heading-letter-spacing: var(--letter-spacing-tight);
 
   /* ---- Color: base ---- */
   /* Page backgrounds for each mode. --color-bg resolves to one of them through light-dark(),

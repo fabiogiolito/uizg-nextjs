@@ -94,13 +94,16 @@ const CURVE_NAMES: Record<string, string> = { "cubic-bezier(0.2, 0.8, 0, 1)": "E
 const CURVES = Object.keys(CURVE_NAMES);
 const CHOICES: Record<string, string[]> = {
   "--font-primary": ["var(--font-inter), system-ui, sans-serif", "system-ui, sans-serif", "ui-rounded, system-ui, sans-serif", '"Helvetica Neue", Helvetica, Arial, sans-serif', "Georgia, ui-serif, serif", "var(--font-ibm-plex-mono), ui-monospace, monospace"],
+  "--font-heading": ["var(--font-primary)", "Georgia, ui-serif, serif", "var(--font-inter), system-ui, sans-serif", "system-ui, sans-serif", "ui-rounded, system-ui, sans-serif", "var(--font-ibm-plex-mono), ui-monospace, monospace"],
   "--font-secondary": ["var(--font-ibm-plex-mono), ui-monospace, monospace", "ui-monospace, monospace", "var(--font-inter), system-ui, sans-serif"],
   ...Object.fromEntries(["--ease-snap", "--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
+/** Tokens that follow another one until set, shown with the basic tokens rather than behind "derived". */
+const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing"]);
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [
   [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--color-/, "Neutrals"],
-  [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
+  [/heading/, "Headings"], [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
   [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
   [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
 ];
@@ -117,7 +120,14 @@ function TokenList({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
   return <>{[...groups].map(([h, ts]) => <section key={h} className="tp__group"><h4 className="tp__subheading">{h}</h4>{ts.map(control)}</section>)}</>;
 }
 
-const choiceLabel = (v: string) => CURVE_NAMES[v] ?? v.replace(/var\(--font-([\w-]+)\)/, "$1").split(",")[0].replace(/"/g, "");
+const choiceLabel = (v: string) => CURVE_NAMES[v] ?? (v === "var(--font-primary)" ? "Same as primary" : undefined) ?? v.replace(/var\(--font-([\w-]+)\)/, "$1").split(",")[0].replace(/"/g, "");
+
+/** The value behind a plain `var(--other)`, however many steps away; anything else as is. */
+function follow(value: string, all: TokenInfo[], live: boolean): string {
+  const ref = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  const next = ref && ((live && getOverride(ref)) || all.find((t) => t.name === ref)?.value);
+  return next ? follow(next, all, live) : value;
+}
 
 /** Slider bounds come from the token's original value so they stay put while dragging. */
 function range(name: string, original: number, unit: string) {
@@ -144,7 +154,11 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   const set = (v: string) => setToken(token.name, v);
   const label = token.name.slice(2);
   let control;
-  const num = token.value.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
+  // A follower gets the control its target would have, set to the value it currently follows.
+  const followed = FOLLOWERS.has(token.name);
+  const original = followed ? follow(token.value, allTokens, false) : token.value;
+  const now = followed ? follow(value, allTokens, mounted) : value;
+  const num = original.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
   if (/^(hsl|rgb|#|oklch)/.test(token.value) || token.name.startsWith("--color-")) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
     // A literal hsl() keeps its exact numbers; anything else (derived, rgb, hex) is read from the resolved color.
@@ -160,7 +174,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
     // A bare "0" letter-spacing still means em.
     const unit = num[2] ?? (token.name.includes("letter-spacing") ? "em" : "");
     const r = range(token.name, parseFloat(num[1]), unit);
-    const current = parseFloat(value);
+    const current = parseFloat(now);
     control = (
       <div className="tp__inline">
         <Slider size="sm" className="tp__grow" min={r.min} max={r.max} step={r.step} value={Number.isNaN(current) ? r.min : Math.min(r.max, Math.max(r.min, current))} onChange={(v) => set(`${v}${unit}`)} aria-label={label} />
@@ -180,7 +194,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
       {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
       {mounted && pinned(token.name, allTokens).map((n) => (
         <p key={n} className="tp__hint tp__hint--warn">
-          No effect while {n.slice(2)} is set to a fixed value. <Button variant="ghost" color="primary" size="sm" onClick={() => resetToken(n)}>Reset {n.slice(2)}</Button>
+          {n.slice(2)} is set to its own value, so this doesn&apos;t change it. <Button variant="ghost" color="primary" size="sm" onClick={() => resetToken(n)}>Reset {n.slice(2)}</Button>
         </p>
       ))}
     </div>
@@ -258,7 +272,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
   const mode = mounted ? currentTheme() : "light";
   const theme = activeTheme(themes);
   // Base tokens only; font stacks count as base even though they reference the next/font variables.
-  const base = tokens.filter((t) => !isDerived(t.value) || CHOICES[t.name]);
+  const base = tokens.filter((t) => !isDerived(t.value) || CHOICES[t.name] || FOLLOWERS.has(t.name));
 
   useEffect(() => {
     document.documentElement.dataset.panel = open ? "open" : "closed";

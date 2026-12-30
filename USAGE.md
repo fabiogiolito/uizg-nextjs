@@ -64,11 +64,30 @@ InfiniteScroll loads more as you scroll, but every loaded item stays in the page
 1. Add `content-visibility: auto; contain-intrinsic-size: auto 56px;` (your row height) to the rows. The browser skips laying out and painting rows that are off screen. It's one CSS rule, and find-in-page and screen readers keep working.
 2. Past roughly 10,000 rows, or rows that are expensive to render, virtualize: only the visible rows exist in the DOM. Use `@tanstack/react-virtual` around a List or Table; uizg doesn't wrap it, because it needs fixed or measured row heights and owns the scrolling.
 
+## Theming
+
+Override tokens on `:root` after importing `uizg/tokens.css`. Every token below follows an older one until you set it, so leaving them out changes nothing.
+
+### Headings
+
+`--font-heading` (default `--font-primary`) and `--heading-weight` (default `--font-weight-bold`) style display and title Text, and TextPair titles at `lg` and `title`, which covers Modal and Drawer headers. `--heading-letter-spacing` (default `--letter-spacing-tight`) is the tracking of the two large sizes.
+
+```css
+:root {
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --heading-weight: 500;
+  --heading-letter-spacing: 0;
+}
+```
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
 
 ## Changes
+
+### 0.12.0
+- New `--font-heading`, `--heading-weight` and `--heading-letter-spacing`: a font, weight and tracking for display and title Text and large TextPair titles, apart from the body. They follow `--font-primary`, `--font-weight-bold` and `--letter-spacing-tight` until set.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.
