@@ -99,7 +99,7 @@ const CHOICES: Record<string, string[]> = {
   ...Object.fromEntries(["--ease-snap", "--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
 /** Tokens that follow another one until set, shown with the basic tokens rather than behind "derived". */
-const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing", "--field-border-color", "--focus-ring-color"]);
+const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing", "--field-border-color", "--focus-ring-color", "--control-radius", "--container-radius"]);
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [
   [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--(color|field)-/, "Neutrals"],

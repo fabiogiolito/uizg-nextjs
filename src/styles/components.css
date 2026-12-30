@@ -179,7 +179,7 @@ body {
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   box-shadow: var(--button-shadow);
   cursor: pointer;
   text-align: left;
@@ -211,7 +211,7 @@ body {
   justify-content: center;
   padding-inline: var(--space-1);
   font-size: var(--font-size-xs);
-  border-radius: max(calc(var(--radius) - var(--badge-inset)), 2px);
+  border-radius: max(calc(var(--control-radius) - var(--badge-inset)), 2px);
 }
 /* The side gap counts from the outer edge like the top and bottom ones, so the border is taken off too. */
 .button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--button-pad) - var(--border-width)); }
@@ -254,8 +254,8 @@ body {
 .button-group--block { display: flex; }
 .button-group--block > * { flex: 1; }
 .button-group > .button, .button-group > .choice, .button-group > .input, .button-group > * > .button, .button-group > .select > .select__control { border-radius: 0; }
-.button-group > :first-child.button, .button-group > :first-child.choice, .button-group > :first-child.input, .button-group > :first-child > .button, .button-group > :first-child.select > .select__control { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
-.button-group > :last-child.button, .button-group > :last-child.choice, .button-group > :last-child.input, .button-group > :last-child > .button, .button-group > :last-child.select > .select__control { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.button-group > :first-child.button, .button-group > :first-child.choice, .button-group > :first-child.input, .button-group > :first-child > .button, .button-group > :first-child.select > .select__control { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
+.button-group > :last-child.button, .button-group > :last-child.choice, .button-group > :last-child.input, .button-group > :last-child > .button, .button-group > :last-child.select > .select__control { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
 /* An input between buttons: centered text, no native spinners, and it grows to fill a block group. */
 .button-group > .input { box-shadow: none; }
 .button-group > .input .input__control { text-align: center; -moz-appearance: textfield; appearance: textfield; }
@@ -292,7 +292,7 @@ body {
 /* ---- Toolbar ----
    Raised bar with an inset; the radius is the control radius plus the inset so corners are
    concentric. Groups get a separator line between them. */
-.toolbar { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; max-width: 100%; padding: var(--space-1); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: calc(var(--radius) + var(--space-1) + var(--border-width)); box-shadow: var(--shadow-sm); }
+.toolbar { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; max-width: 100%; padding: var(--space-1); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: calc(var(--control-radius) + var(--space-1) + var(--border-width)); box-shadow: var(--shadow-sm); }
 .toolbar--block { display: flex; width: 100%; }
 .toolbar--ghost { padding: 0; background: transparent; border-color: transparent; box-shadow: none; border-radius: 0; }
 /* No automatic separator before a group pushed to the end; add ToolbarSeparator if wanted. */
@@ -329,7 +329,7 @@ body {
   color: var(--color-text);
   background: var(--color-surface);
   border: calc(var(--border-width) * 2) dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--container-radius);
   cursor: pointer;
   transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out);
 }
@@ -353,7 +353,7 @@ body {
   color: var(--color-primary-text);
   background: color-mix(in srgb, var(--color-primary-soft) 85%, transparent);
   border: calc(var(--border-width) * 2) dashed var(--color-primary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--container-radius);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ease-out-duration) var(--ease-out);
@@ -383,7 +383,7 @@ body {
   color: var(--color-text-muted); /* icon, leading and trailing content; the control sets its own */
   background: var(--color-raised);
   border: var(--border-width) solid var(--field-border-color);
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   box-shadow: var(--input-shadow);
   overflow: hidden;
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
@@ -412,7 +412,7 @@ body {
 .input--sm, .input--xs { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
 .input--xs { font-size: var(--font-size-xs); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
-.input--multiline { height: auto; align-items: flex-start; }
+.input--multiline { height: auto; align-items: flex-start; border-radius: min(var(--control-radius), max(var(--radius), var(--container-radius))); }
 .input--multiline .input__control { field-sizing: content; resize: none; padding-inline: 2px; /* the browser's own, set for the mirror too */ padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
 .input--multiline:is(.input--sm, .input--xs) .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
 .input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
@@ -437,7 +437,7 @@ body {
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--field-border-color);
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   box-shadow: var(--input-shadow);
   cursor: pointer;
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out);
@@ -448,7 +448,7 @@ body {
 .select__control:has(option[value=""]:checked) { color: var(--color-text-subtle); }
 .select__icon, .select__chevron { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
 /* Prepend label sits inside the control's left edge like an Input addon; the control pads by its measured width. */
-.select__prepend { position: absolute; inset-block: var(--border-width); inset-inline-start: var(--border-width); display: flex; align-items: center; padding-inline: var(--input-h-padding); font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: calc(var(--radius) - var(--border-width)); border-end-start-radius: calc(var(--radius) - var(--border-width)); pointer-events: none; white-space: nowrap; }
+.select__prepend { position: absolute; inset-block: var(--border-width); inset-inline-start: var(--border-width); display: flex; align-items: center; padding-inline: var(--input-h-padding); font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: calc(var(--control-radius) - var(--border-width)); border-end-start-radius: calc(var(--control-radius) - var(--border-width)); pointer-events: none; white-space: nowrap; }
 .select:has(.select__prepend) .select__control { padding-inline-start: calc(var(--input-h-padding) + var(--space-2) + var(--select-prepend, 0px)); }
 .select__icon { left: var(--input-h-padding); }
 .select__icon + .select__control { padding-left: calc(var(--input-h-padding) + var(--icon-size) + var(--space-2)); }
@@ -623,7 +623,7 @@ body {
   padding: var(--card-padding);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--container-radius);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   user-select: none;
@@ -678,7 +678,7 @@ body {
   align-items: center;
   min-height: var(--control-height);
   padding: 0 var(--button-h-padding);
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   --checkbox-size: 14px;
 }
 .choice--inline .choice__control, .choice--inline .choice__icon { margin-top: 0; }
@@ -737,8 +737,8 @@ body {
 .token > .avatar.token__icon { --avatar-size: var(--token-circle); width: var(--avatar-size); height: var(--avatar-size); }
 .token > .avatar.token__icon:first-child { margin-inline-start: calc(var(--token-inset) - var(--token-pad)); }
 /* Variants mirror Button: default is raised, outline is just the border. Badge stays a filled pill. */
-.token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--radius); box-shadow: var(--button-shadow); }
-.token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--radius); }
+.token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--control-radius); box-shadow: var(--button-shadow); }
+.token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--control-radius); }
 /* In running text a token selects and copies with the words around it (a flex one would copy on its own line), and a long one wraps. */
 /* Sent mentions match Composer's chip: the text's own size and line, the same narrow side room (a narrow no-break space, about 0.125em), border and radius. */
 .mention-token { display: inline; min-height: 0; padding: 0 0.125em; font: inherit; line-height: inherit; border-radius: var(--radius-sm); white-space: normal; user-select: auto; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -867,11 +867,11 @@ body {
    Centered icon tile, text and actions, capped in width so the description wraps into a short block. */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-12) var(--space-6); text-align: center; }
 .empty-state > .text-pair { max-width: var(--empty-state-max-width); text-wrap: balance; }
-.empty-state__icon { display: flex; align-items: center; justify-content: center; width: calc(var(--control-height) * 1.5); height: calc(var(--control-height) * 1.5); font-size: var(--font-size-lg); color: var(--color-text-muted); background: var(--color-surface); border-radius: var(--radius-lg); }
+.empty-state__icon { display: flex; align-items: center; justify-content: center; width: calc(var(--control-height) * 1.5); height: calc(var(--control-height) * 1.5); font-size: var(--font-size-lg); color: var(--color-text-muted); background: var(--color-surface); border-radius: var(--container-radius); }
 .empty-state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--inline-gap); }
 .empty-state--sm { gap: var(--space-3); padding: var(--space-6) var(--space-4); }
 .empty-state--sm .empty-state__icon { width: var(--control-height); height: var(--control-height); font-size: var(--font-size-base); border-radius: var(--radius); }
-.empty-state--bordered { border: calc(var(--border-width) * 2) dashed var(--color-border); border-radius: var(--radius-lg); }
+.empty-state--bordered { border: calc(var(--border-width) * 2) dashed var(--color-border); border-radius: var(--container-radius); }
 
 /* ---- Blockquote ---- */
 .blockquote { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); border-inline-start: calc(var(--border-width) * 4) solid var(--color-border); }
@@ -1118,7 +1118,7 @@ body {
   background: var(--color-surface);
   border: var(--border-width) solid var(--color-border);
   /* Outer radius = option radius + padding + border, so the corners stay concentric. */
-  border-radius: calc(var(--radius) + var(--segmented-padding) + var(--border-width));
+  border-radius: calc(var(--control-radius) + var(--segmented-padding) + var(--border-width));
 }
 .segmented--block { display: flex; }
 .segmented--block .segmented__option { flex: 1; }
@@ -1379,7 +1379,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .drawer--left, .drawer--right { width: min(var(--drawer-size, var(--drawer-w)), calc(100vw - var(--drawer-inset) * 2)); height: calc(100vh - var(--drawer-inset) * 2); inset-block: var(--drawer-inset); }
 .drawer--right { inset-inline: auto var(--drawer-inset); border-block: 0; border-inline-end: 0; }
 .drawer--left { inset-inline: var(--drawer-inset) auto; border-block: 0; border-inline-start: 0; }
-.drawer--bottom { width: calc(100vw - var(--drawer-inset) * 2); max-width: none; height: var(--drawer-size, auto); max-height: 85vh; inset: auto var(--drawer-inset) var(--drawer-inset); border-inline: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.drawer--bottom { width: calc(100vw - var(--drawer-inset) * 2); max-width: none; height: var(--drawer-size, auto); max-height: 85vh; inset: auto var(--drawer-inset) var(--drawer-inset); border-inline: 0; border-bottom: 0; border-radius: var(--container-radius) var(--container-radius) 0 0; }
 .drawer--bottom.drawer--resizable { max-height: calc(100vh - var(--drawer-inset) * 2); }
 /* Inset: off the edges by the layout gap, bordered and rounded all round like a modal. */
 .drawer--inset, .drawer--inset:modal { --drawer-inset: var(--layout-gap); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); }
@@ -1406,7 +1406,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .drawer--left .drawer__resize { inset-inline-end: calc(var(--space-1) * -1); }
 .drawer--left .drawer__resize::after, .drawer--right .drawer__resize::after { inset-block: var(--radius); inset-inline: calc(var(--space-1) - 1px); }
 .drawer--bottom .drawer__resize { inset-inline: 0; top: calc(var(--space-1) * -1); height: var(--space-2); cursor: row-resize; }
-.drawer--bottom .drawer__resize::after { inset-inline: var(--radius-lg); inset-block: calc(var(--space-1) - 1px); }
+.drawer--bottom .drawer__resize::after { inset-inline: var(--container-radius); inset-block: calc(var(--space-1) - 1px); }
 
 /* ---- Command palette ----
    A modal near the top of the viewport (so it does not jump as results filter) holding a borderless
@@ -1486,7 +1486,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .message--outgoing .message__body { align-items: flex-end; }
 .message__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); line-height: var(--control-height-sm); }
 .message__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
-.message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--radius-lg); }
+.message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--container-radius); }
 .message--plain .message__bubble { padding: var(--space-1) 0; }
 .message__attachments { padding-block: var(--space-1); }
 .message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
@@ -1571,7 +1571,7 @@ body:has(.modal:modal) { overflow: hidden; }
    The picked one grows to the whole width and becomes a pill. */
 .feedback--xs { width: calc(var(--feedback-cell) * 2); padding: 0; border: 0; background: none; color: inherit; transition: grid-template-columns var(--ease-snap-duration) var(--ease-snap); }
 .feedback--xs > .feedback__option:not(.button--pressed) { color: inherit; }
-.feedback--xs:not(.feedback--up, .feedback--down) > .feedback__option { border-radius: var(--radius); }
+.feedback--xs:not(.feedback--up, .feedback--down) > .feedback__option { border-radius: var(--control-radius); }
 .feedback--lg { --feedback-cell: var(--control-height-lg); }
 .feedback--up { grid-template-columns: 1fr 0fr; }
 .feedback--down { grid-template-columns: 0fr 1fr; }
@@ -1648,7 +1648,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .citations__list { counter-reset: citation; }
 
 /* ---- Task list ---- */
-.task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius) + var(--space-3)); box-shadow: var(--shadow-sm); }
+.task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--control-radius) + var(--space-3)); box-shadow: var(--shadow-sm); }
 .task-list__header { display: flex; align-items: center; gap: var(--inline-gap); width: 100%; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
 .task-list__header:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
 /* Planning: the title exists but the breakdown is still being written. Surface background, no expand. */
@@ -1706,7 +1706,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose--readonly .input__control { cursor: default; }
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
-.composer { --composer-radius: min(var(--radius-lg), var(--radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--field-border-color); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
+.composer { --composer-radius: min(var(--container-radius), var(--control-radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--field-border-color); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .composer:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
 /* The main chat composer gets a larger shadow so it stands out from the messages. */
 .chat__composer { box-shadow: var(--shadow-lg); }
@@ -1892,7 +1892,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
   height: var(--image-cropper-height);
   padding: var(--image-cropper-padding);
   background: var(--image-cropper-bg);
-  border-radius: var(--radius-lg);
+  border-radius: var(--container-radius);
   overflow: hidden;
   isolation: isolate;
   cursor: grab;
@@ -2152,7 +2152,7 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
-  border-radius: min(var(--radius-lg), var(--radius) + var(--space-3));
+  border-radius: min(var(--container-radius), var(--control-radius) + var(--space-3));
   box-shadow: var(--shadow-lg);
   animation: toast-in var(--ease-out-duration) var(--ease-out);
 }
@@ -2253,7 +2253,7 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .navbar__brand a { color: inherit; text-decoration: none; }
 /* The padding and matching negative margin keep focus rings from being clipped by the scroll box. */
 .navbar__links { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-width: 0; padding: 4px; margin: -4px; overflow-x: auto; scrollbar-width: none; }
-.navbar__link { display: inline-flex; flex: none; align-items: center; height: var(--control-height); padding-inline: var(--button-h-padding); border-radius: var(--radius); color: var(--color-text-muted); text-decoration: none; white-space: nowrap; transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
+.navbar__link { display: inline-flex; flex: none; align-items: center; height: var(--control-height); padding-inline: var(--button-h-padding); border-radius: var(--control-radius); color: var(--color-text-muted); text-decoration: none; white-space: nowrap; transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
 .navbar__link:hover { color: var(--color-text); background: var(--color-surface-hover); }
 .navbar__link[aria-current="page"] { color: var(--color-text); }
 .navbar__link:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
@@ -2392,7 +2392,7 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
    Layering, from back to front: body cells, sticky column cells, header and footer cells,
    sticky column header/footer cells. Cells scroll under the fixed column, and the fixed
    column's header sits above the other headers. */
-.table-wrap { position: relative; overflow: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.table-wrap { position: relative; overflow: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--radius-max)); background: var(--color-raised); }
 .table-wrap--scroll { overscroll-behavior: contain; }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-base); }
 .table--fixed { table-layout: fixed; }
@@ -2688,7 +2688,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   color: var(--color-text);
   background: transparent;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   cursor: pointer;
   transition: background var(--ease-snap-duration) var(--ease-snap), color var(--ease-snap-duration) var(--ease-snap);
 }
@@ -2699,8 +2699,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .calendar__day--disabled:hover { background: transparent; }
 .calendar__cell--in-range { background: var(--color-primary-soft); }
 .calendar__cell--in-range > .calendar__day:hover { background: var(--color-primary-soft-hover); }
-.calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
-.calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
+.calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
 /* Beats the in-range hover, so a range end being picked by hover is solid like a picked one. */
 .calendar__day.calendar__day--selected, .calendar__cell .calendar__day--selected:hover { color: var(--color-primary-contrast); background: var(--color-primary); }
 
@@ -2714,14 +2714,14 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .event-calendar__header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
 .event-calendar__nav { display: flex; }
 .event-calendar__title { flex: 1; white-space: nowrap; }
-.event-calendar__frame { position: relative; flex: 1; min-height: 0; overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.event-calendar__frame { position: relative; flex: 1; min-height: 0; overflow-x: auto; border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--radius-max)); background: var(--color-raised); }
 .event-calendar__grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 /* Given a height, the month fills it: the rows share the extra space. Week and day scroll inside the frame. */
 .event-calendar__grid:not(.event-calendar__grid--time) { height: 100%; }
 .event-calendar__grid--week { min-width: calc(var(--event-calendar-gutter-width) + var(--event-calendar-day-min-width) * var(--event-calendar-columns, 7)); }
 .event-calendar__head { height: var(--control-height); padding: 0 var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); color: var(--color-text-subtle); text-align: center; white-space: nowrap; }
 .event-calendar__grid--time .event-calendar__head { height: calc(var(--control-height) + var(--space-2)); }
-.event-calendar__number { display: inline-flex; align-items: center; justify-content: center; min-width: var(--event-calendar-day-number-size); height: var(--event-calendar-day-number-size); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); border-radius: var(--radius); }
+.event-calendar__number { display: inline-flex; align-items: center; justify-content: center; min-width: var(--event-calendar-day-number-size); height: var(--event-calendar-day-number-size); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text); border-radius: var(--control-radius); }
 .event-calendar__number--today { color: var(--color-primary-contrast); background: var(--color-primary); }
 
 .event-calendar__cell { position: relative; height: calc(var(--event-calendar-hour-height) / 2); padding: 0; vertical-align: top; border-inline-start: var(--border-width) solid var(--color-border); }
@@ -2813,7 +2813,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .timeline__heading { flex: 1 1 calc(var(--space-unit) * 40); display: flex; flex-direction: column; gap: var(--text-pair-gap); }
 .timeline__heading:empty { flex-basis: 0; }
 .timeline__nav { display: flex; }
-.timeline__frame { container: timeline / inline-size; isolation: isolate; flex: 1; min-height: 0; overflow: auto; overscroll-behavior-x: contain; border: var(--border-width) solid var(--color-border); border-radius: min(var(--radius-lg), var(--radius-max)); background: var(--color-raised); }
+.timeline__frame { container: timeline / inline-size; isolation: isolate; flex: 1; min-height: 0; overflow: auto; overscroll-behavior-x: contain; border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--radius-max)); background: var(--color-raised); }
 .timeline__grid { --timeline-label: min(var(--timeline-label-width), 40cqi); --timeline-day: max(var(--timeline-day-min-width), (100cqi - var(--timeline-label)) / var(--timeline-fit)); width: calc(var(--timeline-label) + var(--timeline-day) * var(--timeline-count)); font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
 
 .timeline__head { position: sticky; inset-block-start: 0; z-index: 4; background: var(--color-raised); border-block-end: var(--border-width) solid var(--color-border); }
@@ -2846,7 +2846,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .timeline__row--group .timeline__name { padding-inline: var(--space-1); }
 /* Under a heading, labels line up with the heading's text. */
 .timeline__row--group ~ .timeline__row .timeline__name { padding-inline-start: calc(var(--space-3) + var(--space-2) + var(--space-unit) * 1.5); }
-.timeline__toggle { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: calc(100% - var(--space-1)); padding-inline: var(--space-2); color: var(--color-text-muted); text-align: start; border-radius: var(--radius); }
+.timeline__toggle { flex: 1; display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: calc(100% - var(--space-1)); padding-inline: var(--space-2); color: var(--color-text-muted); text-align: start; border-radius: var(--control-radius); }
 .timeline__toggle:hover { color: var(--color-text); background: var(--color-surface-hover); }
 .timeline__toggle .timeline__name-label { flex: 0 1 auto; }
 .timeline__count { flex: 1; color: var(--color-text-subtle); }
@@ -3034,7 +3034,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .app-shell--inset { background: var(--color-surface); }
 .app-shell--inset .app-shell__header { border-bottom: 0; }
 .app-shell--inset .app-shell__nav :is(.side-nav__panel, .side-nav__header, .side-nav__footer) { border-color: transparent; }
-.app-shell--inset .app-shell__main { margin: 0 var(--frame-padding) var(--frame-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.app-shell--inset .app-shell__main { margin: 0 var(--frame-padding) var(--frame-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--container-radius); }
 .app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: 0; }
 .app-shell--inset .app-shell__main:has(> .panes) { padding: 0; overflow: hidden; }
 @container app-shell (max-width: 639px) { .app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: var(--frame-padding); } }
@@ -3373,7 +3373,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
    The video fills a black box; controls sit over its bottom edge on a dark gradient and use the dark
    palette in either theme. While playing they fade out once the pointer rests (--idle) unless
    something inside has keyboard focus. Narrow players drop the volume slider and speed. */
-.video-player { position: relative; width: 100%; aspect-ratio: var(--video-player-aspect-ratio); overflow: hidden; background: hsl(0 0% 0%); border-radius: var(--radius-lg); container-type: inline-size; isolation: isolate; }
+.video-player { position: relative; width: 100%; aspect-ratio: var(--video-player-aspect-ratio); overflow: hidden; background: hsl(0 0% 0%); border-radius: var(--container-radius); container-type: inline-size; isolation: isolate; }
 .video-player:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
 .video-player:fullscreen { aspect-ratio: auto; border-radius: 0; }
 .video-player__video { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -3480,7 +3480,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--field-border-color);
-  border-radius: var(--radius);
+  border-radius: var(--control-radius);
   box-shadow: var(--input-shadow);
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }

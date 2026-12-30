@@ -105,6 +105,19 @@ The default is a soft 3px ring in the focus color at 30%. `--focus-ring-width`, 
 
 Replacing the whole `--focus-ring` still works. To use the ring in your own CSS with an offset, write `box-shadow: var(--focus-ring-gap), var(--focus-ring)`.
 
+### Corners
+
+`--radius` still sets everything. To separate them, `--control-radius` (default `--radius`) is for buttons, fields, tabs, tokens and calendar days, and `--container-radius` (default `--radius-lg`) for cards, dialogs, panels, tables and drop zones. Menus stay concentric around their items, and multi-line fields never turn into pills.
+
+```css
+:root {
+  --control-radius: 9999px; /* pill buttons and fields */
+  --container-radius: 0px;  /* square cards; keep the unit, since it is used in calculations */
+}
+```
+
+These two resolve on `:root`. If you change `--radius` on just one part of a page, set `--control-radius` there too.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -115,6 +128,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `--font-heading`, `--heading-weight` and `--heading-letter-spacing`: a font, weight and tracking for display and title Text and large TextPair titles, apart from the body. They follow `--font-primary`, `--font-weight-bold` and `--letter-spacing-tight` until set.
 - New `--field-border-color` and `--field-border-color-hover`: the outline of Input, Textarea, Select, Composer and OneTimeCodeInput, apart from every other border. They follow `--color-border` and `--color-border-strong` until set; "Field borders" above has a 3:1 value.
 - The focus ring is split into `--focus-ring-width`, `--focus-ring-offset` and `--focus-ring-color`. `--focus-ring` is built from them and looks the same by default; "Focus ring" above has the opaque variant.
+- New `--control-radius` and `--container-radius`: corners of controls apart from those of cards and panels, e.g. pill buttons with square cards. They follow `--radius` and `--radius-lg` until set. If you override `--radius` on part of a page rather than on `:root`, add `--control-radius` there.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

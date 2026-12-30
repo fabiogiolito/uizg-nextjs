@@ -17,8 +17,8 @@ const groups: Array<{ title: string; test: RegExp }> = [
   { title: "Color", test: /^--(color|field)/ },
   { title: "Effects", test: /(shadow|focus-ring|opacity)/ },
   { title: "Spacing", test: /^--(space|inline|button|input|stack|section|card|page|text-pair|list)/ },
-  { title: "Sizing", test: /^--(icon|control|container|dropdown)/ },
-  { title: "Borders", test: /^--(border|radius)/ },
+  { title: "Sizing", test: /^--(icon|(control|container)(?!-radius)|dropdown)/ },
+  { title: "Borders", test: /^--(border|radius|control-radius|container-radius)/ },
   { title: "Motion", test: /^--ease/ },
 ];
 

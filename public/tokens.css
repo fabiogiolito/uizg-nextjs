@@ -132,9 +132,9 @@
   /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
   --card-padding-scale: 1;
   --card-padding: calc(var(--space-4) * var(--card-padding-scale));
-  /* Corners of padded containers (Card, Modal, Popover, Toast, Composer, panels): concentric with the controls inside,
-     so --radius plus the padding, never more than --radius-lg. Set it alone for big round cards next to small controls. */
-  --card-radius: min(var(--radius-lg), var(--radius) + var(--card-padding));
+  /* Corners of padded containers (Card, Modal, Popover, panels): --container-radius, but by default no more than concentric
+     with the controls inside (--control-radius plus the padding). Raising --container-radius raises that limit with it. */
+  --card-radius: min(var(--container-radius), var(--control-radius) + var(--card-padding) + max(0px, var(--container-radius) - var(--radius-lg)));
   --frame-padding: var(--space-1);
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
@@ -204,7 +204,7 @@
   --image-viewer-size-lg: 160px;
   --image-viewer-backdrop: hsl(0 0% 0% / 0.85);
   /* CompareSlider: corner radius, knob size and the label chips, dark in every theme to read over photos. */
-  --compare-slider-radius: var(--radius-lg);
+  --compare-slider-radius: var(--container-radius);
   --compare-slider-knob: 40px;
   --compare-slider-label-bg: hsl(0 0% 0% / 0.4);
   /* ImageCropper: height, room around the frame, and what surrounds the crop, dark in every theme so photos read the same. */
@@ -296,7 +296,7 @@
   --plan-card-min-width: 220px;
   /* Carousel: space between slides, corner of the scroll area (so the focus ring follows rounded cards), dot size. */
   --carousel-gap: var(--space-4);
-  --carousel-radius: var(--radius-lg);
+  --carousel-radius: var(--container-radius);
   --carousel-dot-size: calc(var(--space-unit) * 2);
   /* Marquee: space between items, and how far the fade at each edge reaches. */
   --marquee-gap: var(--space-8);
@@ -356,12 +356,16 @@
   --radius-sm: round(calc(var(--radius) * 0.67), 1px);
   --radius-lg: round(calc(var(--radius) * 1.67), 1px);
   --radius-full: 9999px;
+  /* Controls: buttons, fields, tabs, tokens, calendar days. 9999px makes them pills without touching cards. */
+  --control-radius: var(--radius);
+  /* Containers: cards, dialogs, panels, tables, drop zones. */
+  --container-radius: var(--radius-lg);
   /* Most rounding for menus, tables and swatches, so a large --radius doesn't turn them into pills. Small boxes
      (checkboxes, keys, small swatches) instead cap at 30% of their own size, so they never turn into circles. */
   --radius-max: 16px;
   /* Items in menus (Dropdown, Select, the command palette): capped so a large --radius doesn't make them pills.
      The menu around them is this plus --list-padding, exactly concentric. */
-  --menu-item-radius: min(var(--radius), max(min(var(--radius-lg), var(--radius-max)) - var(--list-padding), 2px));
+  --menu-item-radius: min(var(--control-radius), max(min(var(--container-radius), var(--radius-max)) - var(--list-padding), 2px));
 
   /* ---- Layers ----
      Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
