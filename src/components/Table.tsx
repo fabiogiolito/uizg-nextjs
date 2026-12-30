@@ -12,7 +12,10 @@ import { useLabels, useProvidedLocale } from "./Locale";
 export type Column<Row> = {
   key: string;
   header: ReactNode;
-  /** Initial width in px. "auto" measures the widest cell and never stretches beyond it. */
+  /**
+   * Initial width in px. "auto" measures the widest cell and never stretches beyond it.
+   * With layout="auto": the preferred width, and "auto" is as narrow as the content, without wrapping.
+   */
   width?: number | "auto";
   minWidth?: number;
   /** With `fill`, this column absorbs the extra width; its width then acts as a minimum. */
@@ -49,6 +52,12 @@ export type TableProps<Row> = {
   onCellChange?: (rowIndex: number, key: string, value: unknown) => void;
   /** Called after a reorder, resize, hide or rename, with the visible columns in order. */
   onColumnsChange?: (columns: { key: string; width: number; hidden: boolean; label?: string }[]) => void;
+  /**
+   * "fixed": columns have pixel widths and text is cut off. "auto": the table fills its container, the browser
+   * sizes the columns and text wraps. `resizable`, `fill` and the columns' `flex`, `minWidth` and `sticky` need
+   * known pixel widths, so they have no effect with "auto". Default "fixed".
+   */
+  layout?: "fixed" | "auto";
   reorderable?: boolean;
   resizable?: boolean;
   /** Stretch to the container width; the `flex` column (or the last non-sticky one) takes the extra space. */
@@ -99,6 +108,7 @@ export function Table<Row extends Record<string, unknown>>({
   editable = true,
   onCellChange,
   onColumnsChange,
+  layout = "fixed",
   reorderable,
   resizable,
   fill,
@@ -118,6 +128,7 @@ export function Table<Row extends Record<string, unknown>>({
 }: TableProps<Row>) {
   const t = useLabels();
   const locale = useProvidedLocale();
+  const browserSized = layout === "auto";
   const canEdit = (c: Column<Row>) => editable && !!c.editable;
   const [state, setState] = useState<ColumnState[]>(() =>
     columns.map((c) => ({ key: c.key, width: initialWidth(c.width), hidden: false })),
@@ -149,7 +160,7 @@ export function Table<Row extends Record<string, unknown>>({
   );
   const current = useMemo(() => reconcile(state), [state, reconcile]);
   const visible = useMemo(() => current.filter((s) => !s.hidden), [current]);
-  const ordered = useMemo(() => visible.map((s) => ({ ...byKey[s.key], width: s.width, label: s.label })), [visible, byKey]);
+  const ordered = useMemo(() => visible.map((s) => ({ ...byKey[s.key], width: s.width, label: s.label, sticky: browserSized ? undefined : byKey[s.key].sticky })), [visible, byKey, browserSized]);
   const hiddenCount = current.length - visible.length;
 
   const commitColumns = useCallback(
@@ -167,7 +178,7 @@ export function Table<Row extends Record<string, unknown>>({
   const tableRef = useRef<HTMLTableElement>(null);
   // Auto columns the user has resized by hand keep that width until the resizer is double-clicked.
   const [manual, setManual] = useState<string[]>([]);
-  const autoKeys = visible.filter((s) => isAuto(s.key) && !manual.includes(s.key)).map((s) => s.key).join(",");
+  const autoKeys = browserSized ? "" : visible.filter((s) => isAuto(s.key) && !manual.includes(s.key)).map((s) => s.key).join(",");
   useLayoutEffect(() => {
     const table = tableRef.current;
     if (!table || !autoKeys) return;
@@ -333,6 +344,11 @@ export function Table<Row extends Record<string, unknown>>({
   // Fill: the table is as wide as its wrapper (never narrower than its columns) and one column has no fixed width.
   // Auto columns are never the flex column: they must stay at their measured width.
   const flexKey = fill ? (ordered.find((c) => c.flex && !isAuto(c.key)) ?? [...ordered].reverse().find((c) => !c.sticky && !isAuto(c.key)) ?? [...ordered].reverse().find((c) => !isAuto(c.key)))?.key : undefined;
+  const colStyle = (c: { key: string; width: number }): CSSProperties | undefined => {
+    // The browser sizes from the column definition: state holds the 160px default.
+    const width = browserSized ? byKey[c.key].width : c.key === flexKey ? undefined : c.width;
+    return typeof width === "number" && width ? { width } : undefined;
+  };
   const selectClass = (base: string) =>
     cx(base, `${base}--select`, selectStickyLeft && `${base}--sticky ${base}--sticky-left`, lastLeft === "__select" && `${base}--sticky-edge-left`);
   const selectStyle = selectStickyLeft ? { left: 0 } : undefined;
@@ -344,13 +360,13 @@ export function Table<Row extends Record<string, unknown>>({
     >
       <table
         ref={tableRef}
-        className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain")}
-        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
+        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain")}
+        style={browserSized ? undefined : fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
           {selectable && <col style={{ width: selectWidth }} />}
           {ordered.map((c) => (
-            <col key={c.key} style={c.key === flexKey || !c.width ? undefined : { width: c.width }} />
+            <col key={c.key} style={colStyle(c)} />
           ))}
         </colgroup>
         <thead className="table__head">
@@ -419,7 +435,7 @@ export function Table<Row extends Record<string, unknown>>({
                       </Dropdown>
                     )}
                   </div>
-                  {resizable && (
+                  {resizable && !browserSized && (
                     <span
                       className="table__resizer"
                       onPointerDown={(e) => onResizeStart(c.key, e)}

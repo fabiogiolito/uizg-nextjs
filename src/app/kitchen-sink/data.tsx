@@ -155,6 +155,7 @@ function TableExamples() {
         onCellChange={(i, key, value) => setRows((r) => r.map((row, j) => (j === i ? { ...row, [key]: value } : row)))}
       />
       <Example title="Plain and spacious, fills the width"><Invoices /></Example>
+      <Example title="Browser-sized columns" note="read only, text wraps"><Beans /></Example>
       <Example title="Empty"><Card size="sm"><EmptyState size="sm" icon="search" title="No people match “cobol”" description="Try another name or clear the filters." actions={<Button size="sm">Clear filters</Button>} /></Card></Example>
       <Example title="Row anchors" note="hover a name"><States slug="table" skip more={{ "Read only": { rowAnchors: true, editable: false, selectable: false, fill: true } }} min={2000} /></Example>
       <Example title="The same classes on a hand-written table">
@@ -204,6 +205,22 @@ function Invoices() {
       { key: "total", header: "Total", width: 100, align: "end", render: (r) => <Text numeric>${r.total.toLocaleString("en-US")}</Text> },
     ]} />
   );
+}
+
+const beans = [
+  { name: "Yirgacheffe Konga", notes: "Bergamot, apricot and black tea. Best as a pour-over, a little finer than usual.", origin: "Ethiopia", price: 18 },
+  { name: "Huila Pink Bourbon", notes: "Red fruit and panela, with a long and very sweet finish.", origin: "Colombia", price: 21 },
+  { name: "Cerrado Natural", notes: "Hazelnut and cocoa. The house espresso.", origin: "Brazil", price: 14 },
+];
+const beanColumns: Column<(typeof beans)[number]>[] = [
+  { key: "name", header: "Coffee" },
+  { key: "notes", header: "Tasting notes" },
+  { key: "origin", header: "Origin" },
+  { key: "price", header: "Price", align: "end", render: (b) => <Text numeric>${b.price}</Text> },
+  { key: "actions", header: "", width: "auto", render: () => <Button size="sm">Order again</Button> },
+];
+function Beans() {
+  return <Table layout="auto" columns={beanColumns} rows={beans} rowKey={(b) => b.name} />;
 }
 
 function TimelineExample() {

@@ -2464,6 +2464,12 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .table--bordered .table__row:last-child .table__cell { border-bottom: var(--border-width) solid var(--color-border); }
 .table--bordered .table__cell:last-child, .table--bordered .table__head-cell:last-child, .table--bordered .table__foot-cell:last-child { border-right: 0; }
 
+/* layout="auto": the browser sizes the columns and text wraps between words. The longest word still sets a column's minimum, so a table that can't fit scrolls. */
+.table--auto :is(.table__cell, .table__head-cell, .table__foot-cell) { white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+.table--auto :is(.table__cell--fit, .table__head-cell--fit) { width: 1px; white-space: nowrap; }
+/* The editor asks for the width of its text, so the column doesn't jump when editing starts. */
+.table--auto .table__editor { field-sizing: content; }
+
 /* Fixed columns */
 .table__cell--sticky { position: sticky; z-index: 2; }
 .table__head-cell--sticky, .table__foot-cell--sticky,
