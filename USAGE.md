@@ -90,6 +90,94 @@ InfiniteScroll loads more as you scroll, but every loaded item stays in the page
 1. Add `content-visibility: auto; contain-intrinsic-size: auto 56px;` (your row height) to the rows. The browser skips laying out and painting rows that are off screen. It's one CSS rule, and find-in-page and screen readers keep working.
 2. Past roughly 10,000 rows, or rows that are expensive to render, virtualize: only the visible rows exist in the DOM. Use `@tanstack/react-virtual` around a List or Table; uizg doesn't wrap it, because it needs fixed or measured row heights and owns the scrolling.
 
+## Theming
+
+Override tokens on `:root` after importing `uizg/tokens.css`. Every token below follows an older one until you set it, so leaving them out changes nothing.
+
+### Headings
+
+`--font-heading` (default `--font-primary`) and `--heading-weight` (default `--font-weight-bold`) style display and title Text, and TextPair titles at `lg` and `title`, which covers Modal and Drawer headers. `--heading-letter-spacing` (default `--letter-spacing-tight`) is the tracking of the two large sizes.
+
+```css
+:root {
+  --font-heading: var(--font-fraunces), Georgia, serif;
+  --heading-weight: 500;
+  --heading-letter-spacing: 0;
+}
+```
+
+### Field borders
+
+`--field-border-color` (default `--color-border`) outlines Input, Textarea, Select, Composer, OneTimeCodeInput and everything built on them; `--field-border-color-hover` (default `--color-border-strong`) is its hover. The default is faint on purpose. For the 3:1 that WCAG 1.4.11 asks of field outlines, use a mid gray in both modes:
+
+```css
+:root {
+  --field-border-color: light-dark(hsl(50 6% 54%), hsl(50 6% 46%));
+  --field-border-color-hover: var(--color-text-muted);
+}
+```
+
+### Focus ring
+
+The default is a soft 3px ring in the focus color at 30%. `--focus-ring-width`, `--focus-ring-offset` and `--focus-ring-color` change its parts. The opaque variant, a solid ring set off from the element, reads on any background, including tinted ones:
+
+```css
+:root {
+  --focus-ring-color: var(--color-primary-text);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+}
+```
+
+Replacing the whole `--focus-ring` still works. To use the ring in your own CSS with an offset, write `box-shadow: var(--focus-ring-gap), var(--focus-ring)`.
+
+### Corners
+
+`--radius` still sets everything. To separate them, `--control-radius` (default `--radius`) is for buttons, fields, tabs, tokens and calendar days, and `--container-radius` (default `--radius-lg`) for cards, dialogs, panels, tables and drop zones. Menus stay concentric around their items, and multi-line fields never turn into pills.
+
+```css
+:root {
+  --control-radius: 9999px; /* pill buttons and fields */
+  --container-radius: 0px;  /* square cards; keep the unit, since it is used in calculations */
+}
+```
+
+These two resolve on `:root`. If you change `--radius` on just one part of a page, set `--control-radius` there too.
+
+### Shadows
+
+`--shadow-color` (black by default) colors all three shadows, and `--shadow-strength` (1) scales their opacity, so warm or deeper shadows don't need the three rewritten. In dark mode shadows are thin outlines and ignore both.
+
+```css
+:root {
+  --shadow-color: hsl(28 60% 25%);
+  --shadow-strength: 1.5;
+}
+```
+
+### Contrast check
+
+The theme editor on the docs site warns when text, muted text, subtle text or an accent (primary, success, warning, danger, both as text and under its own label) falls under 4.5:1, WCAG's minimum for normal text. It checks the mode you are viewing, so switch modes to check both. It is a warning only. The default theme shows some too (subtle text, success, warning and danger as text, and just barely the primary button label); darken those tokens if you need AA everywhere.
+
+## Touch mode
+
+Off by default. Turn it on with one attribute on `<html>`; it needs no extra import:
+
+```tsx
+<html lang="en" data-touch="auto">
+```
+
+It only applies on touch screens (`@media (pointer: coarse)`), so a laptop with a mouse looks the same as before. There:
+
+- Default-size controls are 44px tall (`--control-height`, or your own value if it's larger), and `lg` ones 51px. Calendar days grow too, as far as the screen allows, and so do the rows of menus, lists and trees.
+- `size="sm"`, `size="xs"` and icon-only buttons (close, remove, calendar arrows, reaction chips) keep their look and get an invisible hit area of 44px. Next to another control the area only grows up and down, so taps don't land on the neighbour. Small Inputs do the same; so do small Selects where the browser supports styling them (`appearance: base-select`). Where it doesn't, a small Select stays as tall as it looks.
+- Text inside fields is at least 16px at every size, so iOS Safari doesn't zoom the page when one gets focus. The rest of the theme keeps its font size.
+- A Toast's close button is always visible, since there is no hover.
+
+`--touch-target` (44px) changes the size. Leave about 16px between stacked rows of small buttons so their areas don't overlap. Checkbox, Radio, Switch and Slider keep their size; give them a label, which is part of the target.
+
+If you set `--control-height` yourself under `@media (pointer: coarse)`, replace that with the attribute: your rule also makes small controls bigger.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -97,6 +185,17 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.12.0
+- New `--font-heading`, `--heading-weight` and `--heading-letter-spacing`: a font, weight and tracking for display and title Text and large TextPair titles, apart from the body. They follow `--font-primary`, `--font-weight-bold` and `--letter-spacing-tight` until set.
+- New `--field-border-color` and `--field-border-color-hover`: the outline of Input, Textarea, Select, Composer and OneTimeCodeInput, apart from every other border. They follow `--color-border` and `--color-border-strong` until set; "Field borders" above has a 3:1 value.
+- The focus ring is split into `--focus-ring-width`, `--focus-ring-offset` and `--focus-ring-color`. `--focus-ring` is built from them and looks the same by default; "Focus ring" above has the opaque variant.
+- New `--control-radius` and `--container-radius`: corners of controls apart from those of cards and panels, e.g. pill buttons with square cards. They follow `--radius` and `--radius-lg` until set. If you override `--radius` on part of a page rather than on `:root`, add `--control-radius` there.
+- New `--shadow-color` and `--shadow-strength`: tint or deepen `--shadow-sm`, `--shadow` and `--shadow-lg` together. Same shadows by default.
+- Docs theme editor: warns about color pairs under 4.5:1, in a list at the top and beside the token that causes them. Self-check: `node src/docs/contrast.check.mjs`.
+- New touch mode, off by default: `<html data-touch="auto">` makes controls 44px tall on touch screens and gives small and icon-only buttons a 44px hit area without changing their look. `--touch-target` sets the size. See "Touch mode" above.
+- Touch mode also keeps the text in fields at 16px or more, so iOS Safari doesn't zoom in on focus; `--font-size-base` no longer has to be raised for that.
+- `ToggleButton` with `variant="fill"` is a raised button while off, instead of a gray one that looked disabled.
+- `Input type="search"` (and FilterBar's search) draws the clear button as an x icon in the theme's colors instead of the browser's blue one. Browsers that show no clear button stay without one.
+- Tabs that don't fit scroll sideways inside their row instead of widening the page, and the selected tab scrolls into view.
 - New `LocaleProvider`: sets the `locale` and the built-in texts (`labels`) of every component inside it. A component's own prop wins over the provider, and the provider over the English default; without a provider everything reads as before. `useLabels()` and `useLocale()` read it in your own components, `Labels` types every text and `englishLabels` has the defaults. Labels with values in them are functions, so word order and plurals can change. See [Localization](#localization).
 - European Portuguese texts: `import { ptPT } from "uizg/locales/pt-PT"`, a separate entry, including the search words of EmojiPicker.
 - Self-check for hardcoded texts: `node src/components/labels.check.mjs`.

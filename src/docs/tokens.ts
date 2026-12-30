@@ -104,7 +104,18 @@ function computedToHex(value: string): string | null {
     const a = m[4] === undefined ? 1 : parseFloat(m[4]);
     return `#${toHex(+m[1])}${toHex(+m[2])}${toHex(+m[3])}${a < 1 ? toHex(a) : ""}`;
   }
-  return null;
+  return drawnToHex(value);
+}
+/** oklch(), lab() and out-of-range srgb: draw the color and read the pixel back. */
+let canvas: CanvasRenderingContext2D | null = null;
+function drawnToHex(value: string): string | null {
+  canvas ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  if (!canvas || !CSS.supports("color", value)) return null;
+  canvas.clearRect(0, 0, 1, 1);
+  canvas.fillStyle = value;
+  canvas.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = canvas.getImageData(0, 0, 1, 1).data;
+  return `#${[r, g, b].map((n) => toHex(n / 255)).join("")}${a < 255 ? toHex(a / 255) : ""}`;
 }
 
 /** Resolves a token to what the browser actually uses: a hex color, or the substituted value. */
@@ -121,6 +132,14 @@ export function resolveToken(name: string): { value: string; hex: string | null 
   const bg = getComputedStyle(probe).backgroundColor;
   const hex = bg && bg !== "rgba(0, 0, 0, 0)" ? computedToHex(bg) : null;
   return { value, hex };
+}
+
+/** Resolves a length token such as round(calc(…)) to the pixels the browser uses, "10px". */
+export function resolveLength(name: string): string {
+  if (typeof document === "undefined") return "0px";
+  resolveToken(name); // creates the probe
+  probe!.style.width = `var(${name})`;
+  return getComputedStyle(probe!).width;
 }
 
 export const refsIn = (value: string) => Array.from(value.matchAll(/var\((--[\w-]+)/g)).map((m) => m[1]);

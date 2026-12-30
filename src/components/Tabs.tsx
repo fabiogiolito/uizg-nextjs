@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import type { IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
+import { scrollIntoNearest } from "./scroll";
 
 export type TabItem = {
   value: string;
@@ -42,6 +43,7 @@ export const panelId = (id: string, value: string) => `${id}-panel-${value}`;
  * Horizontal tabs with an underline indicator. Each tab is a wrapper holding a ghost button,
  * so other buttons placed in the row are not styled as tabs. Only the selected tab is a Tab stop;
  * arrow keys, Home and End move between tabs, and Enter or Space selects the focused one.
+ * Tabs that don't fit scroll sideways inside the row.
  */
 export function Tabs({ items, value, defaultValue, onChange, size = "md", block, trailing, className, children, id, "aria-label": ariaLabel }: TabsProps) {
   const [internal, setInternal] = useState(defaultValue ?? items.find((i) => !i.disabled)?.value);
@@ -50,11 +52,14 @@ export function Tabs({ items, value, defaultValue, onChange, size = "md", block,
     setInternal(v);
     onChange?.(v);
   };
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => scrollIntoNearest(listRef.current?.querySelector<HTMLElement>(".tabs__tab--active")), [active]);
   // The Tab stop is the selected tab, or the first enabled one when none is selected.
   const tabStop = items.find((i) => i.value === active && !i.disabled)?.value ?? items.find((i) => !i.disabled)?.value;
   return (
     <div className={cx("tabs", block && "tabs--block", className)}>
       <div
+        ref={listRef}
         role="tablist"
         aria-label={ariaLabel}
         className="tabs__list"

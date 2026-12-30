@@ -15,12 +15,12 @@ type Resolved = Record<string, { computed: string; hex: string | null }>;
 
 // Order matters: the first matching group wins.
 const groups: Array<{ title: Parameters<Labels["tokenGroup"]>[0]; test: RegExp }> = [
-  { title: "Typography", test: /^--(font|title-scale|display-scale|line-height|letter-spacing)/ },
-  { title: "Color", test: /^--color/ },
+  { title: "Typography", test: /^--(font|heading|title-scale|display-scale|line-height|letter-spacing)/ },
+  { title: "Color", test: /^--(color|field)/ },
   { title: "Effects", test: /(shadow|focus-ring|opacity)/ },
   { title: "Spacing", test: /^--(space|inline|button|input|stack|section|card|page|text-pair|list)/ },
-  { title: "Sizing", test: /^--(icon|control|container|dropdown)/ },
-  { title: "Borders", test: /^--(border|radius)/ },
+  { title: "Sizing", test: /^--(icon|(control|container)(?!-radius)|dropdown)/ },
+  { title: "Borders", test: /^--(border|radius|control-radius|container-radius)/ },
   { title: "Motion", test: /^--ease/ },
 ];
 

@@ -19,6 +19,9 @@
   --font-primary: var(--font-inter), system-ui, sans-serif;
   --font-secondary: var(--font-ibm-plex-mono), ui-monospace, monospace;
 
+  /* Titles: display and title Text, and the title of a TextPair (cards, modals) at lg and title. Follows --font-primary until set. */
+  --font-heading: var(--font-primary);
+
   --font-size-base: 14px;
   --font-size-sm: round(calc(var(--font-size-base) * 0.86), 1px);
   --font-size-xs: round(calc(var(--font-size-base) * 0.72), 1px);
@@ -38,6 +41,11 @@
   --letter-spacing-tight: -0.02em;
   --letter-spacing-wide: 0.06em;
 
+  /* Weight of the same titles as --font-heading. */
+  --heading-weight: var(--font-weight-bold);
+  /* Tracking of the large titles (display and title sizes). */
+  --heading-letter-spacing: var(--letter-spacing-tight);
+
   /* ---- Color: base ---- */
   /* Page backgrounds for each mode. --color-bg resolves to one of them through light-dark(),
      which follows the element's color-scheme, and every neutral derives from --color-bg. */
@@ -55,6 +63,9 @@
   --color-surface-hover: hsl(from var(--color-bg) h 12 calc(l - 6));
   --color-border: hsl(from var(--color-bg) h 12 calc(l - 12));
   --color-border-strong: hsl(from var(--color-bg) h 12 calc(l - 22));
+  /* Outline of fields: Input, Textarea, Select, Composer, one-time code. Set it darker (3:1 against the page) to meet WCAG 1.4.11. */
+  --field-border-color: var(--color-border);
+  --field-border-color-hover: var(--color-border-strong);
   --color-text: hsl(from var(--color-bg) h 12 calc(l - 92));
   --color-text-muted: hsl(from var(--color-bg) h 12 calc(l - 65));
   --color-text-subtle: hsl(from var(--color-bg) h 12 calc(l - 40));
@@ -121,9 +132,9 @@
   /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
   --card-padding-scale: 1;
   --card-padding: calc(var(--space-4) * var(--card-padding-scale));
-  /* Corners of padded containers (Card, Modal, Popover, Toast, Composer, panels): concentric with the controls inside,
-     so --radius plus the padding, never more than --radius-lg. Set it alone for big round cards next to small controls. */
-  --card-radius: min(var(--radius-lg), var(--radius) + var(--card-padding));
+  /* Corners of padded containers (Card, Modal, Popover, panels): --container-radius, but by default no more than concentric
+     with the controls inside (--control-radius plus the padding). Raising --container-radius raises that limit with it. */
+  --card-radius: min(var(--container-radius), var(--control-radius) + var(--card-padding) + max(0px, var(--container-radius) - var(--radius-lg)));
   --frame-padding: var(--space-1);
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
@@ -148,6 +159,8 @@
   --control-height: var(--space-8);
   --control-height-sm: round(calc(var(--control-height) * 0.86), 1px);
   --control-height-lg: round(calc(var(--control-height) * 1.15), 1px);
+  /* Smallest tap target in touch mode (<html data-touch="auto"> on a touch screen); unused otherwise. */
+  --touch-target: 44px;
   --container-max-width: 1280px;
   --avatar-size: var(--control-height);
   --avatar-size-xs: 20px;
@@ -193,7 +206,7 @@
   --image-viewer-size-lg: 160px;
   --image-viewer-backdrop: hsl(0 0% 0% / 0.85);
   /* CompareSlider: corner radius, knob size and the label chips, dark in every theme to read over photos. */
-  --compare-slider-radius: var(--radius-lg);
+  --compare-slider-radius: var(--container-radius);
   --compare-slider-knob: 40px;
   --compare-slider-label-bg: hsl(0 0% 0% / 0.4);
   /* ImageCropper: height, room around the frame, and what surrounds the crop, dark in every theme so photos read the same. */
@@ -285,7 +298,7 @@
   --plan-card-min-width: 220px;
   /* Carousel: space between slides, corner of the scroll area (so the focus ring follows rounded cards), dot size. */
   --carousel-gap: var(--space-4);
-  --carousel-radius: var(--radius-lg);
+  --carousel-radius: var(--container-radius);
   --carousel-dot-size: calc(var(--space-unit) * 2);
   /* Marquee: space between items, and how far the fade at each edge reaches. */
   --marquee-gap: var(--space-8);
@@ -345,12 +358,16 @@
   --radius-sm: round(calc(var(--radius) * 0.67), 1px);
   --radius-lg: round(calc(var(--radius) * 1.67), 1px);
   --radius-full: 9999px;
+  /* Controls: buttons, fields, tabs, tokens, calendar days. 9999px makes them pills without touching cards. */
+  --control-radius: var(--radius);
+  /* Containers: cards, dialogs, panels, tables, drop zones. */
+  --container-radius: var(--radius-lg);
   /* Most rounding for menus, tables and swatches, so a large --radius doesn't turn them into pills. Small boxes
      (checkboxes, keys, small swatches) instead cap at 30% of their own size, so they never turn into circles. */
   --radius-max: 16px;
   /* Items in menus (Dropdown, Select, the command palette): capped so a large --radius doesn't make them pills.
      The menu around them is this plus --list-padding, exactly concentric. */
-  --menu-item-radius: min(var(--radius), max(min(var(--radius-lg), var(--radius-max)) - var(--list-padding), 2px));
+  --menu-item-radius: min(var(--control-radius), max(min(var(--container-radius), var(--radius-max)) - var(--list-padding), 2px));
 
   /* ---- Layers ----
      Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
@@ -365,12 +382,24 @@
   --z-modal: 100;
 
   /* ---- Effects ---- */
-  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.06);
-  --shadow: 0 2px 8px hsl(0 0% 0% / 0.08);
-  --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.12);
+  /* The color of the three shadows, each at its own opacity, and how strong they are together (0 is none, 2 is double).
+     Light mode only: in dark mode shadows are thin outlines in the border color. */
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-strength: 1;
+  --shadow-sm: 0 1px 2px hsl(from var(--shadow-color) h s l / calc(alpha * 0.06 * var(--shadow-strength)));
+  --shadow: 0 2px 8px hsl(from var(--shadow-color) h s l / calc(alpha * 0.08 * var(--shadow-strength)));
+  --shadow-lg: 0 8px 24px hsl(from var(--shadow-color) h s l / calc(alpha * 0.12 * var(--shadow-strength)));
   --button-shadow: var(--shadow-sm);
   --input-shadow: var(--shadow-sm);
-  --focus-ring: 0 0 0 3px hsl(from var(--color-focus) h s l / 0.3);
+  /* Keyboard focus: a soft ring touching the element. For a solid one that stands out on any background, set the color
+     to var(--color-primary-text), the width to 2px and the offset to 2px. */
+  --focus-ring-width: 3px;
+  /* Space between the element and the ring, filled with the page background. */
+  --focus-ring-offset: 0px;
+  --focus-ring-color: hsl(from var(--color-focus) h s l / 0.3);
+  --focus-ring: 0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
+  /* Drawn over the ring to open the offset: box-shadow: var(--focus-ring-gap), var(--focus-ring). */
+  --focus-ring-gap: 0 0 0 var(--focus-ring-offset) var(--color-bg);
   --opacity-disabled: 0.5;
 
   /* ---- Motion ---- */

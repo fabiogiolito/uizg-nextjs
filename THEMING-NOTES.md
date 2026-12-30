@@ -13,15 +13,10 @@ Found while building the theme editor (`src/docs/ThemePanel.tsx`). Each one is a
 - **Primary action style**: "fill + primary" is a convention written in the docs, not a token. Themes like the reference ("Primary action: Neutral") need `--color-action` (defaults to primary) that fill buttons read.
 
 ## Typography
-- **Heading font**: display and title use `--font-primary`. Add `--font-heading` (defaults to primary) so you can pair a serif heading with a sans body.
-- **Heading weight and tracking**: display and title share `--font-weight-bold` and `--letter-spacing-tight`. Add `--heading-weight` and `--heading-letter-spacing`.
 - **Type scale ratio**: the sizes use fixed multipliers (0.72, 0.86, 1.15, 1.5, 2.25). Add `--type-scale` to make the jumps tighter or more dramatic.
 - **Label case**: `.text--label` and list headings are always uppercase. Add `--label-transform` (uppercase or none).
 
 ## Shape and depth
-- **Shadow color and strength**: the shadows hardcode `hsl(0 0% 0% / 0.06 … 0.12)`. Add `--shadow-color` and `--shadow-strength` so one slider controls depth. The Brutal preset has to rewrite all three shadows by hand.
-- **Focus ring width and offset**: `3px` lives inside `--focus-ring`. Add `--focus-ring-width`.
-- **Control radius vs. container radius**: buttons and inputs use `--radius`, cards use `--radius-lg` (×1.67). Some themes want pill buttons with square cards. Add `--control-radius` and `--container-radius` (default to the current values).
 - **Radius scale ratio**: the 0.67 and 1.67 multipliers are fixed. Add `--radius-scale`.
 
 ## Density and motion
