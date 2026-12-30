@@ -144,6 +144,8 @@ Replacing the whole `--focus-ring` still works. To use the ring in your own CSS 
 
 These two resolve on `:root`. If you change `--radius` on just one part of a page, set `--control-radius` there too.
 
+When corners are rounder than the side padding, the padding grows with them, so pills don't look cramped. `--radius-padding-factor` (0.75) sets how much: 0 is off, 1 matches the corner. A fixed `--button-h-padding` or `--input-h-padding` stays as you set it. The growth resolves on `:root` too, so it follows the root's radius.
+
 ### Shadows
 
 `--shadow-color` (black by default) colors all three shadows, and `--shadow-strength` (1) scales their opacity, so warm or deeper shadows don't need the three rewritten. In dark mode shadows are thin outlines and ignore both.
@@ -189,6 +191,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `--field-border-color` and `--field-border-color-hover`: the outline of Input, Textarea, Select, Composer and OneTimeCodeInput, apart from every other border. They follow `--color-border` and `--color-border-strong` until set; "Field borders" above has a 3:1 value.
 - The focus ring is split into `--focus-ring-width`, `--focus-ring-offset` and `--focus-ring-color`. `--focus-ring` is built from them and looks the same by default; "Focus ring" above has the opaque variant.
 - New `--control-radius` and `--container-radius`: corners of controls apart from those of cards and panels, e.g. pill buttons with square cards. They follow `--radius` and `--radius-lg` until set. If you override `--radius` on part of a page rather than on `:root`, add `--control-radius` there.
+- Side padding grows with round corners: buttons, fields, badges, tokens, menu rows and, at half strength, cards and other containers. The default theme is unchanged; `--radius-padding-factor: 0` restores the old padding. New `--card-h-padding`: the side padding of cards, dialogs, popovers and toasts. Multi-line and token fields now keep the corners of a one-line field.
 - New `--shadow-color` and `--shadow-strength`: tint or deepen `--shadow-sm`, `--shadow` and `--shadow-lg` together. Same shadows by default.
 - Docs theme editor: warns about color pairs under 4.5:1, in a list at the top and beside the token that causes them. Self-check: `node src/docs/contrast.check.mjs`.
 - New touch mode, off by default: `<html data-touch="auto">` makes controls 44px tall on touch screens and gives small and icon-only buttons a 44px hit area without changing their look. `--touch-target` sets the size. See "Touch mode" above.
