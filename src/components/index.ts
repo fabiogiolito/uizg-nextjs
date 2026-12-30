@@ -92,6 +92,7 @@ export { Breadcrumbs, type Crumb } from "./Breadcrumbs";
 export { Pagination, pageRange } from "./Pagination";
 export { NumberInput } from "./NumberInput";
 export { Calendar, type DateRange } from "./Calendar";
+export { todayIn } from "./dates";
 export { EventCalendar, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView, type EventCalendarProps } from "./EventCalendar";
 export { Timeline, type TimelineProps, type TimelineItem, type TimelineGroup, type TimelineView, type TimelineColor } from "./Timeline";
 export { shiftDependents, type Schedulable } from "./timelineSchedule";

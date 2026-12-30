@@ -1,6 +1,6 @@
 // Self-check for the calendar date helpers: node src/components/dates.check.mjs
 import assert from "node:assert/strict";
-import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, regionWeekStart, slotRange, startOfWeek, weekDays } from "./dates.ts";
+import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, regionWeekStart, slotRange, startOfWeek, todayIn, weekDays } from "./dates.ts";
 
 // Clocks change in March and November in New York, in October and April in Sydney, and at midnight itself in Santiago.
 for (const zone of ["America/New_York", "Australia/Sydney", "America/Santiago", "UTC"]) {
@@ -71,4 +71,13 @@ if (getWeekInfo) {
   Intl.Locale.prototype.getWeekInfo = getWeekInfo;
   assert.equal(regionWeekStart("pt-PT-u-fw-sun"), 0);
 }
+// 25 hours apart, so never on the same day, wherever this runs.
+for (const zone of ["America/New_York", "Pacific/Kiritimati", "Pacific/Pago_Pago", "UTC"]) {
+  process.env.TZ = zone;
+  const [ahead, behind] = [todayIn("Pacific/Kiritimati"), todayIn("Pacific/Pago_Pago")];
+  assert.ok(ahead > behind, `todayIn differs between zones, from ${zone}`);
+  assert.equal(ahead.getTime(), new Date(ahead.getFullYear(), ahead.getMonth(), ahead.getDate()).getTime(), "local midnight");
+  assert.equal(dayKey(todayIn(zone)), dayKey(new Date()), "the browser's own zone is its own today");
+}
+assert.throws(() => todayIn("Europe/Nowhere"), RangeError);
 console.log("dates ok");

@@ -16,7 +16,10 @@ type PickerBase = {
   placeholder?: string;
   min?: Date;
   max?: Date;
-  isDateDisabled?: (date: Date) => boolean;
+  /** Marks single dates unavailable. Return a string to say why, as on Calendar. */
+  isDateDisabled?: (date: Date) => boolean | string;
+  /** The day marked as today, the month shown when nothing is picked, and what presets count from. Defaults to the browser's; see `todayIn` for another time zone. */
+  today?: Date;
   locale?: string;
   weekStartsOn?: number;
   /** How the value is written in the field. */
@@ -61,7 +64,7 @@ export type DatePickerProps = PickerBase & {
 };
 
 /** A date field that opens a Calendar in a Popover. Picking a day (or with `time`, a time) closes it and returns focus to the field. */
-export function DatePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, locale: localeProp, weekStartsOn, time, format = time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }, size, icon, disabled, block, "aria-label": ariaLabel, className }: DatePickerProps) {
+export function DatePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, today, locale: localeProp, weekStartsOn, time, format = time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" }, size, icon, disabled, block, "aria-label": ariaLabel, className }: DatePickerProps) {
   const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
@@ -78,6 +81,7 @@ export function DatePicker({ value: valueProp, defaultValue = null, onChange, pl
       min={min}
       max={max}
       isDateDisabled={isDateDisabled}
+      today={today}
       locale={locale}
       weekStartsOn={weekStartsOn}
       onChange={(d) => {
@@ -102,7 +106,7 @@ export function DatePicker({ value: valueProp, defaultValue = null, onChange, pl
               step={15}
               hour12={localeHour12(locale)}
               onSelect={(t) => {
-                const d = startOfDay(value ?? new Date());
+                const d = startOfDay(value ?? today ?? new Date());
                 d.setHours(Math.floor(t / 60), t % 60);
                 set(d);
                 close();
@@ -117,16 +121,20 @@ export function DatePicker({ value: valueProp, defaultValue = null, onChange, pl
   );
 }
 
-export type DateRangePreset = { label: ReactNode; range: () => DateRange };
+export type DateRangePreset = {
+  label: ReactNode;
+  /** Gets the picker's `today`. */
+  range: (today?: Date) => DateRange;
+};
 
 /** Common ranges ending today. LocaleProvider translates them; pass your own list to change them. */
 export const dateRangePresets: DateRangePreset[] = [
-  { label: "Today", range: () => ({ start: startOfDay(new Date()), end: startOfDay(new Date()) }) },
-  { label: "Last 7 days", range: () => ({ start: addDays(startOfDay(new Date()), -6), end: startOfDay(new Date()) }) },
-  { label: "Last 30 days", range: () => ({ start: addDays(startOfDay(new Date()), -29), end: startOfDay(new Date()) }) },
-  { label: "This month", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), t.getMonth(), 1), end: new Date(t.getFullYear(), t.getMonth() + 1, 0) }; } },
-  { label: "Last month", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), t.getMonth() - 1, 1), end: new Date(t.getFullYear(), t.getMonth(), 0) }; } },
-  { label: "This year", range: () => { const t = new Date(); return { start: new Date(t.getFullYear(), 0, 1), end: new Date(t.getFullYear(), 11, 31) }; } },
+  { label: "Today", range: (today = new Date()) => ({ start: startOfDay(today), end: startOfDay(today) }) },
+  { label: "Last 7 days", range: (today = new Date()) => ({ start: addDays(today, -6), end: startOfDay(today) }) },
+  { label: "Last 30 days", range: (today = new Date()) => ({ start: addDays(today, -29), end: startOfDay(today) }) },
+  { label: "This month", range: (t = new Date()) => ({ start: new Date(t.getFullYear(), t.getMonth(), 1), end: new Date(t.getFullYear(), t.getMonth() + 1, 0) }) },
+  { label: "Last month", range: (t = new Date()) => ({ start: new Date(t.getFullYear(), t.getMonth() - 1, 1), end: new Date(t.getFullYear(), t.getMonth(), 0) }) },
+  { label: "This year", range: (t = new Date()) => ({ start: new Date(t.getFullYear(), 0, 1), end: new Date(t.getFullYear(), 11, 31) }) },
 ];
 
 /** The built-in presets follow the language; your own keep their label. */
@@ -144,7 +152,7 @@ export type DateRangePickerProps = PickerBase & {
 };
 
 /** A range field: two months side by side, pick the start then the end, or a preset. Closes once the range is complete. */
-export function DateRangePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, months = 2, presets, "aria-label": ariaLabel, className }: DateRangePickerProps) {
+export function DateRangePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, today, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, months = 2, presets, "aria-label": ariaLabel, className }: DateRangePickerProps) {
   const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
@@ -165,7 +173,7 @@ export function DateRangePicker({ value: valueProp, defaultValue = null, onChang
           {presets && (
             <List className="date-picker__presets" aria-label={t.presets}>
               {presets.map((p, i) => (
-                <ListItem key={i} label={presetLabel(p, t)} onClick={() => commit(p.range(), close)} />
+                <ListItem key={i} label={presetLabel(p, t)} onClick={() => commit(p.range(today), close)} />
               ))}
             </List>
           )}
@@ -174,11 +182,12 @@ export function DateRangePicker({ value: valueProp, defaultValue = null, onChang
             autoFocus
             months={months}
             // Show the start month first, or this month and the ones before it when nothing is picked yet.
-            defaultMonth={value?.start ?? addMonths(new Date(), 1 - months)}
+            defaultMonth={value?.start ?? addMonths(today ?? new Date(), 1 - months)}
             value={value}
             min={min}
             max={max}
             isDateDisabled={isDateDisabled}
+            today={today}
             locale={locale}
             weekStartsOn={weekStartsOn}
             onChange={(r) => commit(r, close)}

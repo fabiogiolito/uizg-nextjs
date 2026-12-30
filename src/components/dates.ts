@@ -12,6 +12,12 @@ export const addMonths = (d: Date, n: number) => {
 };
 export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.toDateString() === b.toDateString();
 export const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+/** Today in a time zone ("Europe/Lisbon"), as midnight of that day in the browser's zone, for `today` and `min`. Throws for a zone Intl doesn't know. */
+export function todayIn(timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone, calendar: "gregory", numberingSystem: "latn", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+  const get = (type: string) => Number(parts.find((p) => p.type === type)!.value);
+  return new Date(get("year"), get("month") - 1, get("day"));
+}
 
 type WeekInfo = { firstDay: number; weekend?: number[] };
 type WeekLocale = Intl.Locale & { getWeekInfo?: () => WeekInfo; weekInfo?: WeekInfo };

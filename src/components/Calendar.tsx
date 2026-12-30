@@ -6,6 +6,7 @@ import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { addDays, addMonths, dayKey, sameDay, startOfDay } from "./dates";
+import { Tooltip } from "./Tooltip";
 
 export type DateRange = { start: Date; end: Date };
 
@@ -14,8 +15,14 @@ type CalendarBase = {
   min?: Date;
   /** Latest selectable date. */
   max?: Date;
-  /** Marks single dates unavailable (weekends, booked days). They stay focusable but cannot be picked. */
-  isDateDisabled?: (date: Date) => boolean;
+  /**
+   * Marks single dates unavailable (weekends, booked days). They stay focusable but cannot be picked. Return a string
+   * to say why: it shows on hover, keyboard focus and tap. Days outside min and max can have a reason too, but the
+   * arrow keys don't reach them, so put what keyboard users must know here and not in min or max.
+   */
+  isDateDisabled?: (date: Date) => boolean | string;
+  /** The day marked as today, and the month shown when nothing is picked. Defaults to the browser's; see `todayIn` for another time zone. */
+  today?: Date;
   /** First visible month (controlled); any date in it works. */
   month?: Date;
   defaultMonth?: Date;
@@ -52,7 +59,7 @@ export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, (
  */
 export function Calendar(props: CalendarProps) {
   const t = useLabels();
-  const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
+  const { min: minProp, max: maxProp, isDateDisabled, today: todayProp, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
   const range = !!props.range;
   const locale = useLocale(localeProp);
   const weekStart = useWeekStart(locale, weekStartsOn);
@@ -61,7 +68,7 @@ export function Calendar(props: CalendarProps) {
   const focusPending = useRef(!!autoFocus);
   const min = minProp && startOfDay(minProp);
   const max = maxProp && startOfDay(maxProp);
-  const today = startOfDay(new Date());
+  const today = startOfDay(todayProp ?? new Date());
 
   // Single values are stored as a one-day range, so both modes share the rendering.
   const toRange = (v: Date | DateRange | null | undefined): DateRange | null => (!v ? null : v instanceof Date ? { start: startOfDay(v), end: startOfDay(v) } : { start: startOfDay(v.start), end: startOfDay(v.end) });
@@ -136,10 +143,21 @@ export function Calendar(props: CalendarProps) {
     rootRef.current?.querySelector<HTMLElement>(`[data-date="${dayKey(focused)}"]`)?.focus({ preventScroll: true });
   }, [focused, view]);
 
-  const disabled = (d: Date) => (!!min && d < min) || (!!max && d > max) || !!isDateDisabled?.(d);
+  // Tooltips don't open on touch, so a tap on an unavailable day shows its reason for a moment.
+  const [tapped, setTapped] = useState<string | null>(null);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(tapTimer.current), []);
+  const showReason = (d: Date) => {
+    clearTimeout(tapTimer.current);
+    setTapped(dayKey(d));
+    tapTimer.current = setTimeout(() => setTapped(null), 2500);
+  };
+  /** Pointing at or focusing another day hides it, so two reasons never show at once. */
+  const hideReason = (d: Date) => {
+    if (tapped && tapped !== dayKey(d)) setTapped(null);
+  };
 
   const pick = (d: Date) => {
-    if (disabled(d)) return;
     setFocused(d);
     if (!range) {
       setValueState({ start: d, end: d });
@@ -299,7 +317,31 @@ export function Calendar(props: CalendarProps) {
                       const isStart = sameDay(d, shown?.start);
                       const isEnd = sameDay(d, shown?.end);
                       const inRange = !!shown && d >= shown.start && d <= shown.end;
-                      const off = disabled(d);
+                      const blocked = isDateDisabled?.(d);
+                      const off = (!!min && d < min) || (!!max && d > max) || !!blocked;
+                      const day = (
+                        <button
+                          type="button"
+                          data-date={dayKey(d)}
+                          tabIndex={sameDay(d, tabDay) ? 0 : -1}
+                          aria-label={full.format(d)}
+                          aria-current={sameDay(d, today) ? "date" : undefined}
+                          aria-disabled={off || undefined}
+                          className={cx("calendar__day", sameDay(d, today) && "calendar__day--today", (isStart || isEnd) && "calendar__day--selected", off && "calendar__day--disabled")}
+                          onClick={() => (off ? showReason(d) : pick(d))}
+                          onKeyDown={onKeyDown}
+                          onFocus={() => {
+                            setFocused(d);
+                            hideReason(d);
+                          }}
+                          onPointerEnter={() => {
+                            if (anchor) setHover(d);
+                            hideReason(d);
+                          }}
+                        >
+                          {dayNumber.format(d.getDate())}
+                        </button>
+                      );
                       return (
                         <td
                           key={i}
@@ -307,21 +349,7 @@ export function Calendar(props: CalendarProps) {
                           aria-selected={inRange}
                           className={cx("calendar__cell", range && inRange && "calendar__cell--in-range", range && isStart && "calendar__cell--range-start", range && isEnd && "calendar__cell--range-end")}
                         >
-                          <button
-                            type="button"
-                            data-date={dayKey(d)}
-                            tabIndex={sameDay(d, tabDay) ? 0 : -1}
-                            aria-label={full.format(d)}
-                            aria-current={sameDay(d, today) ? "date" : undefined}
-                            aria-disabled={off || undefined}
-                            className={cx("calendar__day", sameDay(d, today) && "calendar__day--today", (isStart || isEnd) && "calendar__day--selected", off && "calendar__day--disabled")}
-                            onClick={() => pick(d)}
-                            onKeyDown={onKeyDown}
-                            onFocus={() => setFocused(d)}
-                            onPointerEnter={() => anchor && setHover(d)}
-                          >
-                            {dayNumber.format(d.getDate())}
-                          </button>
+                          {typeof blocked === "string" && blocked ? <Tooltip content={blocked} open={tapped === dayKey(d)}>{day}</Tooltip> : day}
                         </td>
                       );
                     })}

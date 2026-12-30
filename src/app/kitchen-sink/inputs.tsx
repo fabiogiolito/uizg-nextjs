@@ -466,7 +466,7 @@ export const inputs: Examples = {
     </div>
   ),
   "drop-zone": DropZoneExamples,
-  calendar: () => <><States slug="calendar" more={{ "German, week from Monday": { locale: "de-DE" }, "Week from Sunday": { weekStartsOn: "0" } }} min={300} /><States slug="calendar" skip min={2000} more={{ "Two months": { months: 2 } }} /></>,
+  calendar: () => <><States slug="calendar" more={{ "German, week from Monday": { locale: "de-DE" }, "Week from Sunday": { weekStartsOn: "0" }, "Today in Kiribati": { today: "Pacific/Kiritimati" }, "Range with reasons": { range: true, reasons: true } }} min={300} /><States slug="calendar" skip min={2000} more={{ "Two months": { months: 2 } }} /></>,
   "date-picker": () => <States slug="date-picker" more={{ Disabled: { disabled: true }, "Full width": { block: true }, Small: { size: "sm" }, Large: { size: "lg" }, "In German": { locale: "de-DE" } }} min={240} />,
   "date-range-picker": () => <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" } }} />,
   "time-picker": () => (

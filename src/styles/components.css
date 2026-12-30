@@ -2725,7 +2725,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .calendar__day--disabled { color: var(--color-text-subtle); text-decoration: line-through; cursor: not-allowed; }
 .calendar__day--disabled:hover { background: transparent; }
 .calendar__cell--in-range { background: var(--color-primary-soft); }
-.calendar__cell--in-range > .calendar__day:hover { background: var(--color-primary-soft-hover); }
+/* Not a child selector: a day with a reason sits in a Tooltip. */
+.calendar__cell--in-range .calendar__day:where(:not(.calendar__day--disabled)):hover { background: var(--color-primary-soft-hover); }
 .calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
 .calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
 /* Beats the in-range hover, so a range end being picked by hover is solid like a picked one. */
