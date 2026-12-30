@@ -68,7 +68,9 @@ export const ptPT: Required<Labels> = {
   expandColumn: (title) => (title ? `Expandir ${title}` : "Expandir coluna"),
   collapseColumn: "Recolher coluna",
   reorder: (item) => `Reordenar ${item}`,
-  movedTo: (item, position, total) => `${item}: movido para a posição ${position} de ${total}`,
+  moveUp: (item) => `Mover ${item} para cima`,
+  moveDown: (item) => `Mover ${item} para baixo`,
+  movedTo: (item, position, total) => `${item}: agora na posição ${position} de ${total}`,
 
   presence: (presence) => ({ online: "em linha", away: "ausente", busy: "ocupado", offline: "desligado" })[presence],
   moreCount: (count) => `mais ${count}`,

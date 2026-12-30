@@ -216,11 +216,13 @@ export function SortableListDemo({ p }: { p: Props }) {
       getLabel={(s) => s.title}
       onReorder={setItems}
       handle={bool(p.handle)}
-      renderItem={(s, { handleProps }) => {
+      moveButtons={bool(p.moveButtons)}
+      renderItem={(s, { handleProps, moveButtons }) => {
         const row = (
           <div className="row" style={{ flexWrap: "nowrap", gap: "var(--space-1)" }}>
             {bool(p.handle) && <Button {...handleProps} />}
-            {cards ? <TextPair title={s.title} description={s.description} leading={<Icon name={s.icon} />} /> : <ListItem icon={s.icon} label={s.title} description={s.description} />}
+            {cards ? <TextPair title={s.title} description={s.description} leading={<Icon name={s.icon} />} className="grow" /> : <ListItem icon={s.icon} label={s.title} description={s.description} />}
+            {moveButtons}
           </div>
         );
         return cards ? <Card size="sm">{row}</Card> : row;

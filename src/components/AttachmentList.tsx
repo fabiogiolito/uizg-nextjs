@@ -29,7 +29,7 @@ export function AttachmentList({ attachments, size = "md", layout = "wrap", onRe
   // Items are focusable themselves only when nothing inside is (no onClick) but the keyboard can act on them.
   const itemFocusable = !onClick && !!(onReorder || onRemove);
 
-  const { dragging, containerProps, itemProps, focusAfterRender } = useSortable<HTMLUListElement>({
+  const { dragging, announcement, containerProps, itemProps, focusAfterRender } = useSortable<HTMLUListElement>({
     ids: attachments.map((a) => a.id),
     orientation: "horizontal",
     onReorder: onReorder && ((ids) => onReorder(ids)),
@@ -48,6 +48,7 @@ export function AttachmentList({ attachments, size = "md", layout = "wrap", onRe
   };
 
   return (
+    <>
     <ul {...containerProps} role="list" aria-label={ariaLabel ?? t.attachments} className={cx("attachment-list", layout === "scroll" && "attachment-list--scroll", className)} onKeyDown={onKeyDown}>
       {attachments.map((a) => {
         const sortable = itemProps(a.id, a.name);
@@ -59,12 +60,14 @@ export function AttachmentList({ attachments, size = "md", layout = "wrap", onRe
             tabIndex={itemFocusable ? 0 : undefined}
             aria-label={itemFocusable ? a.name : undefined}
             aria-keyshortcuts={itemFocusable ? shortcuts : undefined}
-            className={cx("attachment-list__item", dragging === a.id && "attachment-list__item--dragging")}
+            className={cx("attachment-list__item", onReorder && "attachment-list__item--draggable", dragging === a.id && "attachment-list__item--dragging")}
           >
             <Attachment attachment={a} size={size} onRemove={onRemove && (() => onRemove(a.id))} onClick={onClick && (() => onClick(a))} onRetry={onRetry && (() => onRetry(a.id))} />
           </li>
         );
       })}
     </ul>
+    {onReorder && <div className="visually-hidden" aria-live="polite">{announcement}</div>}
+    </>
   );
 }

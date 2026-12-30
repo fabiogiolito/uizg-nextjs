@@ -1764,11 +1764,17 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .sortable-list { position: relative; min-width: 0; }
 .sortable-list__items { display: flex; flex-direction: column; gap: var(--sortable-list-gap); margin: 0; padding: 0; list-style: none; }
 .sortable-list__item { border-radius: var(--card-radius); }
-.sortable-list__item[draggable="true"], .sortable-list__handle { cursor: grab; }
-.sortable-list__item--dragging { opacity: 0.4; }
+.sortable-list__item--draggable { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sortable-list__handle { cursor: grab; -webkit-touch-callout: none; }
+/* Follows the pointer over the others, on a background of its own since rows often have none. */
+.sortable-list__item--dragging, .sortable-list__item--dragging .sortable-list__handle { cursor: grabbing; }
+.sortable-list__item--dragging { position: relative; z-index: 1; background: var(--color-raised); box-shadow: var(--shadow-lg); }
 .sortable-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
 .sortable-list__handle { flex: none; align-self: flex-start; color: var(--color-text-subtle); }
-.sortable-list--settling .sortable-list__handle:hover { background: transparent; }
+.sortable-list__moves { display: inline-flex; flex: none; }
+.sortable-list__move { color: var(--color-text-muted); }
+.sortable-list__move[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.sortable-list__move[aria-disabled="true"]:hover { background: transparent; }
 /* Beside a TextPair the grip centers on the title line instead of hanging below it. */
 .sortable-list__handle:has(+ :is(.text-pair, .text-pair-row)) { margin-block: calc((var(--font-size-base) * var(--line-height) - var(--button-height)) / 2); }
 /* Inside a List: its item spacing and corners. */
@@ -1781,8 +1787,8 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 /* One line that scrolls; the padding keeps focus rings and the remove buttons' shadows from being clipped. */
 .attachment-list--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
 .attachment-list__item { flex-shrink: 0; border-radius: var(--radius); }
-.attachment-list__item[draggable="true"] { cursor: grab; }
-.attachment-list__item--dragging { opacity: 0.4; }
+.attachment-list__item--draggable { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.attachment-list__item--dragging { position: relative; z-index: 1; cursor: grabbing; box-shadow: var(--shadow-lg); }
 .attachment-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
 
 /* ---- Attachment ---- */
@@ -2561,7 +2567,7 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 /* ---- Document tabs ----
    Editor tabs in a strip that scrolls sideways. Each tab holds an icon, the name and a close slot; on a
    tab with unsaved changes the slot shows a dot until the tab is hovered or focused. */
-.document-tabs { display: flex; align-items: stretch; height: var(--document-tabs-height); background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-border); }
+.document-tabs { position: relative; display: flex; align-items: stretch; height: var(--document-tabs-height); background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-border); }
 .document-tabs__list { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .document-tabs__list::-webkit-scrollbar { display: none; }
 .document-tabs__tab {
@@ -2587,7 +2593,9 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .document-tabs__tab--active { color: var(--color-text); background: var(--color-bg); margin-bottom: calc(var(--border-width) * -1); }
 .document-tabs__tab--active:hover { background: var(--color-bg); }
 .document-tabs__tab--active::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--color-primary); }
-.document-tabs__tab--dragging { opacity: 0.5; }
+.document-tabs__tab--draggable { -webkit-user-select: none; -webkit-touch-callout: none; }
+.document-tabs__tab--dragging { z-index: 1; box-shadow: var(--shadow-lg); }
+.document-tabs__tab--dragging:not(.document-tabs__tab--active) { background: var(--color-surface-hover); }
 .document-tabs__icon { flex: none; color: var(--color-text-subtle); }
 .document-tabs__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The close slot: a small ghost Button whose icon and unsaved dot are stacked, or a plain span holding just the dot. */

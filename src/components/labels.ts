@@ -71,7 +71,9 @@ export type Labels = {
   expandColumn: (title?: string) => string;
   collapseColumn: string;
   reorder: (item: string) => string;
-  /** Announced after a SortableList item moves. */
+  moveUp: (item: string) => string;
+  moveDown: (item: string) => string;
+  /** Announced after an item of a SortableList, DocumentTabs or AttachmentList moves. */
   movedTo: (item: string, position: number, total: number) => string;
 
   /* People and status */
@@ -444,6 +446,8 @@ export const englishLabels: Labels = {
   expandColumn: (title) => `Expand ${title ?? "column"}`,
   collapseColumn: "Collapse column",
   reorder: (item) => `Reorder ${item}`,
+  moveUp: (item) => `Move ${item} up`,
+  moveDown: (item) => `Move ${item} down`,
   movedTo: (item, position, total) => `Moved ${item} to position ${position} of ${total}`,
 
   presence: (presence) => presence,

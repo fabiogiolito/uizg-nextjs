@@ -54,7 +54,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.value);
   const [focused, setFocused] = useState<string | null>(null);
   const active = value ?? internal;
-  const { dragging, containerProps, itemProps, focusAfterRender } = useSortable<HTMLDivElement>({
+  const { dragging, announcement, containerProps, itemProps, focusAfterRender } = useSortable<HTMLDivElement>({
     ids: items.map((i) => i.value),
     orientation: "horizontal",
     onReorder: onReorder && ((values) => onReorder(values)),
@@ -131,7 +131,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
               aria-keyshortcuts={[closable && "Delete", sortable["aria-keyshortcuts"]].filter(Boolean).join(" ") || undefined}
               tabIndex={tab.value === tabStop ? 0 : -1}
               title={tab.title}
-              className={cx("document-tabs__tab", isActive && "document-tabs__tab--active", tab.dirty && "document-tabs__tab--dirty", dragging === tab.value && "document-tabs__tab--dragging")}
+              className={cx("document-tabs__tab", isActive && "document-tabs__tab--active", onReorder && "document-tabs__tab--draggable", tab.dirty && "document-tabs__tab--dirty", dragging === tab.value && "document-tabs__tab--dragging")}
               onFocus={() => setFocused(tab.value)}
               onClick={() => select(tab.value)}
               // Middle-click closes; preventing its mousedown stops the browser's autoscroll.
@@ -165,6 +165,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
         })}
       </div>
       {onAdd && <Button variant="ghost" size="sm" icon="plus" aria-label={addLabel} title={addLabel} className="document-tabs__add" onClick={onAdd} />}
+      {onReorder && <div className="visually-hidden" aria-live="polite">{announcement}</div>}
     </div>
   );
 }
