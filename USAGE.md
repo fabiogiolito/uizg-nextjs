@@ -70,6 +70,15 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ## Changes
 
+### 0.12.0
+- `Marquee` `orientation="vertical"`: a column that fills the height of its container (give that a height), with `direction` "up" (default) or "down" and `speed` in the same px per second. Images and videos take the full width and keep their proportions.
+- `Marquee` `gap`: space between items and at the loop seam, in px or any CSS length; `--marquee-gap` by default as before.
+- `Marquee` `fade`: fades the items at both edges over `--marquee-fade`. Rows keep the fade they already had, `fade={false}` turns it off; columns have none until you set it.
+- `Marquee` `paused`: stops the motion and the videos inside, for a page-level "Pause motion" button (WCAG 2.2.2).
+- `Marquee` videos: autoplay ones are muted and also play in the copies. Every video stops while it is off screen, while the marquee is `paused` and under reduced motion, then resumes.
+- `Marquee` measures its items to a fraction of a pixel, so the loop no longer shifts slightly each time it starts again.
+- `Carousel` `paused`: holds autoplay from outside, like its stop button does.
+
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.
 - DropZone `title` with children: the text shown while files are dragged over (still "Drop to attach" by default).

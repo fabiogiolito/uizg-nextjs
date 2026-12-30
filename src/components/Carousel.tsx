@@ -16,6 +16,8 @@ export type CarouselProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Advance on its own every `interval` ms. Pauses on hover and focus, and never runs under reduced motion. */
   autoplay?: boolean;
   interval?: number;
+  /** Hold autoplay, like its stop button does, e.g. from a page-level "pause motion" button. */
+  paused?: boolean;
   /** Controlled index of the first visible slide, from 0. */
   index?: number;
   defaultIndex?: number;
@@ -31,7 +33,7 @@ const subscribeReduced = (cb: () => void) => { const m = matchMedia(REDUCED); m.
 const useReducedMotion = () => useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
 
 /** Scrolls a row of any items: native scroll with snap, buttons, dots, mouse drag, arrows, loop and autoplay. */
-export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, hideDots, buttonsPosition = "end", className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
+export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, paused = false, index, defaultIndex = 0, onIndexChange, hideDots, buttonsPosition = "end", className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
   const items = Children.toArray(children);
   const count = items.length;
   const track = useRef<HTMLDivElement>(null);
@@ -48,7 +50,7 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const autoplaying = !!autoplay && !reduced && max > 0;
-  const running = autoplaying && playing && !hovered && !focused;
+  const running = autoplaying && playing && !paused && !hovered && !focused;
   const dots = useRef<HTMLDivElement>(null);
 
   // Distance between slide starts, and +1 / -1 for the scroll direction (scrollLeft is negative in RTL).

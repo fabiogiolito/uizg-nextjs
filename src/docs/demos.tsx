@@ -9,6 +9,7 @@ import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
 import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
+import { Marquee } from "@/components";
 import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
 import { Timeline, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
 import { ConfirmDialog, Confirmer, Toolbar, ToolbarGroup, Tour, confirm, type TourStep } from "@/components";
@@ -115,6 +116,30 @@ const columns: Column<Person>[] = [
   // width: "auto" measures the widest cell, so the actions column never clips or leaves a gap.
   { key: "actions", header: "", width: "auto", sticky: "right", noMenu: true, render: () => <span className="row"><Button size="sm">Preview</Button><Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel="More" align="right"><ListItem label="Send now" color="primary" /><ListItem label="Delete" danger /></Dropdown></span> },
 ];
+const marqueePhoto = (name: string, alt: string) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img key={name} src={`/images/${name}.jpg`} alt={alt} style={{ borderRadius: "var(--radius)" }} />
+);
+/** Three columns of photos in a dark hero, the middle one against the others, paused together by one button. */
+export function MarqueeColumnsDemo({ p }: { p: Props }) {
+  const [paused, setPaused] = useState(bool(p.paused));
+  const down = p.direction === "down" || p.direction === "right";
+  const fjord = marqueePhoto("fjord", "A fjord between steep cliffs");
+  const valley = marqueePhoto("valley", "Granite cliffs over a pine forest");
+  const pug = marqueePhoto("pug", "A pug wrapped in a striped blanket");
+  const strawberries = marqueePhoto("strawberries", "Rows of ripe strawberries");
+  const video = <video key="video" src="/media/sample-video.mp4" poster="/media/sample-video-poster.jpg" aria-label="Sample video" autoPlay muted loop playsInline style={{ borderRadius: "var(--radius)" }} />;
+  return (
+    <div className="stack" style={{ width: "100%" }}>
+      <div className="row"><ToggleButton icon="pause" pressed={paused} onPressedChange={setPaused}>Pause motion</ToggleButton></div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "var(--space-4)", height: 480, paddingInline: "var(--space-4)", borderRadius: "var(--radius-lg)", background: "hsl(230 25% 10%)" }}>
+        {[[fjord, pug, strawberries], [video, valley, fjord], [strawberries, valley, pug]].map((items, i) => (
+          <Marquee key={i} orientation="vertical" direction={(i === 1) !== down ? "down" : "up"} speed={num(p.speed, 50)} gap="var(--space-4)" fade={bool(p.fade)} paused={paused} aria-label={`Photos, column ${i + 1}`}>{items}</Marquee>
+        ))}
+      </div>
+    </div>
+  );
+}
 export function TableDemo({ p }: { p: Props }) {
   const [rows, setRows] = useState<Person[]>(people.map((x, i) => ({ id: x.value, name: x.label, email: `${x.value}@example.com`, role: ["Engineer", "Researcher", "Lead"][i % 3], commits: 120 * (i + 1) })));
   // With row anchors, the name cell's hover panel aligns to the row's right edge and opens below the row.

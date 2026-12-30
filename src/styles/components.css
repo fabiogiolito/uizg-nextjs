@@ -3308,21 +3308,30 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .carousel--sides > .carousel__controls { grid-column: 2; justify-content: center; }
 .carousel--sides .carousel__dots { flex: none; justify-content: center; }
 /* ---- Marquee ----
-   Moves a row of copies by one copy's width and starts again, so the loop is seamless. */
+   Moves a row (or column) of copies by one copy's size and starts again, so the loop is seamless. */
 .marquee { min-width: 0; }
-.marquee__viewport { overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent); }
+.marquee__viewport { overflow: hidden; }
+.marquee__viewport--fade { mask-image: linear-gradient(var(--marquee-fade-to, to right), transparent, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent); }
 .marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration) linear infinite; }
 .marquee--reverse .marquee__track { animation-direction: reverse; }
-.marquee:hover .marquee__track, .marquee:focus-within .marquee__track { animation-play-state: paused; }
+.marquee:hover .marquee__track, .marquee:focus-within .marquee__track, .marquee--paused .marquee__track { animation-play-state: paused; }
 .marquee__group { display: flex; gap: var(--marquee-gap); padding-inline-end: var(--marquee-gap); }
 .marquee__item { flex: none; }
 @keyframes marquee { to { transform: translateX(calc(var(--marquee-shift) * -1)); } }
 :dir(rtl) .marquee__track { animation-name: marquee-rtl; }
 @keyframes marquee-rtl { to { transform: translateX(var(--marquee-shift)); } }
+/* A column. The track is out of flow, so its items never stretch the container whose height it fills. */
+.marquee--vertical { --marquee-fade-to: to bottom; height: 100%; min-height: 0; }
+.marquee--vertical .marquee__viewport { position: relative; height: 100%; }
+.marquee--vertical .marquee__track { position: absolute; inset: 0 0 auto; flex-direction: column; width: auto; animation-name: marquee-vertical; }
+.marquee--vertical .marquee__group { flex: none; flex-direction: column; padding-inline-end: 0; padding-block-end: var(--marquee-gap); }
+:where(.marquee--vertical .marquee__item) > :is(img, video) { display: block; width: 100%; height: auto; }
+@keyframes marquee-vertical { to { transform: translateY(calc(var(--marquee-shift) * -1)); } }
 /* No motion: a plain scrolling row without the copies. */
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none; }
   .marquee__viewport { overflow-x: auto; }
+  .marquee--vertical .marquee__viewport { overflow: hidden auto; }
   .marquee__group[aria-hidden] { display: none; }
 }
 /* ---- CompareSlider ----
