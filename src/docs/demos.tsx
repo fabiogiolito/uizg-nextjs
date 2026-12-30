@@ -438,6 +438,19 @@ export function PaginationDemo({ p }: { p: Props }) {
   return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "sm")} />;
 }
 
+const isWeekend = (d: Date) => d.getDay() % 6 === 0 && "We are closed on weekends";
+/** DatePicker with editable, showing its message in the Field. */
+export function DateFieldDemo({ p }: { p: Props }) {
+  const [date, setDate] = useState<Date | null>(() => (bool(p.value) ? new Date(new Date().setHours(14, 30, 0, 0)) : null));
+  const [error, setError] = useState<string>();
+  const placeholder = str(p.placeholder);
+  return (
+    <Field label="Due date" error={!!error} hint={error ?? "Type it or pick it."}>
+      <DatePicker editable required={bool(p.required)} value={date} onChange={(d, { message }) => { setDate(d); setError(message); }} time={bool(p.time)} placeholder={placeholder.startsWith("Pick a") ? undefined : placeholder} size={opt(p.size, "md")} locale={str(p.locale) || undefined} isDateDisabled={bool(p.disableWeekends) ? isWeekend : undefined} block={bool(p.block)} disabled={bool(p.disabled)} />
+    </Field>
+  );
+}
+
 export function PhoneInputDemo({ p }: { p: Props }) {
   const [value, setValue] = useState(str(p.value));
   // Not while the number is still being typed: only once the field is left.

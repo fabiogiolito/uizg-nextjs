@@ -23,6 +23,12 @@ const cafes = [{ value: "bica", label: "Bica" }, { value: "galao", label: "Galã
 const fields = [{ key: "estado", label: "Estado", options: [{ value: "a", label: "Aberta" }, { value: "p", label: "Paga" }, { value: "x", label: "Anulada" }] }, { key: "loja", label: "Loja", options: [{ value: "l", label: "Lisboa" }] }];
 const slide = (text: string) => <div style={{ padding: "var(--space-8)", background: "var(--color-surface)", textAlign: "center" }}><Text>{text}</Text></div>;
 
+function TypedDate() {
+  const [date, setDate] = useState<Date | null>(null);
+  const [error, setError] = useState<string>();
+  return <Field label="Abertura" error={!!error} hint={error ?? "De 12 a 31 de março"}><DatePicker editable time min={at(12)} max={at(31)} today={now} isDateDisabled={(d) => d.getDay() === 0} value={date} onChange={(d, { message }) => { setDate(d); setError(message); }} /></Field>;
+}
+
 function Fields() {
   const [filters, setFilters] = useState<Filter[]>([{ field: "estado", values: ["a", "p", "x"] }]);
   const [search, setSearch] = useState("");
@@ -31,6 +37,7 @@ function Fields() {
       <Example title="PhoneInput"><PhoneInput aria-label="Telefone" defaultCountry="PT" defaultValue="+351912345678" /></Example>
       <Example title="DatePicker"><div className="row"><DatePicker /><DatePicker defaultValue={now} /></div></Example>
       <Example title="DatePicker, time"><DatePicker time /></Example>
+      <Example title="DatePicker, editable"><TypedDate /></Example>
       <Example title="DateRangePicker"><DateRangePicker presets={dateRangePresets} /></Example>
       <Example title="TimePicker"><TimePicker defaultValue="15:30" aria-label="Hora" /></Example>
       <Example title="NumberInput"><NumberInput aria-label="Peso" defaultValue={2.5} step={0.5} unit="kg" /></Example>

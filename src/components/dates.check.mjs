@@ -1,6 +1,6 @@
 // Self-check for the calendar date helpers: node src/components/dates.check.mjs
 import assert from "node:assert/strict";
-import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, regionWeekStart, slotRange, startOfWeek, todayIn, weekDays } from "./dates.ts";
+import { addDays, addMonths, checkRange, dateValidity, dayKey, eventsOn, formatDateInput, isOnDay, layoutDay, monthDays, parseDateInput, regionWeekStart, slotRange, startOfWeek, toDateValue, todayIn, weekDays } from "./dates.ts";
 
 // Clocks change in March and November in New York, in October and April in Sydney, and at midnight itself in Santiago.
 for (const zone of ["America/New_York", "Australia/Sydney", "America/Santiago", "UTC"]) {
@@ -80,4 +80,55 @@ for (const zone of ["America/New_York", "Pacific/Kiritimati", "Pacific/Pago_Pago
   assert.equal(dayKey(todayIn(zone)), dayKey(new Date()), "the browser's own zone is its own today");
 }
 assert.throws(() => todayIn("Europe/Nowhere"), RangeError);
+
+// Typed dates.
+const day = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
+for (const zone of ["America/New_York", "America/Santiago", "Asia/Tokyo", "UTC"]) {
+  process.env.TZ = zone;
+  const today = day(2027, 6, 15);
+  const read = (text, locale = "pt-PT", more) => toDateValue(parseDateInput(text, { locale, today, ...more }), more?.time);
+  const reads = {
+    "pt-PT": { "31/12/2027": "2027-12-31", "31-12-27": "2027-12-31", "31.12.2027": "2027-12-31", "31 12 2027": "2027-12-31", "1/2/2027": "2027-02-01", "31122027": "2027-12-31", "311227": "2027-12-31", "3112": "2027-12-31", "31/12": "2027-12-31", "2027-12-31": "2027-12-31", " 31/12/2027 ": "2027-12-31" },
+    "en-US": { "12/31/2027": "2027-12-31", "12312027": "2027-12-31", "123127": "2027-12-31", "1231": "2027-12-31", "1/2": "2027-01-02", "2027-12-31": "2027-12-31", "31/12/2027": "" },
+    "de-DE": { "31.12.2027": "2027-12-31", "31.12.": "2027-12-31", "31122027": "2027-12-31" },
+    "sv-SE": { "2027-12-31": "2027-12-31", "20271231": "2027-12-31", "27-12-31": "2027-12-31", "271231": "2027-12-31", "12-31": "2027-12-31", "1231": "2027-12-31" },
+  };
+  for (const [locale, cases] of Object.entries(reads)) for (const [text, date] of Object.entries(cases)) assert.equal(read(text, locale), date, `${locale} ${text}`);
+  for (const text of ["31/02/2027", "29/02/2027", "29/02", "0/1/2027", "32/1", "1/13", "31/12/202", "31/12/2027/1", "31", "311", "31/12/2027 14:30", "31 dez 2027", "tomorrow", "-1/2/2027", "0001/01/01"]) assert.equal(read(text), "", `${text} is not a date`);
+  assert.equal(read("29/02/2028"), "2028-02-29");
+  // 80 years back to 19 ahead of 2027.
+  assert.deepEqual(["1/1/47", "1/1/46", "1/1/99", "1/1/00"].map((t) => read(t).slice(0, 4)), ["1947", "2046", "1999", "2000"]);
+
+  const time = { time: true };
+  for (const [text, date] of Object.entries({ "31/12/2027 14:30": "14:30", "31/12/2027, 14:30": "14:30", "31/12 9pm": "21:00", "31122027 9.30": "09:30", "31.12.27 930 a.m.": "09:30", "2027-12-31T14:30": "14:30", "31/12/2027 14h30": "14:30", "31. 12. 2027 14:30": "14:30" })) assert.equal(read(text, "pt-PT", time), `2027-12-31T${date}`, text);
+  for (const text of ["31/12/2027", "31/12/2027 9", "31/12/2027 25:00", "14:30", "31/02/2027 14:30", "31 12.27"]) assert.equal(read(text, "pt-PT", time), "", `${text} has no readable date and time`);
+  const current = { time: true, current: day(2027, 1, 1, 14, 30) };
+  assert.equal(read("31/12/2027", "pt-PT", current), "2027-12-31T14:30", "a date alone keeps the time");
+  assert.equal(read("31. 12.27", "pt-PT", current), "2027-12-31T14:30", "the end of a date is not taken for a time");
+  assert.equal(read("31/12/2027 8:00", "pt-PT", current), "2027-12-31T08:00");
+
+  for (const locale of ["pt-PT", "en-US", "de-DE", "sv-SE", "ar-EG", "th-TH", "ja-JP", "ko-KR", "cs-CZ", "hu-HU", "bg-BG", "fa-IR", "he-IL", "lt-LT", "fr-CA", "en-GB", "hr-HR", "lv-LV", "zh-TW", "ar-SA", "hi-IN", "th-TH-u-ca-buddhist-nu-thai"]) {
+    for (const d of [day(2027, 12, 31, 14, 30), day(2027, 2, 3), day(1987, 11, 9, 12, 5), day(2028, 2, 29, 23, 59)]) {
+      const text = formatDateInput(d, locale);
+      assert.match(text, /^[0-9./ -]+$/, `${locale} ${text}: only Latin digits and separators`);
+      assert.equal(read(text, locale), toDateValue(d), `${locale} ${text} reads back`);
+      for (const hour12 of [true, false]) assert.equal(read(formatDateInput(d, locale, hour12), locale, time), toDateValue(d, true), `${locale} ${formatDateInput(d, locale, hour12)} reads back`);
+    }
+  }
+}
+assert.equal(formatDateInput(day(2027, 12, 31), "pt-PT"), "31/12/2027");
+assert.equal(formatDateInput(day(2027, 12, 31, 14, 30), "en-US", true), "12/31/2027 2:30 PM");
+
+const bounds = { min: day(2027, 6, 10, 18), max: day(2027, 6, 20, 9), isDateDisabled: (d) => (d.getDate() === 15 ? "Closed for stocktaking" : d.getDate() === 16) };
+const validity = (d, h = 0) => dateValidity(day(2027, 6, d, h), bounds);
+assert.deepEqual([9, 10, 20, 21].map((d) => validity(d, 12).validity), ["too-early", null, null, "too-late"], "whole days: min and max themselves are fine at any time");
+assert.deepEqual(validity(15), { validity: "unavailable", reason: "Closed for stocktaking" });
+assert.deepEqual(validity(16), { validity: "unavailable", reason: undefined });
+assert.equal(dateValidity(day(2027, 1, 1), {}).validity, null);
+
+assert.equal(checkRange(day(2027, 6, 2), day(2027, 6, 1), "start"), "start");
+assert.equal(checkRange(day(2027, 6, 2), day(2027, 6, 1), "end"), "end");
+assert.equal(checkRange(day(2027, 6, 1, 18), day(2027, 6, 1), "end"), null, "the same day is fine");
+assert.equal(checkRange(null, day(2027, 6, 1), "end"), null);
+assert.equal(toDateValue(null, true), "");
 console.log("dates ok");

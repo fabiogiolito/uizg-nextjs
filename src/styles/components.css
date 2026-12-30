@@ -366,7 +366,7 @@ body {
 .field { display: flex; flex-direction: column; gap: var(--space-1); }
 .field__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
 .field--error .field__hint { color: var(--color-danger); }
-.field--error .input { border-color: var(--color-danger); }
+.field--error .input, .input.input--error { border-color: var(--color-danger); }
 
 .input {
   display: flex;
@@ -2936,6 +2936,12 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .date-picker__trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .date-picker__value { flex: 1; color: var(--color-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .date-picker__value--placeholder { color: var(--color-text-subtle); }
+/* editable: an Input with a calendar button at the end. */
+.date-picker__field { width: var(--date-picker-input-width); }
+.date-picker__field--time { width: var(--date-picker-input-width-time); }
+.date-picker--block .date-picker__field { flex: 1; width: auto; }
+.date-input .input__control { font-variant-numeric: tabular-nums; }
+.date-picker__button { color: var(--color-text-muted); }
 .date-picker__panel { max-width: calc(100vw - var(--space-4)); }
 .date-picker__layout { display: flex; gap: var(--space-4); }
 .date-picker__presets { flex: none; padding-inline-end: var(--space-4); border-inline-end: var(--border-width) solid var(--color-border); }
@@ -3616,6 +3622,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   /* iOS Safari zooms the page when a field with text under 16px gets focus, whatever its size. The mentions mirror
      shares its field's class, so the two still line up; a DatePicker matches the fields around it. */
   :root[data-touch="auto"] :is(.input__control, .select__control, .composer__input, .mail-compose__subject, .table__editor, .otp__control, .date-picker__value) { font-size: max(16px, 1em); }
+
+  /* A typed date field is sized in em, so it grows with that text. */
+  :root[data-touch="auto"] .date-picker__field { font-size: max(16px, 1em); }
 
   /* The clear button of a search field: as tall as the field and wide enough to tap, with the icon at the end. */
   :root[data-touch="auto"] .input__control::-webkit-search-cancel-button { width: calc(var(--touch-target) - var(--input-h-padding)); height: var(--touch-target); margin: 0; mask-position: right; }

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { formatTime, parseTime } from "./dates";
 import { Input } from "./Input";
 import { List, ListItem } from "./List";
 import { useLabels, useLocale } from "./Locale";
@@ -16,25 +17,7 @@ export const toMinutes = (time: string) => {
 /** 870 → "14:30". */
 export const fromMinutes = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 
-export function formatTime(min: number, hour12: boolean) {
-  const h = Math.floor(min / 60);
-  const mm = String(min % 60).padStart(2, "0");
-  return hour12 ? `${h % 12 || 12}:${mm} ${h < 12 ? "AM" : "PM"}` : `${String(h).padStart(2, "0")}:${mm}`;
-}
-
-/** Reads what people type: "9", "930", "9:30", "21:30", "9pm", "9:30 a.m.". Null when it is not a time. */
-export function parseTime(text: string): number | null {
-  const m = /^\s*(\d{1,2})(?:[:.h]?(\d{2}))?\s*(?:([ap])\.?\s*m?\.?)?\s*$/i.exec(text);
-  if (!m) return null;
-  let h = Number(m[1]);
-  const min = Number(m[2] ?? 0);
-  if (min > 59) return null;
-  if (m[3]) {
-    if (h < 1 || h > 12) return null;
-    h = (h % 12) + (m[3].toLowerCase() === "p" ? 12 : 0);
-  } else if (h > 23) return null;
-  return h * 60 + min;
-}
+export { formatTime, parseTime };
 
 /** Whether the locale writes times with AM/PM. */
 export const localeHour12 = (locale: string) => !!new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12;

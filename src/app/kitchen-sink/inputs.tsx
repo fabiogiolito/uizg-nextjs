@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DropZone, Field, Input, Kbd, ListDivider, ListItem,
+  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DatePicker, DropZone, Field, Input, Kbd, ListDivider, ListItem,
   NumberInput, OneTimeCodeInput, PasswordInput, PhoneInput, Radio, Rating, RelativeTime, Segmented, Select, Slider, Switch, Text, TextPair, Textarea,
-  TimePicker, Token, TokenInput, toHsl, type AttachmentData, type HSLA, type Option, type TokenItem,
+  TimePicker, Token, TokenInput, todayIn, toHsl, type AttachmentData, type HSLA, type Option, type TokenItem,
 } from "@/components";
 import { toAttachments } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
@@ -323,6 +323,23 @@ function PhoneExamples() {
 
 const starting = new Date(2026, 9, 29);
 
+const notMondays = (d: Date) => d.getDay() === 1 && "The kitchen is closed on Mondays";
+/** A native form: the browser stops it while a date is missing or rejected. */
+function MenuDateForm() {
+  const [opens, setOpens] = useState<Date | null>(null);
+  const [error, setError] = useState<string>();
+  const [sent, setSent] = useState("");
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); setSent(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))); }}>
+      <Field label="Menu opens" error={!!error} hint={error ?? "From today, not on Mondays."}>
+        <DatePicker editable time required name="opensAt" min={todayIn("Europe/Lisbon")} today={todayIn("Europe/Lisbon")} isDateDisabled={notMondays} value={opens} onChange={(d, { message }) => { setOpens(d); setError(message); }} />
+      </Field>
+      <Field label="Printed on" hint="Not editable, but submitted too."><DatePicker name="printed" /></Field>
+      <div className="row"><Button type="submit" variant="fill" color="primary">Save</Button><Text size="sm" tone="muted">{sent}</Text></div>
+    </form>
+  );
+}
+
 export const inputs: Examples = {
   input: InputExamples,
   textarea: TextareaExamples,
@@ -467,7 +484,12 @@ export const inputs: Examples = {
   ),
   "drop-zone": DropZoneExamples,
   calendar: () => <><States slug="calendar" more={{ "German, week from Monday": { locale: "de-DE" }, "Week from Sunday": { weekStartsOn: "0" }, "Today in Kiribati": { today: "Pacific/Kiritimati" }, "Range with reasons": { range: true, reasons: true } }} min={300} /><States slug="calendar" skip min={2000} more={{ "Two months": { months: 2 } }} /></>,
-  "date-picker": () => <States slug="date-picker" more={{ Disabled: { disabled: true }, "Full width": { block: true }, Small: { size: "sm" }, Large: { size: "lg" }, "In German": { locale: "de-DE" } }} min={240} />,
+  "date-picker": () => (
+    <>
+      <States slug="date-picker" more={{ Disabled: { disabled: true }, "Full width": { block: true }, Small: { size: "sm" }, Large: { size: "lg" }, "In German": { locale: "de-DE" }, "Typed, small": { editable: true, size: "sm" }, "Typed, large": { editable: true, size: "lg" }, "Typed, full width": { editable: true, block: true, time: true }, "Typed, disabled": { editable: true, disabled: true }, "Typed, in German": { editable: true, locale: "de-DE" } }} min={240} />
+      <Grid min={320}><Example title="In a form, with validation"><MenuDateForm /></Example></Grid>
+    </>
+  ),
   "date-range-picker": () => <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" } }} />,
   "time-picker": () => (
     <>

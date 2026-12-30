@@ -200,6 +200,20 @@ export type Labels = {
   pickDate: string;
   pickDateTime: string;
   pickDates: string;
+  /** The button of a date field you can type in. */
+  openCalendar: string;
+  /** What to type, shown in the locale's order: "dd/mm/yyyy hh:mm". */
+  dayPlaceholder: string;
+  monthPlaceholder: string;
+  yearPlaceholder: string;
+  timePlaceholder: string;
+  /** Why a typed date was rejected. */
+  dateUnreadable: (example: string) => string;
+  timeMissing: (example: string) => string;
+  dateTooEarly: (min: string) => string;
+  dateTooLate: (max: string) => string;
+  /** When isDateDisabled gives no reason. */
+  dateUnavailable: string;
   presets: string;
   /** The ranges of dateRangePresets, besides today. */
   last7Days: string;
@@ -558,6 +572,16 @@ export const englishLabels: Labels = {
   pickDate: "Pick a date",
   pickDateTime: "Pick a date and time",
   pickDates: "Pick dates",
+  openCalendar: "Open calendar",
+  dayPlaceholder: "dd",
+  monthPlaceholder: "mm",
+  yearPlaceholder: "yyyy",
+  timePlaceholder: "hh:mm",
+  dateUnreadable: (example) => `Enter a date like ${example}`,
+  timeMissing: (example) => `Add a time, like ${example}`,
+  dateTooEarly: (min) => `Choose ${min} or later`,
+  dateTooLate: (max) => `Choose ${max} or earlier`,
+  dateUnavailable: "This date is not available",
   presets: "Presets",
   last7Days: "Last 7 days",
   last30Days: "Last 30 days",
