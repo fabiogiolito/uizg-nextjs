@@ -57,6 +57,32 @@ Every component uses these names with one meaning:
 | `actions` | Buttons for the component |
 | `description` / `hint` | Secondary text under a title / help text under a field or meter |
 
+## Localization
+
+Every text the components write themselves (button names, placeholders, empty states, what screen readers hear) is in English until you wrap the app in a `LocaleProvider`. European Portuguese comes with the package, as its own import so it isn't bundled when you don't use it. The labels include functions, which can't be passed from a server component, so the provider goes in a "use client" file:
+
+```tsx
+// app/locale.tsx
+"use client";
+import { LocaleProvider } from "uizg";
+import { ptPT } from "uizg/locales/pt-PT";
+
+export function Locale({ children }: { children: React.ReactNode }) {
+  return <LocaleProvider locale="pt-PT" labels={ptPT}>{children}</LocaleProvider>;
+}
+```
+
+Wrap `{children}` with it in the root layout, and set `<html lang="pt-PT">`. `Toaster` and `Confirmer` go inside it too.
+
+- **What wins**: the component's own prop, then the nearest provider, then the English default. Without a provider nothing changes.
+- **`locale`** is used for dates, numbers, sorting, country names in PhoneInput and the first day of the week, in every component. Portugal starts on Monday; browsers' own data says Sunday, so `locale="pt-PT"` on a Calendar without a provider still starts on Sunday, as before. `weekStartsOn` overrides both.
+- **`labels`** takes any part of `Labels`, and the rest stays as it was, so `labels={{ close: "Done" }}` is fine and providers can be nested. Labels with values are functions: ``selectedCount: (n) => (n === 1 ? "1 choice" : `${n} choices`)``.
+- **Another language**: write an object typed `Required<Labels>`; TypeScript lists what is missing. `src/components/locales/pt-PT.ts` is the model.
+- **Your own components**: `useLabels()` and `useLocale()`.
+- **New texts in uizg itself** go in `labels.ts` and every file in `locales/`. `node src/components/labels.check.mjs` fails when a component has a hardcoded one.
+
+The Localization page of the docs site shows most components in Portuguese.
+
 ## Long lists
 
 InfiniteScroll loads more as you scroll, but every loaded item stays in the page. That's fine for hundreds and usually for a few thousand simple rows. If scrolling gets slow:
@@ -72,6 +98,9 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ### 0.12.0
 - New `LocaleProvider`: sets the `locale` and the built-in texts (`labels`) of every component inside it. A component's own prop wins over the provider, and the provider over the English default; without a provider everything reads as before. `useLabels()` and `useLocale()` read it in your own components, `Labels` types every text and `englishLabels` has the defaults. Labels with values in them are functions, so word order and plurals can change. See [Localization](#localization).
+- European Portuguese texts: `import { ptPT } from "uizg/locales/pt-PT"`, a separate entry, including the search words of EmojiPicker.
+- Self-check for hardcoded texts: `node src/components/labels.check.mjs`.
+- New Localization page on the docs site, with most components inside the pt-PT provider.
 - The provider's `locale` is the default for every component with a `locale` prop, and for the numbers and dates of the ones without (charts, StatTile, Table sorting, Pagination, Chat, NumberInput's decimal comma). It also sets the first day of the week, and PhoneInput lists, sorts and searches countries by their name in that locale.
 - Token `removeLabel` and Modal / Drawer `closeLabel` name their × button ("Remove Ada" rather than "Remove").
 - Toast: the screen reader announcement no longer adds a second full stop after a title that ends in one ("Menu saved..").
