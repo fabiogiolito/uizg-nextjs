@@ -34,6 +34,36 @@ export function ModalDemo({ p }: { p: Props }) {
     </>
   );
 }
+/** Nothing closes the dialog while it saves. */
+export function ModalSavingDemo() {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    setTimeout(() => { setSaving(false); setOpen(false); }, 3000);
+  };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit name</Button>
+      <Modal open={open} onClose={() => setOpen(false)} preventClose={saving} title="Edit name" footer={<Button variant="fill" color="primary" disabled={saving} focusableWhenDisabled onClick={save}>{saving ? "Saving…" : "Save"}</Button>}>
+        <Field label="Name"><Input defaultValue="Ada Lovelace" /></Field>
+      </Modal>
+    </>
+  );
+}
+/** Approving removes the button that opened the dialog, so focus goes to the heading. */
+export function ModalApproveDemo() {
+  const [open, setOpen] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  return (
+    <div className="stack stack--tight">
+      <h3 ref={heading} tabIndex={-1} className="text-pair__title">Order 1042</h3>
+      <div>{approved ? <Badge color="success">Approved</Badge> : <Button onClick={() => setOpen(true)}>Approve</Button>}</div>
+      <Modal open={open} onClose={() => setOpen(false)} returnFocus={heading} size="sm" title="Approve this order?" description="The customer gets an email." footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button variant="fill" color="primary" onClick={() => { setApproved(true); setOpen(false); }}>Approve</Button></>} />
+    </div>
+  );
+}
 /** Removing a filter removes its button, so focus goes to the "Add filter" trigger. */
 export function DropdownFocusDemo() {
   const [filters, setFilters] = useState(["Open", "Assigned to me"]);
