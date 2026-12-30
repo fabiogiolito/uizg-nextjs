@@ -409,6 +409,10 @@ body {
 .input:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
 .input__control { flex: 1; min-width: 0; font: inherit; color: var(--color-text); background: transparent; border: 0; outline: none; }
 .input__control::placeholder { color: var(--color-text-subtle); }
+/* type="search": the browser's clear button drawn as our x icon (Lucide's, as a mask) in the field's icon color. */
+.input__control::-webkit-search-decoration { appearance: none; }
+.input__control::-webkit-search-cancel-button { appearance: none; width: var(--icon-size); height: var(--icon-size); margin-inline-start: var(--space-1); background: var(--color-text-muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / var(--icon-size) no-repeat; cursor: pointer; }
+.input__control::-webkit-search-cancel-button:hover { background: var(--color-text); }
 .input--sm, .input--xs { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
 .input--xs { font-size: var(--font-size-xs); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
@@ -3576,6 +3580,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   /* iOS Safari zooms the page when a field with text under 16px gets focus, whatever its size. The mentions mirror
      shares its field's class, so the two still line up; a DatePicker matches the fields around it. */
   :root[data-touch="auto"] :is(.input__control, .select__control, .composer__input, .mail-compose__subject, .table__editor, .otp__control, .date-picker__value) { font-size: max(16px, 1em); }
+
+  /* The clear button of a search field: as tall as the field and wide enough to tap, with the icon at the end. */
+  :root[data-touch="auto"] .input__control::-webkit-search-cancel-button { width: calc(var(--touch-target) - var(--input-h-padding)); height: var(--touch-target); margin: 0; mask-position: right; }
 
   /* Shown on hover elsewhere, which a finger can't do. */
   :root[data-touch="auto"] .toast .toast__dismiss { opacity: 1; }
