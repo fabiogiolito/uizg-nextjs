@@ -157,6 +157,7 @@ function TableExamples() {
       <Example title="Plain and spacious, fills the width"><Invoices /></Example>
       <Example title="Browser-sized columns" note="read only, text wraps"><Beans /></Example>
       <Example title="Sorted by the app" note="click a header"><SortedBeans /></Example>
+      <Example title="Stacked" note="cards, because the container is under 640px wide"><div style={{ maxWidth: 360 }}><StackedInvoices /></div></Example>
       <Example title="Empty"><Card size="sm"><EmptyState size="sm" icon="search" title="No people match “cobol”" description="Try another name or clear the filters." actions={<Button size="sm">Clear filters</Button>} /></Card></Example>
       <Example title="Row anchors" note="hover a name"><States slug="table" skip more={{ "Read only": { rowAnchors: true, editable: false, selectable: false, fill: true } }} min={2000} /></Example>
       <Example title="The same classes on a hand-written table">
@@ -229,6 +230,20 @@ function SortedBeans() {
   const [sort, setSort] = useState<TableSort | null>({ key: "price", dir: "desc" });
   const rows = sort ? beans.toSorted((a, b) => (sort.key === "price" ? a.price - b.price : a.name.localeCompare(b.name)) * (sort.dir === "asc" ? 1 : -1)) : beans;
   return <Table layout="auto" columns={beanColumns.map((c) => ({ ...c, sortable: c.key === "name" || c.key === "price" }))} rows={rows} rowKey={(b) => b.name} sort={sort} onSortChange={setSort} />;
+}
+
+function StackedInvoices() {
+  return (
+    <Table stack selectable columnMenu onSortChange={() => {}} rows={invoices} rowKey={(r) => r.id} footer={{ customer: "3 invoices", total: <Text numeric>$4,070</Text> }} columns={[
+      { key: "customer", header: "Customer", width: 200 },
+      { key: "status", header: "Status", width: 110, render: (r) => <Badge variant="flat" color={invoiceColor[r.status]}>{r.status}</Badge> },
+      { key: "total", header: "Total", width: 100, align: "end", render: (r) => <Text numeric>${r.total.toLocaleString("en-US")}</Text> },
+      { key: "due", header: "Due", width: 90, sortable: false, secondary: true },
+      // Left out of the cards: it is on the invoice's own page.
+      { key: "id", header: "Invoice", width: 110, mono: true, secondary: "hide" },
+      { key: "actions", header: "", width: "auto", noMenu: true, render: () => <Button size="sm">Send reminder</Button> },
+    ]} />
+  );
 }
 
 function TimelineExample() {

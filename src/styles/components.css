@@ -2548,6 +2548,75 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 .table__cell-tokens { display: flex; gap: var(--space-1); overflow: hidden; margin-inline: calc(var(--table-cell-h-padding) * -1); padding-inline-start: var(--table-cell-h-padding); }
 .table__editor--header { height: var(--control-height-sm); padding-block: 0; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
 
+/* stack: rows as cards while the table is under 640px wide, whatever the window. Screen only, so paper always gets the table. */
+.table__cell-label { display: none; }
+@media screen {
+  .table-container { container: table / inline-size; width: 100%; }
+  @container table (width < 640px) {
+    /* !important: maxHeight and the table's width are inline styles, and so are the offsets of sticky cells below. */
+    .table-wrap--stack { max-height: none !important; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+    .table--stack { display: block; width: 100% !important; min-width: 0 !important; }
+    .table--stack > colgroup { display: none; }
+    .table--stack > tbody { display: grid; gap: var(--space-3); }
+
+    .table-wrap--stack .table--stack tr :is(.table__cell, .table__head-cell, .table__foot-cell) {
+      position: relative;
+      inset: auto !important;
+      z-index: auto;
+      width: auto;
+      border: 0 !important; /* the last row's cells in bordered and plain */
+      background: transparent;
+      text-align: start;
+      white-space: normal;
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+    /* No specificity from the table, so an editable cell keeps its hover and focus rings. */
+    :where(.table--stack) :is(.table__cell--sticky, .table__head-cell--sticky, .table__foot-cell--sticky) { box-shadow: none; clip-path: none; }
+
+    /* Cards */
+    .table--stack > :is(tbody, .table__foot) > tr { display: block; padding: var(--space-2) var(--space-1); border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--radius-max)); background: var(--color-raised); }
+    .table--stack > tbody > .table__row:hover { background: var(--color-surface); }
+    .table--stack > tbody > .table__row--selected { background: var(--color-primary-soft); }
+    .table--stack > tbody > .table__row--selected:hover { background: var(--color-primary-soft-hover); }
+    .table-wrap--stack .table--stack tr :is(.table__cell, .table__foot-cell) { display: flex; gap: var(--space-3); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); }
+    .table-wrap--stack .table--stack tr .table__cell--card-hidden { display: none; }
+    .table--stack .table__cell-label { display: block; flex: 0 0 38%; font-family: var(--font-primary); font-weight: var(--font-weight-regular); font-size: var(--font-size-sm); line-height: calc(var(--font-size-base) * var(--line-height)); color: var(--color-text-muted); }
+    .table--stack .table__value { display: block; flex: 1; width: auto; min-width: 0; }
+    .table--stack .table__cell--secondary .table__value { font-size: var(--font-size-sm); line-height: calc(var(--font-size-base) * var(--line-height)); color: var(--color-text-muted); }
+    .table--stack .table__cell-tokens { flex-wrap: wrap; margin: 0; padding: 0; }
+    /* The editor takes the place of the value; the name stays beside it. */
+    .table--stack .table__editor { flex: 1; min-width: 0; height: auto; padding: 0; }
+    .table--stack .table__head-cell .table__editor { width: 100%; }
+    .table--stack .table__editor-custom { flex: 1; min-width: 0; padding: 0; }
+
+    /* Footer: a last card. */
+    .table--stack > .table__foot { display: block; margin-top: var(--space-3); }
+    .table-wrap--stack .table--stack tr .table__foot-cell--select { display: none; }
+
+    /* Header: a strip with what can be used, select all and the columns that sort or have a menu. */
+    .table--stack > .table__head { display: block; margin-bottom: var(--space-2); }
+    .table--stack > .table__head:not(:has(.table__head-cell--control, .table__head-cell--select)) { display: none; }
+    .table--stack > .table__head > tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); padding-inline: calc(var(--space-3) + var(--border-width)); }
+    .table-wrap--stack .table--stack tr .table__head-cell { padding: var(--space-1) 0; }
+    .table--stack .table__head-cell:not(.table__head-cell--control, .table__head-cell--select) { display: none; }
+    .table--stack .table__head-cell--fit .table__head-inner { width: auto; }
+    .table--stack .table__head-menu { opacity: 1; }
+    .table--stack .table__resizer { display: none; }
+
+    /* Density changes the card's padding. */
+    .table--stack.table--compact > :is(tbody, .table__foot) > tr { padding: var(--space-1) 0; }
+    .table--stack.table--spacious > :is(tbody, .table__foot) > tr { padding: var(--space-3) var(--space-2); }
+    /* Plain: no frame, a line under each row, flush with the page. */
+    .table--stack.table--plain > tbody { gap: 0; }
+    .table--stack.table--plain > .table__foot { margin-top: 0; }
+    .table--stack.table--plain > :is(tbody, .table__foot) > tr { padding-inline: 0; border-width: 0 0 var(--border-width); border-radius: 0; }
+    .table--stack.table--plain > :is(tbody, .table__foot) > tr:not(:hover, .table__row--selected) { background: transparent; }
+    .table-wrap--stack .table--stack.table--plain tr :is(.table__cell, .table__foot-cell) { padding-inline: 0; }
+    .table--stack.table--plain > .table__head > tr { padding-inline: 0; }
+  }
+}
+
 /* ---- Showcase page ---- */
 .showcase { display: grid; gap: var(--section-gap); padding: var(--page-padding); max-width: var(--container-max-width); margin: 0 auto; min-height: 100vh; }
 .showcase__column { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }

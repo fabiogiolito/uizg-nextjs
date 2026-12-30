@@ -43,6 +43,11 @@ export type Column<Row> = {
   sortValue?: (row: Row) => string | number;
   /** false: no sort controls in this column's header or menu. Default true. */
   sortable?: boolean;
+  /**
+   * In cards (`stack`): true shows the value smaller and muted, "hide" leaves it out, for screen readers too. Only hide
+   * what people can find elsewhere, such as on the row's own page. No effect while the table is a table.
+   */
+  secondary?: boolean | "hide";
   /** Hide the header menu for this column. */
   noMenu?: boolean;
   /** Right-click menu for cells in this column. `edit` opens the inline editor when the column is editable. */
@@ -85,6 +90,11 @@ export type TableProps<Row> = {
    * Wins over `onSortChange`. A function, so a server component can't pass it: wrap the Table in a client component.
    */
   sortHref?: (key: string, dir: "asc" | "desc") => string;
+  /**
+   * Rows become cards, with the column name beside each value, while the table is under 640px wide. It goes by the
+   * table's own width, not the window's. `maxHeight`, `sticky` and `resizable` don't apply to cards.
+   */
+  stack?: boolean;
   /** Footer cells by column key, rendered in a sticky tfoot. */
   footer?: Partial<Record<string, ReactNode>>;
   /** Enables vertical scrolling with a sticky header and footer. Any CSS length. */
@@ -138,6 +148,7 @@ export function Table<Row extends Record<string, unknown>>({
   sort: controlledSort,
   onSortChange,
   sortHref,
+  stack,
   footer,
   maxHeight,
   selectable,
@@ -209,9 +220,20 @@ export function Table<Row extends Record<string, unknown>>({
   // Auto columns the user has resized by hand keep that width until the resizer is double-clicked.
   const [manual, setManual] = useState<string[]>([]);
   const autoKeys = browserSized ? "" : visible.filter((s) => isAuto(s.key) && !manual.includes(s.key)).map((s) => s.key).join(",");
+  // Measured as cards, the widths would be wrong, so wait until the table is a table. Same width as the container query.
+  const [asCards, setAsCards] = useState(false);
+  const watchWidth = stack && !!autoKeys;
+  useEffect(() => {
+    const container = tableRef.current?.closest(".table-container");
+    if (!container || !watchWidth) return;
+    const observer = new ResizeObserver(([entry]) => setAsCards(entry.contentRect.width < 640));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [watchWidth]);
+  const measurable = !(watchWidth && asCards);
   useLayoutEffect(() => {
     const table = tableRef.current;
-    if (!table || !autoKeys) return;
+    if (!table || !autoKeys || !measurable) return;
     const widths: Record<string, number> = {};
     for (const key of autoKeys.split(",")) {
       let w = 0;
@@ -226,7 +248,7 @@ export function Table<Row extends Record<string, unknown>>({
       return next.some((c) => widths[c.key] !== undefined && widths[c.key] !== c.width) ? next.map((c) => (widths[c.key] === undefined ? c : { ...c, width: widths[c.key] })) : prev;
     });
     // ponytail: re-measures on every state/rows change; guard above makes it a no-op when nothing moved.
-  }, [rows, autoKeys, current, compact, spacious, plain, bordered, reconcile]);
+  }, [rows, autoKeys, measurable, current, compact, spacious, plain, bordered, reconcile]);
 
   /* Sorted view keeps the original index so edits map back to `rows`. */
   const view = useMemo(() => {
@@ -383,14 +405,21 @@ export function Table<Row extends Record<string, unknown>>({
     cx(base, `${base}--select`, selectStickyLeft && `${base}--sticky ${base}--sticky-left`, lastLeft === "__select" && `${base}--sticky-edge-left`);
   const selectStyle = selectStickyLeft ? { left: 0 } : undefined;
 
-  return (
+  /** The column name beside a value, shown in cards. It also names the value where cards lose the table's semantics. */
+  const cardLabel = (c: Column<Row> & { label?: string }) => {
+    const label = c.label ?? c.header;
+    return stack && !isEmpty(label) ? <span className="table__cell-label">{label}</span> : null;
+  };
+  const cardClass = (c: Column<Row>) => stack && c.secondary && (c.secondary === "hide" ? "table__cell--card-hidden" : "table__cell--secondary");
+
+  const table = (
     <div
-      className={cx("table-wrap", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
+      className={cx("table-wrap", stack && "table-wrap--stack", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
       style={maxHeight !== undefined ? { maxHeight } : undefined}
     >
       <table
         ref={tableRef}
-        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain")}
+        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain", stack && "table--stack")}
         style={browserSized ? undefined : fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
@@ -421,6 +450,7 @@ export function Table<Row extends Record<string, unknown>>({
                   className={cx(
                     cellClass(c, "table__head-cell"),
                     isAuto(c.key) && "table__head-cell--fit",
+                    stack && (sortControl || (columnMenu && !c.noMenu)) && "table__head-cell--control",
                     reorderable && "table__head-cell--draggable",
                     drag?.over === i && drag.from !== i && (drag.from < i ? "table__head-cell--drop-after" : "table__head-cell--drop-before"),
                     drag?.from === i && "table__head-cell--dragging",
@@ -527,13 +557,14 @@ export function Table<Row extends Record<string, unknown>>({
                 const cell = (trigger?: { onContextMenu: (e: React.MouseEvent) => void }) => (
                   <td
                     key={c.key}
-                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", canEdit(c) && "table__cell--editable", isEditing && "table__cell--editing")}
+                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", cardClass(c), canEdit(c) && "table__cell--editable", isEditing && "table__cell--editing")}
                     style={cellStyle(c)}
                     tabIndex={canEdit(c) ? 0 : undefined}
                     onClick={() => startEdit(index, c)}
                     onKeyDown={(e) => onCellKey(e, index, c)}
                     {...trigger}
                   >
+                    {cardLabel(c)}
                     {isEditing && c.editor ? (
                       <div
                         className="table__editor-custom"
@@ -589,8 +620,9 @@ export function Table<Row extends Record<string, unknown>>({
             <tr>
               {selectable && <td className={selectClass("table__foot-cell")} style={selectStyle} />}
               {ordered.map((c) => (
-                <td key={c.key} className={cellClass(c, "table__foot-cell")} style={cellStyle(c)}>
-                  {footer[c.key]}
+                <td key={c.key} className={cx(cellClass(c, "table__foot-cell"), cardClass(c), stack && isEmpty(footer[c.key]) && "table__cell--card-hidden")} style={cellStyle(c)}>
+                  {!isEmpty(footer[c.key]) && cardLabel(c)}
+                  {stack ? <span className="table__value">{footer[c.key]}</span> : footer[c.key]}
                 </td>
               ))}
             </tr>
@@ -599,4 +631,6 @@ export function Table<Row extends Record<string, unknown>>({
       </table>
     </div>
   );
+  // An element can't be styled by its own container query, so cards need one around the table.
+  return stack ? <div className="table-container">{table}</div> : table;
 }
