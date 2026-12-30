@@ -33,18 +33,20 @@ const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name",
 /**
  * Shared state for Autocomplete, TokenInput and mentions: query, filtered or loaded results, loading, open, active item.
  * `scope` names the source when it can change (a mention trigger), so results loaded for one never show for another.
+ * `startInactive` leaves every item inactive (-1) until an arrow key is pressed, instead of starting on the first.
  */
-export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery = 1 }: SuggestionSource, scope = "") {
+export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate, minQuery = 1, startInactive }: SuggestionSource & { startInactive?: boolean }, scope = "") {
+  const rest = startInactive ? -1 : 0;
   const [query, setQueryState] = useState("");
   const [open, setOpen] = useState(false);
   // Async results are stored with the query they answer, so "loading" is derived: the current query has no answer yet.
   const [loaded, setLoaded] = useState<{ scope: string; query: string; options: Option[] } | null>(null);
-  const [activeState, setActive] = useState(0);
+  const [activeState, setActive] = useState(rest);
   const requestRef = useRef(0);
 
   const setQuery = (q: string) => {
     setQueryState(q);
-    setActive(0);
+    setActive(rest);
   };
 
   const wantsLoad = !!loadOptions && open && query.length >= minQuery;
@@ -70,12 +72,13 @@ export function useSuggestions({ options, loadOptions, openOnFocus, allowCreate,
   const exact = results.some((o) => o.label.toLowerCase() === q);
   const canCreate = !!allowCreate && q.length > 0 && !exact;
   const count = results.length + (canCreate ? 1 : 0);
-  const active = count ? Math.min(activeState, count - 1) : 0;
+  const active = count ? Math.min(activeState, count - 1) : rest;
   const shouldShow = open && (q.length > 0 || openOnFocus || loading) && (count > 0 || loading || q.length > 0);
 
   return {
     query, setQuery, open, setOpen, loading, results, canCreate, count, active, setActive, shouldShow,
-    move: (delta: number) => setActive(count ? (active + delta + count) % count : 0),
+    // With nothing active, down goes to the first item and up to the last.
+    move: (delta: number) => setActive(!count ? rest : active < 0 ? (delta > 0 ? 0 : count - 1) : (active + delta + count) % count),
   };
 }
 

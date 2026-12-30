@@ -162,6 +162,8 @@ function AutocompleteExamples() {
   const [country, setCountry] = useState<Option | null>(null);
   const [person, setPerson] = useState<Option | null>(null);
   const [language, setLanguage] = useState<Option | null>(null);
+  const [supplier, setSupplier] = useState<Option | null>(null);
+  const [submitted, setSubmitted] = useState("");
   return (
     <Grid>
       <Field label="Country" hint={country ? `Selected: ${country.label}` : "Fixed list, opens on focus and filters as you type."}>
@@ -181,6 +183,12 @@ function AutocompleteExamples() {
           onCreate={(q) => setLanguage({ value: q.toLowerCase(), label: q })}
         />
       </Field>
+      <form className="stack stack--tight" onSubmit={(e) => { e.preventDefault(); setSubmitted(String(new FormData(e.currentTarget).get("supplier"))); }}>
+        <Field label="Supplier" hint={submitted ? `Submitted: ${submitted}` : supplier ? `Accepted: ${supplier.value}` : "Free text: suggestions, but any name works. Enter submits."}>
+          <Autocomplete freeText name="supplier" options={countries} openOnFocus placeholder="Any supplier" value={supplier} onChange={setSupplier} />
+        </Field>
+      </form>
+      <Field label="Person, free text" hint="Async suggestions. Any text is accepted, with or without a match."><Autocomplete freeText loadOptions={searchPeople} icon="search" placeholder="Any name" /></Field>
       <Field label="Time zone" error hint="Pick a time zone from the list."><Autocomplete options={["Europe/Lisbon", "Europe/Berlin", "America/New_York", "Asia/Tokyo"].map((v) => ({ value: v, label: v }))} openOnFocus icon="globe" placeholder="Search time zones" /></Field>
     </Grid>
   );
