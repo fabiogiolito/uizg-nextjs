@@ -52,7 +52,7 @@ body {
 
 /* ---- Code block ---- */
 .code-block { position: relative; background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); }
-.code-block__pre { direction: ltr; margin: 0; padding: var(--space-3) var(--card-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
+.code-block__pre { direction: ltr; margin: 0; padding: var(--space-3) var(--card-h-padding); overflow-x: auto; font-family: var(--font-secondary); font-size: var(--font-size-sm); line-height: var(--line-height-relaxed); color: var(--color-text); }
 .code-block__code { white-space: pre; }
 .code-block .code-block__copy { position: absolute; top: var(--space-2); right: var(--space-2); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .code-block:hover .code-block__copy, .code-block:focus-within .code-block__copy { opacity: 1; }
@@ -324,7 +324,7 @@ body {
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  padding: var(--space-8) var(--card-padding);
+  padding: var(--space-8) var(--card-h-padding);
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
@@ -416,7 +416,9 @@ body {
 .input--sm, .input--xs { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
 .input--xs { font-size: var(--font-size-xs); }
 /* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
-.input--multiline { height: auto; align-items: flex-start; border-radius: min(var(--control-radius), max(var(--radius), var(--container-radius))); }
+/* A taller field keeps the corners of a one-line one, so a pill radius doesn't round it further than its padding. */
+.input--multiline, .input--wrap { border-radius: min(var(--control-radius), var(--button-height) / 2); }
+.input--multiline { height: auto; align-items: flex-start; }
 .input--multiline .input__control { field-sizing: content; resize: none; padding-inline: 2px; /* the browser's own, set for the mirror too */ padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
 .input--multiline:is(.input--sm, .input--xs) .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
 .input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
@@ -624,7 +626,7 @@ body {
   display: flex;
   align-items: flex-start;
   gap: var(--inline-gap);
-  padding: var(--card-padding);
+  padding: var(--card-padding) var(--card-h-padding);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--container-radius);
@@ -716,7 +718,7 @@ body {
 /* ---- Token ---- */
 .token {
   --token-height: var(--control-height-sm);
-  --token-pad: var(--space-2);
+  --token-pad: calc(var(--space-2) + var(--radius-h-padding));
   /* Gap from the inner edge to a circle of --token-circle (an avatar or the remove button), so it sits concentric with the pill. */
   --token-circle: var(--avatar-size-xs);
   --token-inset: calc((var(--token-height) - 2 * var(--border-width) - var(--token-circle)) / 2);
@@ -736,7 +738,7 @@ body {
   white-space: nowrap;
   user-select: none;
 }
-.token--sm { --token-height: calc(var(--control-height-sm) - var(--space-1)); --token-pad: calc(var(--space-2) - 2px); --token-circle: calc(var(--avatar-size-xs) - var(--space-1)); font-size: var(--font-size-xs); }
+.token--sm { --token-height: calc(var(--control-height-sm) - var(--space-1)); --token-pad: calc(var(--space-2) - 2px + var(--radius-h-padding)); --token-circle: calc(var(--avatar-size-xs) - var(--space-1)); font-size: var(--font-size-xs); }
 /* An avatar as the first icon keeps its own size and sits the same distance from the top, bottom and start edges. */
 .token > .avatar.token__icon { --avatar-size: var(--token-circle); width: var(--avatar-size); height: var(--avatar-size); }
 .token > .avatar.token__icon:first-child { margin-inline-start: calc(var(--token-inset) - var(--token-pad)); }
@@ -752,11 +754,11 @@ body {
 .token:has(> .token__menu) { padding-inline-start: 0; }
 /* Without a remove button the body takes the end padding too, so the highlight reaches the token's edge. */
 .token:has(> .token__menu):not(:has(> .token__remove)) { padding-inline-end: 0; }
-.token:has(> .token__menu):not(:has(> .token__remove)) .token__body { padding-inline-end: var(--space-2); }
+.token:has(> .token__menu):not(:has(> .token__remove)) .token__body { padding-inline-end: calc(var(--space-2) + var(--radius-h-padding)); }
 /* The dropdown wrapper stretches to the chip so the body's hover fills its full height. */
 .token__menu { display: inline-flex; align-self: stretch; border-radius: inherit; }
 /* The menu trigger is a ghost Button that fills the pill's height and takes its type size and corners. */
-.token__body { align-self: stretch; min-height: 0; padding-inline: var(--space-2) var(--space-1); font-size: inherit; border-width: 0; border-radius: inherit; }
+.token__body { align-self: stretch; min-height: 0; padding-inline: calc(var(--space-2) + var(--radius-h-padding)) var(--space-1); font-size: inherit; border-width: 0; border-radius: inherit; }
 .token__body > .button__content, .token__body .button__label { gap: var(--space-1); }
 .token__body:hover, .token__body[aria-expanded="true"] { background: var(--color-surface-hover); }
 .token__body .button__icon--trailing { color: var(--color-text-muted); }
@@ -809,7 +811,7 @@ body {
   left: 50%;
   transform: translateX(-50%);
   translate: 0 calc(var(--space-1) * -1);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) calc(var(--space-2) + var(--radius-h-padding) * 0.75);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -903,7 +905,7 @@ body {
 
 /* ---- Card ---- */
 .card {
-  --card-pad-x: var(--card-padding);
+  --card-pad-x: var(--card-h-padding);
   --card-pad-y: var(--card-padding);
   display: flex;
   flex-direction: column;
@@ -918,11 +920,11 @@ body {
 .card--ghost { background: transparent; border-color: transparent; box-shadow: none; }
 .card--grow { flex: 1; min-width: 0; }
 /* Padding sizes, all sides or per axis. Per-axis rules come last so they win. */
-.card--sm { --card-pad-x: calc(var(--card-padding) * 0.5); --card-pad-y: calc(var(--card-padding) * 0.5); }
-.card--lg { --card-pad-x: calc(var(--card-padding) * 1.5); --card-pad-y: calc(var(--card-padding) * 1.5); }
-.card--x-sm { --card-pad-x: calc(var(--card-padding) * 0.5); }
-.card--x-md { --card-pad-x: var(--card-padding); }
-.card--x-lg { --card-pad-x: calc(var(--card-padding) * 1.5); }
+.card--sm { --card-pad-x: calc(var(--card-h-padding) * 0.5); --card-pad-y: calc(var(--card-padding) * 0.5); }
+.card--lg { --card-pad-x: calc(var(--card-h-padding) * 1.5); --card-pad-y: calc(var(--card-padding) * 1.5); }
+.card--x-sm { --card-pad-x: calc(var(--card-h-padding) * 0.5); }
+.card--x-md { --card-pad-x: var(--card-h-padding); }
+.card--x-lg { --card-pad-x: calc(var(--card-h-padding) * 1.5); }
 .card--y-sm { --card-pad-y: calc(var(--card-padding) * 0.5); }
 .card--y-md { --card-pad-y: var(--card-padding); }
 .card--y-lg { --card-pad-y: calc(var(--card-padding) * 1.5); }
@@ -990,7 +992,7 @@ body {
 /* TextPair with leading: an Avatar (or icon) beside the text, as tall as the two lines so they balance.
    --text-pair-height (tokens.css) is the title line + gap + description line at each size. */
 /* A badge in the title (e.g. "You") fits inside the title's line, so it doesn't make the pair taller. */
-.text-pair__title .badge { height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: calc(var(--space-unit) * 1.5); font-size: var(--font-size-xs); vertical-align: middle; }
+.text-pair__title .badge { height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: calc(var(--badge-h-padding) * 0.75); font-size: var(--font-size-xs); vertical-align: middle; }
 /* Top-aligned: the leading box is at least one title line tall with its content centered, so an icon or small
    avatar sits on the title's line, and an avatar as tall as both lines lines up with the pair. */
 .text-pair-row { --text-pair-line: calc(var(--font-size-base) * var(--line-height)); display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
@@ -1197,9 +1199,9 @@ body {
 .collapsible--inline .collapsible__content > .reveal__inner > * { padding: var(--space-2) var(--button-h-padding) var(--space-3); }
 /* Panel: the whole header is the click target, content expands inside the bordered box. */
 .collapsible--panel { background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); box-shadow: var(--shadow-sm); }
-.collapsible--panel .collapsible__trigger { padding: var(--card-padding); border-radius: inherit; }
+.collapsible--panel .collapsible__trigger { padding: var(--card-padding) var(--card-h-padding); border-radius: inherit; }
 .collapsible--panel.collapsible--open .collapsible__trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
-.collapsible--panel .collapsible__content > .reveal__inner > * { padding: 0 var(--card-padding) var(--card-padding); }
+.collapsible--panel .collapsible__content > .reveal__inner > * { padding: 0 var(--card-h-padding) var(--card-padding); }
 
 /* ---- Collapsible group (accordion) ---- */
 .collapsible-group { display: flex; flex-direction: column; }
@@ -1371,15 +1373,15 @@ body:has(.modal:modal) { overflow: hidden; }
 .modal--xl { width: min(var(--modal-width-xl), calc(100vw - var(--page-padding) * 2)); min-height: min(var(--modal-min-height-xl), calc(100vh - var(--page-padding) * 2)); }
 .modal--full { width: calc(100vw - var(--page-padding) * 2); height: calc(100vh - var(--page-padding) * 2); }
 .modal__panel { display: flex; flex-direction: column; max-height: inherit; min-height: inherit; height: 100%; }
-.modal__header { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--card-padding) var(--card-padding) 0; }
+.modal__header { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--card-padding) var(--card-h-padding) 0; }
 .modal__title { flex: 1; }
 .modal__close { margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
 /* No header: the close button floats where it would sit in one, over the body. */
-.modal__close--floating { position: absolute; z-index: 1; top: calc(var(--card-padding) - var(--space-1)); inset-inline-end: calc(var(--card-padding) - var(--space-2)); margin: 0; }
+.modal__close--floating { position: absolute; z-index: 1; top: calc(var(--card-padding) - var(--space-1)); inset-inline-end: calc(var(--card-h-padding) - var(--space-2)); margin: 0; }
 .modal__header .modal__close { flex: none; margin-inline-start: auto; }
-.modal__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--card-padding); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
+.modal__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--card-padding) var(--card-h-padding); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
 /* sm/md: body and footer are one visual block, so the footer gets extra space above the actions. */
-.modal__footer { display: flex; justify-content: flex-end; gap: var(--inline-gap); padding: var(--space-2) var(--card-padding) var(--card-padding); }
+.modal__footer { display: flex; justify-content: flex-end; gap: var(--inline-gap); padding: var(--space-2) var(--card-h-padding) var(--card-padding); }
 /* No body between header and footer (typical for alerts): give the actions a full padding step. */
 .modal__header + .modal__footer { padding-top: var(--card-padding); }
 .modal--sm .modal__footer { padding-top: var(--space-6); }
@@ -1437,7 +1439,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .command-palette, .command-palette:modal { width: min(var(--command-palette-width), calc(100vw - var(--page-padding) * 2)); margin: 12vh auto auto; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); }
 /* A Modal whose body is the search field and list, edge to edge. */
 .command-palette .modal__body { display: flex; flex-direction: column; padding: 0; overflow: visible; color: inherit; line-height: inherit; }
-.command-palette__search { height: var(--control-height-lg); padding-inline: var(--card-padding); background: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border); border-radius: 0; box-shadow: none; }
+.command-palette__search { height: var(--control-height-lg); padding-inline: calc(var(--card-padding) + var(--radius-h-padding)); background: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border); border-radius: 0; box-shadow: none; }
 .command-palette__search:hover { border-color: var(--color-border); }
 .command-palette__search:focus-within { border-color: var(--color-border); box-shadow: none; }
 .command-palette__list { max-height: var(--command-palette-max-height); overflow-y: auto; scroll-padding-block: var(--list-padding); }
@@ -1458,7 +1460,7 @@ body:has(.modal:modal) { overflow: hidden; }
   z-index: var(--z-tooltip);
   max-width: var(--tooltip-max-width);
   width: max-content;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) calc(var(--space-2) + var(--radius-h-padding) * 0.75);
   font-family: var(--font-primary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-regular);
@@ -1509,7 +1511,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .message--outgoing .message__body { align-items: flex-end; }
 .message__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); line-height: var(--control-height-sm); }
 .message__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
-.message--bubble .message__bubble { padding: var(--space-2) var(--space-4); background: var(--color-surface); border-radius: var(--container-radius); }
+.message--bubble .message__bubble { padding: var(--space-2) calc(var(--space-4) + var(--radius-h-padding)); background: var(--color-surface); border-radius: var(--container-radius); }
 .message--plain .message__bubble { padding: var(--space-1) 0; }
 .message__attachments { padding-block: var(--space-1); }
 .message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
@@ -1567,7 +1569,7 @@ body:has(.modal:modal) { overflow: hidden; }
 .reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
 .reactions--sm :is(.reactions__chip, .reactions__add) { --button-height: calc(var(--control-height) * 0.75); }
 .reactions--sm .reactions__add { width: var(--button-height); }
-.reactions--sm .reactions__chip { --button-pad: calc(var(--space-unit) * 1.5); border-radius: var(--radius-sm); }
+.reactions--sm .reactions__chip { --button-pad: calc(var(--space-unit) * 1.5 + var(--radius-h-padding) * 0.5); border-radius: var(--radius-sm); }
 .reactions--sm .reactions__chip .button__label { gap: calc(var(--space-unit) * 0.75); }
 .popover__panel.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
 /* The quick pill: a row of emojis (and an optional +) in a fully round panel. */
@@ -1672,7 +1674,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 
 /* ---- Task list ---- */
 .task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--control-radius) + var(--space-3)); box-shadow: var(--shadow-sm); }
-.task-list__header { display: flex; align-items: center; gap: var(--inline-gap); width: 100%; padding: var(--space-2) var(--space-3); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.task-list__header { display: flex; align-items: center; gap: var(--inline-gap); width: 100%; padding: var(--space-2) calc(var(--space-3) + var(--radius-h-padding)); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
 .task-list__header:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
 /* Planning: the title exists but the breakdown is still being written. Surface background, no expand. */
 .task-list--planning { background: var(--color-surface); box-shadow: none; }
@@ -1693,7 +1695,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .task-list__item .task-list__icon { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
 .task-list__title { flex: 1; }
 .task-list__count { font-variant-numeric: tabular-nums; }
-.task-list__items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3) var(--space-3); list-style: none; }
+.task-list__items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-1) calc(var(--space-3) + var(--radius-h-padding)) var(--space-3); list-style: none; }
 .task-list__item { display: flex; align-items: center; gap: var(--inline-gap); }
 .task-list__label { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
 .task-list__item--done .task-list__label { color: var(--color-text-subtle); text-decoration: line-through; }
@@ -1734,15 +1736,15 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 /* The main chat composer gets a larger shadow so it stands out from the messages. */
 .chat__composer { box-shadow: var(--shadow-lg); }
 .chat__composer:focus-within { box-shadow: var(--shadow-lg), var(--focus-ring-gap), var(--focus-ring); }
-.composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) var(--space-4); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
+.composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) calc(var(--space-4) + var(--radius-h-padding)); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
 .composer__input::placeholder { color: var(--color-text-subtle); }
 .composer__field { position: relative; isolation: isolate; display: flex; align-items: flex-start; }
 /* Aligned with the first line of text: the input's top padding plus half the line-height minus the icon. */
-.composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: var(--space-3); color: var(--color-text-muted); }
+.composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: calc(var(--space-3) + var(--radius-h-padding)); color: var(--color-text-muted); }
 .composer__leading ~ .composer__input { padding-inline-start: var(--space-2); }
 .composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
 /* Doubled class: AttachmentList's own reset comes later in the file. Lined up with the text; the block padding keeps focus rings unclipped by the scroll. */
-.composer__attachments.composer__attachments { margin: 0; padding: var(--space-1) var(--space-4) var(--space-3); scroll-padding-inline: var(--space-4); }
+.composer__attachments.composer__attachments { margin: 0; padding: var(--space-1) calc(var(--space-4) + var(--radius-h-padding)) var(--space-3); scroll-padding-inline: calc(var(--space-4) + var(--radius-h-padding)); }
 /* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
 .composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
 .composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
@@ -2025,7 +2027,7 @@ html:has(.image-viewer__dialog:modal) { overflow: hidden; }
   min-width: var(--dropdown-min-width);
   max-width: min(var(--popover-max-width), calc(100vw - var(--space-4)));
   margin-block: var(--space-1);
-  padding: var(--card-padding);
+  padding: var(--card-padding) var(--card-h-padding);
   color: var(--color-text);
   background: var(--color-raised);
   border: var(--border-width) solid var(--color-border);
@@ -2192,7 +2194,7 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 @keyframes toast-out { to { opacity: 0; translate: 0 var(--toast-from-y, 0); } }
 @media (prefers-reduced-motion: reduce) { .toast, .toast--leaving { animation: none; } .toast--leaving { opacity: 0; } .toaster__rail, .toaster__rail > .toast { transition: none; } }
 
-.toast__body { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--space-3) var(--card-padding); }
+.toast__body { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--space-3) var(--card-h-padding); }
 .toast__icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--toast-accent); }
 .toast__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 .toast__actions { display: flex; gap: var(--space-1); }
@@ -2609,7 +2611,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 /* ---- Menu bar ----
    An in-window application menu: a row of small ghost titles. The open menu's title stays highlighted. */
 .menu-bar { display: flex; align-items: center; gap: var(--list-gap); }
-.menu-bar__trigger { padding-inline: var(--space-2); font-weight: var(--font-weight-regular); }
+.menu-bar__trigger { padding-inline: calc(var(--space-2) + var(--radius-h-padding)); font-weight: var(--font-weight-regular); }
 .menu-bar__trigger--open, .menu-bar__trigger--open:hover { background: var(--color-surface-hover); }
 
 /* ---- Inspector ----
@@ -2968,7 +2970,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .notification-center__count .badge { height: auto; min-width: calc(var(--font-size-xs) * var(--line-height)); justify-content: center; padding-inline: var(--space-1); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 var(--avatar-outline) var(--color-bg); }
 .notification-center__panel { width: var(--notification-center-width); max-width: calc(100vw - var(--space-4)); padding: 0; overflow: hidden; }
 .notification-center__content { display: flex; flex-direction: column; max-height: var(--notification-center-max-height); }
-.notification-center__header { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); padding: var(--space-3) var(--space-3) 0 var(--space-4); }
+.notification-center__header { display: flex; align-items: center; justify-content: space-between; gap: var(--inline-gap); padding: var(--space-3) var(--space-3) 0 calc(var(--space-4) + var(--radius-h-padding)); }
 .notification-center__tabs { padding-inline: var(--space-2); }
 .notification-center__body { flex: 1; min-height: 0; overflow-y: auto; }
 .notification-center__body:focus { outline: none; }
@@ -3554,6 +3556,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
      --control-height-sm stays as it is: small controls keep their look. */
   :root[data-touch="auto"] {
     --touch-control-height: max(var(--touch-target), var(--control-height));
+    /* The side padding for round corners follows the taller controls. Only this one: a fixed --button-h-padding stays fixed. */
+    --radius-h-padding: calc(max(0px, min(var(--control-radius), var(--touch-control-height) / 2) - var(--inline-h-padding)) * var(--radius-padding-factor));
     --touch-control-height-lg: max(var(--control-height-lg), round(calc(var(--touch-control-height) * 1.15), 1px));
     /* Seven days across still have to fit a phone. */
     --touch-calendar-cell-size: max(var(--calendar-cell-size), min(var(--touch-target), (100vw - var(--space-12)) / 7));
