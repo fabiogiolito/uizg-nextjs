@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { Input, type InputProps } from "./Input";
+import { useLabels } from "./Locale";
 
 export type PasswordStrength = 0 | 1 | 2 | 3;
 
@@ -20,8 +21,6 @@ export function passwordStrength(password: string): PasswordStrength {
   return 1;
 }
 
-const LEVELS = ["", "Weak", "Fair", "Strong"];
-
 export type PasswordInputProps = Omit<InputProps, "type" | "trailing" | "append"> & {
   /** Show a weak / fair / strong meter under the field. A function replaces the built-in score. */
   strength?: boolean | ((password: string) => PasswordStrength);
@@ -32,6 +31,7 @@ export type PasswordInputProps = Omit<InputProps, "type" | "trailing" | "append"
  * while Caps Lock is on. Both are announced politely to screen readers.
  */
 export function PasswordInput({ strength, size, disabled, className, value, defaultValue, onChange, onKeyDown, onKeyUp, onBlur, autoComplete, ...rest }: PasswordInputProps) {
+  const t = useLabels();
   const [shown, setShown] = useState(false);
   const [caps, setCaps] = useState(false);
   const [text, setText] = useState(String(defaultValue ?? ""));
@@ -66,24 +66,24 @@ export function PasswordInput({ strength, size, disabled, className, value, defa
           setCaps(false);
           onBlur?.(e);
         }}
-        trailing={<Button size={btn} variant="ghost" icon={shown ? "eyeOff" : "eye"} aria-label="Show password" aria-pressed={shown} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => setShown(!shown)} className="password-input__toggle" />}
+        trailing={<Button size={btn} variant="ghost" icon={shown ? "eyeOff" : "eye"} aria-label={t.showPassword} aria-pressed={shown} disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => setShown(!shown)} className="password-input__toggle" />}
       />
       {/* Always rendered so changes inside are announced. */}
       <div className="password-input__status" aria-live="polite">
-        {strength && score > 0 && (
+        {strength && score !== 0 && (
           <div className={`password-input__strength password-input__strength--${score}`}>
             <span className="password-input__bars" aria-hidden>
               <span />
               <span />
               <span />
             </span>
-            <span className="password-input__level"><span className="visually-hidden">Password strength: </span>{LEVELS[score]}</span>
+            <span className="password-input__level"><span className="visually-hidden">{t.passwordStrengthPrefix} </span>{t.passwordStrength(score)}</span>
           </div>
         )}
         {caps && (
           <span className="password-input__caps">
             <Icon name="arrowBigUp" />
-            Caps Lock is on
+            {t.capsLock}
           </span>
         )}
       </div>

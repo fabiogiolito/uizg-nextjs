@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { Modal, type ModalProps } from "./Modal";
 
 export type DrawerProps = Omit<ModalProps, "size" | "edge"> & {
@@ -25,6 +26,7 @@ const STEP = 16;
  * between a fixed header and footer.
  */
 export function Drawer({ side = "right", size = "md", resizable, inset, minSize = side === "bottom" ? 160 : 240, className, style, ...rest }: DrawerProps) {
+  const t = useLabels();
   // px while resized; null keeps the size from the size prop (or, for a bottom drawer, the content).
   const [px, setPx] = useState<number | null>(null);
   const vertical = side === "bottom";
@@ -67,7 +69,7 @@ export function Drawer({ side = "right", size = "md", resizable, inset, minSize 
     <div
       role="separator"
       aria-orientation={vertical ? "horizontal" : "vertical"}
-      aria-label="Resize"
+      aria-label={t.resize}
       aria-valuenow={px ?? undefined}
       aria-valuemin={minSize}
       tabIndex={0}

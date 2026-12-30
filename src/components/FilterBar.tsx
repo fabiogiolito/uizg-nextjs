@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
@@ -51,7 +52,9 @@ export type FilterBarProps = {
  * edit it and has its own remove button; "Filter" adds one and opens its editor right away. A filter
  * left empty when its editor closes is dropped. Shows how many filters are active and clears them all.
  */
-export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder = "Search…", searchPosition = "leading", addLabel = "Filter", size = "sm", trailing, className }: FilterBarProps) {
+export function FilterBar({ fields, filters, onChange, search, onSearchChange, searchPlaceholder: searchProp, searchPosition = "leading", addLabel, size = "sm", trailing, className }: FilterBarProps) {
+  const t = useLabels();
+  const searchPlaceholder = searchProp ?? t.search;
   const [editing, setEditing] = useState<string | null>(null);
   const fieldOf = (key: string) => fields.find((f) => f.key === key);
   // An editor can set a value and close in the same click, before the new filters come back as props;
@@ -77,9 +80,9 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
 
   const summary = (field: FilterField, values: string[]) => {
     if (field.summary) return field.summary(values);
-    if (!values.length) return "any";
+    if (!values.length) return t.anyValue;
     const labels = values.map((v) => field.options?.find((o) => o.value === v)?.label ?? v);
-    return labels.length > 2 ? `${labels.length} selected` : labels.join(", ");
+    return labels.length > 2 ? t.selectedCount(labels.length) : labels.join(", ");
   };
 
   const searchField = onSearchChange && <Input size={size} icon="search" type="search" value={search ?? ""} onChange={(e) => onSearchChange(e.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/…$/, "")} className="filter-bar__search" />;
@@ -90,10 +93,10 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
       size={size}
       variant="ghost"
       icon="listFilter"
-      label={<>{addLabel}{active > 0 && <Badge variant="flat" color="primary" aria-hidden className="filter-bar__badge">{active}</Badge>}</>}
+      label={<>{addLabel ?? t.filter}{active > 0 && <Badge variant="flat" color="primary" aria-hidden className="filter-bar__badge">{active}</Badge>}</>}
       className="filter-bar__add"
     >
-      {available.length === 0 && <ListItem label="All filters are in use" disabled />}
+      {available.length === 0 && <ListItem label={t.allFiltersUsed} disabled />}
       {available.map((f) => (
         <ListItem
           key={f.key}
@@ -162,12 +165,12 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
                 )
               }
             />
-            <Button size={size} icon="x" aria-label={`Remove ${field.label} filter`} onClick={() => remove(field.key)} />
+            <Button size={size} icon="x" aria-label={t.removeFilter(field.label)} onClick={() => remove(field.key)} />
           </ButtonGroup>
         );
       })}
       {/* Always rendered so screen readers hear the count change. */}
-      <Text as="span" role="status" className="visually-hidden">{active === 0 ? "" : active === 1 ? "1 filter" : `${active} filters`}</Text>
+      <Text as="span" role="status" className="visually-hidden">{active === 0 ? "" : t.filterCount(active)}</Text>
       {(active > 0 || search) && (
         <Button
           size={size}
@@ -178,7 +181,7 @@ export function FilterBar({ fields, filters, onChange, search, onSearchChange, s
             refocus();
           }}
         >
-          Clear all
+          {t.clearAll}
         </Button>
       )}
       {(trailing || (searchPosition === "trailing" && searchField)) && (

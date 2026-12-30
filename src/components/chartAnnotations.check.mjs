@@ -1,6 +1,7 @@
 // Self-check for chart annotations: node src/components/chartAnnotations.check.mjs
 import assert from "node:assert/strict";
 import { annotatedValues, annotationBox, categoryIndex, describeAnnotations, placeAnnotations } from "./chartAnnotations.ts";
+import { englishLabels } from "./labels.ts";
 
 const names = ["Jan", "Feb", "Mar", "Apr"];
 const box = { x0: 0, x1: 400, y0: 0, y1: 100 };
@@ -31,5 +32,5 @@ assert.equal(annotationBox(box, [{ y: 1, label: "Goal" }], {}, { ...size, horizo
 
 assert.deepEqual(annotatedValues([{ y: 4, y2: Infinity }, { x: 2 }], "y"), [4]);
 const xName = (v) => names[categoryIndex(names, v)] ?? null;
-assert.deepEqual(describeAnnotations([{ y: 4, label: "Goal" }, { x: "Feb", x2: 2 }, { x: "May" }], xName, (v) => `$${v}`), ["Line at $4: Goal", "Band from Feb to Mar"]);
+assert.deepEqual(describeAnnotations([{ y: 4, label: "Goal" }, { x: "Feb", x2: 2 }, { x: "May" }], xName, (v) => `$${v}`, englishLabels), ["Line at $4: Goal", "Band from Feb to Mar"]);
 console.log("ok");

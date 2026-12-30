@@ -57,6 +57,32 @@ Every component uses these names with one meaning:
 | `actions` | Buttons for the component |
 | `description` / `hint` | Secondary text under a title / help text under a field or meter |
 
+## Localization
+
+Every text the components write themselves (button names, placeholders, empty states, what screen readers hear) is in English until you wrap the app in a `LocaleProvider`. European Portuguese comes with the package, as its own import so it isn't bundled when you don't use it. The labels include functions, which can't be passed from a server component, so the provider goes in a "use client" file:
+
+```tsx
+// app/locale.tsx
+"use client";
+import { LocaleProvider } from "uizg";
+import { ptPT } from "uizg/locales/pt-PT";
+
+export function Locale({ children }: { children: React.ReactNode }) {
+  return <LocaleProvider locale="pt-PT" labels={ptPT}>{children}</LocaleProvider>;
+}
+```
+
+Wrap `{children}` with it in the root layout, and set `<html lang="pt-PT">`. `Toaster` and `Confirmer` go inside it too.
+
+- **What wins**: the component's own prop, then the nearest provider, then the English default. Without a provider nothing changes.
+- **`locale`** is used for dates, numbers, sorting, country names in PhoneInput and the first day of the week, in every component. Portugal starts on Monday; browsers' own data says Sunday, so `locale="pt-PT"` on a Calendar without a provider still starts on Sunday, as before. `weekStartsOn` overrides both.
+- **`labels`** takes any part of `Labels`, and the rest stays as it was, so `labels={{ close: "Done" }}` is fine and providers can be nested. Labels with values are functions: ``selectedCount: (n) => (n === 1 ? "1 choice" : `${n} choices`)``.
+- **Another language**: write an object typed `Required<Labels>`; TypeScript lists what is missing. `src/components/locales/pt-PT.ts` is the model.
+- **Your own components**: `useLabels()` and `useLocale()`.
+- **New texts in uizg itself** go in `labels.ts` and every file in `locales/`. `node src/components/labels.check.mjs` fails when a component has a hardcoded one.
+
+The Localization page of the docs site shows most components in Portuguese.
+
 ## Long lists
 
 InfiniteScroll loads more as you scroll, but every loaded item stays in the page. That's fine for hundreds and usually for a few thousand simple rows. If scrolling gets slow:
@@ -170,6 +196,21 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - `ToggleButton` with `variant="fill"` is a raised button while off, instead of a gray one that looked disabled.
 - `Input type="search"` (and FilterBar's search) draws the clear button as an x icon in the theme's colors instead of the browser's blue one. Browsers that show no clear button stay without one.
 - Tabs that don't fit scroll sideways inside their row instead of widening the page, and the selected tab scrolls into view.
+- New `LocaleProvider`: sets the `locale` and the built-in texts (`labels`) of every component inside it. A component's own prop wins over the provider, and the provider over the English default; without a provider everything reads as before. `useLabels()` and `useLocale()` read it in your own components, `Labels` types every text and `englishLabels` has the defaults. Labels with values in them are functions, so word order and plurals can change. See [Localization](#localization).
+- European Portuguese texts: `import { ptPT } from "uizg/locales/pt-PT"`, a separate entry, including the search words of EmojiPicker.
+- Self-check for hardcoded texts: `node src/components/labels.check.mjs`.
+- New Localization page on the docs site, with most components inside the pt-PT provider.
+- The provider's `locale` is the default for every component with a `locale` prop, and for the numbers and dates of the ones without (charts, StatTile, Table sorting, Pagination, Chat, NumberInput's decimal comma). It also sets the first day of the week, and PhoneInput lists, sorts and searches countries by their name in that locale.
+- Token `removeLabel` and Modal / Drawer `closeLabel` name their × button ("Remove Ada" rather than "Remove").
+- Toast: the screen reader announcement no longer adds a second full stop after a title that ends in one ("Menu saved..").
+- `Marquee` `orientation="vertical"`: a column that fills the height of its container (give that a height), with `direction` "up" (default) or "down" and `speed` in the same px per second. Images and videos take the full width and keep their proportions.
+- `Marquee` `gap`: space between items and at the loop seam, in px or any CSS length; `--marquee-gap` by default as before.
+- `Marquee` `fade`: fades the items at both edges over `--marquee-fade`. Rows keep the fade they already had, `fade={false}` turns it off; columns have none until you set it.
+- `Marquee` `paused`: stops the motion and the videos inside, for a page-level "Pause motion" button (WCAG 2.2.2).
+- `Marquee` videos: autoplay ones are muted and also play in the copies. Every video stops while it is off screen, while the marquee is `paused` and under reduced motion, then resumes.
+- `Marquee` measures its items to a fraction of a pixel, so the loop no longer shifts slightly each time it starts again.
+- `Carousel` `paused`: holds autoplay from outside, like its stop button does.
+- `Carousel` `loop="seamless"`: next on the last slide keeps moving forward into the first, and previous the other way, with buttons, keys, dots, drag, swipe and autoplay. `loop` (true) still scrolls all the way back.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

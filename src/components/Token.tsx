@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Dropdown } from "./Dropdown";
 import { Icon, type IconType } from "./Icon";
+import { useLabels } from "./Locale";
 
 export type TokenProps = {
   label: ReactNode;
@@ -16,6 +17,8 @@ export type TokenProps = {
   variant?: "badge" | "default" | "outline";
   size?: "sm" | "md";
   onRemove?: () => void;
+  /** Accessible name of the remove button, "Remove" by default, e.g. "Remove Ada". */
+  removeLabel?: string;
   /** List content for a dropdown; the whole token (minus the remove button) opens it. */
   menu?: ReactNode;
   /** Shows a grab cursor and enables drag sorting from the parent. */
@@ -25,7 +28,8 @@ export type TokenProps = {
 };
 
 /** A chip representing a selected item, with optional remove button and options menu. */
-export function Token({ label, meta, icon, variant = "badge", size = "md", onRemove, menu, draggable, dragging, className, ...rest }: TokenProps & Record<string, unknown>) {
+export function Token({ label, meta, icon, variant = "badge", size = "md", onRemove, removeLabel, menu, draggable, dragging, className, ...rest }: TokenProps & Record<string, unknown>) {
+  const labels = useLabels();
   const content = (
     <>
       {icon && (Array.isArray(icon) ? icon : [icon]).map((i, n) => <Icon key={n} name={i} className="token__icon" />)}
@@ -49,7 +53,7 @@ export function Token({ label, meta, icon, variant = "badge", size = "md", onRem
         content
       )}
       {onRemove && (
-        <Button size="sm" variant="ghost" icon="x" aria-label="Remove" className="token__remove" onMouseDown={(e) => e.preventDefault()} onClick={onRemove} />
+        <Button size="sm" variant="ghost" icon="x" aria-label={removeLabel ?? labels.remove} className="token__remove" onMouseDown={(e) => e.preventDefault()} onClick={onRemove} />
       )}
     </Tag>
   );

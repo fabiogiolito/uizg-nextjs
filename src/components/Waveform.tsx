@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type WaveformProps = {
   /** Bar heights from 0 to 1, drawn as given. Wins over src. */
@@ -62,6 +63,7 @@ export function decodePeaks(src: string, bars: number): Promise<number[]> {
  * seek, arrows to step, Home and End to jump. Pass precomputed peaks, or a src to decode in the browser.
  */
 export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onChange, max = 1, step, formatValue, size = "md", readOnly, className, ...rest }: WaveformProps) {
+  const t = useLabels();
   const [decoded, setDecoded] = useState<{ key: string; peaks: number[] }>();
   const [internal, setInternal] = useState(defaultValue);
   const ref = useRef<HTMLDivElement>(null);
@@ -113,7 +115,7 @@ export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onCha
   const row = heights.map((h, i) => <span key={i} className="waveform__bar" style={{ "--h": clamp(h, 0, 1) } as CSSProperties} />);
   if (readOnly) {
     return (
-      <div role="img" aria-label={rest["aria-label"] ?? "Waveform"} aria-busy={!loaded || undefined} className={cx("waveform", "waveform--readonly", size !== "md" && `waveform--${size}`, !loaded && "waveform--loading", className)}>
+      <div role="img" aria-label={rest["aria-label"] ?? t.waveform} aria-busy={!loaded || undefined} className={cx("waveform", "waveform--readonly", size !== "md" && `waveform--${size}`, !loaded && "waveform--loading", className)}>
         <span className="waveform__bars" aria-hidden>{row}</span>
       </div>
     );
@@ -123,7 +125,7 @@ export function Waveform({ peaks, src, bars = 48, value, defaultValue = 0, onCha
       ref={ref}
       role="slider"
       tabIndex={0}
-      aria-label={rest["aria-label"] ?? "Seek"}
+      aria-label={rest["aria-label"] ?? t.seek}
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={current}

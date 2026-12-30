@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
+import { useLabels, useProvidedLocale } from "./Locale";
 
 export type Presence = "online" | "away" | "busy" | "offline";
 
@@ -38,6 +39,7 @@ function hue(name: string) {
 }
 
 export function Avatar({ name, src, emoji, icon, size = "md", shape = "circle", presence, badge, className }: AvatarProps) {
+  const t = useLabels();
   const [failed, setFailed] = useState(false);
   const showImage = src && !failed;
   return (
@@ -69,7 +71,7 @@ export function Avatar({ name, src, emoji, icon, size = "md", shape = "circle", 
           </span>
         )}
       </span>
-      {presence && <span className={cx("avatar__presence", `avatar__presence--${presence}`)} role="img" aria-label={presence} />}
+      {presence && <span className={cx("avatar__presence", `avatar__presence--${presence}`)} role="img" aria-label={t.presence(presence)} />}
       {badge && <span className="avatar__badge">{badge}</span>}
     </span>
   );
@@ -90,6 +92,7 @@ export type AvatarGroupProps = {
 
 /** Several avatars as one: an overlapping row (each masks an outline where the next overlaps), or a stack that fits in a single avatar's space. */
 export function AvatarGroup({ size = "md", variant = "row", max, counter = true, className, children }: AvatarGroupProps) {
+  const t = useLabels();
   const items = children.filter(Boolean);
   const stack = variant === "stack";
   // Stack: up to four cells; past four, three avatars and a counter (or four avatars without one).
@@ -101,9 +104,9 @@ export function AvatarGroup({ size = "md", variant = "row", max, counter = true,
     <span className={cx("avatar-group", size !== "md" && `avatar-group--${size}`, stack && `avatar-group--stack avatar-group--stack-${cells}`, className)}>
       {visible}
       {counter && rest > 0 && (
-        <span className={cx("avatar", "avatar--counter", !stack && size !== "md" && `avatar--${size}`)} title={`${rest} more`}>
+        <span className={cx("avatar", "avatar--counter", !stack && size !== "md" && `avatar--${size}`)} title={t.moreCount(rest)}>
           <span className="avatar__body">
-            <span className="avatar__initials" role="img" aria-label={`${rest} more`}>+{rest}</span>
+            <span className="avatar__initials" role="img" aria-label={t.moreCount(rest)}>+{rest}</span>
           </span>
         </span>
       )}
@@ -124,7 +127,9 @@ export type DateAvatarProps = {
 };
 
 /** A calendar-page tile the size of an Avatar: weekday or month above the day of the month. xs shows only the day. */
-export function DateAvatar({ date, top = "weekday", size = "md", shape = "rounded", locale, className }: DateAvatarProps) {
+export function DateAvatar({ date, top = "weekday", size = "md", shape = "rounded", locale: localeProp, className }: DateAvatarProps) {
+  const provided = useProvidedLocale();
+  const locale = localeProp ?? provided;
   const d = new Date(date);
   const label = d.toLocaleDateString(locale, top === "month" ? { month: "short" } : { weekday: "short" }).replace(".", "");
   return (

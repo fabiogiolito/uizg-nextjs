@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Input } from "./Input";
 import { emojiCategories, type EmojiCategory } from "./emojiData";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type { EmojiCategory };
 
@@ -14,7 +15,7 @@ export type EmojiPickerProps = {
   quick?: string[];
   /** Emojis to mark as already chosen. */
   selected?: string[];
-  /** Emoji set by category, each emoji with its search words. Defaults to a curated set of common emojis. */
+  /** Emoji set by category, each emoji with its search words. Defaults to a curated set of common emojis, in the LocaleProvider's language when its labels have one. */
   categories?: EmojiCategory[];
   hideSearch?: boolean;
   /** Focus the search field (or the first emoji) on mount, e.g. inside a popover. */
@@ -23,17 +24,19 @@ export type EmojiPickerProps = {
 };
 
 /** Searchable grid of emojis in categories. Arrow keys move between emojis; Enter in the search picks the first result. */
-export function EmojiPicker({ onSelect, quick, selected, categories = emojiCategories, hideSearch, autoFocus, className }: EmojiPickerProps) {
+export function EmojiPicker({ onSelect, quick, selected, categories: categoriesProp, hideSearch, autoFocus, className }: EmojiPickerProps) {
+  const t = useLabels();
+  const categories = categoriesProp ?? t.emojiCategories ?? emojiCategories;
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const scroll = useRef<HTMLDivElement>(null);
 
   const sections = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q) return [{ name: "Results", emojis: categories.flatMap((c) => c.emojis).filter(([, w]) => w.toLowerCase().includes(q)) }];
+    if (q) return [{ name: t.emojiResults, emojis: categories.flatMap((c) => c.emojis).filter(([, w]) => w.toLowerCase().includes(q)) }];
     const words = new Map(categories.flatMap((c) => c.emojis));
-    return [...(quick?.length ? [{ name: "Frequently used", emojis: quick.map((e): [string, string] => [e, words.get(e) ?? e]) }] : []), ...categories];
-  }, [query, quick, categories]);
+    return [...(quick?.length ? [{ name: t.frequentEmoji, emojis: quick.map((e): [string, string] => [e, words.get(e) ?? e]) }] : []), ...categories];
+  }, [query, quick, categories, t]);
   const flat = sections.flatMap((s) => s.emojis);
   // Index of each section's first emoji in flat, for the roving tab stop.
   const starts = sections.map((_, k) => sections.slice(0, k).reduce((a, s) => a + s.emojis.length, 0));
@@ -65,8 +68,8 @@ export function EmojiPicker({ onSelect, quick, selected, categories = emojiCateg
         <Input
           size="sm"
           icon="search"
-          placeholder="Search emoji"
-          aria-label="Search emoji"
+          placeholder={t.searchEmoji}
+          aria-label={t.searchEmoji}
           autoFocus={autoFocus}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setActive(0); }}
@@ -103,7 +106,7 @@ export function EmojiPicker({ onSelect, quick, selected, categories = emojiCateg
             </div>
           </section>
         ))}
-        {!flat.length && <p className="emoji-picker__empty">No emoji found</p>}
+        {!flat.length && <p className="emoji-picker__empty">{t.noEmoji}</p>}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
 
 export type DropZoneState = { dragging: boolean; open: () => void };
@@ -36,7 +37,8 @@ const matches = (file: File, accept?: string) => {
  * Drop files here. Standalone it is a dashed area that also opens a file picker on click; with
  * children it turns them into the drop target and shows an overlay while files are dragged over.
  */
-export function DropZone({ onFiles, accept, multiple = true, disabled, title, description = "or click to browse", children, className }: DropZoneProps) {
+export function DropZone({ onFiles, accept, multiple = true, disabled, title, description, children, className }: DropZoneProps) {
+  const t = useLabels();
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
   const inputId = useId();
@@ -101,7 +103,7 @@ export function DropZone({ onFiles, accept, multiple = true, disabled, title, de
         {typeof children === "function" ? children({ dragging, open }) : children}
         <div className="drop-zone__overlay" aria-hidden>
           <Icon name="file" className="drop-zone__overlay-icon" />
-          <span>{title ?? "Drop to attach"}</span>
+          <span>{title ?? t.dropToAttach}</span>
         </div>
         {input}
       </div>
@@ -117,7 +119,7 @@ export function DropZone({ onFiles, accept, multiple = true, disabled, title, de
       {...handlers}
     >
       <Icon name="file" className="drop-zone__icon" />
-      <TextPair align="center" title={title ?? "Drop files here"} description={description} />
+      <TextPair align="center" title={title ?? t.dropFiles} description={description === undefined ? t.dropHint : description} />
       {input}
     </button>
   );

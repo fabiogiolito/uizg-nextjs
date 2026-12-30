@@ -3,6 +3,7 @@
 import { useId, useState, type SyntheticEvent } from "react";
 import { cx } from "./cx";
 import { useFieldControl } from "./Input";
+import { useLabels } from "./Locale";
 
 export type OneTimeCodeInputProps = {
   /** Number of characters. */
@@ -33,6 +34,7 @@ export type OneTimeCodeInputProps = {
  * The boxes only draw its characters.
  */
 export function OneTimeCodeInput({ length = 6, value: valueProp, defaultValue = "", onChange, onComplete, alphanumeric, separator, error, size = "md", disabled, autoFocus, name, "aria-label": ariaLabel, className }: OneTimeCodeInputProps) {
+  const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const id = useId();
@@ -65,7 +67,7 @@ export function OneTimeCodeInput({ length = 6, value: valueProp, defaultValue = 
         className="otp__control"
         {...field.aria}
         aria-invalid={invalid || undefined}
-        aria-label={field.label ? undefined : (ariaLabel ?? "Verification code")}
+        aria-label={field.label ? undefined : (ariaLabel ?? t.verificationCode)}
         type="text"
         inputMode={alphanumeric ? "text" : "numeric"}
         pattern={alphanumeric ? `[A-Za-z0-9]{${length}}` : `\\d{${length}}`}

@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
@@ -29,7 +32,8 @@ export type BreadcrumbsProps = {
  * Where the current page sits in a hierarchy: a nav landmark with an ordered list, links for the
  * ancestors and aria-current on the last item. Long paths collapse their middle into a Dropdown.
  */
-export function Breadcrumbs({ items, maxItems = 4, separator, "aria-label": ariaLabel = "Breadcrumb", className }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, maxItems = 4, separator, "aria-label": ariaLabel, className }: BreadcrumbsProps) {
+  const t = useLabels();
   const collapse = items.length > Math.max(maxItems, 3);
   const tail = Math.max(maxItems - 2, 1);
   const hidden = collapse ? items.slice(1, items.length - tail) : [];
@@ -41,14 +45,14 @@ export function Breadcrumbs({ items, maxItems = 4, separator, "aria-label": aria
   );
 
   return (
-    <nav aria-label={ariaLabel} className={cx("breadcrumbs", className)}>
+    <nav aria-label={ariaLabel ?? t.breadcrumbs} className={cx("breadcrumbs", className)}>
       <ol className="breadcrumbs__list">
         {shown.map((item, i) => {
           const last = i === shown.length - 1;
           return (
             <li key={item === "more" ? "more" : i} className="breadcrumbs__item">
               {item === "more" ? (
-                <Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel={`Show ${hidden.length} more`} className="breadcrumbs__more">
+                <Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel={t.showMore(hidden.length)} className="breadcrumbs__more">
                   {hidden.map((c, j) => (
                     <ListItem key={j} icon={c.icon} label={c.label} href={c.href} onClick={c.onClick} />
                   ))}

@@ -6,6 +6,7 @@ import { cx } from "./cx";
 import { List } from "./List";
 import { focusHoveredItem, menuKeyDown } from "./Dropdown";
 import { navItems } from "./keyboard";
+import { useLabels } from "./Locale";
 
 const supportsAnchor = typeof CSS !== "undefined" && CSS.supports("anchor-name", "--a");
 
@@ -32,6 +33,7 @@ export type ContextMenuProps = {
  * focus returns there when it closes.
  */
 export function ContextMenu({ menu, disabled, className, children }: ContextMenuProps) {
+  const t = useLabels();
   // keyboard: opened with the context-menu key, so the first item gets focus. returnTo: the element
   // focused before opening, which gets focus back when the menu closes.
   const [point, setPoint] = useState<{ x: number; y: number; keyboard: boolean; returnTo: HTMLElement | null } | null>(null);
@@ -120,7 +122,7 @@ export function ContextMenu({ menu, disabled, className, children }: ContextMenu
             close();
           })}
         >
-          <List role="menu" ref={listRef} tabIndex={-1} aria-label="Context menu" className="dropdown__list">{typeof menu === "function" ? menu(close) : menu}</List>
+          <List role="menu" ref={listRef} tabIndex={-1} aria-label={t.contextMenu} className="dropdown__list">{typeof menu === "function" ? menu(close) : menu}</List>
         </div>
       </>,
       document.body,

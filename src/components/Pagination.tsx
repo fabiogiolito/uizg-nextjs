@@ -2,7 +2,7 @@
 
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { useLocale } from "./Calendar";
+import { useLabels, useLocale } from "./Locale";
 import { Text } from "./Text";
 
 export type PaginationProps = {
@@ -39,7 +39,8 @@ export function pageRange(page: number, count: number, siblings = 1): (number | 
  * Previous and next buttons with page numbers, or a compact range label. Controlled with page and
  * onPageChange, or rendered as links with href. The current page carries aria-current="page".
  */
-export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20, variant = "full", siblings = 1, href, size = "sm", "aria-label": ariaLabel = "Pagination", className }: PaginationProps) {
+export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20, variant = "full", siblings = 1, href, size = "sm", "aria-label": ariaLabel, className }: PaginationProps) {
+  const t = useLabels();
   const locale = useLocale();
   const count = Math.max(1, pageCount ?? Math.ceil((total ?? 0) / pageSize));
   const go = (p: number) => ({ href: href?.(p), onClick: onPageChange ? () => onPageChange(p) : undefined });
@@ -47,12 +48,12 @@ export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20
   const fmt = new Intl.NumberFormat(locale);
   const from = (page - 1) * pageSize + 1;
   const label =
-    total !== undefined ? `${fmt.format(Math.min(from, total))}–${fmt.format(Math.min(page * pageSize, total))} of ${fmt.format(total)}` : `Page ${page} of ${count}`;
+    total !== undefined ? t.countOf(`${fmt.format(Math.min(from, total))}–${fmt.format(Math.min(page * pageSize, total))}`, fmt.format(total)) : t.pageOf(page, count);
 
   return (
-    <nav aria-label={ariaLabel} className={cx("pagination", `pagination--${variant}`, className)}>
-      <Button size={btn} variant="ghost" icon="chevronLeft" aria-label="Previous page" disabled={page <= 1} className="pagination__step" {...go(page - 1)}>
-        {variant === "full" ? "Previous" : undefined}
+    <nav aria-label={ariaLabel ?? t.pagination} className={cx("pagination", `pagination--${variant}`, className)}>
+      <Button size={btn} variant="ghost" icon="chevronLeft" aria-label={t.previousPage} disabled={page <= 1} className="pagination__step" {...go(page - 1)}>
+        {variant === "full" ? t.previous : undefined}
       </Button>
       {variant === "compact" ? (
         <Text as="span" size="sm" tone="muted" className="pagination__label">
@@ -67,7 +68,7 @@ export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20
               </li>
             ) : (
               <li key={p}>
-                <Button size={btn} variant={p === page ? "default" : "ghost"} active={p === page} aria-current={p === page ? "page" : undefined} aria-label={`Page ${p}`} className="pagination__page" {...go(p)}>
+                <Button size={btn} variant={p === page ? "default" : "ghost"} active={p === page} aria-current={p === page ? "page" : undefined} aria-label={t.page(p)} className="pagination__page" {...go(p)}>
                   {p}
                 </Button>
               </li>
@@ -75,8 +76,8 @@ export function Pagination({ page, onPageChange, pageCount, total, pageSize = 20
           )}
         </ul>
       )}
-      <Button size={btn} variant="ghost" trailingIcon="chevronRight" aria-label="Next page" disabled={page >= count} className="pagination__step" {...go(page + 1)}>
-        {variant === "full" ? "Next" : undefined}
+      <Button size={btn} variant="ghost" trailingIcon="chevronRight" aria-label={t.nextPage} disabled={page >= count} className="pagination__step" {...go(page + 1)}>
+        {variant === "full" ? t.next : undefined}
       </Button>
     </nav>
   );

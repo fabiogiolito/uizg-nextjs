@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { Dropdown } from "./Dropdown";
 import { Field } from "./Input";
 import { ListItem } from "./List";
+import { useLabels } from "./Locale";
 import { Modal } from "./Modal";
 import { Select, type SelectOption } from "./Select";
 import { Text } from "./Text";
@@ -54,7 +55,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Team members with their role, pending invites with resend and revoke, and an invite form that
  * collects several emails as tokens. Removing a member asks for confirmation first.
  */
-export function MemberList({ members, roles, currentUserId, onRoleChange, onRemove, onResend, onRevoke, onInvite, defaultInviteRole, teamName = "the workspace", className }: MemberListProps) {
+export function MemberList({ members, roles, currentUserId, onRoleChange, onRemove, onResend, onRevoke, onInvite, defaultInviteRole, teamName, className }: MemberListProps) {
+  const t = useLabels();
   const [emails, setEmails] = useState<TokenItem[]>([]);
   const [inviteRole, setInviteRole] = useState(defaultInviteRole ?? roles[roles.length - 1]?.value ?? "");
   const [removing, setRemoving] = useState<Member | null>(null);
@@ -63,7 +65,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
   const pending = members.filter((m) => m.pending);
   const invalid = emails.filter((e) => !EMAIL.test(e.value));
   const taken = emails.filter((e) => members.some((m) => m.email.toLowerCase() === e.value));
-  const problem = invalid.length ? `Not a valid email: ${invalid.map((x) => x.value).join(", ")}` : taken.length ? `Already a member or invited: ${taken.map((x) => x.value).join(", ")}` : undefined;
+  const problem = invalid.length ? t.invalidEmails(invalid.map((x) => x.value).join(", ")) : taken.length ? t.takenEmails(taken.map((x) => x.value).join(", ")) : undefined;
   const roleLabel = (value: string) => roles.find((r) => r.value === value)?.label ?? value;
 
   const invite = (e: FormEvent) => {
@@ -77,7 +79,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
     <div className={cx("member-list", className)}>
       {onInvite && (
         <form className="member-list__invite" onSubmit={invite}>
-          <Field label="Invite by email" error={!!problem} hint={problem ?? "Press Enter after each address."}>
+          <Field label={t.inviteByEmail} error={!!problem} hint={problem ?? t.inviteHint}>
             <div className="member-list__invite-row">
               <TokenInput
                 allowCreate
@@ -85,13 +87,13 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
                 onChange={setEmails}
                 // Lowercased and trimmed so the same address is never added twice.
                 onCreate={(q) => ({ value: q.trim().toLowerCase(), label: q.trim().toLowerCase() })}
-                createLabel={(q) => `Add ${q}`}
-                placeholder={emails.length ? "" : "name@company.com"}
+                createLabel={t.addEmail}
+                placeholder={emails.length ? "" : t.emailPlaceholder}
                 className="member-list__emails"
               />
-              <Select options={roles} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} aria-label="Role for new members" aria-invalid={false} aria-describedby={undefined} />
+              <Select options={roles} value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} aria-label={t.newMemberRole} aria-invalid={false} aria-describedby={undefined} />
               <Button type="submit" variant="fill" color="primary" icon="send" disabled={!emails.length || !!problem}>
-                Send invite
+                {t.sendInvite}
               </Button>
             </div>
           </Field>
@@ -100,7 +102,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
 
       <section className="member-list__section">
         <Text as="h3" size="label" tone="subtle" className="member-list__heading">
-          Members <span className="member-list__count">{active.length}</span>
+          {t.members} <span className="member-list__count">{active.length}</span>
         </Text>
         <ul ref={listRef} className="member-list__list">
           {active.map((m) => {
@@ -108,15 +110,15 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
             const name = m.name ?? m.email;
             return (
               <li key={m.id} className="member-list__row">
-                <TextPair leading={<Avatar name={name} src={m.avatar} />} title={<>{name}{you && <Badge variant="flat">You</Badge>}</>} description={m.email} className="member-list__who" />
+                <TextPair leading={<Avatar name={name} src={m.avatar} />} title={<>{name}{you && <Badge variant="flat">{t.you}</Badge>}</>} description={m.email} className="member-list__who" />
                 {onRoleChange && !you ? (
-                  <Select size="sm" look="button" block options={roles} value={m.role} onChange={(e) => onRoleChange(m.id, e.target.value)} aria-label={`Role for ${name}`} className="member-list__role" />
+                  <Select size="sm" look="button" block options={roles} value={m.role} onChange={(e) => onRoleChange(m.id, e.target.value)} aria-label={t.roleFor(name)} className="member-list__role" />
                 ) : (
                   <Text as="span" size="sm" tone="muted" className="member-list__role member-list__role--text">{roleLabel(m.role)}</Text>
                 )}
                 {onRemove && !you && (
-                  <Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel={`Actions for ${name}`} align="right">
-                    <ListItem icon="userMinus" label={`Remove from ${teamName}`} danger onClick={() => setRemoving(m)} />
+                  <Dropdown size="sm" variant="ghost" icon="more" hideChevron triggerLabel={t.actionsFor(name)} align="right">
+                    <ListItem icon="userMinus" label={t.removeFromTeam(teamName)} danger onClick={() => setRemoving(m)} />
                   </Dropdown>
                 )}
               </li>
@@ -128,17 +130,17 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
       {pending.length > 0 && (
         <section className="member-list__section">
           <Text as="h3" size="label" tone="subtle" className="member-list__heading">
-            Pending invites <span className="member-list__count">{pending.length}</span>
+            {t.pendingInvites} <span className="member-list__count">{pending.length}</span>
           </Text>
           <ul className="member-list__list">
             {pending.map((m) => (
               <li key={m.id} className="member-list__row member-list__row--pending">
-                <TextPair leading={<Avatar name={m.name ?? m.email} src={m.avatar} />} title={m.name ?? m.email} description={m.name ? m.email : <>Invited as {roleLabel(m.role)}</>} className="member-list__who" />
-                <Badge variant="flat" color="warning" dot>Pending</Badge>
+                <TextPair leading={<Avatar name={m.name ?? m.email} src={m.avatar} />} title={m.name ?? m.email} description={m.name ? m.email : t.invitedAs(roleLabel(m.role))} className="member-list__who" />
+                <Badge variant="flat" color="warning" dot>{t.invitePending}</Badge>
                 {(onResend || onRevoke) && (
                   <span className="member-list__actions">
-                    {onResend && <Button size="sm" variant="ghost" icon="refresh" onClick={() => onResend(m.id)} aria-label={`Resend invite to ${m.email}`}>Resend</Button>}
-                    {onRevoke && <Button size="sm" variant="ghost" color="danger" onClick={() => onRevoke(m.id)} aria-label={`Revoke invite to ${m.email}`}>Revoke</Button>}
+                    {onResend && <Button size="sm" variant="ghost" icon="refresh" onClick={() => onResend(m.id)} aria-label={t.resendInvite(m.email)}>{t.resend}</Button>}
+                    {onRevoke && <Button size="sm" variant="ghost" color="danger" onClick={() => onRevoke(m.id)} aria-label={t.revokeInvite(m.email)}>{t.revoke}</Button>}
                   </span>
                 )}
               </li>
@@ -151,11 +153,11 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
         open={!!removing}
         onClose={() => setRemoving(null)}
         size="sm"
-        title={`Remove ${removing?.name ?? removing?.email ?? ""}?`}
-        description={`They lose access to ${teamName} right away. You can invite them again later.`}
+        title={t.removeMember(removing?.name ?? removing?.email ?? "")}
+        description={t.removeMemberHint(teamName)}
         footer={
           <>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setRemoving(null)}>{t.cancel}</Button>
             <Button
               variant="fill"
               color="danger"
@@ -166,7 +168,7 @@ export function MemberList({ members, roles, currentUserId, onRoleChange, onRemo
                 requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>("select, button")?.focus());
               }}
             >
-              Remove
+              {t.remove}
             </Button>
           </>
         }

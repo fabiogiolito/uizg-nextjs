@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { scrollIntoNearest } from "./scroll";
 import { type IconType } from "./Icon";
 import { Input } from "./Input";
@@ -46,7 +47,8 @@ const matches = (c: Command, q: string) => {
  * list: typing filters by label, group and keywords, arrows move the highlight while focus stays in
  * the field, Enter runs the command and closes. Empty search shows everything.
  */
-export function CommandPalette({ open, onClose, onOpen, commands, placeholder = "Type a command or search…", emptyText = "No results", className }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, onOpen, commands, placeholder, emptyText, className }: CommandPaletteProps) {
+  const t = useLabels();
   const [query, setQuery] = useState("");
   const [activeState, setActive] = useState(0);
   const listId = useId();
@@ -122,11 +124,11 @@ export function CommandPalette({ open, onClose, onOpen, commands, placeholder = 
   );
 
   return (
-    <Modal open={open} onClose={onClose} hideClose aria-label="Command palette" className={cx("command-palette", className)}>
+    <Modal open={open} onClose={onClose} hideClose aria-label={t.commandPalette} className={cx("command-palette", className)}>
       <Input
         icon="search"
-        placeholder={placeholder}
-        aria-label="Search commands"
+        placeholder={placeholder ?? t.commandPlaceholder}
+        aria-label={t.searchCommands}
         role="combobox"
         aria-expanded
         aria-controls={listId}
@@ -140,8 +142,8 @@ export function CommandPalette({ open, onClose, onOpen, commands, placeholder = 
         onKeyDown={onKeyDown}
         className="command-palette__search"
       />
-      <List role="listbox" id={listId} aria-label="Commands" className="command-palette__list">
-        {results.length === 0 && <Text size="sm" tone="subtle" className="command-palette__empty">{emptyText}</Text>}
+      <List role="listbox" id={listId} aria-label={t.commands} className="command-palette__list">
+        {results.length === 0 && <Text size="sm" tone="subtle" className="command-palette__empty">{emptyText === undefined ? t.noResults : emptyText}</Text>}
         {groups.map((g) => {
           const items = results.filter((c) => c.group === g).map(item);
           return g ? <ListSection key={g} title={g}>{items}</ListSection> : items;

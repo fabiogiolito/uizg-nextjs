@@ -3,8 +3,10 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 import { ToggleButton } from "./ToggleButton";
 import { Input } from "./Input";
+import type { Labels } from "./labels";
 import { Text } from "./Text";
 import { hexToHsl, resolveTokenColor } from "./color";
 
@@ -12,7 +14,7 @@ type Token = { name: string; value: string };
 type Resolved = Record<string, { computed: string; hex: string | null }>;
 
 // Order matters: the first matching group wins.
-const groups: Array<{ title: string; test: RegExp }> = [
+const groups: Array<{ title: Parameters<Labels["tokenGroup"]>[0]; test: RegExp }> = [
   { title: "Typography", test: /^--(font|heading|title-scale|display-scale|line-height|letter-spacing)/ },
   { title: "Color", test: /^--(color|field)/ },
   { title: "Effects", test: /(shadow|focus-ring|opacity)/ },
@@ -73,6 +75,7 @@ const getTheme = (): Theme =>
   (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 export function TokenEditor() {
+  const t = useLabels();
   const tokens = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [overrides, setOverrides] = useState<Record<string, string>>({});
   const [resolved, setResolved] = useState<Resolved | null>(null);
@@ -107,7 +110,7 @@ export function TokenEditor() {
 
   const grouped = useMemo(() => {
     const out = groups.map((g) => ({ ...g, items: [] as Token[] }));
-    const other = { title: "Other", items: [] as Token[] };
+    const other = { title: "Other" as const, items: [] as Token[] };
     for (const t of tokens) {
       if (!showDerived && isDerived(t.value)) continue;
       (out.find((g) => g.test.test(t.name)) ?? other).items.push(t);
@@ -121,14 +124,14 @@ export function TokenEditor() {
   return (
     <div className="token-editor">
       <div className="token-editor__header">
-        <Text size="title">Tokens</Text>
+        <Text size="title">{t.tokens}</Text>
         <div className="row">
           <ToggleButton size="sm" pressed={showDerived} onPressedChange={setShowDerived}>
-            Derived
+            {t.derivedTokens}
           </ToggleButton>
-          <Button size="sm" icon={isDark ? "sun" : "moon"} onClick={toggleTheme} aria-label="Toggle theme" />
+          <Button size="sm" icon={isDark ? "sun" : "moon"} onClick={toggleTheme} aria-label={t.toggleTheme} />
           <Button size="sm" icon="x" onClick={reset} disabled={!changedCount}>
-            Reset{changedCount ? ` (${changedCount})` : ""}
+            {t.reset}{changedCount ? ` (${changedCount})` : ""}
           </Button>
         </div>
       </div>
@@ -136,7 +139,7 @@ export function TokenEditor() {
       {grouped.map((group) => (
         <div key={group.title} className="token-editor__group">
           <Text as="h3" size="label" tone="subtle" className="token-editor__group-title">
-            {group.title}
+            {t.tokenGroup(group.title)}
           </Text>
           {group.items.map((token) => {
             const value = overrides[token.name] ?? token.value;
@@ -149,7 +152,7 @@ export function TokenEditor() {
                 <label
                   htmlFor={token.name}
                   className={cx("token-editor__name", overrides[token.name] && "token-editor__name--changed")}
-                  title={derived ? `${token.name} (derived)` : token.name}
+                  title={derived ? t.derivedToken(token.name) : token.name}
                 >
                   {token.name}
                 </label>
@@ -160,7 +163,7 @@ export function TokenEditor() {
                       className="token-editor__swatch"
                       value={info.hex}
                       onChange={(e) => update(token.name, hexToHsl(e.target.value))}
-                      aria-label={`${token.name} color`}
+                      aria-label={t.tokenColor(token.name)}
                     />
                   )}
                   <Input size="sm" mono id={token.name} value={value} onChange={(e) => update(token.name, e.target.value)} spellCheck={false} containerStyle={{ flex: 1 }} />

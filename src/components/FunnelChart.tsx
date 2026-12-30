@@ -1,7 +1,8 @@
 "use client";
 
-import { ChartFrame, defaultFormat, GAP, useChart, type ChartProps } from "./chart";
+import { ChartFrame, GAP, useChart, type ChartProps } from "./chart";
 import { cx } from "./cx";
+import { useLabels, useNumberFormat } from "./Locale";
 import { Text } from "./Text";
 
 /** One step of the funnel, in order. color overrides the chart's color for this step. */
@@ -22,7 +23,10 @@ export type FunnelChartProps = Pick<ChartProps, "formatter" | "table" | "title" 
 const PAD = 8;
 
 /** Steps of a process as tapered bars, each narrowing to the size of the next, with conversion from the first and previous step. */
-export function FunnelChart({ steps, orientation = "horizontal", color = "var(--chart-1)", showValues = true, showConversion = true, formatter = defaultFormat, className, ...rest }: FunnelChartProps) {
+export function FunnelChart({ steps, orientation = "horizontal", color = "var(--chart-1)", showValues = true, showConversion = true, formatter: ownFormatter, className, ...rest }: FunnelChartProps) {
+  const t = useLabels();
+  const number = useNumberFormat();
+  const formatter = ownFormatter ?? number;
   const chart = useChart(steps.length);
   const { width, height, font, active } = chart;
   const horizontal = orientation === "horizontal";
@@ -55,11 +59,11 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
   const half = (v: number) => (v > 0 ? Math.max(1, ((v / max) * room) / 2) : 0);
 
   const a = active?.i;
-  const name = "Funnel chart";
+  const name = t.funnelChart;
   const tipRows = a === undefined ? [] : [
     { label: "", value: formatter(values[a]) },
-    ...(a && share[a] ? [{ label: `of ${steps[0].label}`, value: share[a] }] : []),
-    ...(change[a] ? [{ label: `from ${steps[a - 1].label}`, value: change[a] }] : []),
+    ...(a && share[a] ? [{ label: t.shareOf(steps[0].label), value: share[a] }] : []),
+    ...(change[a] ? [{ label: t.changeFrom(steps[a - 1].label), value: change[a] }] : []),
   ].map((row) => ({ ...row, color: steps[a].color ?? color }));
   // The tooltip goes over a dimmed neighbour rather than the active bar: the row below (above for the last ones), or the column beside it.
   const tipFor = (i: number): [number, number] => {
@@ -72,9 +76,9 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
   };
   return (
     <ChartFrame chart={chart} name={name} className={cx("funnel", className)}
-      props={{ ...rest, formatter, data: [], index: "Step", series: [], legend: false }}
+      props={{ ...rest, formatter, data: [], index: t.funnelStep, series: [], legend: false }}
       summary={`${name}. ${steps.map((s, i) => `${s.label} ${formatter(values[i])}${i && share[i] ? ` (${share[i]})` : ""}`).join(", ")}`}
-      tableData={{ head: ["Step", "Value", "Of first step", "From previous step"], rows: steps.map((s, i) => [s.label, formatter(values[i]), share[i], change[i]]) }}
+      tableData={{ head: [t.funnelStep, t.value, t.ofFirstStep, t.fromPreviousStep], rows: steps.map((s, i) => [s.label, formatter(values[i]), share[i], change[i]]) }}
       tipAt={a === undefined ? undefined : tipFor(a)}
       tip={a === undefined ? undefined : { title: steps[a].label, rows: tipRows }}
       onPoint={(x, y) => { const i = Math.floor((horizontal ? y : x) / band); return i >= 0 && i < steps.length ? i : null; }}>

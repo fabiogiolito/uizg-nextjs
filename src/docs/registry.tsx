@@ -24,7 +24,7 @@ import { Gauge, PlanCard, PlanCards, Sparkline, StatTile } from "@/components";
 import { AvatarInput, EmojiInput, CompareSlider, EmojiPicker, Feedback, Tilt, ImageViewer, type ImageViewerImage } from "@/components";
 import { Carousel } from "@/components";
 import { Marquee } from "@/components";
-import { ConfirmDialogDemo, EventCalendarDemo, ImageCropperDemo, parseAspect, TimelineDemo, TourDemo, TourStill } from "./demos";
+import { ConfirmDialogDemo, EventCalendarDemo, ImageCropperDemo, MarqueeColumnsDemo, parseAspect, TimelineDemo, TourDemo, TourStill } from "./demos";
 
 // Messages by weekday and two-hour block, busiest mid-morning on weekdays.
 const heatmapDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -124,6 +124,18 @@ const relativeTimes: Record<string, number> = { Now: fromNow(0), Minutes: fromNo
 const VARIANTS = ["default", "fill", "outline", "flat", "ghost"];
 const COLORS = ["default", "primary", "success", "warning", "danger"];
 const SIZES = ["sm", "md", "lg"];
+const marqueeColumnsCode = (p: Props) => {
+  const down = p.direction === "down" || p.direction === "right";
+  const column = (name: string, reverse: boolean) => jsx("Marquee", { orientation: q("vertical"), direction: reverse ? q("down") : undefined, speed: num(p.speed, 50) !== 50 ? `{${num(p.speed, 50)}}` : undefined, gap: q("var(--space-4)"), fade: bool(p.fade), paused: "{paused}", "aria-label": q(name) }, [`{${name.toLowerCase()}.map((photo) => <img key={photo.src} src={photo.src} alt={photo.alt} />)}`], 1);
+  return `const [paused, setPaused] = useState(${bool(p.paused)});
+
+<ToggleButton icon="pause" pressed={paused} onPressedChange={setPaused}>Pause motion</ToggleButton>
+<div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "var(--space-4)", height: 480 }}>
+${column("Landscapes", down)}
+${column("Animals", !down)}
+${column("Food", down)}
+</div>`;
+};
 /** Controls that also come in xs: sm's height with smaller text. */
 const CONTROL_SIZES = ["xs", "sm", "md", "lg"];
 const ICONS = iconNames as string[];
@@ -299,7 +311,7 @@ export const registry: DocEntry[] = [
     slug: "navbar", name: "Navbar", group: "Layout", description: "Top navigation bar: brand, page links and actions in one row.",
     usage: ["Mark the page being shown with current; it gets aria-current.", "Pass your router's link component with as, e.g. as={Link} for Next.", "Links scroll sideways when there isn't room; a ghost button at the end lines up with the page edge."],
     controls: { brand: { type: "text", default: "Acme" }, actions: { type: "boolean", default: true }, sticky: { type: "boolean", doc: "Sticks to the top with a bottom border." } },
-    extraProps: [{ name: "children", type: "ReactNode", description: "NavbarLinks: { href, current?, as?, children }." }, { name: "aria-label", type: "string", description: "Defaults to Main." }],
+    extraProps: [{ name: "children", type: "ReactNode", description: "NavbarLinks: { href, current?, as?, children }." }, { name: "aria-label", type: "string", description: "Defaults to Main, or the LocaleProvider's word for it." }],
     render: (p) => (
       <Navbar brand={str(p.brand) || undefined} sticky={bool(p.sticky)} actions={bool(p.actions) ? <><Button variant="ghost" icon="search" aria-label="Search" /><Button variant="fill" color="primary">Sign up</Button></> : undefined}>
         <NavbarLink href="#" current>Product</NavbarLink>
@@ -744,7 +756,7 @@ export const registry: DocEntry[] = [
     controls: { label: { type: "text", default: "Name" }, meta: { type: "text", default: "required" }, variant: { type: "select", options: ["badge", "default", "outline"], default: "badge" }, size: { type: "select", options: ["sm", "md"], default: "md" }, icon: { type: "select", options: ["", ...ICONS], default: "", doc: "One or several icons before the label." }, icons: { type: "boolean", doc: "Several state icons before the label." }, removable: { type: "boolean", default: true }, menu: { type: "boolean", doc: "List items for a dropdown; the whole token opens it." } },
     render: (p) => <Token label={str(p.label)} meta={str(p.meta) || undefined} variant={opt(p.variant, "badge")} size={opt(p.size, "md")} icon={bool(p.icons) ? ["star", "eyeOff", "checkCheck"] : (opt(p.icon, undefined) as never)} onRemove={bool(p.removable) ? () => {} : undefined} menu={bool(p.menu) ? <ListItem label="Make optional" /> : undefined} />,
     code: (p) => jsx("Token", { label: q(str(p.label)), meta: str(p.meta) ? q(str(p.meta)) : undefined, variant: p.variant !== "badge" ? q(str(p.variant)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, icon: bool(p.icons) ? '{["star", "eyeOff", "checkCheck"]}' : str(p.icon) ? q(str(p.icon)) : undefined, onRemove: bool(p.removable) ? "{() => remove(item)}" : undefined, menu: bool(p.menu) ? '{<ListItem label="Make optional" onClick={() => update(item)} />}' : undefined }),
-    extraProps: [{ name: "onRemove", type: "() => void", description: "Shows the X button; called when it is clicked." }],
+    extraProps: [{ name: "onRemove", type: "() => void", description: "Shows the X button; called when it is clicked." }, { name: "removeLabel", type: "string", default: "Remove", description: "Accessible name of the X button, e.g. \"Remove Ada\"." }],
     cssBlocks: ["Token"], related: ["badge", "token-input"],
   },
   {
@@ -827,7 +839,7 @@ export const registry: DocEntry[] = [
   {
     slug: "modal", name: "Modal", group: "Overlays", description: "Native dialog with sizes for alerts, forms, scrolling content, wide layouts and full screen.",
     controls: { title: { type: "text", default: "Invite a teammate" }, description: { type: "text", default: "They will get an email with a link to join." }, size: { type: "select", options: ["sm", "md", "lg", "xl", "full"], default: "md" }, hideClose: { type: "boolean" }, dismissible: { type: "boolean", default: true } },
-    extraProps: [{"name": "open", "type": "boolean"}, {"name": "onClose", "type": "() => void", "description": "Called on Escape, backdrop click and the close button."}, {"name": "footer", "type": "ReactNode", "description": "Actions row."}, {"name": "children", "type": "ReactNode", "description": "Body; scrolls inside lg, xl and full sizes."}],
+    extraProps: [{ name: "closeLabel", type: "string", default: "Close", description: "Accessible name of the X button." }, {"name": "open", "type": "boolean"}, {"name": "onClose", "type": "() => void", "description": "Called on Escape, backdrop click and the close button."}, {"name": "footer", "type": "ReactNode", "description": "Actions row."}, {"name": "children", "type": "ReactNode", "description": "Body; scrolls inside lg, xl and full sizes."}],
     render: (p) => <ModalDemo p={p} />,
     code: (p) => `<Modal open={open} onClose={() => setOpen(false)} title="${str(p.title)}" description="${str(p.description)}"${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.hideClose ? " hideClose" : ""}${p.dismissible ? "" : " dismissible={false}"} footer={<Button variant="fill" color="primary">Send invite</Button>}>\n  …\n</Modal>`,
     cssBlocks: ["Modal"], related: ["toast", "tooltip"],
@@ -869,7 +881,7 @@ export const registry: DocEntry[] = [
     slug: "drawer", name: "Drawer", group: "Overlays", description: "A Modal that slides in from an edge at full height, for detail views, filters and settings.",
     usage: ["Same props as Modal, plus side and size; focus trapping, Escape and returning focus come from the native dialog.", "resizable puts a handle on the free edge: drag it, or focus it and use the arrow keys (Shift for bigger steps, Home and End for the limits); double-click resets. inset floats the panel --layout-gap off the edges.", "The body scrolls between a fixed header and footer."],
     controls: { title: { type: "text", default: "Acme Inc." }, description: { type: "text", default: "Workspace details" }, side: { type: "select", options: ["right", "left", "bottom"], default: "right" }, size: { type: "select", options: SIZES, default: "md" }, header: { type: "boolean", doc: "Custom header content (ReactNode) instead of title and description. Clear the title and description for no header: the close button floats in the corner." }, footer: { type: "boolean", doc: "Footer actions (ReactNode). None by default." }, resizable: { type: "boolean", doc: "Drag the free edge, or focus it and use the arrow keys, to resize. Double-click resets." }, inset: { type: "boolean", doc: "Float --layout-gap off the viewport edges, rounded all round." } },
-    extraProps: [{ name: "minSize", type: "number", default: "240 (160 at the bottom)", description: "Smallest width (or height) in px when resizing." }, { name: "open / onClose", type: "boolean / () => void" }, { name: "footer", type: "ReactNode" }, { name: "hideClose / dismissible", type: "boolean", description: "As on Modal." }],
+    extraProps: [{ name: "closeLabel", type: "string", default: "Close", description: "Accessible name of the X button." }, { name: "minSize", type: "number", default: "240 (160 at the bottom)", description: "Smallest width (or height) in px when resizing." }, { name: "open / onClose", type: "boolean / () => void" }, { name: "footer", type: "ReactNode" }, { name: "hideClose / dismissible", type: "boolean", description: "As on Modal." }],
     render: (p) => <DrawerDemo p={p} />,
     code: (p) => `<Drawer open={open} onClose={() => setOpen(false)}${p.side !== "right" ? ` side="${str(p.side)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${p.resizable ? " resizable" : ""}${p.inset ? " inset" : ""} ${p.header ? `\n  header={<TextPair leading={<Avatar name="${str(p.title) || "Acme Inc."}" shape="square" />} title="${str(p.title) || "Acme Inc."}" description="Team plan" />}` : `${str(p.title) ? ` title="${str(p.title)}"` : ""}${str(p.description) ? ` description="${str(p.description)}"` : ""}`}${p.footer ? `\n  footer={<Button variant="fill" color="primary">Edit</Button>}` : ""}\n>\n  …\n</Drawer>`,
     cssBlocks: ["Drawer"], related: ["modal", "split"],
@@ -1743,13 +1755,14 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "carousel", name: "Carousel", group: "Blocks", description: "Scrolls a row of any items, one or several at a time, with buttons, dots, mouse drag and arrow keys.",
-    usage: ["Each child is a slide. Native scroll with snap, so touch swipe and trackpads just work; mouse users can drag with a throw.", "perView shows n slides at once; minItemWidth fits as many as the width allows instead.", "Focus the row and use Left and Right, Home and End. Dots and buttons step one slide.", "The active dot moves with the scroll. With autoplay it fills over the interval, then the next slide comes in.", "Autoplay pauses on hover and focus, has a stop button, and never runs under reduced motion. The live region announces changes only while it is not playing.", "For a continuously moving row without controls, use Marquee."],
+    usage: ["Each child is a slide. Native scroll with snap, so touch swipe and trackpads just work; mouse users can drag with a throw.", "perView shows n slides at once; minItemWidth fits as many as the width allows instead.", "Focus the row and use Left and Right, Home and End. Dots and buttons step one slide.", "The active dot moves with the scroll. With autoplay it fills over the interval, then the next slide comes in.", "Autoplay pauses on hover and focus, has a stop button, and never runs under reduced motion. The live region announces changes only while it is not playing.", "paused holds autoplay from outside, for a page-level \"Pause motion\" button.", "loop=\"seamless\" repeats some slides at both ends as copies hidden from assistive tech, so avoid ids inside the slides. Every slide can come first, so there is a dot for each.", "For a continuously moving row without controls, use Marquee."],
     controls: {
       perView: { type: "number", default: 1, min: 1, max: 4, doc: "Slides visible at once." },
       minItemWidth: { type: "number", default: 0, min: 0, max: 400, step: 20, doc: "px. Fit as many slides as possible this wide; overrides perView." },
-      loop: { type: "boolean", doc: "Wrap from the last slide to the first and back." },
+      loop: { type: "select", options: ["false", "true", "seamless"], default: "false" },
       autoplay: { type: "boolean", doc: "Advance every interval ms." },
       interval: { type: "number", default: 5000, min: 1000, max: 10000, step: 500 },
+      paused: { type: "boolean", doc: "Hold autoplay, like its stop button does." },
       buttonsPosition: { type: "select", options: ["end", "sides"], default: "end", doc: "sides: previous and next on either side of the slides, dots centred below." },
       hideDots: { type: "boolean", doc: "Hide the dots." },
     },
@@ -1757,13 +1770,14 @@ export const registry: DocEntry[] = [
       { name: "One at a time", props: {} },
       { name: "Several at a time", props: { perView: 3 } },
       { name: "Responsive", props: { minItemWidth: 180 }, description: "As many slides at least 180px wide as fit." },
-      { name: "Autoplay", props: { autoplay: true, loop: true } },
+      { name: "Autoplay", props: { autoplay: true, loop: "true" } },
+      { name: "Seamless loop", props: { loop: "seamless", perView: 3 }, description: "Next on the last slide keeps moving forward into the first, and previous the other way." },
       { name: "Buttons on the sides", props: { buttonsPosition: "sides" } },
     ],
-    extraProps: [{ name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
+    extraProps: [{ name: "loop", type: "boolean | \"seamless\"", default: "false", description: "Wrap from the last slide to the first and back. true scrolls all the way back; seamless keeps moving the same way." }, { name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
     render: (p) => (
       <div style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}>
-        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={bool(p.loop)} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} buttonsPosition={opt(p.buttonsPosition, "end")} hideDots={bool(p.hideDots)} aria-label="Destinations">
+        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={p.loop === "seamless" ? "seamless" : p.loop === "true"} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} paused={bool(p.paused)} buttonsPosition={opt(p.buttonsPosition, "end")} hideDots={bool(p.hideDots)} aria-label="Destinations">
           {carouselSlides.map((s) => (
             <Card key={s.title} title={s.title} description={s.description} titleSize="md">
               <div style={{ aspectRatio: "2 / 1", borderRadius: "var(--radius)", background: `linear-gradient(135deg, hsl(${s.hue} 70% 60%), hsl(${s.hue + 40} 70% 45%))` }} />
@@ -1772,26 +1786,29 @@ export const registry: DocEntry[] = [
         </Carousel>
       </div>
     ),
-    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, buttonsPosition: opt(p.buttonsPosition, "end") !== "end" ? q(opt(p.buttonsPosition, "end")) : undefined, hideDots: bool(p.hideDots), "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
+    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: p.loop === "seamless" ? q("seamless") : p.loop === "true", autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, paused: bool(p.paused), buttonsPosition: opt(p.buttonsPosition, "end") !== "end" ? q(opt(p.buttonsPosition, "end")) : undefined, hideDots: bool(p.hideDots), "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
     cssBlocks: ["Carousel"], related: ["marquee", "card", "pagination"],
   },
   {
-    slug: "marquee", name: "Marquee", group: "Blocks", description: "A seamless, continuously moving row of any items, like customer logos.",
-    usage: ["The items are duplicated for the loop; the copies are hidden from assistive tech. Use it for decorative or non-essential content.", "Pauses on hover and focus. Under reduced motion it stands still and the row scrolls instead.", "For slides with buttons, dots and an index, use Carousel."],
+    slug: "marquee", name: "Marquee", group: "Blocks", description: "A seamless, continuously moving row or column of any items, like customer logos or photos.",
+    usage: ["The items are duplicated for the loop; the copies are hidden from assistive tech. Use it for decorative or non-essential content.", "Pauses on hover and focus. Under reduced motion it stands still and the items scroll instead.", "Vertical fills the height of its container, so give that a height. Images and videos take the full width and keep their own proportions.", "Motion that runs for more than five seconds needs a way to stop it (WCAG 2.2.2): drive paused from one \"Pause motion\" button for the whole page.", "Videos with autoPlay, muted and loop play in the copies too. Each one stops while it is off screen, while the marquee is paused and under reduced motion.", "For slides with buttons, dots and an index, use Carousel."],
     controls: {
       speed: { type: "number", default: 50, min: 10, max: 200, step: 10, doc: "px per second." },
-      direction: { type: "select", options: ["left", "right"], default: "left" },
+      orientation: { type: "select", options: ["horizontal", "vertical"], default: "horizontal", doc: "vertical: a column that fills the height of its container." },
+      direction: { type: "select", options: ["left", "right", "up", "down"], default: "left", doc: "left or right in a row, up or down in a column." },
+      fade: { type: "boolean", default: true },
+      paused: { type: "boolean", doc: "Stop the motion and any videos inside." },
     },
-    states: [{ name: "Logos", props: {}, description: "Hover to pause." }, { name: "Reversed", props: { direction: "right" } }],
-    extraProps: [{ name: "aria-label", type: "string", default: "\"Marquee\"" }, { name: "children", type: "ReactNode", description: "One child per item." }],
-    render: (p) => (
+    states: [{ name: "Logos", props: {}, description: "Hover to pause." }, { name: "Reversed", props: { direction: "right" } }, { name: "Photo columns", props: { orientation: "vertical", direction: "up", speed: 30 }, description: "Three vertical marquees, the middle one moving the other way, with one button that pauses them all." }],
+    extraProps: [{ name: "direction", type: "\"left\" | \"right\" | \"up\" | \"down\"", default: "\"left\", or \"up\" when vertical", description: "left or right in a row, up or down in a column." }, { name: "fade", type: "boolean", default: "true, or false when vertical", description: "Fade the items out at the start and end edges, over --marquee-fade." }, { name: "gap", type: "number | string", default: "var(--marquee-gap)", description: "Space between items, and between the last and the first. px, or any CSS length." }, { name: "aria-label", type: "string", default: "\"Marquee\"" }, { name: "children", type: "ReactNode", description: "One child per item." }],
+    render: (p) => p.orientation === "vertical" ? <MarqueeColumnsDemo key={String(bool(p.paused))} p={p} /> : (
       <div style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}>
-        <Marquee speed={num(p.speed, 50)} direction={opt(p.direction, "left")} aria-label="Customers">
+        <Marquee speed={num(p.speed, 50)} direction={opt(p.direction, "left")} fade={bool(p.fade)} paused={bool(p.paused)} aria-label="Customers">
           {carouselLogos.map(([icon, name]) => <span key={name} className="row" style={{ color: "var(--color-text-muted)" }}><Icon name={icon} /><Text size="lg" weight="medium">{name}</Text></span>)}
         </Marquee>
       </div>
     ),
-    code: (p) => jsx("Marquee", { speed: num(p.speed, 50) !== 50 ? `{${num(p.speed, 50)}}` : undefined, direction: p.direction === "right" ? q("right") : undefined, "aria-label": q("Customers") }, ["{logos.map((logo) => <img key={logo.name} src={logo.src} alt={logo.name} />)}"]),
+    code: (p) => p.orientation === "vertical" ? marqueeColumnsCode(p) : jsx("Marquee", { speed: num(p.speed, 50) !== 50 ? `{${num(p.speed, 50)}}` : undefined, direction: p.direction === "right" || p.direction === "down" ? q("right") : undefined, fade: p.fade ? undefined : "{false}", paused: bool(p.paused), "aria-label": q("Customers") }, ["{logos.map((logo) => <img key={logo.name} src={logo.src} alt={logo.name} />)}"]),
     cssBlocks: ["Marquee"], related: ["carousel"],
   },
   {

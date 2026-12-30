@@ -2,7 +2,8 @@
 
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
-import { ChartFrame, defaultFormat, GAP, seriesColor, useChart, value, type ChartProps } from "./chart";
+import { ChartFrame, GAP, seriesColor, useChart, value, type ChartProps } from "./chart";
+import { useLabels, useNumberFormat } from "./Locale";
 
 export type DonutChartProps = ChartProps & {
   /** donut: a ring with room for a centre label. pie: a full disc. */
@@ -19,7 +20,10 @@ export type DonutChartProps = ChartProps & {
 
 /** Share of each series in the whole, as a donut or pie. Each slice is a series summed over every datum, so one datum works as well as many. */
 export function DonutChart(props: DonutChartProps) {
-  const { data, series, formatter = defaultFormat, variant = "donut", centerValue, centerLabel, gap = true, legendPosition = "bottom", className } = props;
+  const t = useLabels();
+  const number = useNumberFormat();
+  const { data, series, formatter = number, variant = "donut", centerValue, centerLabel, gap = true, legendPosition = "bottom", className } = props;
+  const name = variant === "pie" ? t.pieChart : t.donutChart;
   const chart = useChart(series.length);
   const totals = series.map((s) => data.reduce((a, d) => a + Math.max(0, value(d, s.key)), 0));
   const total = totals.reduce((a, b) => a + b, 0) || 1;
@@ -39,8 +43,8 @@ export function DonutChart(props: DonutChartProps) {
   const edges = gap && totals.filter(Boolean).length > 1 ? starts.filter((_, i) => totals[i]) : [];
 
   return (
-    <ChartFrame chart={chart} props={props} name={variant === "pie" ? "Pie chart" : "Donut chart"} className={cx("chart--donut", className)} legendSide={legendPosition} legendValues={totals.map(formatter)}
-      summary={`${variant === "pie" ? "Pie" : "Donut"} chart. ${series.map((s, i) => `${s.label} ${pct(totals[i])} (${formatter(totals[i])})`).join(", ")}`}
+    <ChartFrame chart={chart} props={props} name={name} className={cx("chart--donut", className)} legendSide={legendPosition} legendValues={totals.map(formatter)}
+      summary={`${name}. ${series.map((s, i) => `${s.label} ${pct(totals[i])} (${formatter(totals[i])})`).join(", ")}`}
       tipAt={a === undefined ? undefined : at(a)}
       tip={a === undefined ? undefined : { title: series[a].label, rows: [{ label: pct(totals[a]), value: formatter(totals[a]), color: seriesColor(series[a], a) }] }}
       onPoint={(x, y) => {

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
 
 export type ModalProps = {
@@ -23,6 +24,8 @@ export type ModalProps = {
   footer?: ReactNode;
   /** Hide the close button in the header. */
   hideClose?: boolean;
+  /** Accessible name of the close button, "Close" by default. */
+  closeLabel?: string;
   /** Clicking the backdrop closes the modal. */
   dismissible?: boolean;
   /** false: open beside the page instead of over it, with no backdrop, focus trap or scroll lock, e.g. a tool panel. */
@@ -52,6 +55,7 @@ export function Modal({
   size = "md",
   footer,
   hideClose,
+  closeLabel,
   dismissible = true,
   modal = true,
   role,
@@ -61,6 +65,7 @@ export function Modal({
   edge,
   children,
 }: ModalProps) {
+  const t = useLabels();
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -76,7 +81,7 @@ export function Modal({
 
   // A header row only when there's something to put in it; otherwise the close button floats in the corner.
   const hasHeader = !!(header || title || description);
-  const close = !hideClose && <Button variant="ghost" size="sm" icon="x" aria-label="Close" onClick={onClose} className={cx("modal__close", !hasHeader && "modal__close--floating")} />;
+  const close = !hideClose && <Button variant="ghost" size="sm" icon="x" aria-label={closeLabel ?? t.close} onClick={onClose} className={cx("modal__close", !hasHeader && "modal__close--floating")} />;
   return (
     <dialog
       ref={ref}

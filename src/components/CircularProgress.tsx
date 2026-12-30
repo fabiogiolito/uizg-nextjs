@@ -1,5 +1,8 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import type { ProgressThreshold } from "./Progress";
 
 type Color = ProgressThreshold["color"];
@@ -26,7 +29,8 @@ export type CircularProgressProps = {
 };
 
 /** Progress as a circle, sized like an Avatar: uploads in a list row, a score on a card. */
-export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, inverted, showValue, label = "Progress", children, className }: CircularProgressProps) {
+export function CircularProgress({ value, max = 100, size = "md", color = "default", thresholds, inverted, showValue, label, children, className }: CircularProgressProps) {
+  const labels = useLabels();
   const indeterminate = value === undefined;
   const pct = indeterminate ? 25 : Math.round((Math.min(Math.max(value, 0), max) / max) * 100);
   // Filling: the highest mark reached. Inverted: the lowest mark the value has dropped to.
@@ -35,7 +39,7 @@ export function CircularProgress({ value, max = 100, size = "md", color = "defau
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-label={label ?? labels.progress}
       aria-valuemin={indeterminate ? undefined : 0}
       aria-valuemax={indeterminate ? undefined : 100}
       aria-valuenow={indeterminate ? undefined : pct}

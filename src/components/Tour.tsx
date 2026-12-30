@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref, type RefObject } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 import { TextPair } from "./TextPair";
 
@@ -162,6 +163,7 @@ export function TourPanel({ id, title, description, index, count, nextRef, onBac
   className?: string;
   style?: CSSProperties;
 }) {
+  const t = useLabels();
   const last = index === count - 1;
   return (
     <div className={cx("popover__panel tour__panel", className)} style={style}>
@@ -170,10 +172,10 @@ export function TourPanel({ id, title, description, index, count, nextRef, onBac
         <TextPair titleAs="h2" title={title} description={description} titleId={id && `${id}-title`} descriptionId={id && `${id}-description`} />
       </div>
       <div className="tour__footer">
-        <Text as="span" size="sm" tone="subtle" numeric className="tour__count">{index + 1} of {count}</Text>
-        {!last && <Button size="sm" variant="ghost" onClick={onSkip}>Skip</Button>}
-        {index > 0 && <Button size="sm" onClick={onBack}>Back</Button>}
-        <Button ref={nextRef} size="sm" variant="fill" color="primary" onClick={onNext}>{last ? "Done" : "Next"}</Button>
+        <Text as="span" size="sm" tone="subtle" numeric className="tour__count">{t.countOf(index + 1, count)}</Text>
+        {!last && <Button size="sm" variant="ghost" onClick={onSkip}>{t.skip}</Button>}
+        {index > 0 && <Button size="sm" onClick={onBack}>{t.back}</Button>}
+        <Button ref={nextRef} size="sm" variant="fill" color="primary" onClick={onNext}>{last ? t.done : t.next}</Button>
       </div>
     </div>
   );

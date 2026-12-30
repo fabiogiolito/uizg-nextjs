@@ -1,8 +1,11 @@
+"use client";
+
 import { useId, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Badge } from "./Badge";
 import { Card } from "./Card";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 
 export type PlanFeature = string | { label: ReactNode; included?: boolean };
@@ -29,13 +32,14 @@ export type PlanCardProps = {
 };
 
 /** A pricing plan: name, price, what is included and a call to action. Lay 2 to 4 out in a row with PlanCards. */
-export function PlanCard({ name, description, price, period, features, actions, highlighted, highlightLabel = "Popular", current, currentLabel = "Current plan", className }: PlanCardProps) {
+export function PlanCard({ name, description, price, period, features, actions, highlighted, highlightLabel, current, currentLabel, className }: PlanCardProps) {
+  const t = useLabels();
   const id = useId();
   return (
     <Card role="article" aria-labelledby={id} sizeY="lg" className={cx("plan-card", highlighted && "plan-card--highlighted", current && "plan-card--current", className)}>
       <div className="plan-card__head">
         <Text as="h3" id={id} size="lg" weight="bold">{name}</Text>
-        {current ? <Badge>{currentLabel}</Badge> : highlighted && <Badge variant="fill" color="primary">{highlightLabel}</Badge>}
+        {current ? <Badge>{currentLabel === undefined ? t.currentPlan : currentLabel}</Badge> : highlighted && <Badge variant="fill" color="primary">{highlightLabel === undefined ? t.popular : highlightLabel}</Badge>}
       </div>
       {/* Always rendered, even empty, so cards in PlanCards keep the same rows. */}
       <Text size="sm" tone="muted" relaxed className="plan-card__description">{description}</Text>
@@ -51,7 +55,7 @@ export function PlanCard({ name, description, price, period, features, actions, 
             return (
               <li key={i} className={cx("plan-card__feature", !included && "plan-card__feature--excluded")}>
                 <Icon name={included ? "check" : "x"} />
-                {!included && <span className="visually-hidden">Not included: </span>}
+                {!included && <span className="visually-hidden">{t.notIncluded} </span>}
                 {label}
               </li>
             );
