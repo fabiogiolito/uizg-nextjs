@@ -45,7 +45,13 @@ const steps: { title: string; note: string; code: string | string[]; language: "
     language: "css",
   },
   {
-    title: "7. Use another icon library (optional)",
+    title: "7. Turn on touch mode (optional)",
+    note: "One attribute on <html>. On touch screens, controls grow to 44px, and small and icon-only buttons keep their look but get a 44px hit area. With a mouse nothing changes. The size is --touch-target.",
+    code: `<html lang="en" data-touch="auto">`,
+    language: "tsx",
+  },
+  {
+    title: "8. Use another icon library (optional)",
     note: "Icons are Lucide by default. Any icon prop also takes an element, like icon={<Heart />} from Phosphor. To swap every icon, including chevrons, close buttons and checkmarks inside components, wrap your app in IconProvider and map names to your library. Names you don't map stay Lucide, and so do Select option icons. IconProvider is a client component, so put it in a \"use client\" file.",
     code: `"use client";\nimport { IconProvider } from "uizg";\nimport { CaretDown, X, Check, MagnifyingGlass } from "@phosphor-icons/react";\n\nconst phosphor = { chevronDown: CaretDown, x: X, check: Check, search: MagnifyingGlass };\n\nexport function Icons({ children }: { children: React.ReactNode }) {\n  return (\n    <IconProvider render={(name) => {\n      const Icon = phosphor[name as keyof typeof phosphor];\n      return Icon && <Icon />;\n    }}>\n      {children}\n    </IconProvider>\n  );\n}`,
     language: "tsx",

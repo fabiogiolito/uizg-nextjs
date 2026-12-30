@@ -3512,3 +3512,67 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .rating__fill { position: absolute; inset-block: 0; inset-inline-start: 0; display: inline-flex; width: var(--rating-fill); overflow: hidden; color: var(--rating-color); }
 .rating__fill .icon { flex: none; max-width: none; fill: currentColor; }
 .rating__label { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---- Touch mode ----
+   Opt in with <html data-touch="auto">; without the attribute nothing here applies. On touch screens
+   controls grow to --touch-target, and small and icon-only buttons keep their look but get a hit area
+   that size around them. */
+@media (pointer: coarse) {
+  /* Worked out on <html> from the theme's own values, then handed to <body>, so a theme with taller controls keeps them.
+     --control-height-sm stays as it is: small controls keep their look. */
+  :root[data-touch="auto"] {
+    --touch-control-height: max(var(--touch-target), var(--control-height));
+    --touch-control-height-lg: max(var(--control-height-lg), round(calc(var(--touch-control-height) * 1.15), 1px));
+    /* Seven days across still have to fit a phone. */
+    --touch-calendar-cell-size: max(var(--calendar-cell-size), min(var(--touch-target), (100vw - var(--space-12)) / 7));
+    --touch-app-shell-header-height: max(var(--app-shell-header-height), var(--touch-control-height) + var(--space-4));
+    --touch-title-bar-height: max(var(--title-bar-height), var(--touch-control-height) + var(--space-2));
+    --touch-document-tabs-height: max(var(--document-tabs-height), var(--touch-control-height) + var(--space-1));
+  }
+  :root[data-touch="auto"] body {
+    --control-height: var(--touch-control-height);
+    --control-height-lg: var(--touch-control-height-lg);
+    --calendar-cell-size: var(--touch-calendar-cell-size);
+    --app-shell-header-height: var(--touch-app-shell-header-height);
+    --title-bar-height: var(--touch-title-bar-height);
+    --document-tabs-height: var(--touch-document-tabs-height);
+  }
+  /* Rows of menus, lists and trees touch each other, so they grow instead of overlapping hit areas. */
+  :root[data-touch="auto"] :is(.list__item, .tree__item).button { --button-height: var(--touch-target); }
+  :root[data-touch="auto"] .select__option { min-height: var(--touch-target); }
+
+  /* The hit area: an invisible box centered on the button. No specificity on position, so absolutely placed buttons stay put. */
+  :where(:root[data-touch="auto"]) :where(.button--sm, .button--xs, .button--icon-only, .carousel__dot) { position: relative; }
+  :root[data-touch="auto"] :is(.button--sm, .button--xs, .button--icon-only, .carousel__dot):not(.list__item, .tree__item)::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--touch-target));
+    height: max(100%, var(--touch-target));
+    translate: -50% -50%;
+  }
+  /* Beside another control it only grows up and down, so it never covers part of its neighbour. */
+  :root[data-touch="auto"] :is(
+    .button:has(+ :is(.button, .input, .select, .dropdown, .popover, .tooltip)),
+    :is(.button, .input, .select, .dropdown, .popover, .tooltip) + .button,
+    :is(.dropdown, .popover, .tooltip):has(+ :is(.button, .input, .select, .dropdown, .popover, .tooltip)) > .button,
+    :is(.button, .input, .select, .dropdown, .popover, .tooltip) + :is(.dropdown, .popover, .tooltip) > .button,
+    :is(.pagination, .tabs, .document-tabs, .breadcrumbs, .calendar__title, .message__actions, .feedback, .reactions, .audio-player) .button, .carousel__dot
+  )::after { width: 100%; }
+  /* Tokens wrap onto rows close together; there the remove button's area stops halfway to the next row. */
+  :root[data-touch="auto"] .token-input__slot .token__remove.button::after { left: auto; right: 0; translate: 0 -50%; height: calc(var(--token-height) + var(--space-1)); }
+
+  /* A failed attachment has a retry button in the middle of the same small tile. */
+  :root[data-touch="auto"] .attachment:has(.attachment__retry) .attachment__remove.button::after { width: calc(100% + var(--space-1) * 2); height: calc(100% + var(--space-1) * 2); }
+
+  /* A small field: tapping just above or below it focuses it. The area sits behind the field's own content. */
+  :root[data-touch="auto"] label.input:is(.input--sm, .input--xs):not(.input--multiline) { position: relative; isolation: isolate; overflow: visible; }
+  :root[data-touch="auto"] label.input:is(.input--sm, .input--xs):not(.input--multiline)::before { content: ""; position: absolute; z-index: -1; inset: min(0px, (100% - var(--touch-target)) / 2) 0; }
+  /* The same for a small Select, in browsers that let a select have generated content (appearance: base-select). */
+  :root[data-touch="auto"] :is(.select--sm, .select--xs) .select__control { position: relative; }
+  :root[data-touch="auto"] :is(.select--sm, .select--xs) .select__control::before { content: ""; position: absolute; inset: min(0px, (100% - var(--touch-target)) / 2) 0; }
+
+  /* Shown on hover elsewhere, which a finger can't do. */
+  :root[data-touch="auto"] .toast .toast__dismiss { opacity: 1; }
+}

@@ -159,6 +159,8 @@
   --control-height: var(--space-8);
   --control-height-sm: round(calc(var(--control-height) * 0.86), 1px);
   --control-height-lg: round(calc(var(--control-height) * 1.15), 1px);
+  /* Smallest tap target in touch mode (<html data-touch="auto"> on a touch screen); unused otherwise. */
+  --touch-target: 44px;
   --container-max-width: 1280px;
   --avatar-size: var(--control-height);
   --avatar-size-xs: 20px;

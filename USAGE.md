@@ -133,6 +133,24 @@ These two resolve on `:root`. If you change `--radius` on just one part of a pag
 
 The theme editor on the docs site warns when text, muted text, subtle text or an accent (primary, success, warning, danger, both as text and under its own label) falls under 4.5:1, WCAG's minimum for normal text. It checks the mode you are viewing, so switch modes to check both. It is a warning only. The default theme shows some too (subtle text, success, warning and danger as text, and just barely the primary button label); darken those tokens if you need AA everywhere.
 
+## Touch mode
+
+Off by default. Turn it on with one attribute on `<html>`; it needs no extra import:
+
+```tsx
+<html lang="en" data-touch="auto">
+```
+
+It only applies on touch screens (`@media (pointer: coarse)`), so a laptop with a mouse looks the same as before. There:
+
+- Default-size controls are 44px tall (`--control-height`, or your own value if it's larger), and `lg` ones 51px. Calendar days grow too, as far as the screen allows, and so do the rows of menus, lists and trees.
+- `size="sm"`, `size="xs"` and icon-only buttons (close, remove, calendar arrows, reaction chips) keep their look and get an invisible hit area of 44px. Next to another control the area only grows up and down, so taps don't land on the neighbour. Small Inputs do the same; so do small Selects where the browser supports styling them (`appearance: base-select`). Where it doesn't, a small Select stays as tall as it looks.
+- A Toast's close button is always visible, since there is no hover.
+
+`--touch-target` (44px) changes the size. Leave about 16px between stacked rows of small buttons so their areas don't overlap. Checkbox, Radio, Switch and Slider keep their size; give them a label, which is part of the target.
+
+If you set `--control-height` yourself under `@media (pointer: coarse)`, replace that with the attribute: your rule also makes small controls bigger.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -146,6 +164,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `--control-radius` and `--container-radius`: corners of controls apart from those of cards and panels, e.g. pill buttons with square cards. They follow `--radius` and `--radius-lg` until set. If you override `--radius` on part of a page rather than on `:root`, add `--control-radius` there.
 - New `--shadow-color` and `--shadow-strength`: tint or deepen `--shadow-sm`, `--shadow` and `--shadow-lg` together. Same shadows by default.
 - Docs theme editor: warns about color pairs under 4.5:1, in a list at the top and beside the token that causes them. Self-check: `node src/docs/contrast.check.mjs`.
+- New touch mode, off by default: `<html data-touch="auto">` makes controls 44px tall on touch screens and gives small and icon-only buttons a 44px hit area without changing their look. `--touch-target` sets the size. See "Touch mode" above.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.
