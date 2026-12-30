@@ -273,7 +273,7 @@ body {
 /* ---- Toggle button ----
    Pressed looks selected, like a checked Choice or a selected ListItem: accent text on a soft tint,
    plus an accent border on bordered variants. The accent is the button's color, primary by default.
-   Fill stays solid; ToggleButton renders it flat while off. */
+   Fill stays solid; ToggleButton renders it as a default button while off. */
 .button--pressed:not(.button--fill) { --toggle-accent: var(--button-tint, var(--button-accent, var(--color-primary-text))); color: var(--toggle-accent); background: color-mix(in srgb, var(--toggle-accent) 10%, var(--color-bg)); border-color: var(--toggle-accent); }
 .button--pressed:not(.button--fill):hover { background: color-mix(in srgb, var(--toggle-accent) 16%, var(--color-bg)); border-color: var(--toggle-accent); }
 .button--pressed:is(.button--flat, .button--ghost), .button--pressed:is(.button--flat, .button--ghost):hover { border-color: transparent; }
