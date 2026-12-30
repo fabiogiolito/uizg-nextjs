@@ -8,7 +8,7 @@ import { Text } from "./Text";
 /** One step of the funnel, in order. color overrides the chart's color for this step. */
 export type FunnelStep = { label: string; value: number; color?: string };
 
-export type FunnelChartProps = Pick<ChartProps, "formatter" | "table" | "title" | "description" | "trailing" | "label" | "height" | "className"> & {
+export type FunnelChartProps = Pick<ChartProps, "formatter" | "tooltipFormatter" | "table" | "title" | "description" | "trailing" | "label" | "height" | "className"> & {
   steps: FunnelStep[];
   /** horizontal: a bar per row, narrowing downwards. vertical: a column per step, narrowing to the right. */
   orientation?: "horizontal" | "vertical";
@@ -23,10 +23,11 @@ export type FunnelChartProps = Pick<ChartProps, "formatter" | "table" | "title" 
 const PAD = 8;
 
 /** Steps of a process as tapered bars, each narrowing to the size of the next, with conversion from the first and previous step. */
-export function FunnelChart({ steps, orientation = "horizontal", color = "var(--chart-1)", showValues = true, showConversion = true, formatter: ownFormatter, className, ...rest }: FunnelChartProps) {
+export function FunnelChart({ steps, orientation = "horizontal", color = "var(--chart-1)", showValues = true, showConversion = true, formatter: ownFormatter, tooltipFormatter: ownTooltipFormatter, className, ...rest }: FunnelChartProps) {
   const t = useLabels();
   const number = useNumberFormat();
   const formatter = ownFormatter ?? number;
+  const tooltipFormatter = ownTooltipFormatter ?? formatter;
   const chart = useChart(steps.length);
   const { width, height, font, active } = chart;
   const horizontal = orientation === "horizontal";
@@ -61,7 +62,7 @@ export function FunnelChart({ steps, orientation = "horizontal", color = "var(--
   const a = active?.i;
   const name = t.funnelChart;
   const tipRows = a === undefined ? [] : [
-    { label: "", value: formatter(values[a]) },
+    { label: "", value: tooltipFormatter(values[a]) },
     ...(a && share[a] ? [{ label: t.shareOf(steps[0].label), value: share[a] }] : []),
     ...(change[a] ? [{ label: t.changeFrom(steps[a - 1].label), value: change[a] }] : []),
   ].map((row) => ({ ...row, color: steps[a].color ?? color }));

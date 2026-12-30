@@ -916,6 +916,7 @@ export const scatterAccounts = [
   { name: "Self-serve", points: ([["Fern & Co", 8, 6, 3], ["Lumen", 14, 9, 5], ["Paperboat", 19, 17, 4], ["Northside", 26, 15, 9], ["Kite Labs", 33, 26, 12], ["Marlow", 41, 24, 8], ["Tidepool", 48, 37, 15], ["Ostrich", 57, 34, 11], ["Bright Oak", 66, 48, 19], ["Halfmoon", 78, 45, 16]] as [string, number, number, number][]).map(account) },
   { name: "Sales-led", points: ([["Arbor", 38, 9, 14], ["Quarry", 52, 14, 22], ["Vela", 64, 12, 18], ["Summit", 75, 21, 35], ["Harbor", 88, 19, 28], ["Meridian", 97, 28, 46], ["Atlas", 109, 25, 39], ["Cobalt", 118, 34, 58], ["Juniper", 131, 31, 51], ["Everline", 142, 41, 74]] as [string, number, number, number][]).map(account) },
 ];
+export const usdFull = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 // Monthly sales by region, in thousands of dollars.

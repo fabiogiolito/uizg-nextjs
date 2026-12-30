@@ -60,7 +60,7 @@ const carouselSlides = [
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
 import { AreaChart, BarChart, DonutChart, FunnelChart, Heatmap, HeatmapTable, LineChart, ScatterChart, type ChartAnnotation, type ChartDatum, type HeatmapTableProps } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartProducts, chartProductSeries, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTeam, chartTeamSeries, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, regionSales, retention, scatterAccounts, usdCompact } from "./demos";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartProducts, chartProductSeries, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTeam, chartTeamSeries, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, regionSales, retention, scatterAccounts, usdCompact, usdFull } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -215,11 +215,14 @@ const chartShared = [
   { name: "data", type: "ChartDatum[]", description: "One object per category, holding the index field and a number per series." },
   { name: "index", type: "string", description: "Field that names each category." },
   { name: "series", type: "{ key, label, color? }[]", description: "Colors default to the --chart-1 to --chart-8 palette, in order." },
-  { name: "formatter", type: "(value: number) => string", description: "Formats axis ticks, tooltip values and the data table." },
+  { name: "formatter", type: "(value: number) => string", description: "Formats values in the data table, the summary, the legend and on the chart, and in the tooltip and on the axis unless they have their own." },
+  { name: "tooltipFormatter", type: "(value: number) => string", default: "formatter", description: "Formats values in the tooltip and its screen reader announcement." },
   { name: "label", type: "string", description: "Accessible name; defaults to a summary of each series." },
   { name: "table", type: "boolean", default: "true", description: "Visually hidden table of every value for screen readers." },
   { name: "height", type: "number | string", default: "var(--chart-height)" },
 ];
+const axisFormatterProp = { name: "axisFormatter", type: "(value: number) => string", default: "formatter", description: "Formats the labels of the value axis, e.g. \"$30K\" next to a tooltip with \"$28,600.00\"." };
+const chartWithAxes = [...chartShared, axisFormatterProp];
 const chartUsage = ["Fills its container's width; set height or --chart-height for the plot.", "Hover or tab to the plot and use the arrow keys for a tooltip with every series at that point.", "Screen readers get one image with a summary of each series, plus a hidden table of the values."];
 const annotationUsage = "annotations draws lines and bands behind the data: { y } for a target, { x } for an event, { x, x2 } or { y, y2 } for a period or range. A label sits outside the plot; with a marker (an Avatar, an Icon) it becomes the marker's tooltip. Screen readers hear each one in the summary, so give markers a label.";
 const annotationType = "({ x, x2? } | { y, y2? } & { label?, color?, lineStyle?, fade?, marker? })[]";
@@ -1461,14 +1464,14 @@ export const registry: DocEntry[] = [
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
     usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first. Names longer than a third of the width end in …, with the full name in the tooltip.", "Stack when the total matters as much as the parts.", annotationUsage, "highlight picks out one bar, by position or category, with a small pill above it."],
     controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." }, annotations: { type: "select", options: ["none", "target", "event"], default: "none", tsType: annotationType, doc: annotationDoc }, highlight: { type: "boolean", tsType: "number | string | { at, label? }", doc: "One bar by position or category, with an optional pill above it. Demo: the tallest, labelled Best." }, data: { type: "select", options: ["revenue", "requests", "products"], default: "revenue", doc: "Demo: monthly revenue by plan, hourly requests for one day, or sales of products with long names." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "Long names", description: "Names get up to a third of the width, then end in …; the tooltip shows them in full.", props: { data: "products", orientation: "horizontal", title: "Sales by product", description: "This month" } }, { name: "No header", props: { title: "", description: "" } },
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "Long names", description: "Names get up to a third of the width, then end in …; the tooltip shows them in full.", props: { data: "products", orientation: "horizontal", title: "Sales by product", description: "This month" } }, { name: "Axis and tooltip formats", description: "Short amounts on the axis, cents in the tooltip.", props: { formats: true } }, { name: "No header", props: { title: "", description: "" } },
       { name: "Target line", description: "A dashed line at a fixed value, labelled at its end.", props: { annotations: "target" } }, { name: "Horizontal annotations", description: "The same annotations on horizontal bars: categories run down the side, so the event crosses sideways.", props: { orientation: "horizontal", annotations: "event" } },
       { name: "Requests today", description: "A dashed line at the average, the busiest hour highlighted and only the first and last hour on the axis.", props: { data: "requests", title: "Requests today", description: "requests", trailing: "caption", stacked: false, fill: true, xAxis: "ends", yAxis: false, grid: false, annotations: "target", highlight: true, height: 140 } }],
-    extraProps: chartShared,
+    extraProps: chartWithAxes,
     render: (p) => {
       const { requests, index, data, series, format, total, annotations, highlight } = barDemo(p);
       const header = chartHeader(p);
-      return <BarChart data={data} index={index} series={series} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={format} {...chartAxes(p)} {...header} {...chartNote(p)}
+      return <BarChart data={data} index={index} series={series} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={bool(p.formats) ? usdFull : format} axisFormatter={bool(p.formats) ? usdCompact : undefined} {...chartAxes(p)} {...header} {...chartNote(p)}
         description={requests && header.description ? <><Text as="span" size="title" numeric style={{ color: "var(--color-text)" }}>{total.toLocaleString("en-US")}</Text> {header.description}</> : header.description}
         annotations={annotations} highlight={bool(p.highlight) ? highlight : undefined} />;
     },
@@ -1477,7 +1480,7 @@ export const registry: DocEntry[] = [
       return jsx("BarChart", {
         data: requests ? "{requests}" : products ? "{products}" : "{revenue}", index: q(index),
         series: requests ? '{[{ key: "requests", label: "Requests" }]}' : products ? '{[{ key: "sales", label: "Sales" }]}' : '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}',
-        stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: requests ? undefined : "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p),
+        stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: requests ? undefined : bool(p.formats) ? "{(n) => usd.format(n)}" : "{usd}", axisFormatter: bool(p.formats) ? "{(n) => usdShort.format(n)}" : undefined, legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p),
         ...(requests && p.description ? { description: `{<><Text as="span" size="title" style={{ color: "var(--color-text)" }}>${total.toLocaleString("en-US")}</Text> ${str(p.description)}</>}` } : {}),
         annotations: annotationsCode,
         highlight: bool(p.highlight) ? `{{ at: "${highlight.at}", label: "Best" }}` : undefined,
@@ -1491,7 +1494,7 @@ export const registry: DocEntry[] = [
     usage: [...chartUsage, "Lines suit change over time; for parts of a total use a stacked AreaChart or BarChart.", annotationUsage],
     controls: { ...chartHeaderControls("Weekly active users", "By platform, last 8 weeks"), ...axisControls, curved: { type: "boolean", default: true }, points: { type: "boolean", doc: "A dot on every data point." }, annotations: { type: "boolean", tsType: annotationType, doc: annotationDoc }, legend: { type: "boolean", default: true } },
     states: [{ name: "Curved", props: {} }, { name: "Straight with points", props: { curved: false, points: true } }, { name: "Annotations", description: "A band across a range of values and a line at one week.", props: { annotations: true } }],
-    extraProps: chartShared,
+    extraProps: chartWithAxes,
     render: (p) => <LineChart data={chartUsers} index="week" series={chartPlatforms} curved={bool(p.curved)} points={bool(p.points)} annotations={bool(p.annotations) ? [{ y: 2000, y2: 3000, label: "Goal", color: "success" }, { x: "W4", label: "New onboarding" }] : undefined} formatter={compact} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,
     code: (p) => jsx("LineChart", { data: "{users}", index: q("week"), series: '{[{ key: "web", label: "Web" }, { key: "ios", label: "iOS" }, { key: "android", label: "Android" }]}', curved: p.curved ? undefined : "{false}", points: bool(p.points), annotations: bool(p.annotations) ? `{[\n    { y: 2000, y2: 3000, label: "Goal", color: "success" },\n    { x: "W4", label: "New onboarding" },\n  ]}` : undefined, legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p) }),
     cssBlocks: ["Chart"], related: ["area-chart", "bar-chart", "scatter-chart", "sparkline"],
@@ -1501,7 +1504,7 @@ export const registry: DocEntry[] = [
     usage: [...chartUsage, "Stack when the series add up to a whole, like traffic by source; overlapping areas get hard to read past two.", annotationUsage],
     controls: { ...chartHeaderControls("Traffic", "Sessions by source this week"), ...axisControls, stacked: { type: "boolean", default: true }, curved: { type: "boolean", default: true }, single: { type: "boolean", doc: "Demo: one series." }, annotations: { type: "boolean", tsType: annotationType, doc: annotationDoc }, legend: { type: "boolean", default: true } },
     states: [{ name: "Stacked", props: {} }, { name: "Single", props: { single: true } }, { name: "Annotations", description: "An avatar where someone took over, a band for their time that fades out, and a flag. Hover a marker for its label.", props: { annotations: true, title: "Team size", description: "People, by month" } }],
-    extraProps: chartShared,
+    extraProps: chartWithAxes,
     render: (p) => bool(p.annotations) ? <AreaChart data={chartTeam} index="month" series={chartTeamSeries} curved={bool(p.curved)} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} annotations={[
       { x: "Nov '22", label: "Ada takes over", color: "success", marker: <Avatar name="Ada Lovelace" src="/images/pug.jpg" size="xs" /> },
       { x: "Nov '22", x2: "Jan '24", color: "success", fade: "end" },
@@ -1526,7 +1529,7 @@ export const registry: DocEntry[] = [
     usage: ["Pass the steps in order, usually largest first; each bar narrows to the size of the next one.", "The conversion reads share of the first step, then change from the previous one: \"62% · −18%\".", "Use vertical when the steps read left to right and their labels are short.", "Hover or tab to it and use the arrow keys to step through; screen readers get a summary and a hidden table."],
     controls: { ...chartHeaderControls("Signup funnel", "Last 30 days"), orientation: { type: "select", options: ["horizontal", "vertical"], default: "horizontal" }, showValues: { type: "boolean", default: true, doc: "Each step's value next to its bar. Off, it stays in the tooltip." }, showConversion: { type: "boolean", default: true, doc: "Share of the first step and change from the previous one. Off, it stays in the tooltip." }, color: { type: "select", options: ["--chart-1", "--chart-3", "--chart-6", "--chart-7", "--color-primary"], default: "--chart-1", tsType: "string", doc: "Color of every step without its own. Defaults to --chart-1." }, stepColors: { type: "boolean", doc: "Demo: a color on each step." } },
     states: [{ name: "Signup funnel", props: {} }, { name: "Vertical", props: { orientation: "vertical" } }, { name: "Without conversion", props: { showConversion: false } }],
-    extraProps: [{ name: "steps", type: "{ label, value, color? }[]", description: "In order. color overrides the chart's color for that step." }, ...chartShared.filter((x) => ["formatter", "label", "table", "height"].includes(x.name))],
+    extraProps: [{ name: "steps", type: "{ label, value, color? }[]", description: "In order. color overrides the chart's color for that step." }, ...chartShared.filter((x) => ["formatter", "tooltipFormatter", "label", "table", "height"].includes(x.name))],
     render: (p) => <FunnelChart steps={bool(p.stepColors) ? funnelSignup.map((s, i) => ({ ...s, color: `var(--chart-${i + 1})` })) : funnelSignup} orientation={opt(p.orientation, "horizontal")} showValues={p.showValues !== false} showConversion={p.showConversion !== false} color={`var(${opt(p.color, "--chart-1")})`} {...chartHeader(p)} {...(typeof p.height === "number" ? { height: p.height } : {})} />,
     code: (p) => jsx("FunnelChart", { steps: `{[\n${funnelSignup.map((s, i) => `    { label: "${s.label}", value: ${s.value}${bool(p.stepColors) ? `, color: "var(--chart-${i + 1})"` : ""} },`).join("\n")}\n  ]}`, orientation: p.orientation === "vertical" ? q("vertical") : undefined, showValues: p.showValues === false ? "{false}" : undefined, showConversion: p.showConversion === false ? "{false}" : undefined, color: p.color && p.color !== "--chart-1" ? q(`var(${str(p.color)})`) : undefined, ...chartHeaderCode(p) }),
     cssBlocks: ["Funnel chart", "Chart"], related: ["bar-chart", "steps", "stat-tile"],
@@ -1539,8 +1542,10 @@ export const registry: DocEntry[] = [
     extraProps: [
       { name: "series", type: "{ name, points: { x, y, label?, size? }[], color? }[]", description: "Colors default to the --chart-1 to --chart-8 palette, in order." },
       { name: "sizeLabel", type: "string", default: '"Size"', description: "What size stands for, in the tooltip and data table." },
-      { name: "formatter", type: "(value: number) => string", description: "Formats y values on the axis, in the tooltip and in the data table." },
+      { name: "formatter", type: "(value: number) => string", description: "Formats y values in the data table and the summary, and on the axis and in the tooltip unless they have their own." },
       { name: "xFormatter", type: "(value: number) => string", description: "The same for x values." },
+      { name: "axisFormatter / tooltipFormatter", type: "(value: number) => string", default: "formatter", description: "Format y values on the axis and in the tooltip." },
+      { name: "xAxisFormatter / xTooltipFormatter", type: "(value: number) => string", default: "xFormatter", description: "The same for x values." },
       ...chartShared.filter((x) => ["label", "table", "height"].includes(x.name)),
     ],
     render: (p) => <ScatterChart series={bool(p.bubbles) ? scatterAccounts : scatterAccounts.map((s) => ({ ...s, points: s.points.map(({ label, x, y }) => ({ label, x, y })) }))} sizeLabel="Projects" xLabel={str(p.xLabel) || undefined} yLabel={str(p.yLabel) || undefined} showTrend={bool(p.showTrend)} annotations={bool(p.annotations) ? [{ x: 100, x2: Infinity, label: "Enterprise", color: "primary", fade: "end" }, { y: 40, label: "Limit", color: "danger", marker: <Icon name="triangleAlert" /> }] : undefined} {...chartAxes(p)} {...chartHeader(p)} {...chartNote(p)} />,

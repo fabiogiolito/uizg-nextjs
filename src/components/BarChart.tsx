@@ -18,14 +18,14 @@ export type BarChartProps = ChartProps & AxisProps & {
 export function BarChart(props: BarChartProps) {
   const t = useLabels();
   const number = useNumberFormat();
-  const { data, index, series, formatter = number, orientation = "vertical", stacked, fill, className } = props;
+  const { data, index, series, formatter = number, axisFormatter = formatter, orientation = "vertical", stacked, fill, className } = props;
   const horizontal = orientation === "horizontal";
   const chart = useChart(data.length);
   const tops = data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key)))));
   const ticks = niceTicks(Math.max(0, ...tops, ...annotatedValues(props.annotations, "y")));
   const labels = data.map((d) => String(d[index]));
   const pill = horizontal ? 0 : pillRoom(props, chart.font);
-  const box = annotationBox(plotBox(chart, ticks.map(formatter), labels, horizontal, false, props), props.annotations, chart.markers, { ...chart, horizontal, pill });
+  const box = annotationBox(plotBox(chart, ticks.map(axisFormatter), labels, horizontal, false, props), props.annotations, chart.markers, { ...chart, horizontal, pill });
   const h = highlighted(props);
   const { x0, x1, y0, y1 } = box;
   const top = ticks[ticks.length - 1];
@@ -55,7 +55,7 @@ export function BarChart(props: BarChartProps) {
         {a && (horizontal
           ? <rect className="chart__band" x={x0} y={bandStart + band * a.i} width={x1 - x0} height={band} />
           : <rect className="chart__band" x={bandStart + band * a.i} y={y0} width={band} height={y1 - y0} />)}
-        <Axes box={box} ticks={ticks} scale={scale} format={formatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
+        <Axes box={box} ticks={ticks} scale={scale} format={axisFormatter} labels={labels} pos={mid} horizontal={horizontal} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
         <Annotations placed={placed} box={box} pill={pill} chart={chart} />
         <g className={horizontal ? "chart__grow-x" : "chart__grow-y"} style={{ transformOrigin: horizontal ? `${x0}px 0` : `0 ${y1}px` }}>
           {data.map((d, i) => {
