@@ -286,6 +286,8 @@ export type Labels = {
   heatmapColumn: (column: number) => string;
   heatmapSummary: (values: { from: string; to: string; total: string; highest?: { value: string; label: string } }) => string;
   heatmapEmpty: string;
+  /** Heads the cell column of the hidden table. */
+  heatmapCell: string;
   less: string;
   more: string;
   heatmapTable: (from?: string, to?: string) => string;
@@ -632,6 +634,7 @@ export const englishLabels: Labels = {
   heatmapColumn: (column) => `column ${column}`,
   heatmapSummary: ({ from, to, total, highest }) => `Heatmap, ${from} to ${to}. Total ${total}${highest ? `, highest ${highest.value} on ${highest.label}` : ""}.`,
   heatmapEmpty: "Heatmap with no data.",
+  heatmapCell: "label",
   less: "Less",
   more: "More",
   heatmapTable: (from, to) => (from !== undefined ? `Heatmap table, ${from} to ${to}` : "Heatmap table"),

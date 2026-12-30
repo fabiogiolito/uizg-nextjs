@@ -259,6 +259,7 @@ export const ptPT: Required<Labels> = {
   heatmapColumn: (column) => `coluna ${column}`,
   heatmapSummary: ({ from, to, total, highest }) => `Mapa de calor, de ${from} a ${to}. Total ${total}${highest ? `, máximo ${highest.value} em ${highest.label}` : ""}.`,
   heatmapEmpty: "Mapa de calor sem dados.",
+  heatmapCell: "célula",
   less: "Menos",
   more: "Mais",
   heatmapTable: (from, to) => (from !== undefined ? `Tabela de calor, de ${from} a ${to}` : "Tabela de calor"),

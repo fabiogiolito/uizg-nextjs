@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { ChartFrame, useChart } from "./chart";
 import { cx } from "./cx";
+import { regionWeekStart } from "./dates";
 import { intensity, shade } from "./intensity";
 import { useLabels, useNumberFormat, useProvidedLocale } from "./Locale";
 
@@ -42,17 +43,17 @@ const toDate = (d: string | Date) => {
   return new Date(y, m - 1, day || 1);
 };
 
-/** Cells in column order: a column per week from Sunday, padded with null cells before the first and after the last day. */
-function dayCells(data: HeatmapDatum[], locale?: string): Cell[] {
+/** Cells in column order: a column per week from weekStart, padded with null cells before the first and after the last day. */
+function dayCells(data: HeatmapDatum[], weekStart: number, locale?: string): Cell[] {
   const sums = new Map<string, number>();
   for (const d of data) sums.set(dayKey(toDate(d.date)), (sums.get(dayKey(toDate(d.date))) ?? 0) + d.value);
   const times = data.map((d) => toDate(d.date).getTime());
   if (!times.length) return [];
   const first = new Date(Math.min(...times)), last = new Date(Math.max(...times));
   const cells: Cell[] = [];
-  for (let i = -first.getDay(); ; i++) {
+  for (let i = -((first.getDay() - weekStart + 7) % 7); ; i++) {
     const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
-    if (d > last && d.getDay() === 0) break;
+    if (d > last && d.getDay() === weekStart) break;
     const inRange = i >= 0 && d <= last;
     cells.push({ label: d.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" }), value: inRange ? sums.get(dayKey(d)) ?? 0 : null });
   }
@@ -72,7 +73,7 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
   const rows = byDate ? 7 : data.length;
   const grid = data as number[][];
   // Plain grids go column by column too, so arrow keys work the same for both.
-  const cells: Cell[] = byDate ? dayCells(data as HeatmapDatum[], locale) : Array.from({ length: (grid[0]?.length ?? 0) * rows }, (_, i) => {
+  const cells: Cell[] = byDate ? dayCells(data as HeatmapDatum[], locale ? regionWeekStart(locale) : 0, locale) : Array.from({ length: (grid[0]?.length ?? 0) * rows }, (_, i) => {
     const r = i % rows, c = Math.floor(i / rows);
     return { label: [rowLabels?.[r] ?? t.heatmapRow(r + 1), columnLabels?.[c] ?? t.heatmapColumn(c + 1)].join(", "), value: grid[r]?.[c] ?? 0 };
   });
@@ -104,6 +105,7 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
     <ChartFrame
       chart={{ ...chart, plotProps: { ...chart.plotProps, onKeyDown } }}
       props={{ data: real, index: "label", series: [{ key: "value", label: t.value }], formatter, legend: false, table, label, height: "auto", title, description, trailing }}
+      tableData={{ head: [t.heatmapCell, t.value], rows: real.map((c) => [c.label, formatter(c.value)]) }}
       name={name} summary={summary} className={cx("heatmap", className)}
       tip={active ? { title: active.label, rows: [{ label: "", value: formatter(active.value ?? 0), color: "" }] } : undefined}
       onPoint={(x, y) => {

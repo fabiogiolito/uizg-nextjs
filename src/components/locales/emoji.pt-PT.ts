@@ -15,7 +15,7 @@ export const emojiCategories: EmojiCategory[] = [
 🤣 rebolar a rir
 😂 alegria lágrimas riso
 🙂 sorriso ligeiro
-🙃 pernas para o ar
+🙃 invertido pernas para o ar
 😉 piscar o olho
 😊 corado sorriso olhos
 😇 inocente auréola anjo
@@ -107,7 +107,7 @@ export const emojiCategories: EmojiCategory[] = [
 👄 boca lábios
 🫶 mãos em coração
 🙋 mão levantada pergunta
-🤷 encolher ombros não sei
+🤷 encolher os ombros não sei
 🤦 mão na cara
 🙇 vénia
 💁 informação ajuda
@@ -173,7 +173,7 @@ export const emojiCategories: EmojiCategory[] = [
 🌳 árvore
 🌴 palmeira
 🌱 rebento crescer
-🍀 trevo de quatro folhas sorte
+🍀 trevo quatro folhas sorte
 🍁 folha outono
 🌸 flor de cerejeira
 🌹 rosa
