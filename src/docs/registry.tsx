@@ -1755,11 +1755,11 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "carousel", name: "Carousel", group: "Blocks", description: "Scrolls a row of any items, one or several at a time, with buttons, dots, mouse drag and arrow keys.",
-    usage: ["Each child is a slide. Native scroll with snap, so touch swipe and trackpads just work; mouse users can drag with a throw.", "perView shows n slides at once; minItemWidth fits as many as the width allows instead.", "Focus the row and use Left and Right, Home and End. Dots and buttons step one slide.", "The active dot moves with the scroll. With autoplay it fills over the interval, then the next slide comes in.", "Autoplay pauses on hover and focus, has a stop button, and never runs under reduced motion. The live region announces changes only while it is not playing.", "paused holds autoplay from outside, for a page-level \"Pause motion\" button.", "For a continuously moving row without controls, use Marquee."],
+    usage: ["Each child is a slide. Native scroll with snap, so touch swipe and trackpads just work; mouse users can drag with a throw.", "perView shows n slides at once; minItemWidth fits as many as the width allows instead.", "Focus the row and use Left and Right, Home and End. Dots and buttons step one slide.", "The active dot moves with the scroll. With autoplay it fills over the interval, then the next slide comes in.", "Autoplay pauses on hover and focus, has a stop button, and never runs under reduced motion. The live region announces changes only while it is not playing.", "paused holds autoplay from outside, for a page-level \"Pause motion\" button.", "loop=\"seamless\" repeats some slides at both ends as copies hidden from assistive tech, so avoid ids inside the slides. Every slide can come first, so there is a dot for each.", "For a continuously moving row without controls, use Marquee."],
     controls: {
       perView: { type: "number", default: 1, min: 1, max: 4, doc: "Slides visible at once." },
       minItemWidth: { type: "number", default: 0, min: 0, max: 400, step: 20, doc: "px. Fit as many slides as possible this wide; overrides perView." },
-      loop: { type: "boolean", doc: "Wrap from the last slide to the first and back." },
+      loop: { type: "select", options: ["false", "true", "seamless"], default: "false" },
       autoplay: { type: "boolean", doc: "Advance every interval ms." },
       interval: { type: "number", default: 5000, min: 1000, max: 10000, step: 500 },
       paused: { type: "boolean", doc: "Hold autoplay, like its stop button does." },
@@ -1770,13 +1770,14 @@ export const registry: DocEntry[] = [
       { name: "One at a time", props: {} },
       { name: "Several at a time", props: { perView: 3 } },
       { name: "Responsive", props: { minItemWidth: 180 }, description: "As many slides at least 180px wide as fit." },
-      { name: "Autoplay", props: { autoplay: true, loop: true } },
+      { name: "Autoplay", props: { autoplay: true, loop: "true" } },
+      { name: "Seamless loop", props: { loop: "seamless", perView: 3 }, description: "Next on the last slide keeps moving forward into the first, and previous the other way." },
       { name: "Buttons on the sides", props: { buttonsPosition: "sides" } },
     ],
-    extraProps: [{ name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
+    extraProps: [{ name: "loop", type: "boolean | \"seamless\"", default: "false", description: "Wrap from the last slide to the first and back. true scrolls all the way back; seamless keeps moving the same way." }, { name: "index / onIndexChange", type: "number / (index) => void", description: "Controlled index of the first visible slide, from 0." }, { name: "defaultIndex", type: "number", default: "0" }, { name: "aria-label", type: "string", default: "\"Carousel\"" }, { name: "children", type: "ReactNode", description: "One child per slide." }],
     render: (p) => (
       <div style={{ width: "100%", maxWidth: 560, marginInline: "auto" }}>
-        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={bool(p.loop)} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} paused={bool(p.paused)} buttonsPosition={opt(p.buttonsPosition, "end")} hideDots={bool(p.hideDots)} aria-label="Destinations">
+        <Carousel key={`${p.perView}-${p.minItemWidth}`} perView={num(p.perView, 1)} minItemWidth={num(p.minItemWidth, 0) || undefined} loop={p.loop === "seamless" ? "seamless" : p.loop === "true"} autoplay={bool(p.autoplay)} interval={num(p.interval, 5000)} paused={bool(p.paused)} buttonsPosition={opt(p.buttonsPosition, "end")} hideDots={bool(p.hideDots)} aria-label="Destinations">
           {carouselSlides.map((s) => (
             <Card key={s.title} title={s.title} description={s.description} titleSize="md">
               <div style={{ aspectRatio: "2 / 1", borderRadius: "var(--radius)", background: `linear-gradient(135deg, hsl(${s.hue} 70% 60%), hsl(${s.hue + 40} 70% 45%))` }} />
@@ -1785,7 +1786,7 @@ export const registry: DocEntry[] = [
         </Carousel>
       </div>
     ),
-    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: bool(p.loop), autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, paused: bool(p.paused), buttonsPosition: opt(p.buttonsPosition, "end") !== "end" ? q(opt(p.buttonsPosition, "end")) : undefined, hideDots: bool(p.hideDots), "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
+    code: (p) => jsx("Carousel", { perView: !num(p.minItemWidth, 0) && num(p.perView, 1) !== 1 ? `{${num(p.perView, 1)}}` : undefined, minItemWidth: num(p.minItemWidth, 0) ? `{${num(p.minItemWidth, 0)}}` : undefined, loop: p.loop === "seamless" ? q("seamless") : p.loop === "true", autoplay: bool(p.autoplay), interval: bool(p.autoplay) && num(p.interval, 5000) !== 5000 ? `{${num(p.interval, 5000)}}` : undefined, paused: bool(p.paused), buttonsPosition: opt(p.buttonsPosition, "end") !== "end" ? q(opt(p.buttonsPosition, "end")) : undefined, hideDots: bool(p.hideDots), "aria-label": q("Destinations") }, ["{places.map((place) => (\n  <Card key={place.id} title={place.title} description={place.description}>…</Card>\n))}"]),
     cssBlocks: ["Carousel"], related: ["marquee", "card", "pagination"],
   },
   {
