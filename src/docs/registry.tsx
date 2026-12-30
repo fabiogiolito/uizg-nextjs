@@ -757,7 +757,7 @@ export const registry: DocEntry[] = [
   },
   /* ---------------- Navigation ---------------- */
   {
-    slug: "tabs", name: "Tabs", group: "Navigation", description: "Horizontal tabs with an underline. Each tab wraps a ghost button, so other buttons in the row keep their look.",
+    slug: "tabs", name: "Tabs", group: "Navigation", description: "Horizontal tabs with an underline. Each tab wraps a ghost button, so other buttons in the row keep their look. Tabs that don't fit scroll sideways inside the row.",
     controls: { block: { type: "boolean" }, size: { type: "select", options: SIZES, default: "md" }, trailing: { type: "boolean", doc: "Content at the end of the row." } },
     extraProps: [{"name": "items", "type": "{ value, label, icon?, trailing?, disabled? }[]"}, {"name": "value / defaultValue", "type": "string"}, {"name": "onChange", "type": "(value: string) => void"}, {"name": "trailing", "type": "ReactNode", "description": "Content at the end of the row."}, {"name": "children", "type": "ReactNode", "description": "Extra elements inline after the tabs, keeping their own look."}],
     render: (p) => <Tabs block={bool(p.block)} size={opt(p.size, "md")} items={[{ value: "all", label: "All", trailing: <Badge>24</Badge> }, { value: "open", label: "Open", icon: "check" }, { value: "archived", label: "Archived" }]} trailing={bool(p.trailing) ? <Input size="sm" icon="search" placeholder="Search…" /> : undefined} />,

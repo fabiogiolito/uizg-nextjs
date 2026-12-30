@@ -169,6 +169,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - Touch mode also keeps the text in fields at 16px or more, so iOS Safari doesn't zoom in on focus; `--font-size-base` no longer has to be raised for that.
 - `ToggleButton` with `variant="fill"` is a raised button while off, instead of a gray one that looked disabled.
 - `Input type="search"` (and FilterBar's search) draws the clear button as an x icon in the theme's colors instead of the browser's blue one. Browsers that show no clear button stay without one.
+- Tabs that don't fit scroll sideways inside their row instead of widening the page, and the selected tab scrolls into view.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

@@ -1093,8 +1093,23 @@ body {
 /* ---- Tabs ----
    .tabs__tab wraps a ghost button and owns the underline, so plain buttons in the row keep their look.
    The button keeps its own radius and hover, lifted off the underline by a small gap. */
-.tabs { display: flex; align-items: center; gap: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
-.tabs__list { display: flex; align-self: stretch; gap: var(--space-2); }
+.tabs { display: flex; align-items: center; gap: var(--space-2); min-width: 0; border-bottom: var(--border-width) solid var(--color-border); }
+/* Tabs that don't fit scroll sideways. The padding, cancelled by the margins, keeps the underline and focus ring from being clipped. */
+.tabs__list {
+  --tabs-ring: max(var(--space-1), var(--focus-ring-offset) + var(--focus-ring-width));
+  display: flex;
+  align-self: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-block: calc(var(--tabs-ring) * -1) calc(var(--border-width) * -1);
+  padding-block: var(--tabs-ring) var(--border-width);
+  overflow: auto hidden;
+  scroll-padding-inline: var(--tabs-ring);
+  scrollbar-width: none;
+}
+.tabs__list::-webkit-scrollbar { display: none; }
+/* Sideways only while the ring shows, so tabs flush with a scrolling panel don't make it scroll. */
+.tabs__list:has(:focus-visible) { margin-inline: calc(var(--tabs-ring) * -1); padding-inline: var(--tabs-ring); }
 .tabs--block .tabs__list { flex: 1; }
 .tabs--block .tabs__tab { flex: 1; }
 /* Room only under the tab, for the underline: the top lines up with the container like any other content. */
@@ -1113,6 +1128,10 @@ body {
 .tabs__tab--active::after { background: var(--color-primary); }
 /* Content placed at the end of the tab row, e.g. a search input. */
 .tabs__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; padding-inline-start: var(--space-3); }
+/* On a narrow row a search field gives up its width along with the tabs; buttons keep theirs. */
+.tabs > .button { flex: none; }
+:where(.tabs__trailing > .input) { min-width: 6rem; }
+.tabs__trailing > .input > .input__control { width: 100%; }
 
 /* ---- Segmented control ---- */
 .segmented {
@@ -3569,6 +3588,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 
   /* A failed attachment has a retry button in the middle of the same small tile. */
   :root[data-touch="auto"] .attachment:has(.attachment__retry) .attachment__remove.button::after { width: calc(100% + var(--space-1) * 2); height: calc(100% + var(--space-1) * 2); }
+
+  /* The tab list clips what sticks out, so it leaves room for the hit area above small tabs. */
+  :root[data-touch="auto"] .tabs__list { --tabs-ring: var(--space-2); }
 
   /* A small field: tapping just above or below it focuses it. The area sits behind the field's own content. */
   :root[data-touch="auto"] label.input:is(.input--sm, .input--xs):not(.input--multiline) { position: relative; isolation: isolate; overflow: visible; }
