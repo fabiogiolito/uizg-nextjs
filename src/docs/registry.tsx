@@ -11,7 +11,7 @@ import {
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, QuantityStepper, Skeleton, type Crumb,
 } from "@/components";
-import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, SortableListDemo, ToastDemo } from "./demos";
+import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, ProductCardDemo, productCardCode, SortableListDemo, ToastDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
 import { iconNames, type IconName } from "@/components/icons";
@@ -467,7 +467,7 @@ export const registry: DocEntry[] = [
       : str(p.sections) === "column"
       ? `<Card sections${p.variant !== "default" ? ` variant="${str(p.variant)}"` : ""}${p.size !== "md" ? ` size="${str(p.size)}"` : ""}${str(p.title) ? ` title="${str(p.title)}"` : ""}${str(p.description) ? ` description="${str(p.description)}"` : ""}${p.trailing ? ' trailing={<Badge color="success" dot>Live</Badge>}' : ""}${p.footer ? ' footer={<><Text size="sm" tone="muted" className="grow">3 sections</Text><Button variant="fill" color="primary">Save</Button></>}' : ""} style={{ height: 360 }}>\n  {/* Each child Card is a section with a divider between them. */}\n  <Card><Input size="sm" icon="search" placeholder="Filter" /></Card>\n  {/* grow fills the remaining height and scrolls. */}\n  <Card grow>{rows.map((r) => <Text key={r}>{r}</Text>)}</Card>\n  <Card><Text size="sm" tone="muted">12 rows</Text></Card>\n</Card>`
       : jsx("Card", { variant: p.variant !== "default" ? q(str(p.variant)) : undefined, size: p.size !== "md" ? q(str(p.size)) : undefined, title: str(p.title) ? q(str(p.title)) : undefined, description: str(p.description) ? q(str(p.description)) : undefined, trailing: p.trailing ? "{<Badge color=\"success\" dot>Live</Badge>}" : undefined, footer: p.footer ? "{<><Button variant=\"ghost\">Cancel</Button><Button variant=\"fill\" color=\"primary\">Save</Button></>}" : undefined }, str(p.children) ? [str(p.children)] : []),
-    cssBlocks: ["Card"], related: ["frame", "banner"],
+    cssBlocks: ["Card"], related: ["frame", "banner", "product-card"],
   },
   {
     slug: "frame", name: "Frame", group: "Blocks", description: "A surface that groups cards with a small inset; ghost cards put content straight on it.",
@@ -1309,7 +1309,7 @@ export const registry: DocEntry[] = [
     extraProps: [{ name: "value / onValueChange", type: "number / (value: number) => void" }, { name: "className", type: "string" }],
     render: (p) => <div style={bool(p.block) ? { width: "100%", maxWidth: 260 } : undefined}><QuantityStepper key={`${p.defaultValue}-${p.max}`} itemLabel={str(p.itemLabel)} defaultValue={num(p.defaultValue, 0)} max={num(p.max, 12)} size={opt(p.size, "md")} addLabel={str(p.addLabel) || undefined} disabled={bool(p.disabled)} block={bool(p.block)} /></div>,
     code: (p) => jsx("QuantityStepper", { itemLabel: q(str(p.itemLabel)), value: "{qty}", onValueChange: "{setQty}", max: `{${num(p.max, 12)}}`, size: p.size !== "md" ? q(str(p.size)) : undefined, addLabel: p.addLabel ? q(str(p.addLabel)) : undefined, disabled: bool(p.disabled), block: bool(p.block) }),
-    cssBlocks: ["Quantity stepper", "Number input"], related: ["number-input", "button", "card"],
+    cssBlocks: ["Quantity stepper", "Number input"], related: ["product-card", "number-input", "button", "card"],
   },
   {
     slug: "calendar", name: "Calendar", group: "Inputs", description: "A month grid for picking a date or a range, with the full date-grid keyboard pattern and locale-aware names and week start.",
@@ -1672,6 +1672,14 @@ export const registry: DocEntry[] = [
       });
     },
     cssBlocks: ["Heatmap table", "Chart"], related: ["heatmap", "table", "line-chart"],
+  },
+  {
+    slug: "product-card", name: "Product card", group: "Blocks", description: "A recipe, not a component: a product to buy, built from Card, TextPair, Badge, Text and QuantityStepper. Copy it and make it yours.",
+    usage: ["There is no ProductCard to import, since shops differ in what a product shows. Copy the code and pass your product in.", "Price and QuantityStepper sit in the Card's footer. The stepper is as wide at 0 as with a quantity, so the price never moves.", "In a grid, use repeat(auto-fill, minmax(240px, 1fr)) for the columns.", "In a cart, where each row has its own remove button, use NumberInput with focusableStepper and itemLabel instead."],
+    controls: {},
+    render: () => <ProductCardDemo />,
+    code: () => productCardCode,
+    cssBlocks: ["Card", "Quantity stepper"], related: ["card", "quantity-stepper", "text-pair", "badge"],
   },
   {
     slug: "plan-card", name: "PlanCard", group: "Blocks", description: "A pricing plan: name, price and period, a call to action and the features it includes. Highlight one, mark the current one.",

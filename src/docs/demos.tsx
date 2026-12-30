@@ -8,7 +8,7 @@ import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type Reac
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
+import { Icon, PhoneInput, phoneValidity, SortableList, QuantityStepper, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
 import { Marquee } from "@/components";
 import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
 import { Timeline, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
@@ -352,6 +352,60 @@ export function SplitDemo({ p }: { p: Props }) {
     </Split>
   );
 }
+
+/** The product card recipe, with the code beside it: change both together. */
+export function ProductCardDemo() {
+  const [qty, setQty] = useState(0);
+  return (
+    <Card
+      style={{ width: "100%", maxWidth: 320 }}
+      footer={
+        <div className="row grow">
+          <Text as="span" weight="bold" numeric className="grow">€9.50</Text>
+          <QuantityStepper itemLabel="Strawberry jam" value={qty} onValueChange={setQty} max={12} />
+        </div>
+      }
+    >
+      <div className="stack stack--tight">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/strawberries.jpg" alt="Rows of ripe strawberries" style={{ display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--radius)" }} />
+        <TextPair title="Strawberry jam" description="Whole berries, half the sugar. 340 g." />
+        <div className="row"><Badge color="success">In season</Badge><Badge>Vegan</Badge></div>
+      </div>
+    </Card>
+  );
+}
+export const productCardCode = `"use client";
+
+import { useState } from "react";
+import { Badge, Card, QuantityStepper, Text, TextPair } from "uizg";
+
+export function ProductCard() {
+  const [qty, setQty] = useState(0);
+  return (
+    <Card
+      footer={
+        <div className="row grow">
+          <Text as="span" weight="bold" numeric className="grow">€9.50</Text>
+          <QuantityStepper itemLabel="Strawberry jam" value={qty} onValueChange={setQty} max={12} />
+        </div>
+      }
+    >
+      <div className="stack stack--tight">
+        <img
+          src="/images/strawberries.jpg"
+          alt="Rows of ripe strawberries"
+          style={{ display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--radius)" }}
+        />
+        <TextPair title="Strawberry jam" description="Whole berries, half the sugar. 340 g." />
+        <div className="row">
+          <Badge color="success">In season</Badge>
+          <Badge>Vegan</Badge>
+        </div>
+      </div>
+    </Card>
+  );
+}`;
 
 /** A toast from the page, or from inside an open Drawer. */
 export function ToastDemo({ p }: { p: Props }) {
