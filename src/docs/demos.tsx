@@ -8,7 +8,7 @@ import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type Reac
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { Icon, PhoneInput, phoneValidity, SortableList, QuantityStepper, EventCalendar, ToggleButton, AvatarGroup, DatePicker, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
+import { Icon, PhoneInput, phoneValidity, SortableList, QuantityStepper, EventCalendar, ToggleButton, AvatarGroup, DatePicker, DateRangePicker, dateRangePresets, type PartialDateRange, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
 import { Marquee } from "@/components";
 import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
 import { Timeline, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
@@ -568,6 +568,30 @@ export function PaginationDemo({ p }: { p: Props }) {
   const [page, setPage] = useState(1);
   const total = typeof p.total === "number" ? p.total : 340;
   return <Pagination page={page} onPageChange={setPage} total={total} pageSize={20} variant={opt(p.variant, "full")} siblings={typeof p.siblings === "number" ? p.siblings : 1} size={opt(p.size, "sm")} />;
+}
+
+const isWeekend = (d: Date) => d.getDay() % 6 === 0 && "We are closed on weekends";
+/** DatePicker with editable, showing its message in the Field. */
+export function DateFieldDemo({ p }: { p: Props }) {
+  const [date, setDate] = useState<Date | null>(() => (bool(p.value) ? new Date(new Date().setHours(14, 30, 0, 0)) : null));
+  const [error, setError] = useState<string>();
+  const placeholder = str(p.placeholder);
+  return (
+    <Field label="Due date" error={!!error} hint={error ?? "Type it or pick it."}>
+      <DatePicker editable required={bool(p.required)} value={date} onChange={(d, { message }) => { setDate(d); setError(message); }} time={bool(p.time)} placeholder={placeholder.startsWith("Pick a") ? undefined : placeholder} size={opt(p.size, "md")} locale={str(p.locale) || undefined} isDateDisabled={bool(p.disableWeekends) ? isWeekend : undefined} block={bool(p.block)} disabled={bool(p.disabled)} />
+    </Field>
+  );
+}
+
+/** DateRangePicker with editable, showing its messages under each end. */
+export function DateRangeFieldDemo({ p }: { p: Props }) {
+  const [range, setRange] = useState<PartialDateRange | null>(() => (bool(p.value) ? dateRangePresets[1].range() : null));
+  const [errors, setErrors] = useState<{ start?: string; end?: string }>({});
+  return (
+    <Field label="Period">
+      <DateRangePicker editable required={bool(p.required)} value={range} errors={errors} onChange={(r, { start, end }) => { setRange(r); setErrors({ start: start.message, end: end.message }); }} presets={bool(p.presets) ? dateRangePresets : undefined} months={num(p.months, 2)} size={opt(p.size, "md")} locale={str(p.locale) || undefined} block={bool(p.block)} disabled={bool(p.disabled)} />
+    </Field>
+  );
 }
 
 export function PhoneInputDemo({ p }: { p: Props }) {

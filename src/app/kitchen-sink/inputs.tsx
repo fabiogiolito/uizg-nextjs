@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DropZone, Field, Input, Kbd, ListDivider, ListItem,
+  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DatePicker, DateRangePicker, dateRangePresets, DropZone, Field, Input, Kbd, ListDivider, ListItem,
   NumberInput, OneTimeCodeInput, PasswordInput, PhoneInput, Radio, Rating, RelativeTime, Segmented, Select, Slider, Switch, Text, TextPair, Textarea,
-  TimePicker, Token, TokenInput, toHsl, type AttachmentData, type HSLA, type Option, type TokenItem,
+  TimePicker, Token, TokenInput, todayIn, toHsl, type AttachmentData, type HSLA, type Option, type PartialDateRange, type TokenItem,
 } from "@/components";
 import { toAttachments } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
@@ -56,6 +56,7 @@ function InputExamples() {
             <Input leading={<Badge color="primary">from:ada</Badge>} defaultValue="invoice" aria-label="Search mail" trailing={<Button size="xs" variant="ghost" icon="x" aria-label="Clear" />} />
           </div>
         </Example>
+        <Example title="Fixed widths, icons and addons included"><div className="stack stack--tight"><Input style={{ width: 120 }} placeholder="1200-195" aria-label="Postcode" /><Input style={{ width: 120 }} icon="search" placeholder="Search" aria-label="Search, 120px" /><Input style={{ width: "100%", maxWidth: 200 }} prepend="$" append="USD" placeholder="0.00" aria-label="Price" /></div></Example>
         <Example title="Disabled and read only">
           <div className="stack stack--tight">
             <Input disabled defaultValue="ada@example.com" aria-label="Email" />
@@ -161,6 +162,8 @@ function AutocompleteExamples() {
   const [country, setCountry] = useState<Option | null>(null);
   const [person, setPerson] = useState<Option | null>(null);
   const [language, setLanguage] = useState<Option | null>(null);
+  const [supplier, setSupplier] = useState<Option | null>(null);
+  const [submitted, setSubmitted] = useState("");
   return (
     <Grid>
       <Field label="Country" hint={country ? `Selected: ${country.label}` : "Fixed list, opens on focus and filters as you type."}>
@@ -180,6 +183,12 @@ function AutocompleteExamples() {
           onCreate={(q) => setLanguage({ value: q.toLowerCase(), label: q })}
         />
       </Field>
+      <form className="stack stack--tight" onSubmit={(e) => { e.preventDefault(); setSubmitted(String(new FormData(e.currentTarget).get("supplier"))); }}>
+        <Field label="Supplier" hint={submitted ? `Submitted: ${submitted}` : supplier ? `Accepted: ${supplier.value}` : "Free text: suggestions, but any name works. Enter submits."}>
+          <Autocomplete freeText name="supplier" options={countries} openOnFocus placeholder="Any supplier" value={supplier} onChange={setSupplier} />
+        </Field>
+      </form>
+      <Field label="Person, free text" hint="Async suggestions. Any text is accepted, with or without a match."><Autocomplete freeText loadOptions={searchPeople} icon="search" placeholder="Any name" /></Field>
       <Field label="Time zone" error hint="Pick a time zone from the list."><Autocomplete options={["Europe/Lisbon", "Europe/Berlin", "America/New_York", "Asia/Tokyo"].map((v) => ({ value: v, label: v }))} openOnFocus icon="globe" placeholder="Search time zones" /></Field>
     </Grid>
   );
@@ -314,6 +323,45 @@ function PhoneExamples() {
 
 const starting = new Date(2026, 9, 29);
 
+const notMondays = (d: Date) => d.getDay() === 1 && "The kitchen is closed on Mondays";
+/** A native form: the browser stops it while a date is missing or rejected. */
+function MenuDateForm() {
+  const [opens, setOpens] = useState<Date | null>(null);
+  const [error, setError] = useState<string>();
+  const [sent, setSent] = useState("");
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); setSent(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget)))); }}>
+      <Field label="Menu opens" error={!!error} hint={error ?? "From today, not on Mondays."}>
+        <DatePicker editable time required name="opensAt" min={todayIn("Europe/Lisbon")} today={todayIn("Europe/Lisbon")} isDateDisabled={notMondays} value={opens} onChange={(d, { message }) => { setOpens(d); setError(message); }} />
+      </Field>
+      <Field label="Printed on" hint="Not editable, but submitted too."><DatePicker name="printed" /></Field>
+      <div className="row"><Button type="submit" variant="fill" color="primary">Save</Button><Text size="sm" tone="muted">{sent}</Text></div>
+    </form>
+  );
+}
+
+/** The picker's own messages while filling it in, and the form's about a missing end on submit. */
+function MenuDatesForm() {
+  const [dates, setDates] = useState<PartialDateRange | null>(null);
+  const [errors, setErrors] = useState<{ start?: string; end?: string }>({});
+  const [sent, setSent] = useState("");
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!dates?.end) return setErrors({ ...errors, end: "Say when the menu ends" });
+        setSent(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))));
+      }}
+    >
+      <Field label="Menu dates" hint="Not on Mondays.">
+        <DateRangePicker editable startName="from" endName="to" presets={dateRangePresets} isDateDisabled={notMondays} value={dates} errors={errors} onChange={(r, { start, end }) => { setDates(r); setErrors({ start: start.message, end: end.message }); }} />
+      </Field>
+      <div className="row"><Button type="submit" variant="fill" color="primary">Save</Button><Text size="sm" tone="muted">{sent}</Text></div>
+    </form>
+  );
+}
+
 export const inputs: Examples = {
   input: InputExamples,
   textarea: TextareaExamples,
@@ -344,10 +392,12 @@ export const inputs: Examples = {
           <div className="row">
             <Checkbox size="sm" aria-label="Bare small" />
             <Checkbox aria-label="Bare" defaultChecked />
+            <Checkbox size="lg" aria-label="Bare large" defaultChecked />
           </div>
         </div>
       </Example>
       <Example title="Disabled and checked"><div className="stack stack--tight"><Checkbox label="Required by your plan" defaultChecked disabled /><Checkbox size="sm" label="Small, with a label" defaultChecked /></div></Example>
+      <Example title="Checklist, struck when checked"><Card title="Closing the shop" titleSize="md"><div className="stack stack--tight"><Checkbox size="lg" strikeWhenChecked defaultChecked label="Wipe down the grinder" description="Hopper too." /><Checkbox size="lg" strikeWhenChecked label="Restock cups and lids" description="Both sizes, and enough lids for the morning rush before the delivery arrives." /><Checkbox size="lg" strikeWhenChecked defaultChecked indeterminate label="Count the till" /><Checkbox strikeWhenChecked defaultChecked label="Lock the back door" /><Checkbox size="sm" strikeWhenChecked defaultChecked label="Lights off" /></div></Card></Example>
       <Example title="Permissions"><Card title="API key" titleSize="md" description="What this key may do."><div className="stack stack--tight"><Checkbox label="Read" description="Fetch any record." defaultChecked /><Checkbox label="Write" description="Create and edit records." /><Checkbox label="Delete" description="Admins only." disabled /></div></Card></Example>
     </Grid>
   ),
@@ -455,9 +505,19 @@ export const inputs: Examples = {
     </div>
   ),
   "drop-zone": DropZoneExamples,
-  calendar: () => <><States slug="calendar" more={{ "German, week from Monday": { locale: "de-DE" }, "Week from Sunday": { weekStartsOn: "0" } }} min={300} /><States slug="calendar" skip min={2000} more={{ "Two months": { months: 2 } }} /></>,
-  "date-picker": () => <States slug="date-picker" more={{ Disabled: { disabled: true }, "Full width": { block: true }, Small: { size: "sm" }, Large: { size: "lg" }, "In German": { locale: "de-DE" } }} min={240} />,
-  "date-range-picker": () => <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" } }} />,
+  calendar: () => <><States slug="calendar" more={{ "German, week from Monday": { locale: "de-DE" }, "Week from Sunday": { weekStartsOn: "0" }, "Today in Kiribati": { today: "Pacific/Kiritimati" }, "Range with reasons": { range: true, reasons: true } }} min={300} /><States slug="calendar" skip min={2000} more={{ "Two months": { months: 2 } }} /></>,
+  "date-picker": () => (
+    <>
+      <States slug="date-picker" more={{ Disabled: { disabled: true }, "Full width": { block: true }, Small: { size: "sm" }, Large: { size: "lg" }, "In German": { locale: "de-DE" }, "Typed, small": { editable: true, size: "sm" }, "Typed, large": { editable: true, size: "lg" }, "Typed, full width": { editable: true, block: true, time: true }, "Typed, disabled": { editable: true, disabled: true }, "Typed, in German": { editable: true, locale: "de-DE" } }} min={240} />
+      <Grid min={320}><Example title="In a form, with validation"><MenuDateForm /></Example></Grid>
+    </>
+  ),
+  "date-range-picker": () => (
+    <>
+      <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" }, "Typed, small": { editable: true, size: "sm" }, "Typed, large, full width": { editable: true, size: "lg", block: true }, "Typed, disabled": { editable: true, disabled: true } }} />
+      <Grid min={320}><Example title="In a form, with validation"><MenuDatesForm /></Example></Grid>
+    </>
+  ),
   "time-picker": () => (
     <>
       <States slug="time-picker" more={{ "12-hour": { hour12: "true" }, Disabled: { disabled: true }, Small: { size: "sm" }, Large: { size: "lg" } }} min={220} />

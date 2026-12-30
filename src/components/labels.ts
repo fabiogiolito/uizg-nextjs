@@ -210,6 +210,26 @@ export type Labels = {
   pickDate: string;
   pickDateTime: string;
   pickDates: string;
+  /** The button of a date field you can type in. */
+  openCalendar: string;
+  /** The two ends of a range you can type in, after its label: "Menu dates, Start date". */
+  startDate: string;
+  endDate: string;
+  /** What to type, shown in the locale's order: "dd/mm/yyyy hh:mm". */
+  dayPlaceholder: string;
+  monthPlaceholder: string;
+  yearPlaceholder: string;
+  timePlaceholder: string;
+  /** Why a typed date was rejected. */
+  dateUnreadable: (example: string) => string;
+  timeMissing: (example: string) => string;
+  dateTooEarly: (min: string) => string;
+  dateTooLate: (max: string) => string;
+  /** When isDateDisabled gives no reason. */
+  dateUnavailable: string;
+  /** On the end edited last when the start is after the end. */
+  startAfterEnd: string;
+  endBeforeStart: string;
   presets: string;
   /** The ranges of dateRangePresets, besides today. */
   last7Days: string;
@@ -575,6 +595,20 @@ export const englishLabels: Labels = {
   pickDate: "Pick a date",
   pickDateTime: "Pick a date and time",
   pickDates: "Pick dates",
+  openCalendar: "Open calendar",
+  startDate: "Start date",
+  endDate: "End date",
+  dayPlaceholder: "dd",
+  monthPlaceholder: "mm",
+  yearPlaceholder: "yyyy",
+  timePlaceholder: "hh:mm",
+  dateUnreadable: (example) => `Enter a date like ${example}`,
+  timeMissing: (example) => `Add a time, like ${example}`,
+  dateTooEarly: (min) => `Choose ${min} or later`,
+  dateTooLate: (max) => `Choose ${max} or earlier`,
+  dateUnavailable: "This date is not available",
+  startAfterEnd: "The start can't be after the end",
+  endBeforeStart: "The end can't be before the start",
   presets: "Presets",
   last7Days: "Last 7 days",
   last30Days: "Last 30 days",

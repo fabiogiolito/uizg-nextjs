@@ -115,11 +115,11 @@ function ButtonGroupExamples() {
         </ButtonGroup>
         <ButtonGroup>
           <Button icon="minus" aria-label="Decrease" onClick={() => setQuantity((q) => Math.max(0, q - 1))} />
-          <Input type="number" min={0} value={quantity} onChange={(e) => setQuantity(Math.max(0, Number(e.target.value) || 0))} aria-label="Quantity" style={{ width: 48 }} />
+          <Input type="number" min={0} value={quantity} onChange={(e) => setQuantity(Math.max(0, Number(e.target.value) || 0))} aria-label="Quantity" style={{ width: 74 }} />
           <Button icon="plus" aria-label="Increase" onClick={() => setQuantity((q) => q + 1)} />
         </ButtonGroup>
         <ButtonGroup>
-          <Input prepend="$" mono defaultValue="120.00" aria-label="Amount" style={{ width: 96 }} />
+          <Input prepend="$" mono defaultValue="120.00" aria-label="Amount" style={{ width: 151 }} />
           <Select look="button" defaultValue="usd" options={[{ value: "usd", label: "USD" }, { value: "eur", label: "EUR" }, { value: "gbp", label: "GBP" }]} aria-label="Currency" />
         </ButtonGroup>
       </div>

@@ -366,7 +366,7 @@ body {
 .field { display: flex; flex-direction: column; gap: var(--space-1); }
 .field__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
 .field--error .field__hint { color: var(--color-danger); }
-.field--error .input { border-color: var(--color-danger); }
+.field--error .input, .input.input--error { border-color: var(--color-danger); }
 
 .input {
   display: flex;
@@ -543,6 +543,10 @@ body {
 }
 .checkbox--bare .checkbox__box { margin-top: 0; }
 .checkbox--sm { --checkbox-size: 14px; }
+.checkbox--lg { --checkbox-size: 22px; }
+.checkbox--lg .text-pair__title { font-size: var(--font-size-lg); }
+.checkbox--lg:not(.checkbox--bare) .checkbox__box { margin-top: calc((var(--font-size-lg) * var(--line-height) - var(--checkbox-size)) / 2); }
+.checkbox--strike .checkbox__input:checked:not(:indeterminate) ~ .checkbox__text .text-pair__title { color: var(--color-text-muted); text-decoration: line-through; }
 .checkbox__icon { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--ease-snap-duration) var(--ease-snap), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
 .checkbox:hover .checkbox__box { border-color: var(--color-text-subtle); }
 .checkbox__input:focus-visible + .checkbox__box { box-shadow: var(--focus-ring-gap), var(--focus-ring); }
@@ -2896,7 +2900,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .calendar__day--disabled { color: var(--color-text-subtle); text-decoration: line-through; cursor: not-allowed; }
 .calendar__day--disabled:hover { background: transparent; }
 .calendar__cell--in-range { background: var(--color-primary-soft); }
-.calendar__cell--in-range > .calendar__day:hover { background: var(--color-primary-soft-hover); }
+/* Not a child selector: a day with a reason sits in a Tooltip. */
+.calendar__cell--in-range .calendar__day:where(:not(.calendar__day--disabled)):hover { background: var(--color-primary-soft-hover); }
 .calendar__cell--range-start, .calendar__cell--in-range:first-child { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
 .calendar__cell--range-end, .calendar__cell--in-range:last-child { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
 /* Beats the in-range hover, so a range end being picked by hover is solid like a picked one. */
@@ -3106,6 +3111,24 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .date-picker__trigger:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .date-picker__value { flex: 1; color: var(--color-text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .date-picker__value--placeholder { color: var(--color-text-subtle); }
+/* editable: an Input with a calendar button at the end. */
+/* Wider by the side padding a rounder theme adds, so the text keeps its room. */
+.date-picker__field { width: calc(var(--date-picker-input-width) + var(--radius-h-padding) * 2); }
+.date-picker__field--time { width: calc(var(--date-picker-input-width-time) + var(--radius-h-padding) * 2); }
+.date-picker--block .date-picker__field { flex: 1; width: auto; }
+/* An editable range: both ends on one line, or each on its own when they don't fit. */
+.date-picker__range { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); min-width: 0; --date-picker-dash-height: var(--control-height); }
+.date-picker__range:is(.date-picker__range--sm, .date-picker__range--xs) { --date-picker-dash-height: var(--control-height-sm); }
+.date-picker__range--lg { --date-picker-dash-height: var(--control-height-lg); --date-picker-end-pad: 3; /* large fields pad more */ }
+.date-picker--block .date-picker__range { flex: 1; }
+.date-picker__end { display: flex; align-items: flex-start; gap: var(--space-2); flex: 1 1 var(--date-range-picker-input-width); min-width: 0; }
+/* The end also holds the button and the start the dash, so the end takes a little more. */
+.date-picker__end:last-child { flex-basis: calc(var(--date-range-picker-input-width) + 0.5em + var(--radius-h-padding) * var(--date-picker-end-pad, 2)); }
+.date-picker__end:first-child { flex-basis: calc(var(--date-range-picker-input-width) - 0.5em + var(--radius-h-padding) * var(--date-picker-end-pad, 2)); }
+.date-picker__end > .field { flex: 1; min-width: 0; }
+.date-picker__dash { display: flex; align-items: center; height: var(--date-picker-dash-height); color: var(--color-text-subtle); }
+.date-input .input__control { font-variant-numeric: tabular-nums; }
+.date-picker__button { color: var(--color-text-muted); }
 .date-picker__panel { max-width: calc(100vw - var(--space-4)); }
 .date-picker__layout { display: flex; gap: var(--space-4); }
 .date-picker__presets { flex: none; padding-inline-end: var(--space-4); border-inline-end: var(--border-width) solid var(--color-border); }
@@ -3795,6 +3818,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   /* iOS Safari zooms the page when a field with text under 16px gets focus, whatever its size. The mentions mirror
      shares its field's class, so the two still line up; a DatePicker matches the fields around it. */
   :root[data-touch="auto"] :is(.input__control, .select__control, .composer__input, .mail-compose__subject, .table__editor, .otp__control, .date-picker__value) { font-size: max(16px, 1em); }
+
+  /* A typed date field is sized in em, so it grows with that text. */
+  :root[data-touch="auto"] :is(.date-picker__field, .date-picker__end) { font-size: max(16px, 1em); }
 
   /* The clear button of a search field: as tall as the field and wide enough to tap, with the icon at the end. */
   :root[data-touch="auto"] .input__control::-webkit-search-cancel-button { width: calc(var(--touch-target) - var(--input-h-padding)); height: var(--touch-target); margin: 0; mask-position: right; }

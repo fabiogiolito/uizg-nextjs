@@ -10,16 +10,19 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" |
   indeterminate?: boolean;
   label?: ReactNode;
   description?: ReactNode;
-  size?: "sm" | "md";
+  /** lg has a bigger box and label, for lists worked through one by one: a checklist, a packing list. */
+  size?: "sm" | "md" | "lg";
+  /** Strikes the label through and mutes it while checked, for things to get done. */
+  strikeWhenChecked?: boolean;
 };
 
-export function Checkbox({ indeterminate, label, description, size = "md", className, ...rest }: CheckboxProps) {
+export function Checkbox({ indeterminate, label, description, size = "md", strikeWhenChecked, className, ...rest }: CheckboxProps) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = !!indeterminate;
   }, [indeterminate]);
   return (
-    <label className={cx("checkbox", size === "sm" && "checkbox--sm", !label && "checkbox--bare", className)}>
+    <label className={cx("checkbox", size !== "md" && `checkbox--${size}`, strikeWhenChecked && "checkbox--strike", !label && "checkbox--bare", className)}>
       <input ref={ref} type="checkbox" className="checkbox__input" {...rest} />
       <span className="checkbox__box" aria-hidden>
         <Icon name={indeterminate ? "minus" : "check"} className="checkbox__icon" />
