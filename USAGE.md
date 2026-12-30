@@ -72,6 +72,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ### 0.12.0
 - New `LocaleProvider`: sets the `locale` and the built-in texts (`labels`) of every component inside it. A component's own prop wins over the provider, and the provider over the English default; without a provider everything reads as before. `useLabels()` and `useLocale()` read it in your own components, `Labels` types every text and `englishLabels` has the defaults. Labels with values in them are functions, so word order and plurals can change. See [Localization](#localization).
+- The provider's `locale` is the default for every component with a `locale` prop, and for the numbers and dates of the ones without (charts, StatTile, Table sorting, Pagination, Chat, NumberInput's decimal comma). It also sets the first day of the week, and PhoneInput lists, sorts and searches countries by their name in that locale.
 - Token `removeLabel` and Modal / Drawer `closeLabel` name their × button ("Remove Ada" rather than "Remove").
 - Toast: the screen reader announcement no longer adds a second full stop after a title that ends in one ("Menu saved..").
 

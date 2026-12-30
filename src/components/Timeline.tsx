@@ -3,12 +3,12 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "./Button";
-import { useHydrated, useLocale } from "./Calendar";
+import { useHydrated } from "./Calendar";
 import { cx } from "./cx";
-import { addDays, dayKey, localeWeekend, localeWeekStart, startOfDay, startOfWeek } from "./dates";
+import { addDays, dayKey, localeWeekend, startOfDay, startOfWeek } from "./dates";
 import { Icon } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
-import { useLabels } from "./Locale";
+import { useLabels, useLocale, useWeekStart } from "./Locale";
 import { Segmented } from "./Segmented";
 import { Text } from "./Text";
 import { daysBetween, endOf, shiftDays, shiftDependents, type Schedulable } from "./timelineSchedule";
@@ -154,7 +154,7 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
   const swallowClick = useRef(false);
 
   const { days: fit, lead, step } = VIEWS[view];
-  const weekStart = weekStartsOn ?? localeWeekStart(locale);
+  const weekStart = useWeekStart(locale, weekStartsOn);
   const windowStart = addDays(startOfWeek(dateProp ?? dateState, weekStart), -lead);
   const shown = drag ? applyChange(items, drag) : items;
 

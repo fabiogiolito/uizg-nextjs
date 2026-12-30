@@ -2,13 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { cx } from "./cx";
-import { Calendar, useHydrated, useLocale, type DateRange } from "./Calendar";
+import { Calendar, useHydrated, type DateRange } from "./Calendar";
 import { addDays, addMonths, startOfDay } from "./dates";
 import { Icon, type IconType } from "./Icon";
 import { useFieldControl } from "./Input";
 import type { Labels } from "./labels";
 import { List, ListItem } from "./List";
-import { useLabels } from "./Locale";
+import { useLabels, useLocale } from "./Locale";
 import { Popover, type PopoverTriggerProps } from "./Popover";
 import { localeHour12, TimeList } from "./TimePicker";
 

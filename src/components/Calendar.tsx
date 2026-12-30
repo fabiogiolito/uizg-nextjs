@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { useLabels } from "./Locale";
+import { useLabels, useLocale, useWeekStart } from "./Locale";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { addDays, addMonths, dayKey, localeWeekStart, sameDay, startOfDay } from "./dates";
+import { addDays, addMonths, dayKey, sameDay, startOfDay } from "./dates";
 
 export type DateRange = { start: Date; end: Date };
 
@@ -41,11 +41,6 @@ const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const monthIndex = (d: Date) => d.getFullYear() * 12 + d.getMonth();
 
 const noSubscribe = () => () => {};
-/** The given locale, or the browser's. The server renders en-US and the client corrects it after hydration. */
-export function useLocale(locale?: string) {
-  const auto = useSyncExternalStore(noSubscribe, () => navigator.language, () => "en-US");
-  return locale ?? auto;
-}
 /** False on the server and during hydration, for text whose formatting differs between Node's and the browser's Intl. */
 export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => false);
 
@@ -60,7 +55,7 @@ export function Calendar(props: CalendarProps) {
   const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
   const range = !!props.range;
   const locale = useLocale(localeProp);
-  const weekStart = weekStartsOn ?? localeWeekStart(locale);
+  const weekStart = useWeekStart(locale, weekStartsOn);
   const id = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const focusPending = useRef(!!autoFocus);

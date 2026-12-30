@@ -8,7 +8,7 @@ import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
-import { useLabels } from "./Locale";
+import { useLabels, useProvidedLocale } from "./Locale";
 import { Popover } from "./Popover";
 import { RelativeTime } from "./RelativeTime";
 import { TabPanel, Tabs } from "./Tabs";
@@ -66,6 +66,7 @@ function focusNeighbor(from: HTMLElement) {
  */
 export function NotificationCenter({ notifications, onSelect, onReadChange, onReadAll, onDismiss, defaultFilter = "all", title: titleProp, now, align = "end", size, className }: NotificationCenterProps) {
   const labels = useLabels();
+  const locale = useProvidedLocale();
   const title = titleProp ?? labels.notifications;
   const id = useId();
   const [filter, setFilter] = useState(defaultFilter);
@@ -133,7 +134,7 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
                       <span className="notification-center__item-title">{n.title}</span>
                       {n.description && <span className="notification-center__description">{n.description}</span>}
                       {/* Inside a button the time can't be a Tab stop of its own, so the tooltip is on hover only. */}
-                      <Tooltip content={formatFullDate(new Date(n.time))} className="notification-center__time">
+                      <Tooltip content={formatFullDate(new Date(n.time), locale)} className="notification-center__time">
                         <RelativeTime date={n.time} now={now} hideTooltip />
                       </Tooltip>
                     </span>

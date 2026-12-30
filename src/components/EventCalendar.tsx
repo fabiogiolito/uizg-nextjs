@@ -3,10 +3,10 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "./Button";
-import { useHydrated, useLocale } from "./Calendar";
+import { useHydrated } from "./Calendar";
 import { cx } from "./cx";
-import { addDays, addMonths, dayKey, eventsOn, isDayLong, isOnDay, layoutDay, localeWeekend, localeWeekStart, minutesOf, monthDays, sameDay, slotRange, startOfDay, weekDays, type Placed, type Slot } from "./dates";
-import { useLabels } from "./Locale";
+import { addDays, addMonths, dayKey, eventsOn, isDayLong, isOnDay, layoutDay, localeWeekend, minutesOf, monthDays, sameDay, slotRange, startOfDay, weekDays, type Placed, type Slot } from "./dates";
+import { useLabels, useLocale, useWeekStart } from "./Locale";
 import { Popover, type PopoverTriggerProps } from "./Popover";
 import { Segmented } from "./Segmented";
 import { Text } from "./Text";
@@ -133,6 +133,7 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
   const [slotState, setSlot] = useState(from);
   const slot = slotState === ALL_DAY ? ALL_DAY : Math.max(from, Math.min(slotState, to - SLOT));
   const locale = useLocale(localeProp);
+  const weekStart = useWeekStart(locale, weekStartsOn);
   const hydrated = useHydrated();
   const now = useNow();
   const titleId = useId();
@@ -196,7 +197,6 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
 
   if (!hydrated) return <div className={cx("event-calendar", "event-calendar--pending", className)} />;
 
-  const weekStart = weekStartsOn ?? localeWeekStart(locale);
   const month = view === "month";
   const weekend = localeWeekend(locale);
   const isWeekend = (d: Date) => weekend.includes(d.getDay());

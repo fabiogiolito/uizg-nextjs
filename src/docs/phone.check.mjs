@@ -5,6 +5,8 @@ import { formatRelative } from "../components/formatRelative.ts";
 
 assert.equal(new Set(phoneCountries.map((c) => c.code)).size, phoneCountries.length);
 for (const c of phoneCountries) assert.ok(/^[A-Z]{2}\d{1,4}$/.test(c.code + c.dial) && countryName(c.code) !== c.code, c.code);
+assert.equal(countryName("DE"), "Germany");
+assert.equal(countryName("DE", "pt-PT"), "Alemanha");
 assert.equal(flagEmoji("US"), "🇺🇸");
 assert.equal(detectCountry("14155550123").code, "US");
 assert.equal(detectCountry("12425550123").code, "BS");

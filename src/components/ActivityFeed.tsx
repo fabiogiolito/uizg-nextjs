@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Avatar } from "./Avatar";
 import { Icon, type IconType } from "./Icon";
-import { useLabels } from "./Locale";
+import { useLabels, useProvidedLocale } from "./Locale";
 import { RelativeTime } from "./RelativeTime";
 import { Text } from "./Text";
 
@@ -55,8 +55,10 @@ function dayLabel(d: Date, now: Date, locale?: string) {
  * actor + verb + target, a relative timestamp and optional attached content. Events are shown in
  * the order given and can be grouped under a heading per day.
  */
-export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, "aria-label": ariaLabel, className }: ActivityFeedProps) {
+export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale: localeProp, "aria-label": ariaLabel, className }: ActivityFeedProps) {
   const t = useLabels();
+  const provided = useProvidedLocale();
+  const locale = localeProp ?? provided;
   const now = nowProp ?? new Date();
   const groups: { key: string; label: string; events: ActivityEvent[] }[] = [];
   for (const event of events) {

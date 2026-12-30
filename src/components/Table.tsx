@@ -7,7 +7,7 @@ import { Checkbox } from "./Checkbox";
 import { ContextMenu } from "./ContextMenu";
 import { Dropdown } from "./Dropdown";
 import { ListDivider, ListItem } from "./List";
-import { useLabels } from "./Locale";
+import { useLabels, useProvidedLocale } from "./Locale";
 
 export type Column<Row> = {
   key: string;
@@ -117,6 +117,7 @@ export function Table<Row extends Record<string, unknown>>({
   className,
 }: TableProps<Row>) {
   const t = useLabels();
+  const locale = useProvidedLocale();
   const canEdit = (c: Column<Row>) => editable && !!c.editable;
   const [state, setState] = useState<ColumnState[]>(() =>
     columns.map((c) => ({ key: c.key, width: initialWidth(c.width), hidden: false })),
@@ -196,9 +197,9 @@ export function Table<Row extends Record<string, unknown>>({
     return indexed.sort((a, b) => {
       const va = value(a.row);
       const vb = value(b.row);
-      return (typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb))) * dir;
+      return (typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), locale)) * dir;
     });
-  }, [rows, sort, byKey]);
+  }, [rows, sort, byKey, locale]);
 
   /* ---- Selection ---- */
   const setSelection = (keys: Set<string>) => {

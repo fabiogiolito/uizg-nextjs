@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
-import { useLabels } from "./Locale";
+import { useLabels, useProvidedLocale } from "./Locale";
 
 export type Presence = "online" | "away" | "busy" | "offline";
 
@@ -127,7 +127,9 @@ export type DateAvatarProps = {
 };
 
 /** A calendar-page tile the size of an Avatar: weekday or month above the day of the month. xs shows only the day. */
-export function DateAvatar({ date, top = "weekday", size = "md", shape = "rounded", locale, className }: DateAvatarProps) {
+export function DateAvatar({ date, top = "weekday", size = "md", shape = "rounded", locale: localeProp, className }: DateAvatarProps) {
+  const provided = useProvidedLocale();
+  const locale = localeProp ?? provided;
   const d = new Date(date);
   const label = d.toLocaleDateString(locale, top === "month" ? { month: "short" } : { weekday: "short" }).replace(".", "");
   return (

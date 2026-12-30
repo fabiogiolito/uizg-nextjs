@@ -1,3 +1,5 @@
+import type { Labels } from "./labels";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -26,13 +28,13 @@ export function formatRelative(date: Date, now = new Date(), locale?: string, nu
 
 /**
  * The shortest form, for dense lists: "now", "5m", "3h", "1d", "2w", "2mo", "1y", the same either side of now.
- * English letters, as in most apps; it never switches to a date.
+ * It never switches to a date. `label` writes the unit, from the labels.
  */
-export function formatCompact(date: Date, now = new Date()) {
-  const s = Math.abs(date.getTime() - now.getTime()) / 1000;
-  const units: [number, string][] = [[31_536_000, "y"], [2_592_000, "mo"], [604_800, "w"], [86_400, "d"], [3_600, "h"], [60, "m"]];
-  const [size, unit] = units.find(([size]) => s >= size) ?? [];
-  return size ? `${Math.floor(s / size)}${unit}` : "now";
+export function formatCompact(date: Date, now: Date | undefined, label: Labels["compactTime"]) {
+  const s = Math.abs(date.getTime() - (now ?? new Date()).getTime()) / 1000;
+  const units: [number, Parameters<typeof label>[1]][] = [[31_536_000, "year"], [2_592_000, "month"], [604_800, "week"], [86_400, "day"], [3_600, "hour"], [60, "minute"]];
+  const [size, unit] = units.find(([size]) => s >= size) ?? [1, "now" as const];
+  return label(Math.floor(s / size), unit);
 }
 
 /** The full date and time, for a tooltip: "Wednesday, March 4, 2026 at 9:30 AM". */

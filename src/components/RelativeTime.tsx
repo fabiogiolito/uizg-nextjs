@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore, type HTMLAttributes, type Ref } from "react";
 import { cx } from "./cx";
 import { formatCompact, formatFullDate, formatRelative } from "./formatRelative";
+import { useLabels, useProvidedLocale } from "./Locale";
 import { Tooltip } from "./Tooltip";
 
 const FAST = 30_000;
@@ -74,7 +75,10 @@ export type RelativeTimeProps = Omit<HTMLAttributes<HTMLTimeElement>, "children"
  * server renders the plain UTC date, which doesn't depend on the clock; the relative text replaces it
  * on hydration.
  */
-export function RelativeTime({ date: dateProp, locale, numeric = "auto", compact, hideTooltip, now, className, ...rest }: RelativeTimeProps) {
+export function RelativeTime({ date: dateProp, locale: localeProp, numeric = "auto", compact, hideTooltip, now, className, ...rest }: RelativeTimeProps) {
+  const t = useLabels();
+  const provided = useProvidedLocale();
+  const locale = localeProp ?? provided;
   const time = new Date(dateProp).getTime();
   const valid = !Number.isNaN(time);
   const live = valid && !now;
@@ -82,7 +86,7 @@ export function RelativeTime({ date: dateProp, locale, numeric = "auto", compact
   // The snapshot is the text itself, so a tick only re-renders the instances whose text changed.
   const text = useSyncExternalStore(
     subscribe,
-    () => (valid ? (compact ? formatCompact(new Date(time), now) : formatRelative(new Date(time), now, locale, numeric)) : ""),
+    () => (valid ? (compact ? formatCompact(new Date(time), now, t.compactTime) : formatRelative(new Date(time), now, locale, numeric)) : ""),
     () => (valid ? new Date(time).toLocaleDateString(locale ?? "en-US", { dateStyle: "medium", timeZone: "UTC" }) : ""),
   );
   // Not a date: show what was given rather than crash the page.

@@ -1,6 +1,6 @@
 // Self-check for the calendar date helpers: node src/components/dates.check.mjs
 import assert from "node:assert/strict";
-import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, slotRange, startOfWeek, weekDays } from "./dates.ts";
+import { addDays, addMonths, dayKey, eventsOn, isOnDay, layoutDay, monthDays, regionWeekStart, slotRange, startOfWeek, weekDays } from "./dates.ts";
 
 // Clocks change in March and November in New York, in October and April in Sydney, and at midnight itself in Santiago.
 for (const zone of ["America/New_York", "Australia/Sydney", "America/Santiago", "UTC"]) {
@@ -59,4 +59,16 @@ assert.deepEqual(slots({ day: at(9), at: 1410 }, { day: at(9), at: 1410 }).end, 
 assert.deepEqual(slots({ day: at(10), at: -1 }, { day: at(7), at: -1 }), { start: at(7), end: at(11), allDay: true }, "whole days end at the next midnight, across a clock change");
 const skipped = slots({ day: at(8), at: 150 }, { day: at(8), at: 150 });
 assert.ok(skipped.end > skipped.start, "never empty in the skipped hour");
+
+// With and without Intl's week info: Portugal is on Monday whatever it says, and "-u-fw-" wins.
+const weekStarts = { "pt-PT": 1, "pt-BR": 0, pt: 0, "en-US": 0, "en-GB": 1, "de-DE": 1, "ja-JP": 0, "ar-EG": 6, "dv-MV": 5, "zz-bad-locale-": 1 };
+const { getWeekInfo } = Intl.Locale.prototype;
+for (const intl of [true, false]) {
+  if (!intl) for (const k of ["getWeekInfo", "weekInfo"]) delete Intl.Locale.prototype[k];
+  for (const [locale, day] of Object.entries(weekStarts)) assert.equal(regionWeekStart(locale), day, `${locale} week start, ${intl ? "with" : "without"} Intl`);
+}
+if (getWeekInfo) {
+  Intl.Locale.prototype.getWeekInfo = getWeekInfo;
+  assert.equal(regionWeekStart("pt-PT-u-fw-sun"), 0);
+}
 console.log("dates ok");

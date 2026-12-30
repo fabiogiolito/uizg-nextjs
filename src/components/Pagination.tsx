@@ -2,8 +2,7 @@
 
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { useLocale } from "./Calendar";
-import { useLabels } from "./Locale";
+import { useLabels, useLocale } from "./Locale";
 import { Text } from "./Text";
 
 export type PaginationProps = {

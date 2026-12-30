@@ -3,10 +3,9 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
-import { useLocale } from "./Calendar";
 import { Input } from "./Input";
 import { List, ListItem } from "./List";
-import { useLabels } from "./Locale";
+import { useLabels, useLocale } from "./Locale";
 import { Popover } from "./Popover";
 
 /** "14:30" → 870 minutes after midnight. */
