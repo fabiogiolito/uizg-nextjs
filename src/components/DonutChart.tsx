@@ -22,7 +22,7 @@ export type DonutChartProps = ChartProps & {
 export function DonutChart(props: DonutChartProps) {
   const t = useLabels();
   const number = useNumberFormat();
-  const { data, series, formatter = number, variant = "donut", centerValue, centerLabel, gap = true, legendPosition = "bottom", className } = props;
+  const { data, series, formatter = number, tooltipFormatter = formatter, variant = "donut", centerValue, centerLabel, gap = true, legendPosition = "bottom", className } = props;
   const name = variant === "pie" ? t.pieChart : t.donutChart;
   const chart = useChart(series.length);
   const totals = series.map((s) => data.reduce((a, d) => a + Math.max(0, value(d, s.key)), 0));
@@ -46,7 +46,7 @@ export function DonutChart(props: DonutChartProps) {
     <ChartFrame chart={chart} props={props} name={name} className={cx("chart--donut", className)} legendSide={legendPosition} legendValues={totals.map(formatter)}
       summary={`${name}. ${series.map((s, i) => `${s.label} ${pct(totals[i])} (${formatter(totals[i])})`).join(", ")}`}
       tipAt={a === undefined ? undefined : at(a)}
-      tip={a === undefined ? undefined : { title: series[a].label, rows: [{ label: pct(totals[a]), value: formatter(totals[a]), color: seriesColor(series[a], a) }] }}
+      tip={a === undefined ? undefined : { title: series[a].label, rows: [{ label: pct(totals[a]), value: tooltipFormatter(totals[a]), color: seriesColor(series[a], a) }] }}
       onPoint={(x, y) => {
         const d = Math.hypot(x - mx, y - my);
         if (d > R || d < R - thick) return null;

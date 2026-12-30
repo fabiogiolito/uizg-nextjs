@@ -1,18 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
 import { ContextMenu } from "./ContextMenu";
 import { Dropdown } from "./Dropdown";
+import { Icon } from "./Icon";
 import { ListDivider, ListItem } from "./List";
 import { useLabels, useProvidedLocale } from "./Locale";
+import { nextSort, type TableSort } from "./tableSort";
+
+export type { TableSort };
 
 export type Column<Row> = {
   key: string;
   header: ReactNode;
-  /** Initial width in px. "auto" measures the widest cell and never stretches beyond it. */
+  /**
+   * Initial width in px. "auto" measures the widest cell and never stretches beyond it.
+   * With layout="auto": the preferred width, and "auto" is as narrow as the content, without wrapping.
+   */
   width?: number | "auto";
   minWidth?: number;
   /** With `fill`, this column absorbs the extra width; its width then acts as a minimum. */
@@ -33,6 +41,13 @@ export type Column<Row> = {
   render?: (row: Row, rowIndex: number, ctx: { anchor?: string }) => ReactNode;
   /** Value used for sorting. Defaults to the row value at `key`. */
   sortValue?: (row: Row) => string | number;
+  /** false: no sort controls in this column's header or menu. Default true. */
+  sortable?: boolean;
+  /**
+   * In cards (`stack`): true shows the value smaller and muted, "hide" leaves it out, for screen readers too. Only hide
+   * what people can find elsewhere, such as on the row's own page. No effect while the table is a table.
+   */
+  secondary?: boolean | "hide";
   /** Hide the header menu for this column. */
   noMenu?: boolean;
   /** Right-click menu for cells in this column. `edit` opens the inline editor when the column is editable. */
@@ -49,6 +64,12 @@ export type TableProps<Row> = {
   onCellChange?: (rowIndex: number, key: string, value: unknown) => void;
   /** Called after a reorder, resize, hide or rename, with the visible columns in order. */
   onColumnsChange?: (columns: { key: string; width: number; hidden: boolean; label?: string }[]) => void;
+  /**
+   * "fixed": columns have pixel widths and text is cut off. "auto": the table fills its container, the browser
+   * sizes the columns and text wraps. `resizable`, `fill` and the columns' `flex`, `minWidth` and `sticky` need
+   * known pixel widths, so they have no effect with "auto". Default "fixed".
+   */
+  layout?: "fixed" | "auto";
   reorderable?: boolean;
   resizable?: boolean;
   /** Stretch to the container width; the `flex` column (or the last non-sticky one) takes the extra space. */
@@ -57,6 +78,29 @@ export type TableProps<Row> = {
   rowAnchors?: boolean;
   /** Show the hover "more" menu on headers with sort, hide and rename. */
   columnMenu?: boolean;
+  /**
+   * Controlled sort, null for none. The app owns the order: rows show as given, with the arrow on this column.
+   * Leave it out and the table sorts the rows itself.
+   */
+  sort?: TableSort | null;
+  /** Called on every sort change. Makes the header labels buttons: ascending, descending, then no sort. */
+  onSortChange?: (sort: TableSort | null) => void;
+  /**
+   * URL of a sort. Makes the header labels and the menu's sort items links: ascending, then descending, then ascending.
+   * Wins over `onSortChange`. A function, so a server component can't pass it: wrap the Table in a client component.
+   */
+  sortHref?: (key: string, dir: "asc" | "desc") => string;
+  /**
+   * Rows become cards, with the column name beside each value, while the table is under 640px wide. It goes by the
+   * table's own width, not the window's. `maxHeight`, `sticky` and `resizable` don't apply to cards.
+   */
+  stack?: boolean;
+  /**
+   * Print styles: full page width, wrapping text, the header on every page, rows kept whole and black on white, without
+   * inner scrolling. Safari can't repeat a header or keep table rows whole, so there the header comes once and a tall row can
+   * split. A parent with a fixed height or its own scrolling can still cut the table off; release it in your print styles.
+   */
+  printable?: boolean;
   /** Footer cells by column key, rendered in a sticky tfoot. */
   footer?: Partial<Record<string, ReactNode>>;
   /** Enables vertical scrolling with a sticky header and footer. Any CSS length. */
@@ -90,7 +134,9 @@ type ColumnState = { key: string; width: number; hidden: boolean; label?: string
 /** Auto columns start at 0 and get their measured width from the layout effect. */
 const initialWidth = (width: Column<unknown>["width"]) => (width === "auto" ? 0 : width ?? DEFAULT_WIDTH);
 type Editing = { row: number; key: string; value: unknown } | null;
-type Sort = { key: string; dir: "asc" | "desc" } | null;
+/** Sort links stay where they are on the page, and don't load every column's order ahead. */
+const sortLink = { scroll: false, prefetch: false };
+const isEmpty = (node: ReactNode) => node === undefined || node === null || node === "" || typeof node === "boolean";
 
 export function Table<Row extends Record<string, unknown>>({
   columns,
@@ -99,11 +145,17 @@ export function Table<Row extends Record<string, unknown>>({
   editable = true,
   onCellChange,
   onColumnsChange,
+  layout = "fixed",
   reorderable,
   resizable,
   fill,
   rowAnchors,
   columnMenu,
+  sort: controlledSort,
+  onSortChange,
+  sortHref,
+  stack,
+  printable,
   footer,
   maxHeight,
   selectable,
@@ -118,6 +170,7 @@ export function Table<Row extends Record<string, unknown>>({
 }: TableProps<Row>) {
   const t = useLabels();
   const locale = useProvidedLocale();
+  const browserSized = layout === "auto";
   const canEdit = (c: Column<Row>) => editable && !!c.editable;
   const [state, setState] = useState<ColumnState[]>(() =>
     columns.map((c) => ({ key: c.key, width: initialWidth(c.width), hidden: false })),
@@ -129,7 +182,13 @@ export function Table<Row extends Record<string, unknown>>({
     editingRef.current = editing;
   }, [editing]);
   const [renaming, setRenaming] = useState<{ key: string; value: string } | null>(null);
-  const [sort, setSort] = useState<Sort>(null);
+  const [internalSort, setInternalSort] = useState<TableSort | null>(null);
+  const appSorts = controlledSort !== undefined;
+  const sort = appSorts ? controlledSort : internalSort;
+  const changeSort = (next: TableSort | null) => {
+    if (!appSorts) setInternalSort(next);
+    onSortChange?.(next);
+  };
   const [drag, setDrag] = useState<{ from: number; over: number | null } | null>(null);
   const [internalSelected, setInternalSelected] = useState<string[]>(defaultSelected ?? []);
   const selectedKeys = useMemo(() => new Set(selected ?? internalSelected), [selected, internalSelected]);
@@ -149,7 +208,7 @@ export function Table<Row extends Record<string, unknown>>({
   );
   const current = useMemo(() => reconcile(state), [state, reconcile]);
   const visible = useMemo(() => current.filter((s) => !s.hidden), [current]);
-  const ordered = useMemo(() => visible.map((s) => ({ ...byKey[s.key], width: s.width, label: s.label })), [visible, byKey]);
+  const ordered = useMemo(() => visible.map((s) => ({ ...byKey[s.key], width: s.width, label: s.label, sticky: browserSized ? undefined : byKey[s.key].sticky })), [visible, byKey, browserSized]);
   const hiddenCount = current.length - visible.length;
 
   const commitColumns = useCallback(
@@ -167,10 +226,21 @@ export function Table<Row extends Record<string, unknown>>({
   const tableRef = useRef<HTMLTableElement>(null);
   // Auto columns the user has resized by hand keep that width until the resizer is double-clicked.
   const [manual, setManual] = useState<string[]>([]);
-  const autoKeys = visible.filter((s) => isAuto(s.key) && !manual.includes(s.key)).map((s) => s.key).join(",");
+  const autoKeys = browserSized ? "" : visible.filter((s) => isAuto(s.key) && !manual.includes(s.key)).map((s) => s.key).join(",");
+  // Measured as cards, the widths would be wrong, so wait until the table is a table. Same width as the container query.
+  const [asCards, setAsCards] = useState(false);
+  const watchWidth = stack && !!autoKeys;
+  useEffect(() => {
+    const container = tableRef.current?.closest(".table-container");
+    if (!container || !watchWidth) return;
+    const observer = new ResizeObserver(([entry]) => setAsCards(entry.contentRect.width < 640));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [watchWidth]);
+  const measurable = !(watchWidth && asCards);
   useLayoutEffect(() => {
     const table = tableRef.current;
-    if (!table || !autoKeys) return;
+    if (!table || !autoKeys || !measurable) return;
     const widths: Record<string, number> = {};
     for (const key of autoKeys.split(",")) {
       let w = 0;
@@ -185,12 +255,12 @@ export function Table<Row extends Record<string, unknown>>({
       return next.some((c) => widths[c.key] !== undefined && widths[c.key] !== c.width) ? next.map((c) => (widths[c.key] === undefined ? c : { ...c, width: widths[c.key] })) : prev;
     });
     // ponytail: re-measures on every state/rows change; guard above makes it a no-op when nothing moved.
-  }, [rows, autoKeys, current, compact, spacious, plain, bordered, reconcile]);
+  }, [rows, autoKeys, measurable, current, compact, spacious, plain, bordered, reconcile]);
 
   /* Sorted view keeps the original index so edits map back to `rows`. */
   const view = useMemo(() => {
     const indexed = rows.map((row, index) => ({ row, index }));
-    if (!sort) return indexed;
+    if (!sort || appSorts) return indexed;
     const col = byKey[sort.key];
     const value = (r: Row) => col?.sortValue?.(r) ?? (r[sort.key] as string | number | undefined) ?? "";
     const dir = sort.dir === "asc" ? 1 : -1;
@@ -199,7 +269,7 @@ export function Table<Row extends Record<string, unknown>>({
       const vb = value(b.row);
       return (typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), locale)) * dir;
     });
-  }, [rows, sort, byKey, locale]);
+  }, [rows, sort, appSorts, byKey, locale]);
 
   /* ---- Selection ---- */
   const setSelection = (keys: Set<string>) => {
@@ -333,24 +403,36 @@ export function Table<Row extends Record<string, unknown>>({
   // Fill: the table is as wide as its wrapper (never narrower than its columns) and one column has no fixed width.
   // Auto columns are never the flex column: they must stay at their measured width.
   const flexKey = fill ? (ordered.find((c) => c.flex && !isAuto(c.key)) ?? [...ordered].reverse().find((c) => !c.sticky && !isAuto(c.key)) ?? [...ordered].reverse().find((c) => !isAuto(c.key)))?.key : undefined;
+  const colStyle = (c: { key: string; width: number }): CSSProperties | undefined => {
+    // The browser sizes from the column definition: state holds the 160px default.
+    const width = browserSized ? byKey[c.key].width : c.key === flexKey ? undefined : c.width;
+    return typeof width === "number" && width ? { width } : undefined;
+  };
   const selectClass = (base: string) =>
     cx(base, `${base}--select`, selectStickyLeft && `${base}--sticky ${base}--sticky-left`, lastLeft === "__select" && `${base}--sticky-edge-left`);
   const selectStyle = selectStickyLeft ? { left: 0 } : undefined;
 
-  return (
+  /** The column name beside a value, shown in cards. It also names the value where cards lose the table's semantics. */
+  const cardLabel = (c: Column<Row> & { label?: string }) => {
+    const label = c.label ?? c.header;
+    return stack && !isEmpty(label) ? <span className="table__cell-label">{label}</span> : null;
+  };
+  const cardClass = (c: Column<Row>) => stack && c.secondary && (c.secondary === "hide" ? "table__cell--card-hidden" : "table__cell--secondary");
+
+  const table = (
     <div
-      className={cx("table-wrap", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
+      className={cx("table-wrap", stack && "table-wrap--stack", printable && "table-wrap--printable", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
       style={maxHeight !== undefined ? { maxHeight } : undefined}
     >
       <table
         ref={tableRef}
-        className={cx("table", "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain")}
-        style={fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
+        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain", stack && "table--stack", printable && "table--printable")}
+        style={browserSized ? undefined : fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
           {selectable && <col style={{ width: selectWidth }} />}
           {ordered.map((c) => (
-            <col key={c.key} style={c.key === flexKey || !c.width ? undefined : { width: c.width }} />
+            <col key={c.key} style={colStyle(c)} />
           ))}
         </colgroup>
         <thead className="table__head">
@@ -363,12 +445,19 @@ export function Table<Row extends Record<string, unknown>>({
             {ordered.map((c, i) => {
               const isRenaming = renaming?.key === c.key;
               const sorted = sort?.key === c.key ? sort.dir : null;
+              // A sort only the app can change needs a way to tell it.
+              const canSort = c.sortable !== false && (!appSorts || !!onSortChange || !!sortHref);
+              const label = c.label ?? c.header;
+              const sortControl = canSort && (!!onSortChange || !!sortHref) && !isEmpty(label);
+              const sortIcon = sorted && <Icon name={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__sort-icon" />;
+              const sortItem = (dir: "asc" | "desc") => (sortHref ? { href: sortHref(c.key, dir), ...sortLink } : { onClick: () => changeSort({ key: c.key, dir }) });
               return (
                 <th
                   key={c.key}
                   className={cx(
                     cellClass(c, "table__head-cell"),
                     isAuto(c.key) && "table__head-cell--fit",
+                    stack && (sortControl || (columnMenu && !c.noMenu)) && "table__head-cell--control",
                     reorderable && "table__head-cell--draggable",
                     drag?.over === i && drag.from !== i && (drag.from < i ? "table__head-cell--drop-after" : "table__head-cell--drop-before"),
                     drag?.from === i && "table__head-cell--dragging",
@@ -404,22 +493,37 @@ export function Table<Row extends Record<string, unknown>>({
                           if (e.key === "Escape") setRenaming(null);
                         }}
                       />
+                    ) : sortControl && sortHref ? (
+                      <Link href={sortHref(c.key, nextSort(sort, c.key, false)!.dir)} {...sortLink} draggable={false} className="table__sort">
+                        <span className="table__head-label">{label}</span>
+                        {sortIcon}
+                      </Link>
+                    ) : sortControl ? (
+                      <button type="button" className="table__sort" onClick={() => changeSort(nextSort(sort, c.key, true))}>
+                        <span className="table__head-label">{label}</span>
+                        {sortIcon}
+                      </button>
                     ) : (
-                      <span className="table__head-label">{c.label ?? c.header}</span>
+                      <span className="table__head-label">{label}</span>
                     )}
-                    {sorted && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label={t.sorted} onClick={() => setSort(null)} />}
+                    {!sortControl && (!canSort || sortHref) && sortIcon}
+                    {sorted && !sortControl && canSort && !sortHref && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label={t.sorted} onClick={() => changeSort(null)} />}
                     {columnMenu && !c.noMenu && !isRenaming && (
                       <Dropdown size="sm" variant="ghost" icon="moreVertical" hideChevron triggerLabel={t.columnOptions} align={c.sticky === "right" ? "right" : "left"} className="table__head-menu">
-                        <ListItem icon="arrowUp" label={t.sortAscending} selected={sorted === "asc"} onClick={() => setSort({ key: c.key, dir: "asc" })} />
-                        <ListItem icon="arrowDown" label={t.sortDescending} selected={sorted === "desc"} onClick={() => setSort({ key: c.key, dir: "desc" })} />
-                        <ListDivider />
+                        {canSort && (
+                          <>
+                            <ListItem icon="arrowUp" label={t.sortAscending} selected={sorted === "asc"} {...sortItem("asc")} />
+                            <ListItem icon="arrowDown" label={t.sortDescending} selected={sorted === "desc"} {...sortItem("desc")} />
+                            <ListDivider />
+                          </>
+                        )}
                         <ListItem icon="edit" label={t.rename} onClick={() => setRenaming({ key: c.key, value: typeof (c.label ?? c.header) === "string" ? String(c.label ?? c.header) : "" })} />
                         <ListItem icon="eyeOff" label={t.hideColumn} onClick={() => hide(c.key)} />
                         {hiddenCount > 0 && <ListItem icon="eye" label={t.showHidden(hiddenCount)} onClick={showAll} />}
                       </Dropdown>
                     )}
                   </div>
-                  {resizable && (
+                  {resizable && !browserSized && (
                     <span
                       className="table__resizer"
                       onPointerDown={(e) => onResizeStart(c.key, e)}
@@ -460,13 +564,14 @@ export function Table<Row extends Record<string, unknown>>({
                 const cell = (trigger?: { onContextMenu: (e: React.MouseEvent) => void }) => (
                   <td
                     key={c.key}
-                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", canEdit(c) && "table__cell--editable", isEditing && "table__cell--editing")}
+                    className={cx(cellClass(c, "table__cell"), isAuto(c.key) && "table__cell--fit", cardClass(c), canEdit(c) && "table__cell--editable", isEditing && "table__cell--editing")}
                     style={cellStyle(c)}
                     tabIndex={canEdit(c) ? 0 : undefined}
                     onClick={() => startEdit(index, c)}
                     onKeyDown={(e) => onCellKey(e, index, c)}
                     {...trigger}
                   >
+                    {cardLabel(c)}
                     {isEditing && c.editor ? (
                       <div
                         className="table__editor-custom"
@@ -522,8 +627,9 @@ export function Table<Row extends Record<string, unknown>>({
             <tr>
               {selectable && <td className={selectClass("table__foot-cell")} style={selectStyle} />}
               {ordered.map((c) => (
-                <td key={c.key} className={cellClass(c, "table__foot-cell")} style={cellStyle(c)}>
-                  {footer[c.key]}
+                <td key={c.key} className={cx(cellClass(c, "table__foot-cell"), cardClass(c), stack && isEmpty(footer[c.key]) && "table__cell--card-hidden")} style={cellStyle(c)}>
+                  {!isEmpty(footer[c.key]) && cardLabel(c)}
+                  {stack ? <span className="table__value">{footer[c.key]}</span> : footer[c.key]}
                 </td>
               ))}
             </tr>
@@ -532,4 +638,6 @@ export function Table<Row extends Record<string, unknown>>({
       </table>
     </div>
   );
+  // An element can't be styled by its own container query, so cards need one around the table.
+  return stack ? <div className="table-container">{table}</div> : table;
 }

@@ -9,7 +9,7 @@
 /* ---- Playground ---- */
 .playground { display: grid; grid-template-columns: 1fr 260px; gap: var(--space-4); align-items: start; }
 .playground__main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
-.playground__preview { display: flex; align-items: center; min-height: 240px; padding: var(--space-6) var(--card-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.playground__preview { display: flex; align-items: center; min-height: 240px; padding: var(--space-6) var(--card-h-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
 .playground__preview { --table-plain-bg: var(--color-raised); }
 .playground__preview > .playground__stage { width: 100%; }
 .playground__preview--end { align-items: flex-end; }
@@ -21,7 +21,7 @@
 .playground__stage { display: block; max-width: 720px; margin: 0 auto; }
 .playground__stage > * + * { margin-top: var(--space-3); }
 .playground__states { display: flex; flex-direction: column; gap: var(--space-2); }
-.playground__controls { position: sticky; top: var(--page-padding); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-padding); background: var(--color-surface); border-radius: var(--radius-lg); }
+.playground__controls { position: sticky; top: var(--page-padding); display: flex; flex-direction: column; gap: var(--space-3); padding: var(--card-padding) var(--card-h-padding); background: var(--color-surface); border-radius: var(--radius-lg); }
 .playground__controls .number-input { width: 100%; }
 @media (max-width: 1100px) { .playground { grid-template-columns: 1fr; } .playground__controls { position: static; } }
 
@@ -70,12 +70,12 @@
    260px columns plus the default 16px layout gap drop from 3 to 2 and 1 column. */
 @container bento (max-width: 811px) { .bento__tile--span-3 { grid-column: span 2; } }
 @container bento (max-width: 535px) { .bento__tile[class*="--span-"] { grid-column: auto; } }
-.bento__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--card-padding); color: var(--color-text); text-decoration: none; }
+.bento__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--card-h-padding); color: var(--color-text); text-decoration: none; }
 .bento__head .icon { color: var(--color-text-subtle); opacity: 0; transition: opacity var(--ease-out-duration) var(--ease-out); }
 .bento__head:hover .icon, .bento__head:focus-visible .icon { opacity: 1; }
 .bento__name { font-weight: var(--font-weight-medium); }
 .bento__group { flex: 1; font-size: var(--font-size-xs); color: var(--color-text-subtle); }
-.bento__preview { flex: 1; display: flex; align-items: safe center; justify-content: safe center; min-height: 0; padding: var(--card-padding) var(--card-padding) var(--space-6); overflow: hidden; }
+.bento__preview { flex: 1; display: flex; align-items: safe center; justify-content: safe center; min-height: 0; padding: var(--card-padding) var(--card-h-padding) var(--space-6); overflow: hidden; }
 .bento__preview--surface { background: var(--color-surface); }
 .bento__preview--flush { padding: 0; align-items: stretch; }
 /* Centers inline components (buttons, selects, checkboxes); block ones like cards and tables still fill the width. */

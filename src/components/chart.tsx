@@ -22,8 +22,10 @@ export type ChartProps = {
   /** Field of each datum that names its category, shown on the axis and in the tooltip. */
   index: string;
   series: ChartSeries[];
-  /** Formats values on the axis, in the tooltip and in the data table. */
+  /** Formats values: in the data table, the summary, the legend and on the chart, and on the axis and in the tooltip unless they have their own. */
   formatter?: (value: number) => string;
+  /** Formats values in the tooltip and its screen reader announcement, e.g. with cents. Defaults to formatter. */
+  tooltipFormatter?: (value: number) => string;
   /** Legend below the plot, at the bottom left. Defaults to on for two or more series. */
   legend?: boolean;
   /** Visually hidden table of every value, for screen readers. */
@@ -49,6 +51,8 @@ export type AxisProps = {
   xAxis?: boolean | "ends";
   /** Labels up the side. Off gives their room to the plot. */
   yAxis?: boolean;
+  /** Formats the labels of the value axis, e.g. "1000 €" next to a tooltip with "1000,00 €". Defaults to formatter. */
+  axisFormatter?: (value: number) => string;
   /** Gridlines at each value tick. */
   grid?: boolean;
   /** Lines and shaded bands on either axis, like a target, a launch or a period, each with an optional label or marker. */
@@ -223,6 +227,9 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
   const ends = xAxis === "ends";
   const endAnchor = (i: number) => (!ends ? "middle" : i === 0 ? "start" : "end");
   const endX = (i: number, x: number) => (!ends ? x : i === 0 ? x0 : x1);
+  // Room for the category labels of a horizontal chart. Half a pixel of slack: x0 is the longest label's width plus PAD, give or take rounding.
+  const side = x0 - PAD;
+  const fits = (l: string) => textWidth(l, font) <= side + 0.5;
   return (
     <g className="chart__axes" aria-hidden="true">
       {ticks.map((t, k) => {
@@ -241,7 +248,9 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
         );
       })}
       {!hideLabels && labels.map((l, i) => (horizontal
-        ? (i % every ? null : <text key={i} className="chart__tick" x={x0 - PAD} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>)
+        ? (i % every ? null : fits(l) ? <text key={i} className="chart__tick" x={side} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>
+          // The width is an estimate, so the browser decides whether to cut the name.
+          : <foreignObject key={i} x={0} y={pos(i) - font * 0.7} width={Math.max(0, side)} height={font * 1.4}><div dir="auto" className="chart__tick-label" style={{ lineHeight: `${font * 1.4}px` }}>{l}</div></foreignObject>)
         : (ends ? i !== 0 && i !== labels.length - 1 : i % every) ? null
         : <text key={i} className="chart__tick" x={endX(i, pos(i))} y={y1 + PAD} textAnchor={endAnchor(i)} dominantBaseline="hanging">{l}</text>))}
     </g>
@@ -341,11 +350,11 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
 }) {
   const t = useLabels();
   const number = useNumberFormat();
-  const { data, index, series, formatter = number, legend = series.length > 1, table = true, label, height, title, description, trailing } = props;
+  const { data, index, series, formatter = number, tooltipFormatter = formatter, legend = series.length > 1, table = true, label, height, title, description, trailing } = props;
   const id = useId();
   const { setPlot, plotProps, setActive, active, width, height: plotHeight, focused } = chart;
   const d = active ? data[active.i] : undefined;
-  const content = tip ?? (d && { title: String(d[index]), rows: series.map((s, i) => ({ label: s.label, value: formatter(value(d, s.key)), color: seriesColor(s, i) })) });
+  const content = tip ?? (d && { title: String(d[index]), rows: series.map((s, i) => ({ label: s.label, value: tooltipFormatter(value(d, s.key)), color: seriesColor(s, i) })) });
   const move = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const y = e.clientY - r.top;
@@ -402,7 +411,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
 /** Shared body of LineChart and AreaChart: one point per category on a shared x axis, with a crosshair on hover. */
 export function TrendChart({ props, name, area, stacked, curved, points }: { props: ChartProps & AxisProps; name: string; area?: boolean; stacked?: boolean; curved?: boolean; points?: boolean }) {
   const number = useNumberFormat();
-  const { data, index, series, formatter = number, className } = props;
+  const { data, index, series, formatter = number, axisFormatter = formatter, className } = props;
   const chart = useChart(data.length);
   // Stacked areas sit on the running total of the series below them.
   const base = data.map(() => 0);
@@ -415,7 +424,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
   const ticks = niceTicks(Math.max(0, ...layers.flat().map(([, hi]) => hi), ...annotatedValues(props.annotations, "y")));
   const labels = data.map((d) => String(d[index]));
   const pill = pillRoom(props, chart.font);
-  const box = annotationBox(plotBox(chart, ticks.map(formatter), labels, false, true, props), props.annotations, chart.markers, { ...chart, pill });
+  const box = annotationBox(plotBox(chart, ticks.map(axisFormatter), labels, false, true, props), props.annotations, chart.markers, { ...chart, pill });
   const h = highlighted(props);
   const hTop = h ? Math.max(...layers.map((pts) => pts[h.i][1])) : 0;
   const { x0, x1, y0, y1 } = box;
@@ -430,7 +439,7 @@ export function TrendChart({ props, name, area, stacked, curved, points }: { pro
       tipAt={a ? [x(a.i), a.y ?? (y0 + y1) / 2] : undefined}
       onPoint={(px) => (data.length ? Math.max(0, Math.min(data.length - 1, Math.round(step ? (px - x0) / step : 0))) : null)}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
-        <Axes box={box} ticks={ticks} scale={y} format={formatter} labels={labels} pos={x} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
+        <Axes box={box} ticks={ticks} scale={y} format={axisFormatter} labels={labels} pos={x} font={chart.font} xAxis={props.xAxis} yAxis={props.yAxis} grid={props.grid} />
         <Annotations placed={placed} box={box} pill={pill} chart={chart} />
         {a && <line className="chart__crosshair" x1={x(a.i)} x2={x(a.i)} y1={y0} y2={y1} />}
         <g className="chart__reveal">
