@@ -17,7 +17,6 @@ Found while building the theme editor (`src/docs/ThemePanel.tsx`). Each one is a
 - **Label case**: `.text--label` and list headings are always uppercase. Add `--label-transform` (uppercase or none).
 
 ## Shape and depth
-- **Shadow color and strength**: the shadows hardcode `hsl(0 0% 0% / 0.06 … 0.12)`. Add `--shadow-color` and `--shadow-strength` so one slider controls depth. The Brutal preset has to rewrite all three shadows by hand.
 - **Radius scale ratio**: the 0.67 and 1.67 multipliers are fixed. Add `--radius-scale`.
 
 ## Density and motion

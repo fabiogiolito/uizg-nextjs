@@ -380,9 +380,13 @@
   --z-modal: 100;
 
   /* ---- Effects ---- */
-  --shadow-sm: 0 1px 2px hsl(0 0% 0% / 0.06);
-  --shadow: 0 2px 8px hsl(0 0% 0% / 0.08);
-  --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.12);
+  /* The color of the three shadows, each at its own opacity, and how strong they are together (0 is none, 2 is double).
+     Light mode only: in dark mode shadows are thin outlines in the border color. */
+  --shadow-color: hsl(0 0% 0%);
+  --shadow-strength: 1;
+  --shadow-sm: 0 1px 2px hsl(from var(--shadow-color) h s l / calc(alpha * 0.06 * var(--shadow-strength)));
+  --shadow: 0 2px 8px hsl(from var(--shadow-color) h s l / calc(alpha * 0.08 * var(--shadow-strength)));
+  --shadow-lg: 0 8px 24px hsl(from var(--shadow-color) h s l / calc(alpha * 0.12 * var(--shadow-strength)));
   --button-shadow: var(--shadow-sm);
   --input-shadow: var(--shadow-sm);
   /* Keyboard focus: a soft ring touching the element. For a solid one that stands out on any background, set the color
