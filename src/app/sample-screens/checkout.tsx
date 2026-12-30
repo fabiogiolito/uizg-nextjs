@@ -188,7 +188,7 @@ export function Checkout() {
                           <div className="stack stack--tight grow">
                             <div className="row" style={{ alignItems: "baseline" }}><TextPair title={item.name} description={item.detail} className="grow" /><Text as="span" numeric>{money(item.price * item.qty)}</Text></div>
                             <div className="row">
-                              <NumberInput size="sm" aria-label={`Quantity of ${item.name}`} min={1} max={9} value={item.qty} onValueChange={(qty) => setItems((all) => all.map((i) => (i.id === item.id ? { ...i, qty: qty ?? 1 } : i)))} containerStyle={{ width: "calc(var(--control-height) * 3.5)" }} />
+                              <NumberInput size="sm" focusableStepper itemLabel={item.name} min={1} max={9} value={item.qty} onValueChange={(qty) => setItems((all) => all.map((i) => (i.id === item.id ? { ...i, qty: qty ?? 1 } : i)))} containerStyle={{ width: "calc(var(--control-height) * 3.5)" }} />
                               <span className="grow" />
                               <Button size="sm" variant="ghost" icon="trash" style={{ marginInlineEnd: "calc(var(--space-2) * -1)" }} aria-label={`Remove ${item.name}`} onClick={() => setItems((all) => all.filter((i) => i.id !== item.id))} />
                             </div>

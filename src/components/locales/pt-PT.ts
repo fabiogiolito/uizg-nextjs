@@ -68,7 +68,9 @@ export const ptPT: Required<Labels> = {
   expandColumn: (title) => (title ? `Expandir ${title}` : "Expandir coluna"),
   collapseColumn: "Recolher coluna",
   reorder: (item) => `Reordenar ${item}`,
-  movedTo: (item, position, total) => `${item}: movido para a posição ${position} de ${total}`,
+  moveUp: (item) => `Mover ${item} para cima`,
+  moveDown: (item) => `Mover ${item} para baixo`,
+  movedTo: (item, position, total) => `${item}: agora na posição ${position} de ${total}`,
 
   presence: (presence) => ({ online: "em linha", away: "ausente", busy: "ocupado", offline: "desligado" })[presence],
   moreCount: (count) => `mais ${count}`,
@@ -116,6 +118,12 @@ export const ptPT: Required<Labels> = {
   mixed: "Vários",
   increase: "Aumentar",
   decrease: "Diminuir",
+  // "1" rather than "um" or "uma", which depends on the item.
+  addStep: (item, step) => `Adicionar ${step} ${item}`,
+  removeStep: (item, step) => `Retirar ${step} ${item}`,
+  quantityOf: (item) => `Quantidade de ${item}`,
+  add: "Adicionar",
+  quantityIs: (item, quantity) => `${item}: ${quantity}`,
   sliderMinimum: (name) => `${name}: mínimo`,
   sliderMaximum: (name) => `${name}: máximo`,
   showPassword: "Mostrar palavra-passe",

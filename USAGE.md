@@ -180,6 +180,27 @@ It only applies on touch screens (`@media (pointer: coarse)`), so a laptop with 
 
 If you set `--control-height` yourself under `@media (pointer: coarse)`, replace that with the attribute: your rule also makes small controls bigger.
 
+## Layers
+
+What sits on top of what, lowest first:
+
+1. The page
+2. Sticky bars: Navbar, BottomBar
+3. Non-modal Modal and Drawer (`modal={false}`)
+4. Hover cards, popovers, menus, tooltips
+5. Modal dialogs: Modal, Drawer, ConfirmDialog, ImageViewer, Tour, the newest on top
+6. Toasts, always on top
+
+The `--z-*` tokens order 3, 4 and toasts on the page. Modal dialogs are in the browser's top layer, above any z-index, so the Toaster moves into the open dialog to stay above it. There is nothing to set up: mount one `Toaster` near the root.
+
+Bottom toasts stay above a `BottomBar`. For your own bar at the bottom of the window, tell them its height:
+
+```css
+:root { --toast-bottom-offset: calc(56px + env(safe-area-inset-bottom)); }
+```
+
+`env(safe-area-inset-bottom)` is 0 until the app's root layout exports `viewport = { viewportFit: "cover" }`. BottomBar needs that too.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -214,6 +235,12 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - `Marquee` measures its items to a fraction of a pixel, so the loop no longer shifts slightly each time it starts again.
 - `Carousel` `paused`: holds autoplay from outside, like its stop button does.
 - `Carousel` `loop="seamless"`: next on the last slide keeps moving forward into the first, and previous the other way, with buttons, keys, dots, drag, swipe and autoplay. `loop` (true) still scrolls all the way back.
+- Reordering works with a finger: SortableList, DocumentTabs, AttachmentList and `useSortable` use pointer events instead of the browser's drag and drop. A grip drags right away, a whole item after a short hold. The item follows the pointer, the list scrolls near its edges, Escape puts the order back, and moves are announced in all three. Dragging a tab or attachment into another app no longer pastes its name. New `SortableList moveButtons` gives renderItem Move up / Move down buttons to place; `useSortable` also returns `handleProps(id)`, `move(id, delta)` and `announcement`. Self-check: `node src/components/sortable.check.mjs`.
+- NumberInput `focusableStepper`: the − and + buttons join the tab order, keep focus at min and max, and announce the value they set. `itemLabel="Chicken bowl"` names them "Add one Chicken bowl" / "Remove one Chicken bowl" and the field "Quantity of Chicken bowl".
+- New `QuantityStepper`: an "Add" button at 0, then − 2 + in the same space, for product lists (`itemLabel`, `value`, `onValueChange`, `max`, `size`, `block`). `--quantity-stepper-width` sets its width.
+- New `BottomBar`: a sticky bar at the bottom of a phone screen with a summary (`children`) and `actions`. Shows up to 640px wide by default, or `show="always"`. It clears the home indicator once the app exports `viewport = { viewportFit: "cover" }`, and publishes its height as `--bottom-bar-height` on `<html>`, so focused fields scroll clear of it.
+- Toasts show above open dialogs (Modal, Drawer, ConfirmDialog, ImageViewer, Tour), where they can be clicked and are announced; before, they were behind the backdrop. They stay above a `BottomBar`, and `--toast-bottom-offset` keeps them above a bar of your own. See "Layers" above.
+- Docs: a "Product card" recipe to copy, built from Card, TextPair, Badge, Text and QuantityStepper. The Roastery sample screen uses it, and Fernhill's cart uses `focusableStepper` and `itemLabel`.
 - `Button` with `href` accepts `target`, `rel` and `download` in its types; they already reached the link.
 - Every component's props type is exported (`BadgeProps`, `ButtonProps`, `CardProps`, `InputProps`, `ModalProps`…), and so are the helper types `AxisProps`, `DropdownTriggerProps`, `ContextMenuTriggerProps`, `CollapsibleTriggerProps`, `SegmentedItem`, `TabItem`, `ToastColor`, `ToastMode`, `Presence`, `ActivityActor`, `ChatAction` and `TokenRenderHelpers`. Self-check: `node src/components/index.check.mjs`.
 - `Button` `focusableWhenDisabled`: with `disabled`, the button keeps focus and stays in the tab order, is announced as disabled and does nothing, e.g. a "Move up" button once its item reaches the top. ToggleButton and CopyButton take it too.

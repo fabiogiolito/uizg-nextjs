@@ -5,7 +5,7 @@ import {
   ActionBar, ActivityFeed, AreaChart, AttachmentList, AudioPlayer, Autocomplete, AvatarGroup, AvatarInput, Avatar, Banner, BarChart, Board, BoardColumn, BoardItem, Breadcrumbs, Button, Calendar, Carousel, Chat,
   CircularProgress, Citations, CodeBlock, ColorPicker, CommandPalette, CompareSlider, Composer, ConfirmDialog, ContextMenu, CopyButton, DateAvatar, DatePicker, DateRangePicker, dateRangePresets, DocumentTabs, DonutChart, Drawer, DropZone,
   EmojiInput, EventCalendar, Feedback, Field, FilterBar, FunnelChart, Gauge, Heatmap, HeatmapTable, ImageCropper, ImageViewer, LineChart, List, ListItem, LocaleProvider, MailCompose, Markdown, Marquee, MemberList, Modal, Navbar, NavbarLink,
-  NotificationCenter, NumberInput, OneTimeCodeInput, Pagination, Pane, Panes, PasswordInput, PhoneInput, PlanCard, Progress, Questionnaire, Rating, Reactions, RelativeTime, ScatterChart, Segmented, SideNav, Slider,
+  NotificationCenter, NumberInput, OneTimeCodeInput, Pagination, Pane, Panes, PasswordInput, PhoneInput, PlanCard, Progress, QuantityStepper, Questionnaire, Rating, Reactions, RelativeTime, ScatterChart, Segmented, SideNav, Slider,
   SortableList, Sparkline, Spinner, StatTile, Steps, Table, TaskList, Text, TimePicker, Timeline, TitleBar, toast, Toaster, Token, TokenInput, Tour, VideoPlayer, Waveform, type Filter, type TimelineItem,
 } from "@/components";
 import { ptPT } from "@/components/locales/pt-PT";
@@ -34,6 +34,8 @@ function Fields() {
       <Example title="DateRangePicker"><DateRangePicker presets={dateRangePresets} /></Example>
       <Example title="TimePicker"><TimePicker defaultValue="15:30" aria-label="Hora" /></Example>
       <Example title="NumberInput"><NumberInput aria-label="Peso" defaultValue={2.5} step={0.5} unit="kg" /></Example>
+      <Example title="NumberInput, itemLabel"><NumberInput focusableStepper itemLabel="Taça de frango" defaultValue={2} min={1} max={12} /></Example>
+      <Example title="QuantityStepper"><div className="row"><QuantityStepper itemLabel="Taça de frango" max={12} /><QuantityStepper itemLabel="Taça de salmão" defaultValue={2} max={12} /></div></Example>
       <Example title="NumberInput, mixed"><NumberInput aria-label="Largura" mixed /></Example>
       <Example title="PasswordInput"><PasswordInput aria-label="Palavra-passe" strength defaultValue="cafe-forte-2026" /></Example>
       <Example title="OneTimeCodeInput"><OneTimeCodeInput /></Example>
@@ -90,7 +92,7 @@ function Data() {
         <Table columnMenu selectable rowKey={(r) => r.nome} rows={[{ nome: "Água", preco: 1.2 }, { nome: "Zimbro", preco: 4.5 }, { nome: "Bica", preco: 0.9 }]} columns={[{ key: "nome", header: "Bebida" }, { key: "preco", header: "Preço", align: "end", render: (r) => r.preco.toLocaleString("pt-PT", { style: "currency", currency: "EUR" }) }]} />
       </Example>
       <Example title="Pagination" scroll><div className="stack"><Pagination page={page} onPageChange={setPage} pageCount={12} /><Pagination variant="compact" page={page} onPageChange={setPage} total={1240} pageSize={25} /></div></Example>
-      <Example title="SortableList"><SortableList aria-label="Bebidas" handle items={list} getId={(c) => c.value} getLabel={(c) => c.label} onReorder={setList} renderItem={(c, { handleProps }) => <div className="row"><Button {...handleProps} />{c.label}</div>} /></Example>
+      <Example title="SortableList"><SortableList aria-label="Bebidas" handle moveButtons items={list} getId={(c) => c.value} getLabel={(c) => c.label} onReorder={setList} renderItem={(c, { handleProps, moveButtons }) => <div className="row"><Button {...handleProps} /><span className="grow">{c.label}</span>{moveButtons}</div>} /></Example>
       <Example title="ActivityFeed"><ActivityFeed now={now} events={[{ id: "1", actor: ada, verb: "comentou", time: at(12, 15, 5) }, { id: "2", actor: rui, verb: "fechou a caixa", time: at(11, 19) }, { id: "3", icon: "package", verb: "Encomenda recebida", time: at(2) }]} /></Example>
       <Example title="RelativeTime, DateAvatar"><div className="row"><RelativeTime date={at(12, 15, 10)} now={now} /><RelativeTime date={at(12, 15, 10)} now={now} compact /><RelativeTime date={at(1)} now={now} /><DateAvatar date={now} /></div></Example>
       <Example title="MemberList"><MemberList roles={roles} currentUserId="1" members={[{ id: "1", name: "Ana Lopes", email: "ana@exemplo.pt", role: "admin" }, { id: "2", name: "Rui Matos", email: "rui@exemplo.pt", role: "member" }, { id: "3", email: "ines@exemplo.pt", role: "member", pending: true }]} onInvite={() => {}} onRemove={() => {}} onRoleChange={() => {}} onResend={() => {}} onRevoke={() => {}} /></Example>
