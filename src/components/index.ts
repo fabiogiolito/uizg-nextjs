@@ -58,7 +58,7 @@ export { Spinner, type SpinnerProps } from "./Spinner";
 export { SubMenu, type SubMenuProps } from "./SubMenu";
 export { Swatch, type SwatchProps } from "./Swatch";
 export { Switch, type SwitchProps } from "./Switch";
-export { Table, type Column, type TableProps } from "./Table";
+export { Table, type Column, type TableProps, type TableSort } from "./Table";
 export { TabPanel, Tabs, type TabPanelProps, type TabsProps, type TabItem } from "./Tabs";
 export { TaskList, type Task, type TaskStatus, type TaskListProps } from "./TaskList";
 export { Text, type TextProps } from "./Text";
