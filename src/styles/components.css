@@ -2686,6 +2686,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .number-input:has(.number-input__unit) .input__control { text-align: end; }
 .number-input__unit { white-space: nowrap; }
 .number-input__step { color: var(--color-text-muted); }
+.number-input__step[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.number-input__step[aria-disabled="true"]:hover { background: transparent; }
 .number-input__scrub { display: flex; align-items: center; gap: var(--space-1); align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); cursor: ew-resize; user-select: none; touch-action: none; }
 .number-input__scrub:hover { color: var(--color-text); }
 .number-input:has(.number-input__scrub) .input__control { text-align: start; }

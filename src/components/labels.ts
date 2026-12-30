@@ -129,6 +129,14 @@ export type Labels = {
   mixed: string;
   increase: string;
   decrease: string;
+  /** The + button of a NumberInput with an itemLabel. step arrives formatted: "1", "0,5". */
+  addStep: (item: string, step: string) => string;
+  removeStep: (item: string, step: string) => string;
+  quantityOf: (item: string) => string;
+  /** The button of an empty QuantityStepper. */
+  add: string;
+  /** Announced when a QuantityStepper goes to or from 0. */
+  quantityIs: (item: string, quantity: number) => string;
   sliderMinimum: (name: string) => string;
   sliderMaximum: (name: string) => string;
   showPassword: string;
@@ -496,6 +504,11 @@ export const englishLabels: Labels = {
   mixed: "Mixed",
   increase: "Increase",
   decrease: "Decrease",
+  addStep: (item, step) => `Add ${step === "1" ? "one" : step} ${item}`,
+  removeStep: (item, step) => `Remove ${step === "1" ? "one" : step} ${item}`,
+  quantityOf: (item) => `Quantity of ${item}`,
+  add: "Add",
+  quantityIs: (item, quantity) => `${item}: ${quantity}`,
   sliderMinimum: (name) => `${name} minimum`,
   sliderMaximum: (name) => `${name} maximum`,
   showPassword: "Show password",

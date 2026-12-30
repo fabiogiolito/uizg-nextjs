@@ -118,6 +118,12 @@ export const ptPT: Required<Labels> = {
   mixed: "Vários",
   increase: "Aumentar",
   decrease: "Diminuir",
+  // "1" rather than "um" or "uma", which depends on the item.
+  addStep: (item, step) => `Adicionar ${step} ${item}`,
+  removeStep: (item, step) => `Retirar ${step} ${item}`,
+  quantityOf: (item) => `Quantidade de ${item}`,
+  add: "Adicionar",
+  quantityIs: (item, quantity) => `${item}: ${quantity}`,
   sliderMinimum: (name) => `${name}: mínimo`,
   sliderMaximum: (name) => `${name}: máximo`,
   showPassword: "Mostrar palavra-passe",

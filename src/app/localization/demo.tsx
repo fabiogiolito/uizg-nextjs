@@ -34,6 +34,7 @@ function Fields() {
       <Example title="DateRangePicker"><DateRangePicker presets={dateRangePresets} /></Example>
       <Example title="TimePicker"><TimePicker defaultValue="15:30" aria-label="Hora" /></Example>
       <Example title="NumberInput"><NumberInput aria-label="Peso" defaultValue={2.5} step={0.5} unit="kg" /></Example>
+      <Example title="NumberInput, itemLabel"><NumberInput focusableStepper itemLabel="Taça de frango" defaultValue={2} min={1} max={12} /></Example>
       <Example title="NumberInput, mixed"><NumberInput aria-label="Largura" mixed /></Example>
       <Example title="PasswordInput"><PasswordInput aria-label="Palavra-passe" strength defaultValue="cafe-forte-2026" /></Example>
       <Example title="OneTimeCodeInput"><OneTimeCodeInput /></Example>
