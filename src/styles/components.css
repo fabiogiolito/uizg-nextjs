@@ -2617,6 +2617,35 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
   }
 }
 
+/* printable: the whole table on paper, black on white in both modes. */
+@media print {
+  /* !important: maxHeight, the table's width and the offsets of sticky cells are inline styles, and cell contents bring their own colors. */
+  .table-wrap--printable { max-height: none !important; overflow: visible; border-color: hsl(0 0% 75%); border-radius: 0; background: hsl(0 0% 100%); }
+  .table--printable { table-layout: auto; width: 100% !important; min-width: 0 !important; }
+  .table--printable > .table__head { display: table-header-group; }
+  /* Browsers repeat a tfoot on every page, which would show the total several times. */
+  .table--printable > .table__foot { display: table-row-group; }
+  .table--printable tr { break-inside: avoid; }
+  .table--printable tr :is(.table__cell, .table__head-cell, .table__foot-cell) {
+    position: static !important;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+    border-color: hsl(0 0% 75%) !important;
+    background: hsl(0 0% 100%) !important;
+    box-shadow: none !important;
+    clip-path: none;
+  }
+  .table--printable, .table--printable * { color: hsl(0 0% 0%) !important; }
+  .table--printable :is(.table__cell, .table__head-cell, .table__foot-cell) * { background-color: transparent !important; }
+  .table--printable .table__value { display: inline; width: auto !important; }
+  .table--printable .table__head-inner { width: auto !important; }
+  .table--printable .table__head-label { overflow: visible; }
+  /* Chrome leaves a button empty where it repeats the header, so only its content takes part. */
+  .table--printable .table__sort { display: contents; }
+  .table--printable :is(.table__head-menu, .table__resizer) { display: none; }
+}
+
 /* ---- Showcase page ---- */
 .showcase { display: grid; gap: var(--section-gap); padding: var(--page-padding); max-width: var(--container-max-width); margin: 0 auto; min-height: 100vh; }
 .showcase__column { display: flex; flex-direction: column; gap: var(--section-gap); min-width: 0; }

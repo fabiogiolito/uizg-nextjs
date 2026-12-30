@@ -95,6 +95,12 @@ export type TableProps<Row> = {
    * table's own width, not the window's. `maxHeight`, `sticky` and `resizable` don't apply to cards.
    */
   stack?: boolean;
+  /**
+   * Print styles: full page width, wrapping text, the header on every page, rows kept whole and black on white, without
+   * inner scrolling. Safari can't repeat a header or keep table rows whole, so there the header comes once and a tall row can
+   * split. A parent with a fixed height or its own scrolling can still cut the table off; release it in your print styles.
+   */
+  printable?: boolean;
   /** Footer cells by column key, rendered in a sticky tfoot. */
   footer?: Partial<Record<string, ReactNode>>;
   /** Enables vertical scrolling with a sticky header and footer. Any CSS length. */
@@ -149,6 +155,7 @@ export function Table<Row extends Record<string, unknown>>({
   onSortChange,
   sortHref,
   stack,
+  printable,
   footer,
   maxHeight,
   selectable,
@@ -414,12 +421,12 @@ export function Table<Row extends Record<string, unknown>>({
 
   const table = (
     <div
-      className={cx("table-wrap", stack && "table-wrap--stack", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
+      className={cx("table-wrap", stack && "table-wrap--stack", printable && "table-wrap--printable", plain && "table-wrap--plain", maxHeight !== undefined && "table-wrap--scroll", className)}
       style={maxHeight !== undefined ? { maxHeight } : undefined}
     >
       <table
         ref={tableRef}
-        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain", stack && "table--stack")}
+        className={cx("table", browserSized ? "table--auto" : "table--fixed", bordered && "table--bordered", compact && "table--compact", spacious && "table--spacious", plain && "table--plain", stack && "table--stack", printable && "table--printable")}
         style={browserSized ? undefined : fill ? { width: "100%", minWidth: totalWidth } : { width: totalWidth, minWidth: "100%" }}
       >
         <colgroup>
