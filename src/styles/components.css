@@ -2138,13 +2138,18 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
    Toaster computes from measured heights. Collapsed, older toasts peek out behind the newest;
    expanded, each one is offset by the ones before it. Both the rail height and the offsets
    transition, so the stack slides open. Urgent toasts render outside the rail, always visible. */
+/* The toaster is inside a host that moves: here on the page, or, while a modal dialog is open, into that dialog as a popover.
+   A popover is in the browser's top layer, so nothing of the dialog covers or clips it; the browser's popover box is undone. */
+.toaster-slot, .toaster-host { display: contents; }
+.toaster-host:popover-open { display: block; position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; overflow: visible; color: inherit; background: none; border: 0; }
 .toaster { position: fixed; z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-2); width: min(calc(var(--toast-width) + var(--toast-offset) * 2), 100vw); padding: var(--toast-offset); pointer-events: none; }
 .toaster > * { pointer-events: auto; }
 .toaster:focus { outline: none; }
 /* Live regions for screen readers: present before any toast arrives, never visible. */
-.toaster--bottom-right { right: 0; bottom: 0; }
-.toaster--bottom-left { left: 0; bottom: 0; }
-.toaster--bottom-center { left: 50%; bottom: 0; transform: translateX(-50%); }
+/* Bottom toasts stay above a BottomBar, or above the app's own bar with --toast-bottom-offset. */
+.toaster--bottom-right { right: 0; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); }
+.toaster--bottom-left { left: 0; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); }
+.toaster--bottom-center { left: 50%; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); transform: translateX(-50%); }
 .toaster--top-right { right: 0; top: 0; }
 .toaster--top-left { left: 0; top: 0; }
 .toaster--top-center { left: 50%; top: 0; transform: translateX(-50%); }

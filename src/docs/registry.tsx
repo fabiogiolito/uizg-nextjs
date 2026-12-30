@@ -6,12 +6,12 @@ import {
   Message, Attachment, Autocomplete, Avatar, AvatarGroup, DateAvatar, Badge, Banner, Blockquote, Button, ButtonGroup, Card, Checkbox, Choice,
   Citations, Cite, CodeBlock, Collapsible, CollapsibleGroup, ColorPicker, ContextMenu, CopyButton, DataList, Divider,
   Dropdown, DropZone, Frame, HoverCard, Icon, Input, Field, List, ListDivider, ListItem, ListSection, ListText, Questionnaire, Radio,
-  ActionBar, BottomBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, Toaster, toast,
+  ActionBar, BottomBar, type Action, Segmented, Select, Shimmer, Slider, Spinner, Steps, SubMenu, Swatch, Switch, Tabs, TaskList, Text, TextPair, toast,
   Textarea, ToggleButton, Token, TokenInput, Toolbar, ToolbarGroup, Tooltip, SideNav, type Option,
   EmptyState, Kbd, Popover, Progress, CircularProgress, type ProgressThreshold, StatusBar, StatusBarItem, TitleBar, Tree, type TreeNode,
   Breadcrumbs, Calendar, DatePicker, DateRangePicker, dateRangePresets, NumberInput, QuantityStepper, Skeleton, type Crumb,
 } from "@/components";
-import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, SortableListDemo } from "./demos";
+import { AttachmentListDemo, DocumentTabsDemo, InspectorDemo, PanesDemo, SortableListDemo, ToastDemo } from "./demos";
 import { MenuBar, type MenuBarMenu } from "@/components";
 import { Navbar, NavbarLink } from "@/components";
 import { iconNames, type IconName } from "@/components/icons";
@@ -596,12 +596,13 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "toast", name: "Toast", group: "Status", description: "Temporary messages in a corner. Call toast() from anywhere; mount one Toaster.",
-    usage: ["Temporary toasts leave on their own; permanent and urgent ones wait to be dismissed.", "Urgent toasts never stack. Hover the stack to spread it."],
-    controls: { title: { type: "text", default: "Brew log saved" }, description: { type: "text", default: "Your notes are in the log." }, color: { type: "select", options: COLORS, default: "success" }, icon: { type: "select", options: ["", ...ICONS], default: "", doc: "Defaults to an icon matching the color." }, mode: { type: "select", options: ["temporary", "permanent", "urgent"], default: "temporary" }, dismissible: { type: "boolean", default: true }, position: { type: "select", options: ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"], default: "bottom-center" } },
-    render: (p) => <div className="row" style={{ justifyContent: "center" }}><Button onClick={() => toast({ title: str(p.title), description: str(p.description) || undefined, color: opt(p.color, "default") as never, icon: opt(p.icon, undefined) as never, mode: opt(p.mode, "temporary") as never, dismissible: bool(p.dismissible) })}>Show toast</Button><Button variant="ghost" onClick={() => toast.clear()}>Clear all</Button><Toaster position={opt(p.position, "bottom-center") as never} /></div>,
+    usage: ["Temporary toasts leave on their own; permanent and urgent ones wait to be dismissed.", "Urgent toasts never stack. Hover the stack to spread it.", "Toasts show above everything, open dialogs too, where they can be clicked and are announced. Tab reaches them after the dialog's own content; F6 jumps to them and back from anywhere.", "Stacking order, lowest first: page; sticky bars (Navbar, BottomBar); non-modal Modal and Drawer; hover cards, popovers, menus and tooltips; modal dialogs (Modal, Drawer, ConfirmDialog, ImageViewer, Tour), newest on top; toasts.", "Bottom toasts stay above a BottomBar without any setup. For a bar of your own, set its height: :root { --toast-bottom-offset: calc(56px + env(safe-area-inset-bottom)); }. The larger of the two counts, and top toasts ignore both."],
+    controls: { title: { type: "text", default: "Brew log saved" }, description: { type: "text", default: "Your notes are in the log." }, color: { type: "select", options: COLORS, default: "success" }, icon: { type: "select", options: ["", ...ICONS], default: "", doc: "Defaults to an icon matching the color." }, mode: { type: "select", options: ["temporary", "permanent", "urgent"], default: "temporary" }, dismissible: { type: "boolean", default: true }, position: { type: "select", options: ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"], default: "bottom-center" }, drawer: { type: "boolean", doc: "Docs only: show the toast from inside an open Drawer." } },
+    states: [{ name: "Default", props: {} }, { name: "Over a drawer", props: { drawer: true, title: "Address saved", description: "" }, description: "Open the drawer and save: the toast shows over it, can be clicked, and stays when the drawer closes." }],
+    render: (p) => <ToastDemo p={p} />,
     code: (p) => `const id = toast({\n  title: "${str(p.title)}",\n  description: "${str(p.description)}",\n  color: "${str(p.color)}",${str(p.icon) ? `\n  icon: "${str(p.icon)}",` : ""}\n  mode: "${str(p.mode)}",${bool(p.dismissible) ? "" : "\n  dismissible: false,"}\n  // actions: (dismiss) => <Button onClick={dismiss}>Undo</Button>,\n});\n// toast.dismiss(id); toast.clear();\n\n// once, near the root:\n<Toaster position="${str(p.position)}" />`,
     extraProps: [{ name: "actions", type: "(dismiss) => ReactNode", description: "Buttons under the text; call dismiss to close." }, { name: "content", type: "(dismiss) => ReactNode", description: "Replaces the whole body." }, { name: "duration", type: "number", default: "5000", description: "Milliseconds before a temporary toast leaves." }],
-    cssBlocks: ["Toast"], related: ["banner"],
+    cssBlocks: ["Toast"], related: ["banner", "bottom-bar"],
   },
   {
     slug: "spinner", name: "Spinner", group: "Status", description: "Rotating arc for loading, sized like an icon.",

@@ -353,6 +353,22 @@ export function SplitDemo({ p }: { p: Props }) {
   );
 }
 
+/** A toast from the page, or from inside an open Drawer. */
+export function ToastDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  const show = () => toast({ title: str(p.title), description: str(p.description) || undefined, color: opt(p.color, "default") as never, icon: opt(p.icon, undefined) as never, mode: opt(p.mode, "temporary") as never, dismissible: bool(p.dismissible) });
+  return (
+    <div className="row" style={{ justifyContent: "center" }}>
+      {bool(p.drawer) ? <Button onClick={() => setOpen(true)}>Open drawer</Button> : <Button onClick={show}>Show toast</Button>}
+      <Button variant="ghost" onClick={() => toast.clear()}>Clear all</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} size="sm" title="Delivery address" footer={<><Button onClick={show}>Save</Button><Button variant="fill" color="primary" onClick={() => { setOpen(false); show(); }}>Save and close</Button></>}>
+        <div className="stack"><Field label="Street"><Input defaultValue="418 Alder Street" /></Field><Field label="City"><Input defaultValue="Portland" /></Field></div>
+      </Drawer>
+      <Toaster position={opt(p.position, "bottom-center") as never} />
+    </div>
+  );
+}
+
 export function DrawerDemo({ p }: { p: Props }) {
   const [open, setOpen] = useState(false);
   return (

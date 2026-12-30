@@ -178,6 +178,27 @@ It only applies on touch screens (`@media (pointer: coarse)`), so a laptop with 
 
 If you set `--control-height` yourself under `@media (pointer: coarse)`, replace that with the attribute: your rule also makes small controls bigger.
 
+## Layers
+
+What sits on top of what, lowest first:
+
+1. The page
+2. Sticky bars: Navbar, BottomBar
+3. Non-modal Modal and Drawer (`modal={false}`)
+4. Hover cards, popovers, menus, tooltips
+5. Modal dialogs: Modal, Drawer, ConfirmDialog, ImageViewer, Tour, the newest on top
+6. Toasts, always on top
+
+The `--z-*` tokens order 3, 4 and toasts on the page. Modal dialogs are in the browser's top layer, above any z-index, so the Toaster moves into the open dialog to stay above it. There is nothing to set up: mount one `Toaster` near the root.
+
+Bottom toasts stay above a `BottomBar`. For your own bar at the bottom of the window, tell them its height:
+
+```css
+:root { --toast-bottom-offset: calc(56px + env(safe-area-inset-bottom)); }
+```
+
+`env(safe-area-inset-bottom)` is 0 until the app's root layout exports `viewport = { viewportFit: "cover" }`. BottomBar needs that too.
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -215,6 +236,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - NumberInput `focusableStepper`: the − and + buttons join the tab order, keep focus at min and max, and announce the value they set. `itemLabel="Chicken bowl"` names them "Add one Chicken bowl" / "Remove one Chicken bowl" and the field "Quantity of Chicken bowl".
 - New `QuantityStepper`: an "Add" button at 0, then − 2 + in the same space, for product lists (`itemLabel`, `value`, `onValueChange`, `max`, `size`, `block`). `--quantity-stepper-width` sets its width.
 - New `BottomBar`: a sticky bar at the bottom of a phone screen with a summary (`children`) and `actions`. Shows up to 640px wide by default, or `show="always"`. It clears the home indicator once the app exports `viewport = { viewportFit: "cover" }`, and publishes its height as `--bottom-bar-height` on `<html>`, so focused fields scroll clear of it.
+- Toasts show above open dialogs (Modal, Drawer, ConfirmDialog, ImageViewer, Tour), where they can be clicked and are announced; before, they were behind the backdrop. They stay above a `BottomBar`, and `--toast-bottom-offset` keeps them above a bar of your own. See "Layers" above.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

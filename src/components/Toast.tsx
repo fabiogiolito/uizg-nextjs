@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { titleSeparator } from "./announce";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
+import { useAboveDialogs } from "./useAboveDialogs";
 
 export type ToastMode = "temporary" | "permanent" | "urgent";
 export type ToastColor = "default" | "primary" | "success" | "warning" | "danger";
@@ -100,14 +103,24 @@ const isUrgent = (t: ToastData) => t.mode === "urgent" || t.color === "danger";
 /** Toasts with a title or description are read out by the Toaster's announcer; others announce themselves. */
 const announcedByToaster = (t: ToastData) => !!(t.title || t.description);
 
+/** When each toast's element appeared, so moving it in the DOM doesn't play its entrance again. */
+const born = new WeakMap<Element, number>();
+
 function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; style?: CSSProperties; itemRef?: (el: HTMLDivElement | null) => void }) {
   const labels = useLabels();
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (ref.current) born.set(ref.current, performance.now());
+  }, []);
   const close = () => dismiss(t.id);
   const color = t.color ?? "default";
   const iconName = t.icon === null ? null : (t.icon ?? defaultIcon[color]);
   return (
     <div
-      ref={itemRef}
+      ref={(el) => {
+        ref.current = el;
+        itemRef?.(el);
+      }}
       role={announcedByToaster(t) ? undefined : isUrgent(t) ? "alert" : "status"}
       className={cx("toast", `toast--${color}`, `toast--${t.mode}`, t.leaving && "toast--leaving", index > 0 && "toast--behind")}
       style={{ "--i": index, ...style } as CSSProperties}
@@ -129,12 +142,10 @@ function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; 
 }
 
 function Announcement({ t }: { t: ToastData }) {
-  // A pause between title and description, unless the title already ends in one.
-  const ended = typeof t.title === "string" && /[.!?…:]\s*$/.test(t.title);
   return (
     <span>
       {t.title}
-      {t.title && t.description ? (ended ? " " : ". ") : null}
+      {t.title && t.description ? titleSeparator(t.title) : null}
       {t.description}
     </span>
   );
@@ -143,12 +154,30 @@ function Announcement({ t }: { t: ToastData }) {
 const GAP = 8;
 const PEEK = 8;
 const MAX_PEEK = 2;
+/** How long a live region has to be in place before a text in it is sure to be read out. */
+const SETTLE = 100;
+
+/** Moves the toasts to another place in the DOM as if nothing happened: animations go on from where they were, and nothing is announced again. */
+function moveToasts(host: HTMLElement, move: () => void) {
+  const animation = (el: Element, name: string) => el.getAnimations().find((a) => a instanceof CSSAnimation && a.animationName === name);
+  const items = [...host.querySelectorAll(".toast")].map((el) => ({ el, leaving: animation(el, "toast-out")?.currentTime }));
+  for (const { el } of items) if (performance.now() - (born.get(el) ?? 0) > SETTLE) el.removeAttribute("role"); // a toast that announces itself, and has
+  move();
+  for (const { el, leaving } of items) {
+    const entrance = animation(el, "toast-in");
+    if (entrance) entrance.currentTime = performance.now() - (born.get(el) ?? 0);
+    const exit = animation(el, "toast-out");
+    if (exit && leaving != null) exit.currentTime = leaving;
+    else exit?.finish();
+  }
+}
 
 /**
  * Mount once. Renders the toasts in the chosen corner: a stack that spreads into a list on hover or
  * focus. The stack is a "Notifications" landmark: F6 moves focus into it and F6 again returns focus
  * to where it was. New toasts are announced politely, urgent and danger ones assertively, through
- * live regions that exist before the toast arrives so every screen reader picks them up.
+ * live regions that exist before the toast arrives so every screen reader picks them up. While a modal
+ * dialog is open the toasts move into it, which keeps them on top, clickable and announced.
  */
 export function Toaster({ position = "bottom-right", className }: { position?: ToastPosition; className?: string }) {
   const labels = useLabels();
@@ -164,10 +193,14 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
     const fresh = all.filter((t) => Number(t.id.slice(6)) > lastAnnounced.current && announcedByToaster(t));
     if (!fresh.length) return;
     lastAnnounced.current = Math.max(...all.map((t) => Number(t.id.slice(6))));
-    setAnnouncement(fresh[fresh.length - 1]);
+    // Not yet: a dialog that opens or closes at the same moment moves the live regions, and they have to settle first.
+    setTimeout(() => setAnnouncement(fresh[fresh.length - 1]), SETTLE);
+  }, [all]);
+  useEffect(() => {
+    if (!announcement) return;
     const clear = setTimeout(() => setAnnouncement(null), 5000);
     return () => clearTimeout(clear);
-  }, [all]);
+  }, [announcement]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -229,6 +262,24 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
 
   const open = () => { setExpanded(true); paused = true; };
   const close = () => { setExpanded(false); paused = false; };
+
+  // A dialog opened from a toast gives focus back while the toast is still inside it, hidden. So it is kept here.
+  const openedDialog = useRef<HTMLElement | null>(null);
+  const { slotRef, host } = useAboveDialogs((host, move) => {
+    const active = document.activeElement as HTMLElement | null;
+    const focused = host.contains(active) ? active : null;
+    moveToasts(host, move);
+    setAnnouncement(null); // it was read out where it was
+    const lost = !document.activeElement || document.activeElement === document.body || !document.activeElement.checkVisibility();
+    const back = focused ?? openedDialog.current;
+    if (lost && back && host.contains(back)) {
+      openedDialog.current = null;
+      back.focus({ preventScroll: true });
+    }
+    // The move ends hover and focus without an event.
+    if (!host.contains(document.activeElement) && !host.matches(":hover")) close();
+  });
+
   const dismissAll = () => stack.forEach((t) => dismiss(t.id));
 
   const dismissAllButton = stack.length > 1 && (
@@ -237,7 +288,7 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
     </div>
   );
 
-  return (
+  const toaster = (
     <div
       ref={rootRef}
       role="region"
@@ -247,7 +298,12 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
       onPointerEnter={open}
       onPointerLeave={close}
       onFocus={open}
-      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(); }}
+      onBlur={(e) => {
+        const to = e.relatedTarget as Element | null;
+        if (e.currentTarget.contains(to)) return;
+        openedDialog.current = to?.closest("dialog:modal") && !to.closest("dialog:modal")!.contains(e.currentTarget) ? e.target : null;
+        close();
+      }}
     >
       <div className="visually-hidden" aria-live="polite" aria-atomic>
         {announcement && !isUrgent(announcement) && <Announcement key={announcement.id} t={announcement} />}
@@ -277,4 +333,5 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
       {!top && urgent.map((t) => <ToastItem key={t.id} t={t} index={0} />)}
     </div>
   );
+  return <div ref={slotRef} className="toaster-slot">{host && createPortal(toaster, host)}</div>;
 }

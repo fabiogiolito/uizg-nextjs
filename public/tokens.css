@@ -180,6 +180,8 @@
   --hover-card-width: 300px;
   --toast-width: 360px;
   --toast-offset: var(--space-4);
+  /* Space kept free under bottom toasts, for an app's own bar at the bottom of the window. A BottomBar needs no setup. */
+  --toast-bottom-offset: 0px;
   --data-label-max-width: 160px;
   --hover-card-delay: 250ms;
   --chat-bubble-max-width: 75%;
@@ -372,7 +374,8 @@
   --menu-item-radius: min(var(--control-radius), max(min(var(--container-radius), var(--radius-max)) - var(--list-padding), 2px));
 
   /* ---- Layers ----
-     Stacking order of floating UI, lowest first. Modals use the browser top layer; the token is here so the order reads in one place. */
+     Stacking order of floating UI, lowest first. Sticky bars (Navbar, BottomBar) are at 10. Modal dialogs are in the browser's
+     top layer, over all of these whatever their number, the newest on top. Toasts move into the top dialog, so they stay above it. */
   /* Non-modal Modal and Drawer: over sticky bars, under the popovers and menus opened from inside them. */
   --z-panel: 15;
   --z-hover-card: 20;
