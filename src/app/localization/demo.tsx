@@ -29,6 +29,11 @@ function TypedDate() {
   return <Field label="Abertura" error={!!error} hint={error ?? "De 12 a 31 de março"}><DatePicker editable time min={at(12)} max={at(31)} today={now} isDateDisabled={(d) => d.getDay() === 0} value={date} onChange={(d, { message }) => { setDate(d); setError(message); }} /></Field>;
 }
 
+function TypedDates() {
+  const [errors, setErrors] = useState<{ start?: string; end?: string }>({});
+  return <Field label="Datas do menu"><DateRangePicker editable today={now} errors={errors} onChange={(_, { start, end }) => setErrors({ start: start.message, end: end.message })} /></Field>;
+}
+
 function Fields() {
   const [filters, setFilters] = useState<Filter[]>([{ field: "estado", values: ["a", "p", "x"] }]);
   const [search, setSearch] = useState("");
@@ -39,6 +44,7 @@ function Fields() {
       <Example title="DatePicker, time"><DatePicker time /></Example>
       <Example title="DatePicker, editable"><TypedDate /></Example>
       <Example title="DateRangePicker"><DateRangePicker presets={dateRangePresets} /></Example>
+      <Example title="DateRangePicker, editable"><TypedDates /></Example>
       <Example title="TimePicker"><TimePicker defaultValue="15:30" aria-label="Hora" /></Example>
       <Example title="NumberInput"><NumberInput aria-label="Peso" defaultValue={2.5} step={0.5} unit="kg" /></Example>
       <Example title="NumberInput, mixed"><NumberInput aria-label="Largura" mixed /></Example>

@@ -78,7 +78,12 @@ export function Calendar(props: CalendarProps) {
   const [hover, setHover] = useState<Date | null>(null);
 
   const clamp = (d: Date) => (min && d < min ? min : max && d > max ? max : d);
-  const [focused, setFocused] = useState(() => clamp(selected?.start ?? today));
+  const [focused, setFocused] = useState(() => {
+    const day = selected?.start ?? today;
+    // A default month without that day in it starts on its own date, so autoFocus finds a day on screen.
+    const ahead = defaultMonth && !monthProp ? monthIndex(day) - monthIndex(defaultMonth) : 0;
+    return clamp(ahead < 0 || ahead >= months ? startOfDay(defaultMonth!) : day);
+  });
   const [monthState, setMonthState] = useState(() => monthStart(defaultMonth ?? focused));
   const first = monthStart(monthProp ?? monthState);
   const visible = (d: Date) => monthIndex(d) >= monthIndex(first) && monthIndex(d) < monthIndex(first) + months;

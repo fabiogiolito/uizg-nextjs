@@ -2940,6 +2940,17 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .date-picker__field { width: var(--date-picker-input-width); }
 .date-picker__field--time { width: var(--date-picker-input-width-time); }
 .date-picker--block .date-picker__field { flex: 1; width: auto; }
+/* An editable range: both ends on one line, or each on its own when they don't fit. */
+.date-picker__range { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); min-width: 0; --date-picker-dash-height: var(--control-height); }
+.date-picker__range:is(.date-picker__range--sm, .date-picker__range--xs) { --date-picker-dash-height: var(--control-height-sm); }
+.date-picker__range--lg { --date-picker-dash-height: var(--control-height-lg); }
+.date-picker--block .date-picker__range { flex: 1; }
+.date-picker__end { display: flex; align-items: flex-start; gap: var(--space-2); flex: 1 1 var(--date-range-picker-input-width); min-width: 0; }
+/* The end also holds the button and the start the dash, so the end takes a little more. */
+.date-picker__end:last-child { flex-basis: calc(var(--date-range-picker-input-width) + 0.5em); }
+.date-picker__end:first-child { flex-basis: calc(var(--date-range-picker-input-width) - 0.5em); }
+.date-picker__end > .field { flex: 1; min-width: 0; }
+.date-picker__dash { display: flex; align-items: center; height: var(--date-picker-dash-height); color: var(--color-text-subtle); }
 .date-input .input__control { font-variant-numeric: tabular-nums; }
 .date-picker__button { color: var(--color-text-muted); }
 .date-picker__panel { max-width: calc(100vw - var(--space-4)); }
@@ -3624,7 +3635,7 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   :root[data-touch="auto"] :is(.input__control, .select__control, .composer__input, .mail-compose__subject, .table__editor, .otp__control, .date-picker__value) { font-size: max(16px, 1em); }
 
   /* A typed date field is sized in em, so it grows with that text. */
-  :root[data-touch="auto"] .date-picker__field { font-size: max(16px, 1em); }
+  :root[data-touch="auto"] :is(.date-picker__field, .date-picker__end) { font-size: max(16px, 1em); }
 
   /* The clear button of a search field: as tall as the field and wide enough to tap, with the icon at the end. */
   :root[data-touch="auto"] .input__control::-webkit-search-cancel-button { width: calc(var(--touch-target) - var(--input-h-padding)); height: var(--touch-target); margin: 0; mask-position: right; }

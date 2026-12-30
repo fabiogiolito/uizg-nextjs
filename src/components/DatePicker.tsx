@@ -5,9 +5,9 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Calendar, useHydrated, type DateRange } from "./Calendar";
 import { DateInput, datePlaceholder, useDateEntries, type DateDetails } from "./DateInput";
-import { addDays, addMonths, startOfDay, toDateValue } from "./dates";
+import { addDays, addMonths, checkRange, startOfDay, toDateValue, type DateValidity } from "./dates";
 import { Icon, type IconType } from "./Icon";
-import { useFieldControl } from "./Input";
+import { Field, useFieldControl } from "./Input";
 import type { Labels } from "./labels";
 import { List, ListItem } from "./List";
 import { useLabels, useLocale } from "./Locale";
@@ -114,7 +114,7 @@ export function DatePicker({ value: valueProp, defaultValue = null, onChange, pl
       locale, today, time, min, max, isDateDisabled,
       onChange: ({ date }, { date: details }) => {
         setValueState(date);
-        (onChange as ((date: Date | null, details: DateDetails) => void) | undefined)?.(date, details);
+        (onChange as ((date: Date | null, details: DateDetails) => void) | undefined)?.(date, details as DateDetails);
       },
     },
   );
@@ -216,35 +216,109 @@ export const dateRangePresets: DateRangePreset[] = [
 const presetLabel = (preset: DateRangePreset, t: Labels) =>
   [t.today, t.last7Days, t.last30Days, t.thisMonth, t.lastMonth, t.thisYear][dateRangePresets.indexOf(preset)] ?? preset.label;
 
+/** A range being filled in: either end can be missing. */
+export type PartialDateRange = { start: Date | null; end: Date | null };
+export type DateRangeDetails = Record<"start" | "end", DateDetails<DateValidity | "out-of-order">>;
+
 export type DateRangePickerProps = PickerBase & {
-  /** How the value is written in the field. */
-  format?: Intl.DateTimeFormatOptions;
-  value?: DateRange | null;
-  defaultValue?: DateRange | null;
-  onChange?: (range: DateRange) => void;
   /** Months shown side by side. */
   months?: number;
   /** Quick ranges listed beside the calendar. Pass dateRangePresets for the common ones. */
   presets?: DateRangePreset[];
-};
+  /** Adds hidden inputs for forms, with each end as "2027-12-31". */
+  startName?: string;
+  endName?: string;
+} & (
+    | (ButtonOnly & { value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (range: DateRange) => void; errors?: undefined })
+    | (Editable & {
+        value?: PartialDateRange | null;
+        defaultValue?: PartialDateRange | null;
+        /** An end is null when its field is empty or its text is rejected; its details then say why. */
+        onChange?: (range: PartialDateRange, details: DateRangeDetails) => void;
+        /** A message under one end, which it marks invalid: the ones onChange gives, or your own. */
+        errors?: { start?: string; end?: string };
+      })
+  );
 
-/** A range field: two months side by side, pick the start then the end, or a preset. Closes once the range is complete. */
-export function DateRangePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, today, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, months = 2, presets, "aria-label": ariaLabel, className }: DateRangePickerProps) {
+/**
+ * A range field: two months side by side, pick the start then the end, or a preset. Closes once the range is complete.
+ * With `editable`, two inputs to type in as in DatePicker; if the start is after the end, the one edited last is rejected.
+ */
+export function DateRangePicker({ value: valueProp, defaultValue = null, onChange, placeholder, min, max, isDateDisabled, today, locale: localeProp, weekStartsOn, format = { dateStyle: "medium" }, size, icon, disabled, block, months = 2, presets, editable, startName, endName, required, errors, "aria-label": ariaLabel, className }: DateRangePickerProps) {
   const t = useLabels();
-  const [valueState, setValueState] = useState(defaultValue);
+  const group = useFieldControl();
+  const [open, setOpen] = useState(false);
+  const [valueState, setValueState] = useState<PartialDateRange | null>(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const locale = useLocale(localeProp);
-  const text = value ? new Intl.DateTimeFormat(locale, format).formatRange(value.start, value.end) : null;
+  const { start = null, end = null } = value ?? {};
+  const range = start && end ? { start, end } : null;
+  const text = range ? new Intl.DateTimeFormat(locale, format).formatRange(range.start, range.end) : null;
+  const entry = useDateEntries<"start" | "end">(
+    { start, end },
+    {
+      locale, today, min, max, isDateDisabled,
+      check: (dates, edited) => {
+        const rejected = checkRange(dates.start, dates.end, edited);
+        return rejected && [rejected, { validity: "out-of-order", message: rejected === "start" ? t.startAfterEnd : t.endBeforeStart }];
+      },
+      onChange: (dates, details) => {
+        setValueState(dates);
+        (onChange as ((range: PartialDateRange, details: DateRangeDetails) => void) | undefined)?.(dates, details);
+      },
+    },
+  );
   const commit = (r: DateRange, close: () => void) => {
-    setValueState(r);
-    onChange?.(r);
+    if (editable) entry.pick(r);
+    else {
+      setValueState(r);
+      (onChange as ((range: DateRange) => void) | undefined)?.(r);
+    }
     close();
   };
+  const name = group.label ?? ariaLabel;
+  /** One end of an editable range, in a Field of its own so its message and red border are only its own. */
+  const input = (k: "start" | "end", trailing?: ReactNode) => (
+    <Field hint={errors?.[k]} error={!!errors?.[k]}>
+      <DateInput
+        field={entry.field(k)}
+        onOpen={() => setOpen(true)}
+        size={size}
+        disabled={disabled}
+        required={required}
+        inputMode="numeric"
+        placeholder={placeholder ?? datePlaceholder(locale, t)}
+        aria-label={[name, k === "start" ? t.startDate : t.endDate].filter(Boolean).join(", ")}
+        {...(group.aria["aria-invalid"] && { "aria-invalid": true })}
+        trailing={trailing}
+      />
+    </Field>
+  );
   return (
     <Popover
+      open={open}
+      onOpenChange={setOpen}
       className={cx("date-picker", block && "date-picker--block")}
       panelClassName="date-picker__panel"
-      trigger={(props, open) => <Trigger props={props} open={open} text={text} placeholder={placeholder ?? t.pickDates} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />}
+      panelLabel={editable ? t.pickDates : undefined}
+      trigger={({ style, ...props }, open) => (
+        <>
+          {editable ? (
+            <div role="group" aria-label={name} aria-describedby={group.aria["aria-describedby"]} style={style} className={cx("date-picker__range", size && size !== "md" && `date-picker__range--${size}`, className)}>
+              <div className="date-picker__end">
+                {input("start")}
+                {/* With the start, so it never wraps onto a line of its own. */}
+                <span aria-hidden="true" className="date-picker__dash">–</span>
+              </div>
+              <div className="date-picker__end">{input("end", <OpenButton props={props} size={size} icon={icon} disabled={disabled} />)}</div>
+            </div>
+          ) : (
+            <Trigger props={{ style, ...props }} open={open} text={text} placeholder={placeholder ?? t.pickDates} icon={icon} size={size} disabled={disabled} block={block} label={ariaLabel} className={className} />
+          )}
+          <HiddenDate name={startName} value={start} disabled={disabled} />
+          <HiddenDate name={endName} value={end} disabled={disabled} />
+        </>
+      )}
       content={(close) => (
         <div className="date-picker__layout">
           {presets && (
@@ -258,9 +332,9 @@ export function DateRangePicker({ value: valueProp, defaultValue = null, onChang
             range
             autoFocus
             months={months}
-            // Show the start month first, or this month and the ones before it when nothing is picked yet.
-            defaultMonth={value?.start ?? addMonths(today ?? new Date(), 1 - months)}
-            value={value}
+            // Show the start month first (or the end's, when only that is set), or this month and the ones before it when nothing is picked yet.
+            defaultMonth={start ?? end ?? addMonths(today ?? new Date(), 1 - months)}
+            value={range}
             min={min}
             max={max}
             isDateDisabled={isDateDisabled}

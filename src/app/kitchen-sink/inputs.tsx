@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DatePicker, DropZone, Field, Input, Kbd, ListDivider, ListItem,
+  AttachmentList, Autocomplete, Avatar, Badge, Button, Card, Checkbox, Choice, ColorPicker, DatePicker, DateRangePicker, dateRangePresets, DropZone, Field, Input, Kbd, ListDivider, ListItem,
   NumberInput, OneTimeCodeInput, PasswordInput, PhoneInput, Radio, Rating, RelativeTime, Segmented, Select, Slider, Switch, Text, TextPair, Textarea,
-  TimePicker, Token, TokenInput, todayIn, toHsl, type AttachmentData, type HSLA, type Option, type TokenItem,
+  TimePicker, Token, TokenInput, todayIn, toHsl, type AttachmentData, type HSLA, type Option, type PartialDateRange, type TokenItem,
 } from "@/components";
 import { toAttachments } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
@@ -340,6 +340,28 @@ function MenuDateForm() {
   );
 }
 
+/** The picker's own messages while filling it in, and the form's about a missing end on submit. */
+function MenuDatesForm() {
+  const [dates, setDates] = useState<PartialDateRange | null>(null);
+  const [errors, setErrors] = useState<{ start?: string; end?: string }>({});
+  const [sent, setSent] = useState("");
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!dates?.end) return setErrors({ ...errors, end: "Say when the menu ends" });
+        setSent(JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))));
+      }}
+    >
+      <Field label="Menu dates" hint="Not on Mondays.">
+        <DateRangePicker editable startName="from" endName="to" presets={dateRangePresets} isDateDisabled={notMondays} value={dates} errors={errors} onChange={(r, { start, end }) => { setDates(r); setErrors({ start: start.message, end: end.message }); }} />
+      </Field>
+      <div className="row"><Button type="submit" variant="fill" color="primary">Save</Button><Text size="sm" tone="muted">{sent}</Text></div>
+    </form>
+  );
+}
+
 export const inputs: Examples = {
   input: InputExamples,
   textarea: TextareaExamples,
@@ -490,7 +512,12 @@ export const inputs: Examples = {
       <Grid min={320}><Example title="In a form, with validation"><MenuDateForm /></Example></Grid>
     </>
   ),
-  "date-range-picker": () => <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" } }} />,
+  "date-range-picker": () => (
+    <>
+      <States slug="date-range-picker" min={320} more={{ "Small, one month": { size: "sm", months: 1, presets: false }, Large: { size: "lg" }, "Typed, small": { editable: true, size: "sm" }, "Typed, large, full width": { editable: true, size: "lg", block: true }, "Typed, disabled": { editable: true, disabled: true } }} />
+      <Grid min={320}><Example title="In a form, with validation"><MenuDatesForm /></Example></Grid>
+    </>
+  ),
   "time-picker": () => (
     <>
       <States slug="time-picker" more={{ "12-hour": { hour12: "true" }, Disabled: { disabled: true }, Small: { size: "sm" }, Large: { size: "lg" } }} min={220} />
