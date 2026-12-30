@@ -123,10 +123,13 @@
   --inline-v-padding: var(--space-2);
   --inline-h-padding: var(--space-3);
   --button-v-padding: var(--inline-v-padding);
-  --button-h-padding: var(--inline-h-padding);
+  /* Extra side padding for controls with round corners. A pill's corner is half its height. 0 in the default theme. */
+  --radius-h-padding: calc(max(0px, min(var(--control-radius), var(--control-height) / 2) - var(--inline-h-padding)) * var(--radius-padding-factor));
+  --button-h-padding: calc(var(--inline-h-padding) + var(--radius-h-padding));
   --input-v-padding: var(--inline-v-padding);
-  --input-h-padding: var(--inline-h-padding);
-  --badge-h-padding: var(--space-2);
+  --input-h-padding: calc(var(--inline-h-padding) + var(--radius-h-padding));
+  /* Badges are always pills; their padding follows the controls' radius, up to half a badge's height. */
+  --badge-h-padding: calc(var(--space-2) + max(0px, min(var(--control-radius), (var(--font-size-sm) * var(--line-height) + var(--space-2)) / 2) - var(--space-2)) * var(--radius-padding-factor));
   /* Height of a badge inside a button or input; centred, with the same gap to the end edge as to top and bottom. */
   --badge-in-button-height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1));
   /* Cards, modals, hover cards, toasts and panels. Scale it to pad them more or less without touching buttons and inputs. */
@@ -135,6 +138,8 @@
   /* Corners of padded containers (Card, Modal, Popover, panels): --container-radius, but by default no more than concentric
      with the controls inside (--control-radius plus the padding). Raising --container-radius raises that limit with it. */
   --card-radius: min(var(--container-radius), var(--control-radius) + var(--card-padding) + max(0px, var(--container-radius) - var(--radius-lg)));
+  /* Side padding of containers: half the growth, for a corner of at most twice the padding. */
+  --card-h-padding: calc(var(--card-padding) + max(0px, min(var(--card-radius), var(--card-padding) * 2) - var(--card-padding)) * var(--radius-padding-factor) / 2);
   --frame-padding: var(--space-1);
   --page-padding: var(--space-6);
   --list-padding: var(--space-1);
@@ -366,6 +371,8 @@
   --control-radius: var(--radius);
   /* Containers: cards, dialogs, panels, tables, drop zones. */
   --container-radius: var(--radius-lg);
+  /* How much side padding grows when corners are rounder than the padding: 0 is off, 1 matches the corner. */
+  --radius-padding-factor: 0.75;
   /* Most rounding for menus, tables and swatches, so a large --radius doesn't turn them into pills. Small boxes
      (checkboxes, keys, small swatches) instead cap at 30% of their own size, so they never turn into circles. */
   --radius-max: 16px;

@@ -9,7 +9,7 @@ import { useLabels, useNumberFormat } from "./Locale";
 export type ScatterPoint = { x: number; y: number; label?: string; size?: number };
 export type ScatterSeries = { name: string; points: ScatterPoint[]; color?: string };
 
-export type ScatterChartProps = Pick<ChartProps, "legend" | "table" | "title" | "description" | "trailing" | "label" | "height" | "className"> & Omit<AxisProps, "annotations"> & {
+export type ScatterChartProps = Pick<ChartProps, "tooltipFormatter" | "legend" | "table" | "title" | "description" | "trailing" | "label" | "height" | "className"> & Omit<AxisProps, "annotations"> & {
   /** Lines and shaded bands on either axis, like a target or a range, each with an optional label or marker. */
   annotations?: ChartAnnotation<number>[];
   /** Points with a size are drawn as bubbles, their area in proportion to it. */
@@ -19,10 +19,14 @@ export type ScatterChartProps = Pick<ChartProps, "legend" | "table" | "title" | 
   yLabel?: string;
   /** What size stands for, in the tooltip and the data table. */
   sizeLabel?: string;
-  /** Formats y values on the axis, in the tooltip and in the data table. */
+  /** Formats y values in the data table and the summary, and on the axis and in the tooltip unless they have their own. */
   formatter?: (value: number) => string;
   /** The same for x values. */
   xFormatter?: (value: number) => string;
+  /** Formats the labels of the x axis. Defaults to xFormatter. */
+  xAxisFormatter?: (value: number) => string;
+  /** Formats x values in the tooltip. Defaults to xFormatter. */
+  xTooltipFormatter?: (value: number) => string;
   /** A least-squares line through each series. */
   showTrend?: boolean;
 };
@@ -40,11 +44,13 @@ const ticksFor = (values: number[], count: number) => {
 };
 
 /** Points of one or more series on two value axes, with optional bubble sizes and trend lines. Legend items show and hide their series. */
-export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, formatter: yFormatter, xFormatter: ownXFormatter, showTrend, xAxis, yAxis, grid, annotations, ...rest }: ScatterChartProps) {
+export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, formatter: yFormatter, xFormatter: ownXFormatter, axisFormatter: ownAxisFormatter, tooltipFormatter: ownTooltipFormatter, xAxisFormatter: ownXAxisFormatter, xTooltipFormatter: ownXTooltipFormatter, showTrend, xAxis, yAxis, grid, annotations, ...rest }: ScatterChartProps) {
   const t = useLabels();
   const number = useNumberFormat();
   const formatter = yFormatter ?? number;
   const xFormatter = ownXFormatter ?? number;
+  const axisFormatter = ownAxisFormatter ?? formatter, tooltipFormatter = ownTooltipFormatter ?? formatter;
+  const xAxisFormatter = ownXAxisFormatter ?? xFormatter, xTooltipFormatter = ownXTooltipFormatter ?? xFormatter;
   const sizeLabel = sizeProp ?? t.size;
   const [hidden, setHidden] = useState<string[]>([]);
   const legendSeries = series.map((s, i) => ({ key: String(i), label: s.name, color: s.color }));
@@ -62,8 +68,8 @@ export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, form
   const radius = (p: ScatterPoint) => (bubbles && p.size !== undefined ? Math.max(3, Math.sqrt(Math.max(0, p.size) / sizeMax) * rMax) : DOT);
   const xTicks = ticksFor([...all.map((p) => p.x), ...annotatedValues(annotations, "x")], 5);
   const yTicks = ticksFor([...all.map((p) => p.y), ...annotatedValues(annotations, "y")], 4);
-  const xLabels = xTicks.map(xFormatter);
-  const plot = plotBox(chart, yTicks.map(formatter), xLabels, false, true, { xAxis, yAxis });
+  const xLabels = xTicks.map(xAxisFormatter);
+  const plot = plotBox(chart, yTicks.map(axisFormatter), xLabels, false, true, { xAxis, yAxis });
   if (yLabel) plot.y0 += font * 1.75;
   if (xLabel) plot.y1 -= font * 1.75;
   const box = annotationBox(plot, annotations, chart.markers, chart);
@@ -95,8 +101,8 @@ export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, form
   const tip = a && {
     title: a.label ? (series.length > 1 ? `${a.label} · ${series[a.si].name}` : a.label) : series[a.si].name,
     rows: [
-      { label: xLabel ?? "x", value: xFormatter(a.x) },
-      { label: yLabel ?? "y", value: formatter(a.y) },
+      { label: xLabel ?? "x", value: xTooltipFormatter(a.x) },
+      { label: yLabel ?? "y", value: tooltipFormatter(a.y) },
       ...(a.size === undefined ? [] : [{ label: sizeLabel, value: number(a.size) }]),
     ].map((r) => ({ ...r, color: colors[a.si] })),
   };
@@ -117,7 +123,7 @@ export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, form
       }}>
       <svg width={width} height={height} aria-hidden="true">
         {grid !== false && xTicks.map((t) => <line key={t} className="chart__grid" x1={x(t)} x2={x(t)} y1={y0} y2={y1} />)}
-        <Axes box={box} ticks={yTicks} scale={y} format={formatter} labels={xLabels} pos={(i) => x(xTicks[i])} font={font} xAxis={xAxis} yAxis={yAxis} grid={grid} />
+        <Axes box={box} ticks={yTicks} scale={y} format={axisFormatter} labels={xLabels} pos={(i) => x(xTicks[i])} font={font} xAxis={xAxis} yAxis={yAxis} grid={grid} />
         <Annotations placed={placed} box={box} chart={chart} />
         {yLabel && <text className="chart__tick" x={0} y={0} dominantBaseline="hanging">{yLabel}</text>}
         {xLabel && <text className="chart__tick" x={(x0 + x1) / 2} y={height} textAnchor="middle">{xLabel}</text>}

@@ -51,7 +51,7 @@ function ToastExamples() {
               toast({
                 mode: "permanent",
                 content: (dismiss) => (
-                  <div className="row" style={{ padding: "var(--space-3) var(--card-padding)" }}>
+                  <div className="row" style={{ padding: "var(--space-3) var(--card-h-padding)" }}>
                     <Avatar name="Grace Hopper" presence="online" />
                     <TextPair title="Grace Hopper" description="Just joined the tasting session." className="grow" />
                     <Button size="sm" variant="fill" color="primary" onClick={dismiss}>Join</Button>
