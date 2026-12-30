@@ -127,10 +127,12 @@ function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; 
 }
 
 function Announcement({ t }: { t: ToastData }) {
+  // A pause between title and description, unless the title already ends in one.
+  const ended = typeof t.title === "string" && /[.!?…:]\s*$/.test(t.title);
   return (
     <span>
       {t.title}
-      {t.title && t.description ? ". " : null}
+      {t.title && t.description ? (ended ? " " : ". ") : null}
       {t.description}
     </span>
   );
