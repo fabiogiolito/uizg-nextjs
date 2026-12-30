@@ -1,0 +1,19 @@
+/* ---- Reactions ----
+   Emoji chips are small flat Buttons (primary tint and border when you reacted); the picker is a Popover grid. */
+.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.reactions__chip { border-radius: var(--reactions-chip-radius); font-variant-numeric: tabular-nums; }
+.reactions__chip .button__label { gap: var(--space-1); }
+.reactions__chip[aria-pressed="true"] { border-color: var(--button-accent); }
+.reactions__chip:disabled { opacity: 1; cursor: default; }
+.reactions__emoji, .reactions__option { font-size: var(--reactions-emoji-size); }
+.reactions__add { color: var(--color-text-subtle); }
+.reactions--sm .reactions__emoji { font-size: var(--font-size-sm); }
+.reactions--sm :is(.reactions__chip, .reactions__add) { --button-height: calc(var(--control-height) * 0.75); }
+.reactions--sm .reactions__add { width: var(--button-height); }
+.reactions--sm .reactions__chip { --button-pad: calc(var(--space-unit) * 1.5 + var(--radius-h-padding) * 0.5); border-radius: var(--radius-sm); }
+.reactions--sm .reactions__chip .button__label { gap: calc(var(--space-unit) * 0.75); }
+.popover__panel.reactions__picker { min-width: 0; padding: 0; overflow: hidden; }
+/* The quick pill: a row of emojis (and an optional +) in a fully round panel. */
+.popover__panel.reactions__quick { display: flex; align-items: center; min-width: 0; padding: var(--space-1); border-radius: var(--radius-full); }
+.reactions__quick > .emoji-picker__emoji, .reactions__quick > .reactions__more { width: var(--emoji-picker-cell); height: var(--emoji-picker-cell); min-height: 0; border-radius: var(--radius-full); }
+.reactions__quick > .reactions__more { color: var(--color-text-subtle); }

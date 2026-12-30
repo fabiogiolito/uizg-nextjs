@@ -1,0 +1,4 @@
+/* ---- Relative time ---- */
+.relative-time { white-space: nowrap; }
+.relative-time:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+

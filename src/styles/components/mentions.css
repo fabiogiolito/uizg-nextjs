@@ -1,0 +1,10 @@
+/* ---- Mentions ----
+   Used by Composer and Textarea, whose own classes give the mirror its text styles: a copy of the text behind the textarea, unseen except for the token backgrounds, whose trigger is where the menu
+   anchors. Its text must break exactly like the textarea's, which ignores inherited letter and word spacing and the like. */
+.mentions__mirror { position: absolute; z-index: -1; top: 0; inset-inline-end: 0; min-width: 0; overflow: hidden; border: 0 solid transparent; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; letter-spacing: normal; word-spacing: normal; text-transform: none; text-indent: 0; text-align: start; user-select: none; pointer-events: none; transition: none; }
+/* Token's badge look without taking space, so the text stays in place: the sides are padding characters in the text itself
+   (MENTION_PAD), and vertical padding on inline text doesn't move lines. Browsers round thin borders up to a pixel but not shadows, hence the max. */
+/* The narrow padding characters around a mention give the side room; the border is an inset shadow, which takes no room, so the text stays put. */
+.mentions__token { padding-block: 1px; background: var(--color-surface); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 max(1px, var(--border-width)) var(--color-border); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.mentions__menu { width: max-content; min-width: var(--dropdown-min-width); max-width: calc(var(--dropdown-min-width) * 2); position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+

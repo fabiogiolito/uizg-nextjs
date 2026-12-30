@@ -1,0 +1,23 @@
+/* ---- Button group ----
+   Members keep their own styles; the group removes inner corner radii and overlaps inner borders.
+   Members can be buttons, or wrappers (dropdown, select) whose first child is the button. */
+.button-group { display: inline-flex; align-items: stretch; }
+.button-group--block { display: flex; }
+.button-group--block > * { flex: 1; }
+.button-group > .button, .button-group > .choice, .button-group > .input, .button-group > * > .button, .button-group > .select > .select__control { border-radius: 0; }
+.button-group > :first-child.button, .button-group > :first-child.choice, .button-group > :first-child.input, .button-group > :first-child > .button, .button-group > :first-child.select > .select__control { border-start-start-radius: var(--control-radius); border-end-start-radius: var(--control-radius); }
+.button-group > :last-child.button, .button-group > :last-child.choice, .button-group > :last-child.input, .button-group > :last-child > .button, .button-group > :last-child.select > .select__control { border-start-end-radius: var(--control-radius); border-end-end-radius: var(--control-radius); }
+/* An input between buttons: centered text, no native spinners, and it grows to fill a block group. */
+.button-group > .input { box-shadow: none; }
+.button-group > .input .input__control { text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.button-group > .input .input__control::-webkit-inner-spin-button, .button-group > .input .input__control::-webkit-outer-spin-button { appearance: none; margin: 0; }
+/* A checked inline choice paints above everything, including hovered neighbours, so its primary border stays whole. */
+.button-group > .choice:has(.choice__input:checked) { position: relative; z-index: 2; }
+.button-group > * + * { margin-inline-start: calc(var(--border-width) * -1); }
+/* Hovered or focused member paints above its neighbours so its full border shows. */
+.button-group > :hover, .button-group > :focus-within { position: relative; z-index: 1; }
+/* Filled and flat members have no visible border, so a translucent line separates them. */
+.button-group > * + .button--fill, .button-group > * + * > .button--fill { box-shadow: inset var(--border-width) 0 0 color-mix(in srgb, var(--color-bg) 30%, transparent); }
+.button-group > * + .button--flat, .button-group > * + * > .button--flat { box-shadow: inset var(--border-width) 0 0 color-mix(in srgb, var(--color-text) 15%, transparent); }
+.button-group > .dropdown { display: inline-flex; }
+

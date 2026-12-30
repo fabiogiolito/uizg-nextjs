@@ -1,0 +1,19 @@
+/* ---- Segmented control ---- */
+.segmented {
+  display: inline-flex;
+  gap: var(--list-gap);
+  padding: var(--segmented-padding);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  /* Outer radius = option radius + padding + border, so the corners stay concentric. */
+  border-radius: calc(var(--control-radius) + var(--segmented-padding) + var(--border-width));
+}
+.segmented--block { display: flex; }
+.segmented--block .segmented__option { flex: 1; }
+.segmented__option { min-height: calc(var(--control-height) - var(--segmented-padding) * 2 - var(--border-width) * 2); color: var(--color-text-muted); }
+:is(.segmented--sm, .segmented--xs) .segmented__option { min-height: calc(var(--control-height-sm) - var(--segmented-padding) * 2 - var(--border-width) * 2); }
+.segmented--lg .segmented__option { min-height: calc(var(--control-height-lg) - var(--segmented-padding) * 2 - var(--border-width) * 2); }
+.segmented__option--active { color: var(--color-text); }
+/* Picking snaps: options and pressed toggles finish in ~200ms. */
+.segmented__option, .button[aria-pressed] { transition-duration: var(--ease-snap-duration); transition-timing-function: var(--ease-snap); }
+

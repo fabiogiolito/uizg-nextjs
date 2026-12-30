@@ -1,0 +1,50 @@
+/* ---- Document tabs ----
+   Editor tabs in a strip that scrolls sideways. Each tab holds an icon, the name and a close slot; on a
+   tab with unsaved changes the slot shows a dot until the tab is hovered or focused. */
+.document-tabs { position: relative; display: flex; align-items: stretch; height: var(--document-tabs-height); background: var(--color-surface); border-bottom: var(--border-width) solid var(--color-border); }
+.document-tabs__list { display: flex; flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.document-tabs__list::-webkit-scrollbar { display: none; }
+.document-tabs__tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--document-tab-min-width);
+  max-width: var(--document-tab-max-width);
+  padding-inline: var(--space-3) var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  border-inline-end: var(--border-width) solid var(--color-border);
+  cursor: default;
+  user-select: none;
+  outline: none;
+  transition: background var(--ease-snap-duration) var(--ease-snap), color var(--ease-snap-duration) var(--ease-snap);
+}
+.document-tabs__tab:hover { color: var(--color-text); background: var(--color-surface-hover); }
+.document-tabs__tab:focus-visible { box-shadow: inset var(--focus-ring-gap), inset var(--focus-ring); }
+/* The active tab takes the page background and covers the strip's bottom border, joining the document below. */
+.document-tabs__tab--active { color: var(--color-text); background: var(--color-bg); margin-bottom: calc(var(--border-width) * -1); }
+.document-tabs__tab--active:hover { background: var(--color-bg); }
+.document-tabs__tab--active::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--color-primary); }
+.document-tabs__tab--draggable { -webkit-user-select: none; -webkit-touch-callout: none; }
+.document-tabs__tab--dragging { z-index: 1; box-shadow: var(--shadow-lg); }
+.document-tabs__tab--dragging:not(.document-tabs__tab--active) { background: var(--color-surface-hover); }
+.document-tabs__icon { flex: none; color: var(--color-text-subtle); }
+.document-tabs__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The close slot: a small ghost Button whose icon and unsaved dot are stacked, or a plain span holding just the dot. */
+span.document-tabs__close { display: grid; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); }
+.document-tabs__close { flex: none; color: var(--color-text-subtle); }
+/* Capped at 30% of their size, so a large --radius doesn't make the close and add buttons circles. */
+:is(.document-tabs__close, .document-tabs__add).button { border-radius: min(var(--radius-sm), var(--control-height-sm) * 0.3); }
+.document-tabs__close > *, .document-tabs__close .button__content > * { grid-area: 1 / 1; }
+.document-tabs__close .button__content { display: grid; place-items: center; }
+.document-tabs__close.button:hover { color: var(--color-text); }
+/* Close buttons show on the active tab and on hover or focus, like an editor; otherwise the slot keeps its width. */
+.document-tabs__tab:not(.document-tabs__tab--active, :hover, :focus-visible) .document-tabs__close .icon { opacity: 0; }
+.document-tabs__dot { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: currentColor; opacity: 0; }
+.document-tabs__tab--dirty .document-tabs__close { color: var(--color-text-muted); }
+.document-tabs__tab--dirty:not(:hover, :focus-visible) .document-tabs__dot { opacity: 1; }
+.document-tabs__tab--dirty:not(:hover, :focus-visible) .document-tabs__close .icon { opacity: 0; }
+.document-tabs__add { align-self: center; flex: none; margin-inline: var(--space-1); }
+

@@ -1,0 +1,5 @@
+/* ---- Steps ---- */
+.steps { display: inline-flex; align-items: center; gap: var(--space-1); }
+.steps__dot { width: var(--steps-dot-size, 10px); height: var(--steps-dot-size, 10px); border-radius: var(--radius-full); background: var(--color-border-strong); transition: background var(--ease-snap-duration) var(--ease-snap); }
+.steps__dot--done { background: var(--color-primary); }
+

@@ -1,0 +1,13 @@
+/* ---- Breadcrumbs ----
+   Ancestors are small ghost buttons with their padding cut to a sliver, so the hover still reads; the
+   current page is plain text. Separators are chevrons that flip in right-to-left text. */
+.breadcrumbs__list { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-sm); }
+.breadcrumbs__item { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.breadcrumbs__link { padding-inline: var(--space-1); font-weight: var(--font-weight-regular); color: var(--color-text-muted); }
+.breadcrumbs__link:hover { color: var(--color-text); }
+.breadcrumbs__item:first-child > .breadcrumbs__link { margin-inline-start: calc(var(--space-1) * -1); }
+.breadcrumbs__text { display: inline-flex; align-items: center; gap: var(--inline-gap); padding-inline: var(--space-1); }
+.breadcrumbs__separator { display: inline-flex; min-width: 1ch; justify-content: center; color: var(--color-text-subtle); }
+:dir(rtl) .breadcrumbs__separator .icon { scale: -1 1; }
+.breadcrumbs__more > .button { color: var(--color-text-muted); }
+

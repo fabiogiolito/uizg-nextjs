@@ -1,0 +1,6 @@
+/* ---- Menu bar ----
+   An in-window application menu: a row of small ghost titles. The open menu's title stays highlighted. */
+.menu-bar { display: flex; align-items: center; gap: var(--list-gap); }
+.menu-bar__trigger { padding-inline: calc(var(--space-2) + var(--radius-h-padding)); font-weight: var(--font-weight-regular); }
+.menu-bar__trigger--open, .menu-bar__trigger--open:hover { background: var(--color-surface-hover); }
+

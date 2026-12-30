@@ -1,0 +1,32 @@
+/* ---- Popover ----
+   A click-opened floating panel with any content. Portaled and anchored like Dropdown menus, below
+   them in the layer order so a menu opened from inside sits on top. */
+.popover { position: relative; display: inline-flex; }
+.popover__panel {
+  position: fixed;
+  z-index: var(--z-popover);
+  min-width: var(--dropdown-min-width);
+  max-width: min(var(--popover-max-width), calc(100vw - var(--space-4)));
+  margin-block: var(--space-1);
+  padding: var(--card-padding) var(--card-h-padding);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height);
+  animation: float-in var(--ease-out-duration) var(--ease-out);
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+}
+.popover__panel:focus { outline: none; }
+.popover__panel--bottom.popover__panel--start { position-area: block-end span-inline-end; }
+.popover__panel--bottom.popover__panel--center { position-area: block-end; }
+.popover__panel--bottom.popover__panel--end { position-area: block-end span-inline-start; }
+.popover__panel--top.popover__panel--start { position-area: block-start span-inline-end; }
+.popover__panel--top.popover__panel--center { position-area: block-start; }
+.popover__panel--top.popover__panel--end { position-area: block-start span-inline-start; }
+@supports not (anchor-name: --a) { .popover__panel { margin: 0; } }
+

@@ -1,0 +1,18 @@
+/* ---- Circular progress ----
+   Progress as a circle at Avatar sizes. Thickness is in units of a 100-wide box, so it scales with the size. */
+.circular-progress { --circular-progress-accent: var(--color-text); --circular-progress-size: var(--avatar-size); position: relative; display: inline-grid; place-items: center; flex: none; width: var(--circular-progress-size); aspect-ratio: 1; vertical-align: middle; color: var(--circular-progress-accent); }
+.circular-progress--xs { --circular-progress-size: var(--avatar-size-xs); }
+.circular-progress--sm { --circular-progress-size: var(--control-height-sm); }
+.circular-progress--lg { --circular-progress-size: var(--control-height-lg); }
+.circular-progress--xl { --circular-progress-size: var(--avatar-size-xl); }
+.circular-progress--2xl { --circular-progress-size: var(--avatar-size-2xl); }
+.circular-progress > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.circular-progress > svg circle { r: calc(50px - var(--circular-progress-thickness) * 0.5px); fill: none; stroke: currentColor; stroke-width: var(--circular-progress-thickness); }
+.circular-progress__track { opacity: 0.2; }
+.circular-progress--inverted > svg { scale: -1 1; }
+.circular-progress__fill { stroke-linecap: round; transition: stroke-dasharray var(--ease-in-out-duration) var(--ease-in-out); }
+.circular-progress__value { font-size: calc(var(--circular-progress-size) * 0.26); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-text); }
+.circular-progress__content { display: flex; font-size: calc(var(--circular-progress-size) * 0.36); }
+.circular-progress--indeterminate > svg { animation: spin 0.9s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .circular-progress__fill, .circular-progress--indeterminate > svg { transition: none; animation: none; } }
+

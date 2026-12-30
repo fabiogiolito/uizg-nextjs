@@ -1,0 +1,56 @@
+/* ---- Token ---- */
+.token {
+  --token-height: var(--control-height-sm);
+  --token-pad: calc(var(--space-2) + var(--radius-h-padding));
+  /* Gap from the inner edge to a circle of --token-circle (an avatar or the remove button), so it sits concentric with the pill. */
+  --token-circle: var(--avatar-size-xs);
+  --token-inset: calc((var(--token-height) - 2 * var(--border-width) - var(--token-circle)) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--token-height);
+  padding-inline: var(--token-pad);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-surface);
+  /* Same subtle outline as badges, so tokens stay visible on surface-colored backgrounds like a hovered row. */
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  user-select: none;
+}
+.token--sm { --token-height: calc(var(--control-height-sm) - var(--space-1)); --token-pad: calc(var(--space-2) - 2px + var(--radius-h-padding)); --token-circle: calc(var(--avatar-size-xs) - var(--space-1)); font-size: var(--font-size-xs); }
+/* An avatar as the first icon keeps its own size and sits the same distance from the top, bottom and start edges. */
+.token > .avatar.token__icon { --avatar-size: var(--token-circle); width: var(--avatar-size); height: var(--avatar-size); }
+.token > .avatar.token__icon:first-child { margin-inline-start: calc(var(--token-inset) - var(--token-pad)); }
+/* Variants mirror Button: default is raised, outline is just the border. Badge stays a filled pill. */
+.token--default { background: var(--color-raised); border-color: var(--color-border); border-radius: var(--control-radius); box-shadow: var(--button-shadow); }
+.token--outline { background: transparent; border-color: var(--color-border); border-radius: var(--control-radius); }
+/* In running text a token selects and copies with the words around it (a flex one would copy on its own line), and a long one wraps. */
+/* Sent mentions match Composer's chip: the text's own size and line, the same narrow side room (a narrow no-break space, about 0.125em), border and radius. */
+.mention-token { display: inline; min-height: 0; padding: 0 0.125em; font: inherit; line-height: inherit; border-radius: var(--radius-sm); white-space: normal; user-select: auto; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.token__icon { color: var(--color-text-muted); }
+.token__meta { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
+/* With a menu the token body is the trigger: it takes over the token's inline padding so the hover fills the chip. */
+.token:has(> .token__menu) { padding-inline-start: 0; }
+/* Without a remove button the body takes the end padding too, so the highlight reaches the token's edge. */
+.token:has(> .token__menu):not(:has(> .token__remove)) { padding-inline-end: 0; }
+.token:has(> .token__menu):not(:has(> .token__remove)) .token__body { padding-inline-end: calc(var(--space-2) + var(--radius-h-padding)); }
+/* The dropdown wrapper stretches to the chip so the body's hover fills its full height. */
+.token__menu { display: inline-flex; align-self: stretch; border-radius: inherit; }
+/* The menu trigger is a ghost Button that fills the pill's height and takes its type size and corners. */
+.token__body { align-self: stretch; min-height: 0; padding-inline: calc(var(--space-2) + var(--radius-h-padding)) var(--space-1); font-size: inherit; border-width: 0; border-radius: inherit; }
+.token__body > .button__content, .token__body .button__label { gap: var(--space-1); }
+.token__body:hover, .token__body[aria-expanded="true"] { background: var(--color-surface-hover); }
+.token__body .button__icon--trailing { color: var(--color-text-muted); }
+/* A circle the avatar's size, the same distance from the top, bottom and end edges. */
+.token > .token__remove { min-height: 0; min-width: 0; height: var(--token-circle); width: var(--token-circle); padding: 0; justify-content: center; border-radius: var(--radius-full); color: var(--color-text-muted); }
+.token__remove { margin-inline-end: calc(var(--token-inset) - var(--token-pad)); }
+.token__remove:hover { color: var(--color-danger); background: hsl(from var(--color-danger) h s l / 0.1); }
+.token--draggable { cursor: grab; }
+.token--dragging { opacity: var(--opacity-disabled); }
+.token--drop-before, .token-input__slot.token--drop-before { box-shadow: calc(var(--space-1) * -1) 0 0 var(--color-primary); }
+.token--drop-after, .token-input__slot.token--drop-after { box-shadow: var(--space-1) 0 0 var(--color-primary); }
+

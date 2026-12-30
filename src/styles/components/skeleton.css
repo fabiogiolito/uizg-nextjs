@@ -1,0 +1,15 @@
+/* ---- Skeleton ----
+   Grey placeholders in the shape of the content that is loading. Text lines are sized and spaced like
+   real lines; the sweep reuses Shimmer's keyframes and stops under reduced motion. */
+/* Tints of the text color, so blocks read on any background in light and dark themes. */
+.skeleton { --skeleton-fill: color-mix(in srgb, var(--color-text) 9%, transparent); --skeleton-sweep: color-mix(in srgb, var(--color-text) 4%, transparent); display: block; flex: none; width: 100%; height: var(--control-height); background: var(--skeleton-fill); border-radius: var(--radius); }
+.skeleton--text { height: calc(1em * var(--skeleton-line-scale)); margin-block: calc((1em * var(--line-height) - 1em * var(--skeleton-line-scale)) / 2); border-radius: var(--radius-full); }
+.skeleton--last { width: 60%; }
+.skeleton--circle { width: var(--avatar-size); height: var(--avatar-size); border-radius: 50%; }
+.skeleton-lines { display: flex; flex-direction: column; width: 100%; }
+.skeleton--animate {
+  background: linear-gradient(90deg, var(--skeleton-fill) 0%, var(--skeleton-fill) 35%, var(--skeleton-sweep) 50%, var(--skeleton-fill) 65%, var(--skeleton-fill) 100%) 0 0 / 250% 100%;
+  animation: shimmer 2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .skeleton--animate { animation: none; } }
+

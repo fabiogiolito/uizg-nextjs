@@ -1,0 +1,35 @@
+/* ---- Progress ----
+   A pill track with the indicator inside.
+   Colors set --progress-accent; without one the indicator uses the text color. */
+.progress { --progress-accent: var(--color-text); display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
+.progress--bar { width: 100%; }
+.progress--primary { --progress-accent: var(--color-primary); }
+.progress--success { --progress-accent: var(--color-success); }
+.progress--warning { --progress-accent: var(--color-warning); }
+.progress--danger { --progress-accent: var(--color-danger); }
+.progress--bar .progress__track { position: relative; flex: 1; height: var(--progress-height); background: var(--color-surface-hover); border-radius: var(--radius-full); overflow: hidden; }
+.progress--bar .progress__indicator { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--progress-accent); border-radius: inherit; transition: width var(--ease-in-out-duration) var(--ease-in-out); }
+.progress--bar.progress--sm .progress__track { height: var(--progress-height-sm); }
+.progress--bar.progress--lg .progress__track { height: var(--progress-height-lg); }
+.progress__value { font-size: var(--font-size-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+/* Indeterminate: a segment slides across the bar. */
+.progress--bar.progress--indeterminate .progress__indicator { width: 40%; animation: progress-slide 1.6s var(--ease-in-out) infinite; }
+@keyframes progress-slide { from { translate: -100% 0; } to { translate: 250% 0; } }
+@media (prefers-reduced-motion: reduce) { .progress--indeterminate .progress__indicator { animation: none; } }
+/* Segments: separate pills, on ones in the accent, off ones in the track color. Each keeps a minimum
+   width so the meter has a size in a shrink-to-fit slot like a list row's trailing. */
+.progress__segments { flex: 1; display: flex; gap: calc(var(--progress-height) / 2); }
+.progress__segment { flex: 1; min-width: var(--space-3); height: var(--progress-height); background: var(--color-surface-hover); border-radius: var(--radius-full); transition: background-color var(--ease-in-out-duration) var(--ease-in-out); }
+.progress--sm .progress__segment { height: var(--progress-height-sm); }
+.progress--lg .progress__segment { height: var(--progress-height-lg); }
+.progress__segment--on { background: var(--progress-accent); }
+/* Thresholds: segments past a mark set their own --progress-accent; a continuous bar gets hard color
+   stops sized to the track (a container), so they stay in place as the fill grows. Labels sit under
+   each mark, subtle until the fill reaches them, then in the mark's color. */
+.progress--thresholds .progress__track { container-type: inline-size; }
+.progress--thresholds .progress__indicator { background-size: 100cqi 100%; }
+.progress__meter { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.progress .progress__meter > * { flex: none; }
+.progress__marks { position: relative; height: calc(var(--font-size-xs) * var(--line-height)); }
+.progress__mark { position: absolute; translate: -50% 0; font-size: var(--font-size-xs); line-height: var(--line-height); color: var(--color-text-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--ease-in-out-duration) var(--ease-in-out); }
+

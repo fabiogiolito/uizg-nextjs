@@ -1,0 +1,23 @@
+/* ---- Collapsible ---- */
+.collapsible { display: flex; flex-direction: column; }
+/* The trigger is a block ghost Button holding a TextPair: regular weight, wrapping text, the icon
+   on the first line and the chevron centered. */
+.collapsible__trigger { padding-block: var(--button-v-padding); font-weight: var(--font-weight-regular); }
+.collapsible__trigger .button__label { white-space: normal; }
+.collapsible__trigger .button__icon:not(.button__icon--trailing) { color: var(--color-text-muted); }
+.collapsible__trigger .button__icon--trailing { align-self: center; color: var(--color-text-subtle); transition: transform var(--ease-snap-duration) var(--ease-snap); }
+.collapsible--open > .collapsible__trigger .button__icon--trailing { transform: rotate(180deg); }
+/* Height animation: the content is a grid row that goes from 0fr to 1fr. */
+.reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
+.reveal--open { grid-template-rows: 1fr; }
+/* Clipped at all times, with a small clip margin so focus rings and shadows inside still show.
+   No overflow switching, so a closed reveal can never leak content. */
+.reveal__inner { overflow: clip; overflow-clip-margin: var(--space-1); min-height: 0; }
+.reveal:not(.reveal--open) .reveal__inner { overflow-clip-margin: 0; }
+.collapsible--inline .collapsible__content > .reveal__inner > * { padding: var(--space-2) var(--button-h-padding) var(--space-3); }
+/* Panel: the whole header is the click target, content expands inside the bordered box. */
+.collapsible--panel { background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--card-radius); box-shadow: var(--shadow-sm); }
+.collapsible--panel .collapsible__trigger { padding: var(--card-padding) var(--card-h-padding); border-radius: inherit; }
+.collapsible--panel.collapsible--open .collapsible__trigger { border-end-start-radius: 0; border-end-end-radius: 0; }
+.collapsible--panel .collapsible__content > .reveal__inner > * { padding: 0 var(--card-h-padding) var(--card-padding); }
+

@@ -1,0 +1,49 @@
+/* ---- Drop zone ---- */
+.drop-zone__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* Standalone: a dashed area that is also a button opening the file picker. */
+.drop-zone--standalone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-8) var(--card-h-padding);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: calc(var(--border-width) * 2) dashed var(--color-border-strong);
+  border-radius: var(--container-radius);
+  cursor: pointer;
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out);
+}
+.drop-zone--standalone:hover { border-color: var(--color-text-subtle); }
+.drop-zone--standalone:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.drop-zone--standalone.drop-zone--dragging { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.drop-zone--standalone.drop-zone--disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.drop-zone__icon { width: calc(var(--icon-size) * 2); height: calc(var(--icon-size) * 2); color: var(--color-text-subtle); }
+.drop-zone--dragging .drop-zone__icon { color: var(--color-primary-text); }
+/* Target: wraps an element; an overlay fades in while files are dragged over it. */
+.drop-zone--target { position: relative; }
+.drop-zone__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--inline-gap);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary-text);
+  background: color-mix(in srgb, var(--color-primary-soft) 85%, transparent);
+  border: calc(var(--border-width) * 2) dashed var(--color-primary);
+  border-radius: var(--container-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease-out-duration) var(--ease-out);
+}
+.drop-zone--dragging .drop-zone__overlay { opacity: 1; }
+/* While dragging, children must not steal the events, or the overlay flickers. */
+.drop-zone--dragging > :not(.drop-zone__overlay) { pointer-events: none; }
+

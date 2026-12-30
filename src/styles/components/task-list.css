@@ -1,0 +1,32 @@
+/* ---- Task list ---- */
+.task-list { min-width: 260px; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: min(var(--container-radius), var(--control-radius) + var(--space-3)); box-shadow: var(--shadow-sm); }
+.task-list__header { display: flex; align-items: center; gap: var(--inline-gap); width: 100%; padding: var(--space-2) calc(var(--space-3) + var(--radius-h-padding)); font: inherit; font-weight: var(--font-weight-medium); color: var(--color-text); text-align: left; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.task-list__header:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+/* Planning: the title exists but the breakdown is still being written. Surface background, no expand. */
+.task-list--planning { background: var(--color-surface); box-shadow: none; }
+.task-list--planning .task-list__header { cursor: default; }
+.task-list--planning .task-list__header:hover .task-list__icon { opacity: 1; }
+.task-list--planning .task-list__header:hover .task-list__chevron { opacity: 0; }
+.task-list--planning .task-list__count { display: none; }
+/* Status icon and chevron share one slot; hover crossfades to the chevron. */
+.task-list__status { position: relative; display: inline-flex; width: var(--icon-size); height: var(--icon-size); }
+.task-list__status > * { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity var(--ease-out-duration) var(--ease-out), transform var(--ease-out-duration) var(--ease-out); }
+.task-list__chevron { opacity: 0; color: var(--color-text-subtle); transform: rotate(-90deg); }
+.task-list__chevron--open { transform: none; }
+.task-list__header:hover .task-list__icon, .task-list__header:focus-visible .task-list__icon { opacity: 0; }
+.task-list__header:hover .task-list__chevron, .task-list__header:focus-visible .task-list__chevron { opacity: 1; }
+.task-list__icon--done { color: var(--color-success); }
+.task-list__icon--progress { color: var(--color-text); }
+.task-list__icon--progress circle { transition: stroke-dasharray var(--ease-in-out-duration) var(--ease-in-out); }
+.task-list__item .task-list__icon { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
+.task-list__title { flex: 1; }
+.task-list__count { font-variant-numeric: tabular-nums; }
+.task-list__items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: var(--space-1) calc(var(--space-3) + var(--radius-h-padding)) var(--space-3); list-style: none; }
+.task-list__item { display: flex; align-items: center; gap: var(--inline-gap); }
+.task-list__label { transition: color var(--ease-in-out-duration) var(--ease-in-out); }
+.task-list__item--done .task-list__label { color: var(--color-text-subtle); text-decoration: line-through; }
+.task-list__item--done .task-list__icon { color: var(--color-text-subtle); }
+.task-list__item--active .task-list__icon { color: var(--color-text); }
+.task-list__item--pending .task-list__label, .task-list__item--pending .task-list__icon { color: var(--color-text-subtle); }
+.message__tasks { max-width: 100%; }
+

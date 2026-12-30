@@ -1,0 +1,4 @@
+/* ---- Link ---- */
+.link { color: var(--color-primary-text); text-decoration: underline; text-underline-offset: 2px; transition: color var(--ease-out-duration) var(--ease-out); }
+.link:hover { color: var(--color-primary-hover); }
+

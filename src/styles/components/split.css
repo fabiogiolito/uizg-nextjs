@@ -1,0 +1,17 @@
+/* ---- Split ----
+   Primary content plus an optional pane on the end side. The pane width is a grid track, clamped
+   between min and max, so opening and closing animate the track while the pane fades. */
+.split { --split-size: 40%; display: grid; grid-template-columns: minmax(var(--split-min-primary), 1fr) 0px; height: 100%; min-height: 0; transition: grid-template-columns var(--ease-out-duration) var(--ease-out); }
+.split--open { grid-template-columns: minmax(var(--split-min-primary), 1fr) clamp(var(--split-min), var(--split-size), min(var(--split-max), 100% - var(--split-min-primary))); }
+.split--dragging { transition: none; user-select: none; }
+.split__primary { min-width: 0; min-height: 0; overflow: auto; }
+/* Closed, the pane is a 0px column: clipped and borderless so it adds no overflow to a scrolling ancestor. */
+.split__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.split--open .split__pane { border-inline-start: var(--border-width) solid var(--color-border); }
+.split--open .split__pane { opacity: 1; transition-delay: calc(var(--ease-out-duration) / 2); }
+.split__pane-content { height: 100%; overflow: auto; }
+/* Drag handle straddling the divider line, highlighted on hover and while dragging. */
+.split__divider { position: absolute; top: 0; bottom: 0; left: calc(var(--space-1) * -1); width: var(--space-2); cursor: col-resize; touch-action: none; z-index: 1; }
+.split__divider::after { content: ""; position: absolute; inset: 0 calc(var(--space-1) - 1px); background: var(--color-primary); opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.split__divider:hover::after, .split--dragging .split__divider::after { opacity: 1; }
+

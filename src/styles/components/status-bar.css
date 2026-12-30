@@ -1,0 +1,14 @@
+/* ---- Status bar ----
+   A thin strip of small items along the bottom of a window. Items that are buttons tint on hover. */
+.status-bar { display: flex; align-items: stretch; gap: var(--space-1); height: var(--status-bar-height); padding-inline: var(--space-1); font-size: var(--font-size-xs); color: var(--color-text-muted); background: var(--color-surface); border-top: var(--border-width) solid var(--color-border); user-select: none; }
+.status-bar__trailing { display: flex; align-items: stretch; gap: var(--space-1); margin-inline-start: auto; }
+.status-bar__item { display: inline-flex; align-items: center; gap: var(--space-1); padding-inline: var(--space-2); white-space: nowrap; color: inherit; font-variant-numeric: tabular-nums; }
+/* Clickable items are small ghost Buttons brought back to the bar's text: inherited size, weight and color, no minimum height. */
+.status-bar__item.button { min-height: 0; width: auto; font-size: inherit; font-weight: inherit; border-radius: var(--radius-sm); }
+.status-bar__item.button:hover { color: var(--color-text); }
+.status-bar__item .button__content { gap: var(--space-1); }
+.status-bar__item--primary { color: var(--color-primary-text); }
+.status-bar__item--success { color: var(--color-success); }
+.status-bar__item--warning { color: var(--color-warning); }
+.status-bar__item--danger { color: var(--color-danger); }
+

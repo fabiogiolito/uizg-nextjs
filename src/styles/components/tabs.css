@@ -1,0 +1,43 @@
+/* ---- Tabs ----
+   .tabs__tab wraps a ghost button and owns the underline, so plain buttons in the row keep their look.
+   The button keeps its own radius and hover, lifted off the underline by a small gap. */
+.tabs { display: flex; align-items: center; gap: var(--space-2); min-width: 0; border-bottom: var(--border-width) solid var(--color-border); }
+/* Tabs that don't fit scroll sideways. The padding, cancelled by the margins, keeps the underline and focus ring from being clipped. */
+.tabs__list {
+  --tabs-ring: max(var(--space-1), var(--focus-ring-offset) + var(--focus-ring-width));
+  display: flex;
+  align-self: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-block: calc(var(--tabs-ring) * -1) calc(var(--border-width) * -1);
+  padding-block: var(--tabs-ring) var(--border-width);
+  overflow: auto hidden;
+  scroll-padding-inline: var(--tabs-ring);
+  scrollbar-width: none;
+}
+.tabs__list::-webkit-scrollbar { display: none; }
+/* Sideways only while the ring shows, so tabs flush with a scrolling panel don't make it scroll. */
+.tabs__list:has(:focus-visible) { margin-inline: calc(var(--tabs-ring) * -1); padding-inline: var(--tabs-ring); }
+.tabs--block .tabs__list { flex: 1; }
+.tabs--block .tabs__tab { flex: 1; }
+/* Room only under the tab, for the underline: the top lines up with the container like any other content. */
+.tabs__tab { position: relative; display: flex; align-self: stretch; padding-block: 0 var(--space-2); }
+.tabs__tab > .button { flex: 1; justify-content: center; color: var(--color-text-muted); }
+.tabs__tab > .button:hover { color: var(--color-text); }
+.tabs__tab::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: calc(var(--border-width) * -1);
+  height: 2px;
+  background: transparent;
+  transition: background var(--ease-snap-duration) var(--ease-snap);
+}
+.tabs__tab--active > .button { color: var(--color-text); }
+.tabs__tab--active::after { background: var(--color-primary); }
+/* Content placed at the end of the tab row, e.g. a search input. */
+.tabs__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; padding-inline-start: var(--space-3); }
+/* On a narrow row a search field gives up its width along with the tabs; buttons keep theirs. */
+.tabs > .button { flex: none; }
+:where(.tabs__trailing > .input) { min-width: 6rem; }
+.tabs__trailing > .input > .input__control { width: 100%; }
+

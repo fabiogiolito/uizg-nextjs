@@ -1,0 +1,80 @@
+/* ---- Toast ----
+   The toaster hugs its corner with padding, so nothing clips shadows. Non-urgent toasts sit on a
+   rail: absolutely positioned at the anchored edge and moved along it by --offset, which the
+   Toaster computes from measured heights. Collapsed, older toasts peek out behind the newest;
+   expanded, each one is offset by the ones before it. Both the rail height and the offsets
+   transition, so the stack slides open. Urgent toasts render outside the rail, always visible. */
+/* The toaster is inside a host that moves: here on the page, or, while a modal dialog is open, into that dialog as a popover.
+   A popover is in the browser's top layer, so nothing of the dialog covers or clips it; the browser's popover box is undone. */
+.toaster-slot, .toaster-host { display: contents; }
+.toaster-host:popover-open { display: block; position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; overflow: visible; color: inherit; background: none; border: 0; }
+.toaster { position: fixed; z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-2); width: min(calc(var(--toast-width) + var(--toast-offset) * 2), 100vw); padding: var(--toast-offset); pointer-events: none; }
+.toaster > * { pointer-events: auto; }
+.toaster:focus { outline: none; }
+/* Live regions for screen readers: present before any toast arrives, never visible. */
+/* Bottom toasts stay above a BottomBar, or above the app's own bar with --toast-bottom-offset. */
+.toaster--bottom-right { right: 0; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); }
+.toaster--bottom-left { left: 0; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); }
+.toaster--bottom-center { left: 50%; bottom: max(var(--toast-bottom-offset), var(--bottom-bar-height, 0px)); transform: translateX(-50%); }
+.toaster--top-right { right: 0; top: 0; }
+.toaster--top-left { left: 0; top: 0; }
+.toaster--top-center { left: 50%; top: 0; transform: translateX(-50%); }
+/* Top positions: the newest toast is at the top, so the list grows downward. */
+.toaster--top-right, .toaster--top-left, .toaster--top-center { flex-direction: column; }
+
+/* Inner padding as large as the shadow spread, so the scroll box never clips it. */
+.toaster__stack { --toast-shadow-room: var(--space-8); overflow: visible; margin: calc(var(--toast-shadow-room) * -1); padding: var(--toast-shadow-room); }
+.toaster--expanded .toaster__stack { overflow-y: auto; max-height: min(60vh, 480px); overscroll-behavior: contain; }
+.toaster__rail { position: relative; transition: height var(--ease-out-duration) var(--ease-out); }
+/* --inset narrows each toast behind the front one on both sides, keeping them centered. */
+.toaster__rail > .toast { --inset: 0px; position: absolute; left: var(--inset); right: var(--inset); z-index: calc(100 - var(--i)); overflow: hidden; transition: transform var(--ease-out-duration) var(--ease-out), height var(--ease-out-duration) var(--ease-out), left var(--ease-out-duration) var(--ease-out), right var(--ease-out-duration) var(--ease-out), opacity var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out); }
+.toaster:not(.toaster--expanded) .toast--behind { --inset: calc(var(--i) * var(--space-2)); }
+/* The corner close button hangs outside the frame, so the front toast must not clip. */
+.toaster__rail > .toast:not(.toast--behind), .toaster--expanded .toaster__rail > .toast { overflow: visible; }
+.toaster--bottom-right .toaster__rail > .toast, .toaster--bottom-left .toaster__rail > .toast, .toaster--bottom-center .toaster__rail > .toast { bottom: 0; transform: translateY(calc(var(--offset) * -1)); }
+.toaster--top-right .toaster__rail > .toast, .toaster--top-left .toaster__rail > .toast, .toaster--top-center .toaster__rail > .toast { top: 0; transform: translateY(var(--offset)); }
+/* Behind the newest: surface background for contrast, content hidden until spread. */
+.toaster:not(.toaster--expanded) .toast--behind { background: var(--color-surface); }
+.toaster:not(.toaster--expanded) .toast--behind > * { visibility: hidden; }
+.toaster:not(.toaster--expanded) .toast--behind { opacity: calc(1 - (var(--i) - 1) * 0.35); }
+.toaster:not(.toaster--expanded) .toaster__rail > .toast[style*="--i: 3"], .toaster:not(.toaster--expanded) .toaster__rail > .toast[style*="--i: 4"] { opacity: 0; }
+
+.toaster__bar { position: relative; z-index: 300; display: flex; justify-content: flex-end; opacity: 0; pointer-events: none; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.toaster--top-left .toaster__bar, .toaster--bottom-left .toaster__bar { justify-content: flex-start; }
+.toaster--top-center .toaster__bar, .toaster--bottom-center .toaster__bar { justify-content: center; }
+.toaster__bar--visible { opacity: 1; pointer-events: auto; }
+/* The bar sits on the side away from the anchored edge: above a bottom stack, below a top stack. */
+.toaster--top-right .toaster__bar, .toaster--top-left .toaster__bar, .toaster--top-center .toaster__bar { order: 1; }
+
+.toast {
+  --toast-accent: var(--color-text-muted);
+  position: relative;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: min(var(--container-radius), var(--control-radius) + var(--space-3));
+  box-shadow: var(--shadow-lg);
+  animation: toast-in var(--ease-out-duration) var(--ease-out);
+}
+.toast--primary { --toast-accent: var(--color-primary); }
+.toast--success { --toast-accent: var(--color-success); }
+.toast--warning { --toast-accent: var(--color-warning); }
+.toast--danger { --toast-accent: var(--color-danger); }
+.toast--urgent { z-index: 200; border-color: var(--toast-accent); }
+.toast--leaving { animation: toast-out var(--ease-out-duration) var(--ease-out) forwards; pointer-events: none; }
+/* Enter and leave along the anchored edge: up from the bottom, down from the top. */
+.toaster--bottom-right .toast, .toaster--bottom-left .toast, .toaster--bottom-center .toast { --toast-from-y: 100%; }
+.toaster--top-right .toast, .toaster--top-left .toast, .toaster--top-center .toast { --toast-from-y: -100%; }
+@keyframes toast-in { from { opacity: 0; translate: 0 var(--toast-from-y, 0); } }
+@keyframes toast-out { to { opacity: 0; translate: 0 var(--toast-from-y, 0); } }
+@media (prefers-reduced-motion: reduce) { .toast, .toast--leaving { animation: none; } .toast--leaving { opacity: 0; } .toaster__rail, .toaster__rail > .toast { transition: none; } }
+
+.toast__body { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--space-3) var(--card-h-padding); }
+.toast__icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--toast-accent); }
+.toast__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.toast__actions { display: flex; gap: var(--space-1); }
+/* Close button in the top-right corner, shown on hover or focus. */
+.toast .toast__dismiss { position: absolute; top: calc(var(--space-2) * -1); right: calc(var(--space-2) * -1); min-height: 0; width: calc(var(--icon-size) + var(--space-2)); height: calc(var(--icon-size) + var(--space-2)); border-radius: var(--radius-full); color: var(--color-text-muted); background: var(--color-raised); border: var(--border-width) solid var(--color-border); box-shadow: var(--shadow-sm); opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.toast:hover .toast__dismiss, .toast:focus-within .toast__dismiss { opacity: 1; }
+.toast .toast__dismiss:hover { background: var(--color-surface-hover); color: var(--color-text); }
+

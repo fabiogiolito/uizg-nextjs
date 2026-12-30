@@ -1,0 +1,24 @@
+/* ---- Autocomplete ---- */
+.autocomplete { display: flex; flex-direction: column; min-width: 0; }
+/* Popover reset, anchored under the field, same width as the field, flipping above when needed. */
+.autocomplete__menu { margin: 0; inset: auto; padding: 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block; width: anchor-size(width); min-width: 0; max-height: 280px; overflow-y: auto; margin-block: var(--space-1); }
+.autocomplete__menu:popover-open { display: block; }
+.autocomplete__status { padding: var(--space-2) var(--button-h-padding); }
+.autocomplete__option--active { background: var(--color-surface); }
+/* Options follow the field size: a small field gets small rows, like small buttons. */
+.autocomplete:has(> .input--sm) .autocomplete__option { min-height: var(--control-height-sm); font-size: var(--font-size-sm); padding-inline: calc(var(--button-h-padding) * 0.86); }
+.autocomplete:has(> .input--sm) .autocomplete__status { font-size: var(--font-size-xs); }
+.autocomplete__option--create { color: var(--color-primary-text); }
+
+/* Wrapping field for tokens */
+.input--wrap { height: auto; min-height: var(--control-height); flex-wrap: wrap; gap: var(--space-1); padding-block: calc(var(--space-1) - var(--border-width)); }
+.input--wrap .input__icon, .input--wrap .input__addon--prepend { margin-inline-end: var(--space-1); }
+/* Tokens sit close to the edge; when an icon or prepend comes first the padding stays as usual. */
+.input--wrap:has(> .token-input__tokens:first-child) { padding-inline-start: calc(var(--space-1) - var(--border-width)); }
+.input--wrap .input__control { flex: 1 0 80px; min-height: calc(var(--control-height) - var(--space-2)); }
+/* After tokens, the text control gets its own inset so the caret and placeholder sit away from the
+   last token and, when it wraps to a new line, away from the field edge. */
+.input--wrap .token-input__tokens ~ .input__control { padding-inline-start: var(--space-2); }
+.token-input__tokens { display: contents; }
+.token-input__slot { display: inline-flex; }
+

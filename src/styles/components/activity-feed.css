@@ -1,0 +1,22 @@
+/* ---- Activity feed ----
+   Events on a vertical line. Each item draws the segment from its marker down to the next one, so
+   the last item of a group ends the line. Markers are avatars or icon discs of the same size. */
+.activity-feed { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.activity-feed__group { display: flex; flex-direction: column; gap: var(--space-3); }
+.activity-feed__list { display: flex; flex-direction: column; gap: var(--activity-feed-gap); margin: 0; padding: 0; list-style: none; }
+.activity-feed__item { --avatar-size: var(--activity-feed-marker-size); position: relative; display: flex; gap: var(--space-3); min-width: 0; }
+.activity-feed__item:not(:last-child)::before { content: ""; position: absolute; top: calc(var(--activity-feed-marker-size) + var(--space-1)); bottom: calc(var(--activity-feed-gap) * -1 + var(--space-1)); inset-inline-start: calc(var(--activity-feed-marker-size) / 2 - var(--border-width)); width: calc(var(--border-width) * 2); background: var(--color-border); border-radius: var(--radius-full); }
+.activity-feed__marker { display: flex; flex: none; align-items: center; justify-content: center; width: var(--activity-feed-marker-size); height: var(--activity-feed-marker-size); }
+.activity-feed__marker--icon { font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-full); }
+.activity-feed__marker--primary { color: var(--color-primary-text); background: var(--color-primary-soft); border-color: transparent; }
+.activity-feed__marker--success { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__marker--warning { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__marker--danger { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 12%, var(--color-bg)); border-color: transparent; }
+.activity-feed__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; }
+/* The first line centers on the marker. */
+.activity-feed__line { margin: 0; padding-block: calc((var(--activity-feed-marker-size) - var(--font-size-base) * var(--line-height)) / 2); font-size: var(--font-size-base); line-height: var(--line-height); color: var(--color-text-muted); }
+.activity-feed__actor { font-weight: var(--font-weight-medium); color: var(--color-text); }
+.activity-feed__line .link, .activity-feed__line a { color: var(--color-text); }
+.activity-feed__time { white-space: nowrap; }
+.activity-feed__content { min-width: 0; }
+

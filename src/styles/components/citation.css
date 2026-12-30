@@ -1,0 +1,25 @@
+/* ---- Citations ----
+   Inline markers and the list share one CSS counter, reset per message, so the numbers match. */
+.cite { display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); margin-inline: 2px; font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); vertical-align: super; cursor: default; transition: background var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out); }
+.cite::before { counter-increment: citation; content: counter(citation); }
+.tooltip:hover .cite, .cite__link:hover .cite { color: var(--color-primary-contrast); background: var(--color-primary); }
+.cite__link { text-decoration: none; }
+.citations__row { display: flex; align-items: center; gap: var(--space-3); }
+.citations__row > .message__meta { flex: 0 1 auto; }
+/* A small ghost Button, pulled back by its padding so the label lines up with the message text. */
+.citations__toggle { margin-inline-start: calc(var(--button-h-padding) * -0.86); font-weight: var(--font-weight-regular); color: var(--color-text-subtle); }
+.citations__toggle:hover { color: var(--color-text-muted); }
+.citations__toggle .button__label { gap: var(--space-1); }
+.citations__chevron { transition: transform var(--ease-snap-duration) var(--ease-snap); }
+.citations__chevron--open { transform: rotate(180deg); }
+.citations__list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-2) 0 0; list-style: none; font-size: var(--font-size-sm); }
+.citations__item { display: flex; align-items: baseline; gap: var(--space-2); }
+.citations__number { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1; color: var(--color-text-muted); background: var(--color-surface-hover); border-radius: var(--radius-sm); }
+.citations__number::before { counter-increment: citation; content: counter(citation); }
+.citations__title { color: var(--color-text); text-decoration: none; }
+a.citations__title:hover { text-decoration: underline; text-underline-offset: 2px; }
+.citations__separator, .citations__source { color: var(--color-text-subtle); }
+.message__citations { align-self: stretch; }
+/* The list resets the counter so it starts at 1 independently of the inline markers. */
+.citations__list { counter-reset: citation; }
+

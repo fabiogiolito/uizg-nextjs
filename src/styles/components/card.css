@@ -1,0 +1,44 @@
+/* ---- Card ---- */
+.card {
+  --card-pad-x: var(--card-h-padding);
+  --card-pad-y: var(--card-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--card-radius);
+}
+.card--surface { background: var(--color-surface); }
+.card--elevated { border-color: transparent; box-shadow: var(--shadow); }
+.card--ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.card--grow { flex: 1; min-width: 0; }
+/* Padding sizes, all sides or per axis. Per-axis rules come last so they win. */
+.card--sm { --card-pad-x: calc(var(--card-h-padding) * 0.5); --card-pad-y: calc(var(--card-padding) * 0.5); }
+.card--lg { --card-pad-x: calc(var(--card-h-padding) * 1.5); --card-pad-y: calc(var(--card-padding) * 1.5); }
+.card--x-sm { --card-pad-x: calc(var(--card-h-padding) * 0.5); }
+.card--x-md { --card-pad-x: var(--card-h-padding); }
+.card--x-lg { --card-pad-x: calc(var(--card-h-padding) * 1.5); }
+.card--y-sm { --card-pad-y: calc(var(--card-padding) * 0.5); }
+.card--y-md { --card-pad-y: var(--card-padding); }
+.card--y-lg { --card-pad-y: calc(var(--card-padding) * 1.5); }
+.card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--inline-gap); }
+.card__title { flex: 1; }
+.card__body { line-height: var(--line-height-relaxed); }
+.card__footer { display: flex; gap: var(--inline-gap); justify-content: flex-end; }
+/* Sections: the outer card drops its padding and lays out header, child cards and footer as divided
+   bands, each keeping its own padding and background. A grow section fills the remaining space and
+   scrolls, so give the outer card a height (column) or let it fill its width (row). */
+.card--sections { padding: 0; gap: 0; overflow: hidden; }
+.card--sections > .card__header, .card--sections > .card__footer { padding: var(--card-pad-y) var(--card-pad-x); }
+.card--sections > .card { flex: none; border: 0; border-radius: 0; box-shadow: none; }
+/* After the card reset so the divider wins on section cards too. */
+.card--sections > :not(:first-child) { border-top: var(--border-width) solid var(--color-border); }
+.card--sections > .card--grow { flex: 1; min-height: 0; overflow-y: auto; }
+/* Row: sections sit side by side with the divider on the inline edge. Header and footer, if any, still span the full width. */
+.card--sections-row { flex-direction: row; flex-wrap: wrap; }
+.card--sections-row > .card__header, .card--sections-row > .card__footer { flex-basis: 100%; }
+.card--sections-row > .card + .card { border-top: 0; border-inline-start: var(--border-width) solid var(--color-border); }
+.card--sections-row > .card--grow { min-width: 0; min-height: auto; overflow-y: visible; }
+

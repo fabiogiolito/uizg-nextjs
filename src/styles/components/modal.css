@@ -1,0 +1,56 @@
+/* ---- Modal ---- */
+.modal {
+  position: fixed;
+  width: min(var(--modal-width), calc(100vw - var(--page-padding) * 2));
+  max-height: calc(100vh - var(--page-padding) * 2);
+  padding: 0;
+  inset: 0;
+  margin: auto;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  /* At most concentric around its contents: a control's radius plus the padding around it. */
+  border-radius: var(--card-radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+/* An open modal centers in the viewport whatever sibling-spacing rules its parent has (e.g. `> * + * { margin-top }`). */
+.modal:modal { margin: auto; }
+.modal::backdrop { background: hsl(0 0% 0% / 0.4); }
+/* The page behind an open modal does not scroll. A non-modal one (modal={false}) sits beside the page instead,
+   above it but below popovers. */
+html:has(.modal:modal) { overflow: hidden; }
+.modal[open]:not(:modal) { z-index: var(--z-panel); }
+/* Menus and lists take focus as a whole when opened with the pointer; items show the focus ring. */
+.dropdown__list:focus { outline: none; }
+/* Menus of items (dropdowns, the command palette): items cap their radius so a large --radius doesn't make them
+   pills, and the container is exactly concentric around them (item radius + list padding), so its corners
+   never clip the first or last item. */
+.dropdown__list .list__item, .command-palette__item.button { border-radius: var(--menu-item-radius); }
+/* showModal() already makes the rest of the page inert; this stops it scrolling behind the modal. */
+body:has(.modal:modal) { overflow: hidden; }
+.modal--sm { width: min(var(--modal-width-sm), calc(100vw - var(--page-padding) * 2)); }
+.modal--lg { width: min(var(--modal-width-lg), calc(100vw - var(--page-padding) * 2)); }
+.modal--xl { width: min(var(--modal-width-xl), calc(100vw - var(--page-padding) * 2)); min-height: min(var(--modal-min-height-xl), calc(100vh - var(--page-padding) * 2)); }
+.modal--full { width: calc(100vw - var(--page-padding) * 2); height: calc(100vh - var(--page-padding) * 2); }
+.modal__panel { display: flex; flex-direction: column; max-height: inherit; min-height: inherit; height: 100%; }
+.modal__header { display: flex; align-items: flex-start; gap: var(--inline-gap); padding: var(--card-padding) var(--card-h-padding) 0; }
+.modal__title { flex: 1; }
+.modal__close { margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1) 0 0; }
+/* No header: the close button floats where it would sit in one, over the body. */
+.modal__close--floating { position: absolute; z-index: 1; top: calc(var(--card-padding) - var(--space-1)); inset-inline-end: calc(var(--card-h-padding) - var(--space-2)); margin: 0; }
+.modal__header .modal__close { flex: none; margin-inline-start: auto; }
+.modal__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--card-padding) var(--card-h-padding); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
+/* sm/md: body and footer are one visual block, so the footer gets extra space above the actions. */
+.modal__footer { display: flex; justify-content: flex-end; gap: var(--inline-gap); padding: var(--space-2) var(--card-h-padding) var(--card-padding); }
+/* No body between header and footer (typical for alerts): give the actions a full padding step. */
+.modal__header + .modal__footer { padding-top: var(--card-padding); }
+.modal--sm .modal__footer { padding-top: var(--space-6); }
+.modal--lg .modal__body, .modal--xl .modal__body, .modal--full .modal__body { border-block: var(--border-width) solid var(--color-border); margin-top: var(--card-padding); }
+.modal--lg .modal__footer, .modal--xl .modal__footer, .modal--full .modal__footer { padding-top: var(--card-padding); }
+/* Enter animation using @starting-style, exit handled by the dialog closing. */
+.modal[open] { animation: modal-in var(--ease-out-duration) var(--ease-out); }
+.modal[open]::backdrop { animation: backdrop-in var(--ease-out-duration) var(--ease-out); }
+@keyframes modal-in { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+

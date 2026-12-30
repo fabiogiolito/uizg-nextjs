@@ -1,0 +1,6 @@
+/* ---- Scatter chart ----
+   A Chart with a point per datum on two value axes, bubbles when points have a size, and an optional trend line per series. */
+.scatter__bubble { fill-opacity: var(--scatter-bubble-opacity); stroke-width: 1px; }
+.scatter__trend { opacity: var(--scatter-trend-opacity); }
+.scatter__active { stroke: var(--color-text); }
+

@@ -12,8 +12,12 @@ const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8")
 const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const varsIn = (css: string) => Array.from(new Set(Array.from(stripComments(css).matchAll(/var\(\s*(--[\w-]+)/g), (m) => m[1])));
 
-/** Splits components.css on its "---- Name ----" markers and lists the tokens each block uses. */
-export function getCssBlocks(css = read("src/styles/components.css")): CssBlock[] {
+/** The full stylesheet: components.css with its imports, one file per component, joined in order. */
+const readComponentsCss = () =>
+  Array.from(read("src/styles/components.css").matchAll(/@import "\.\/(.+?)";/g), (m) => read(`src/styles/${m[1]}`)).join("");
+
+/** Splits the stylesheet on its "---- Name ----" markers and lists the tokens each block uses. */
+export function getCssBlocks(css = readComponentsCss()): CssBlock[] {
   const parts = css.split(/\/\* ---- /);
   const blocks: CssBlock[] = [];
   for (const part of parts.slice(1)) {
@@ -77,7 +81,7 @@ const readSources = () =>
  */
 export function getTokenUsage(
   entries: Pick<DocEntry, "slug" | "name" | "cssBlocks">[],
-  { tokensCss = read("public/tokens.css"), css = read("src/styles/components.css"), sources = readSources() } = {},
+  { tokensCss = read("public/tokens.css"), css = readComponentsCss(), sources = readSources() } = {},
 ): Record<string, TokenUsage> {
   const norm = (s: string) => s.replace(/\(.*/, "").replace(/[^a-z0-9]/gi, "").toLowerCase();
   const pages = entries.map((e) => ({ keys: e.cssBlocks.map(norm), key: norm(e.name), user: { name: e.name, href: `/components/${e.slug}` } as TokenUser }));

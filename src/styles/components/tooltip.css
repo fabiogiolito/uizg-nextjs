@@ -1,0 +1,31 @@
+/* ---- Tooltip ----
+   Portaled and anchored to the trigger, so no container can clip or cover it. Each side sets a
+   position-area; the fallbacks flip it when it would leave the viewport. */
+.tooltip { position: relative; display: inline-flex; }
+.tooltip__content {
+  position: fixed;
+  z-index: var(--z-tooltip);
+  max-width: var(--tooltip-max-width);
+  width: max-content;
+  padding: var(--space-1) calc(var(--space-2) + var(--radius-h-padding) * 0.75);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height);
+  color: var(--color-bg);
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 calc(var(--space-1) * -1);
+  transition: opacity var(--ease-out-duration) var(--ease-out), translate var(--ease-out-duration) var(--ease-out);
+  position-try-fallbacks: flip-block, flip-inline;
+}
+.tooltip__content--visible { opacity: 1; translate: none; pointer-events: auto; }
+.tooltip__content--top { position-area: block-start; margin-bottom: var(--space-1); }
+.tooltip__content--bottom { position-area: block-end; margin-top: var(--space-1); }
+.tooltip__content--left { position-area: inline-start; margin-right: var(--space-1); }
+.tooltip__content--right { position-area: inline-end; margin-left: var(--space-1); }
+@supports not (anchor-name: --a) { .tooltip__content { margin: 0; } }
+

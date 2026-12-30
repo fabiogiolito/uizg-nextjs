@@ -1,0 +1,23 @@
+/* ---- Composer ----
+   A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
+.composer { --composer-radius: min(var(--container-radius), var(--control-radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--field-border-color); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
+.composer:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
+/* The main chat composer gets a larger shadow so it stands out from the messages. */
+.chat__composer { box-shadow: var(--shadow-lg); }
+.chat__composer:focus-within { box-shadow: var(--shadow-lg), var(--focus-ring-gap), var(--focus-ring); }
+.composer__input { width: 100%; min-height: var(--control-height-lg); max-height: 240px; padding: var(--space-3) calc(var(--space-4) + var(--radius-h-padding)); font: inherit; line-height: var(--line-height-relaxed); color: var(--color-text); background: transparent; border: 0; outline: none; resize: none; field-sizing: content; transition: min-height var(--ease-out-duration) var(--ease-out); }
+.composer__input::placeholder { color: var(--color-text-subtle); }
+.composer__field { position: relative; isolation: isolate; display: flex; align-items: flex-start; }
+/* Aligned with the first line of text: the input's top padding plus half the line-height minus the icon. */
+.composer__leading { flex: none; display: flex; align-items: center; padding-top: calc(var(--space-3) + (1em * var(--line-height-relaxed) - var(--icon-size)) / 2); padding-inline-start: calc(var(--space-3) + var(--radius-h-padding)); color: var(--color-text-muted); }
+.composer__leading ~ .composer__input { padding-inline-start: var(--space-2); }
+.composer:focus-within .composer__input, .composer--active .composer__input { min-height: calc(var(--font-size-base) * var(--line-height-relaxed) * 3 + var(--space-3) * 2); }
+/* Doubled class: AttachmentList's own reset comes later in the file. Lined up with the text; the block padding keeps focus rings unclipped by the scroll. */
+.composer__attachments.composer__attachments { margin: 0; padding: var(--space-1) calc(var(--space-4) + var(--radius-h-padding)) var(--space-3); scroll-padding-inline: calc(var(--space-4) + var(--radius-h-padding)); }
+/* Toolbar height animates like Reveal: a grid row from 0fr to 1fr. */
+.composer__toolbar { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--ease-out-duration) var(--ease-out); }
+.composer__toolbar > * { min-height: 0; overflow: clip; overflow-clip-margin: var(--space-1); padding: 0 var(--space-2); transition: padding-bottom var(--ease-out-duration) var(--ease-out); }
+.composer__drop > .drop-zone__overlay { border-radius: var(--composer-radius); }
+.composer:focus-within .composer__toolbar, .composer--active .composer__toolbar { grid-template-rows: 1fr; }
+.composer:focus-within .composer__toolbar > *, .composer--active .composer__toolbar > * { padding-bottom: var(--space-2); }
+

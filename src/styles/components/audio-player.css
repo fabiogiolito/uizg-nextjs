@@ -1,0 +1,11 @@
+/* ---- Audio player ----
+   One row: round play button, the waveform (the scrubber), time, then optional speed and download.
+   No box of its own, so it sits in a chat bubble or a card as is. */
+.audio-player { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0; }
+.audio-player__play { flex: none; border-radius: var(--radius-full); }
+/* A fixed width (not 100%) so a shrink-to-fit bubble has a size to fit; it grows into wider rows and shrinks in narrow ones. */
+.audio-player__waveform { flex: 1 1 auto; width: var(--audio-player-waveform-width); min-width: var(--space-12); }
+.audio-player__time { flex: none; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; color: var(--color-text-muted); white-space: nowrap; }
+.audio-player__speed { flex: none; font-variant-numeric: tabular-nums; }
+.audio-player .button--ghost { flex: none; }
+

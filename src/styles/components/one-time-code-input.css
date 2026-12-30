@@ -1,0 +1,35 @@
+/* ---- One-time code input ----
+   Boxes drawn over one transparent input that covers them all, so a click anywhere focuses it. The box
+   at the caret shows the focus ring, and a blinking caret while it is empty. */
+.otp { position: relative; display: inline-flex; align-items: center; gap: var(--otp-gap); --otp-box-size: var(--control-height); font-size: var(--font-size-lg); }
+.otp--sm { --otp-box-size: var(--control-height-sm); font-size: var(--font-size-base); }
+.otp--lg { --otp-box-size: var(--control-height-lg); font-size: var(--font-size-title); }
+.otp--error { --color-focus: var(--color-danger); }
+.otp--disabled { opacity: var(--opacity-disabled); }
+.otp__group { display: contents; }
+.otp__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--otp-box-size);
+  height: var(--otp-box-size);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--field-border-color);
+  border-radius: var(--control-radius);
+  box-shadow: var(--input-shadow);
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
+}
+.otp:not(.otp--disabled):hover .otp__box { border-color: var(--field-border-color-hover); }
+.otp--error .otp__box { border-color: var(--color-danger); }
+.otp:focus-within .otp__box--active { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
+.otp:focus-within .otp__box--active:not(.otp__box--filled)::after { content: ""; width: 1px; height: 1em; background: currentColor; animation: otp-caret 1s steps(1) infinite; }
+@keyframes otp-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .otp__box--active::after { animation: none; } }
+.otp__separator { width: var(--space-2); height: calc(var(--border-width) * 3); background: var(--color-border-strong); border-radius: var(--radius-full); }
+.otp__control { position: absolute; inset: 0; width: 100%; padding: 0; font: inherit; color: transparent; caret-color: transparent; background: transparent; border: 0; outline: none; cursor: text; }
+.otp__control::selection { background: transparent; }
+.otp__control:disabled { cursor: not-allowed; }
+

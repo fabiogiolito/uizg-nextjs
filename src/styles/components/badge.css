@@ -1,0 +1,33 @@
+/* ---- Badge ----
+   Same two axes as buttons. Colors set --badge-accent and tint the text; variants decide where the
+   accent goes, falling back to neutrals when no color is set. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: calc(var(--font-size-sm) * var(--line-height) + var(--space-2));
+  padding-inline: var(--badge-h-padding);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height);
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.badge__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+
+.badge--primary { --badge-accent: var(--color-primary); --badge-tint: var(--color-primary-text); --badge-accent-contrast: var(--color-primary-contrast); color: var(--color-primary-text); }
+.badge--success { --badge-accent: var(--color-success); --badge-accent-contrast: var(--color-success-contrast); color: var(--color-success); }
+.badge--warning { --badge-accent: var(--color-warning); --badge-accent-contrast: var(--color-warning-contrast); color: var(--color-warning); }
+.badge--danger { --badge-accent: var(--color-danger); --badge-accent-contrast: var(--color-danger-contrast); color: var(--color-danger); }
+
+.badge--fill { color: var(--badge-accent-contrast, var(--color-bg)); background: var(--badge-accent, var(--color-text)); border-color: transparent; }
+.badge--flat { background: color-mix(in srgb, var(--badge-tint, var(--badge-accent, var(--color-text))) 10%, transparent); border-color: transparent; }
+.badge--outline { background: transparent; border-color: var(--badge-tint, var(--badge-accent, var(--color-text))); }
+.badge--ghost { background: transparent; border-color: transparent; }
+@supports not (color: contrast-color(red)) {
+  .badge--fill { color: var(--color-bg); }
+}
+

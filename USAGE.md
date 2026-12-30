@@ -38,6 +38,22 @@ In the consumer's global CSS, in this order:
 
 Tokens expect the Inter and IBM Plex Mono variables that `src/app/layout.tsx` sets here with `next/font`. Copy those two `next/font` lines into the consumer's root layout and put the same class on `<html>`. The components CSS includes the base reset (box-sizing, body margin, font smoothing), so the consumer needs no Tailwind or other reset.
 
+### Only the CSS you need
+
+`uizg/styles.css` has every component. To load less, ask for the ones you use:
+
+```sh
+node node_modules/uizg/src/styles/css-files.mjs Button Select
+```
+
+It prints the imports, dependencies included. Put them in the global CSS in place of `uizg/styles.css`, after `uizg/tokens.css`. [CSS-FILES.md](CSS-FILES.md) lists the files of every component; the command is safer, because it also covers rules that apply only when two of your components meet.
+
+- **Keep the printed order.** Some files override others at equal specificity.
+- **Files don't import what they depend on**, or a shared file could load twice and win over rules that should beat it. Run the command again when you start using another component.
+- **Content you pass in counts.** For a Badge inside a Card, ask for both.
+- **Prefer one list for the whole app.** To split by page, put the shared files and everything the layout uses in the root layout's CSS, and in a page's CSS only files the layout doesn't load. Next.js can keep a page's CSS after navigation, so loading `button.css` again could override rules that should win. Check those pages by eye, also after navigating between them.
+- **Two files to add yourself:** `uizg/styles/layout.css` if you use the classes `.stack`, `.row` or `.grow`, placed before `divider.css`, and `uizg/styles/touch-mode.css`, always last, if you use [touch mode](#touch-mode). The full order is in `src/styles/components.css`.
+
 ## 4. Import components
 
 ```tsx
@@ -203,7 +219,7 @@ Bottom toasts stay above a `BottomBar`. For your own bar at the bottom of the wi
 
 ## Changing a component
 
-Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
+Edit it here, check it on the docs site, and the consumer picks it up. Its CSS is in `src/styles/components/<name>.css`; a new component gets a file there and a line in `src/styles/components.css`, at the place in the order where its rules should apply. After any change to CSS, class names or imports, run `node src/styles/css-files.mjs --write` and review the diff of `CSS-FILES.md`; without `--write` it only checks. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
 
 ## Changes
 
@@ -261,6 +277,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - DatePicker `editable`: a text input with a calendar button. Dates are typed in the locale's order with any separator, digits only, without a year or year first, and with a time after them with `time`. `onChange` is then `(date | null, { validity, message })`: a rejected entry gives null, its text stays, and `message` is a localized sentence for Field's `hint`. `required` works in native forms, which don't submit a rejected date. `name`, with or without `editable`, submits `2027-12-31` or `2027-12-31T14:30` in local time. New types `DateDetails` and `DateValidity`; new tokens `--date-picker-input-width` and `--date-picker-input-width-time`.
 - DateRangePicker `editable`: two inputs, start and end, typed and checked like DatePicker's, with the calendar and presets behind a button. Either end can be empty, so the value is `{ start: Date | null, end: Date | null }`, and `onChange` also gets `{ start, end }`, each with `validity` and `message`. A start after the end rejects the one edited last (`"out-of-order"`), and fixing either one checks both again. `errors` shows a message under one end, `startName` and `endName` submit them. New types `PartialDateRange` and `DateRangeDetails`; new token `--date-range-picker-input-width`.
 - Calendar with a `defaultMonth` that doesn't show the selected day or today starts keyboard focus on that date instead of losing it.
+- CSS per component: `uizg/styles/<name>.css`, for apps that don't want all of `uizg/styles.css`, which is unchanged. `node node_modules/uizg/src/styles/css-files.mjs Button Select` prints the imports, and [CSS-FILES.md](CSS-FILES.md) lists them for every component. See "Only the CSS you need" above.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

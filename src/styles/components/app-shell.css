@@ -1,0 +1,50 @@
+/* ---- App shell ----
+   Nav column on the start side spanning the full height, header across the top of the content, main
+   scrolling below it. The shell is a size container: under 768px of its own width the nav slides in
+   over the content from the start edge, behind a backdrop, opened by the header's menu button. */
+.app-shell { container: app-shell / inline-size; position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "nav header" "nav main"; height: 100%; min-height: 0; overflow: hidden; background: var(--color-bg); }
+.app-shell--no-nav { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "main"; }
+.app-shell__nav { grid-area: nav; display: flex; min-height: 0; }
+.app-shell__nav > * { flex: none; }
+.app-shell__header { grid-area: header; display: flex; align-items: center; gap: var(--inline-gap); min-height: var(--app-shell-header-height); padding-inline: var(--page-padding); border-bottom: var(--border-width) solid var(--color-border); }
+/* The SideNav header lines up with the shell header: same min-height, border and centering as the
+   shell header, so both borders meet in one line. */
+.app-shell__nav .side-nav:not(.side-nav--collapsed) .side-nav__header, .app-shell__nav .side-nav--peek:hover .side-nav__header { display: flex; flex-direction: column; justify-content: center; min-height: var(--app-shell-header-height); padding-block: var(--space-2); }
+.app-shell__nav .side-nav__toggle { top: calc((var(--app-shell-header-height) - var(--border-width) - var(--control-height-sm)) / 2); }
+.app-shell__main { grid-area: main; min-height: 0; overflow-y: auto; padding: var(--page-padding); }
+.app-shell__main:focus-visible { outline: none; box-shadow: inset var(--focus-ring-gap), inset var(--focus-ring); }
+.app-shell__menu, .app-shell__backdrop { display: none; }
+/* No header content: the bar goes away on wide layouts and only comes back for the menu button. */
+.app-shell--no-header .app-shell__header { display: none; }
+.app-shell--inset.app-shell--no-header .app-shell__main { margin-top: var(--frame-padding); }
+@container app-shell (max-width: 639px) {
+  .app-shell__header, .app-shell__main { grid-column: 1 / -1; }
+  .app-shell__header { padding-inline: var(--space-3); }
+  .app-shell__main { padding: var(--space-4); }
+  .app-shell__menu { display: inline-flex; }
+  .app-shell--no-header:not(.app-shell--no-nav) .app-shell__header { display: flex; }
+  .app-shell--inset.app-shell--no-header:not(.app-shell--no-nav) .app-shell__main { margin-top: 0; }
+  /* The drawer: out of the grid, pinned to the start edge, hidden (so not focusable) until opened.
+     Visibility flips right away on open and only after the slide on close. */
+  /* grid-area: auto so the containing block is the whole shell, not the emptied nav column. */
+  .app-shell__nav { grid-area: auto; position: absolute; inset-block: 0; inset-inline-start: 0; z-index: var(--z-popover); width: min(var(--app-shell-nav-width), 85%); translate: -100% 0; visibility: hidden; box-shadow: var(--shadow-lg); transition: translate var(--ease-out-duration) var(--ease-out), visibility 0s linear var(--ease-out-duration); }
+  .app-shell__nav > * { flex: 1; min-width: 0; }
+  .app-shell__nav .side-nav { width: 100%; }
+  /* In the drawer the rail toggle has nothing to do; the drawer closes instead. */
+  .app-shell__nav .side-nav__toggle { display: none; }
+  :dir(rtl) .app-shell__nav { translate: 100% 0; }
+  .app-shell.app-shell--nav-open .app-shell__nav { translate: 0 0; visibility: visible; transition: translate var(--ease-out-duration) var(--ease-out); }
+  .app-shell__backdrop { display: block; position: absolute; inset: 0; z-index: calc(var(--z-popover) - 1); background: hsl(0 0% 0% / 0.4); opacity: 0; pointer-events: none; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+  .app-shell--nav-open .app-shell__backdrop { opacity: 1; pointer-events: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .app-shell__nav, .app-shell__backdrop { transition: none; } }
+/* Inset: nav and header are chrome on the surface; main is a raised panel like a Card, inset from the
+   shell edge by the Frame padding. Panes inside it run flush to the panel edges. */
+.app-shell--inset { background: var(--color-surface); }
+.app-shell--inset .app-shell__header { border-bottom: 0; }
+.app-shell--inset .app-shell__nav :is(.side-nav__panel, .side-nav__header, .side-nav__footer) { border-color: transparent; }
+.app-shell--inset .app-shell__main { margin: 0 var(--frame-padding) var(--frame-padding); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--container-radius); }
+.app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: 0; }
+.app-shell--inset .app-shell__main:has(> .panes) { padding: 0; overflow: hidden; }
+@container app-shell (max-width: 639px) { .app-shell--inset:not(.app-shell--no-nav) .app-shell__main { margin-inline-start: var(--frame-padding); } }
+

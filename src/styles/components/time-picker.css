@@ -1,0 +1,16 @@
+/* ---- Time picker ----
+   An Input that takes a typed time, with a clock button that opens a scrolling list of times. The
+   same list (.time-list) sits beside the calendar in a DatePicker with `time`, as tall as the calendar. */
+.time-picker__field { width: var(--time-picker-width); }
+.time-picker--block { display: flex; }
+.time-picker--block .time-picker__field { flex: 1; width: auto; }
+.time-picker__field .input__control { font-variant-numeric: tabular-nums; }
+.time-picker__button { color: var(--color-text-muted); }
+.popover__panel.time-picker__panel { min-width: var(--time-list-width); padding: 0; }
+.time-list { position: relative; max-height: var(--time-list-max-height); overflow-y: auto; overscroll-behavior: contain; font-variant-numeric: tabular-nums; }
+/* contain: size takes the list out of the row's height, so stretching makes it exactly as tall as the calendar. */
+.date-picker__times { contain: size; width: var(--time-list-width); max-height: none; padding-inline-start: var(--space-2); border-inline-start: var(--border-width) solid var(--color-border); }
+@media (max-width: 640px) {
+  .date-picker__times { contain: none; width: auto; max-height: var(--time-list-max-height); padding: var(--space-2) 0 0; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
+}
+

@@ -1,0 +1,18 @@
+/* ---- Rating ----
+   Each icon is drawn twice: a muted filled shape, and the accent copy on top clipped to --rating-fill
+   from the start side, so halves and partial values (4.3) show. */
+.rating { display: inline-flex; align-items: center; gap: var(--space-2); --icon-size: var(--rating-icon-size); border-radius: var(--radius-sm); }
+.rating--sm { --icon-size: calc(var(--rating-icon-size) * 0.8); font-size: var(--font-size-sm); }
+.rating--lg { --icon-size: calc(var(--rating-icon-size) * 1.3); font-size: var(--font-size-lg); }
+/* The hovered value, in the Tooltip bubble, centred over the icon under the pointer. */
+.rating__tip.tooltip__content { position: absolute; bottom: 100%; left: 50%; translate: -50% calc(var(--space-1) * -1); font-variant-numeric: tabular-nums; }
+.rating--interactive:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.rating--interactive .rating__icons { cursor: pointer; }
+.rating--disabled { opacity: var(--opacity-disabled); }
+.rating__icons { display: inline-flex; gap: calc(var(--space-unit) * 0.5); touch-action: manipulation; }
+.rating__item { position: relative; display: inline-flex; }
+.rating__empty { color: var(--color-border); fill: currentColor; }
+.rating__fill { position: absolute; inset-block: 0; inset-inline-start: 0; display: inline-flex; width: var(--rating-fill); overflow: hidden; color: var(--rating-color); }
+.rating__fill .icon { flex: none; max-width: none; fill: currentColor; }
+.rating__label { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+

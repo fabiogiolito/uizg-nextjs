@@ -1,0 +1,24 @@
+/* ---- Kbd ----
+   Each key is a small raised chip in the surrounding text's size; a thicker bottom edge reads as a keycap. */
+.kbd { display: inline-flex; align-items: center; gap: calc(var(--space-unit) * 0.5); font: inherit; vertical-align: middle; }
+.kbd__key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--font-size-sm) + var(--space-2));
+  height: calc(var(--font-size-sm) + var(--space-2));
+  padding-inline: var(--space-1);
+  font-family: var(--font-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-bottom-width: calc(var(--border-width) * 3);
+  border-radius: min(var(--radius-sm), (var(--font-size-sm) + var(--space-2)) * 0.3);
+  white-space: nowrap;
+}
+/* In a button or menu row's trailing slot the keys follow its smaller, subtle text. */
+.button__trailing .kbd__key { color: inherit; }
+

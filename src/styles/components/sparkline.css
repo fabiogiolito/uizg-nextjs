@@ -1,0 +1,9 @@
+/* ---- Sparkline ----
+   Stretches to its box; the stroke keeps its width (non-scaling-stroke). Colors set currentColor. */
+.sparkline { display: block; width: 100%; height: var(--sparkline-height); overflow: visible; color: var(--color-text-muted); }
+.sparkline__line { stroke-width: var(--sparkline-stroke-width); stroke-linejoin: round; stroke-linecap: round; }
+.sparkline--primary { color: var(--color-primary-text); }
+.sparkline--success { color: var(--color-success); }
+.sparkline--warning { color: var(--color-warning); }
+.sparkline--danger { color: var(--color-danger); }
+

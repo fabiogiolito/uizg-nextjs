@@ -1,0 +1,33 @@
+/* ---- Heatmap table ----
+   A table of shaded tiles. The gap is padding inside the cells, so the sticky label and size columns
+   cover the tiles sliding under them, and their 1px shadow covers the slivers left by rounded widths. They're painted with --chart-surface: match it to what the chart sits on. */
+.heatmap-table__scroll { overflow-x: auto; scroll-padding-inline-start: var(--heatmap-table-sticky-width, 0px); }
+.heatmap-table__grid { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.heatmap-table__grid :is(th, td) { padding: calc(var(--heatmap-table-gap) / 2); font-weight: var(--font-weight-regular); text-align: center; white-space: nowrap; transition: color var(--ease-out-duration) var(--ease-out); }
+.heatmap-table__grid thead th { padding-block-end: var(--space-1); color: var(--color-text-muted); }
+.heatmap-table__grid .heatmap-table__label, .heatmap-table__grid .heatmap-table__size { position: sticky; z-index: 1; background: var(--chart-surface); box-shadow: 0 0 0 1px var(--chart-surface); }
+.heatmap-table__grid .heatmap-table__label { inset-inline-start: 0; padding-inline: 0 var(--space-3); text-align: start; }
+.heatmap-table__label > span { display: flex; align-items: center; gap: var(--space-2); }
+.heatmap-table__grid .heatmap-table__size { inset-inline-start: var(--heatmap-table-label-width, 0px); padding-inline-end: var(--space-3); text-align: end; color: var(--color-text-muted); }
+.heatmap-table__grid .heatmap-table__dim { color: var(--color-text-muted); }
+.heatmap-table__grid .heatmap-table__on { color: var(--color-text); font-weight: var(--font-weight-medium); }
+.heatmap-table__dot { flex: none; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); }
+.heatmap-table__grid tfoot :is(th, td) { padding-block-start: var(--space-2); }
+.heatmap-table__cell { outline: none; cursor: default; }
+/* Text is black or white, whichever reads on the tile's own fill. */
+.heatmap-table__tile {
+  --heatmap-table-fill: var(--heatmap-table-shade, var(--heatmap-empty-color));
+  display: flex; align-items: center; justify-content: center;
+  min-width: var(--heatmap-table-cell-width); height: var(--heatmap-table-cell-height); padding-inline: var(--space-1);
+  border-radius: var(--radius-sm); background: var(--heatmap-table-fill);
+  color: oklch(from var(--heatmap-table-fill) clamp(0, (0.62 - l) * 1000, 1) 0 0);
+  transition: background-color var(--ease-out-duration) var(--ease-out);
+}
+@supports (color: contrast-color(red)) { .heatmap-table__tile { color: contrast-color(var(--heatmap-table-fill)); } }
+.heatmap-table__tile--dim { --heatmap-table-fill: color-mix(in srgb, var(--heatmap-table-shade, var(--heatmap-empty-color)) 30%, var(--heatmap-empty-color)); }
+/* Drawn inside the tile, so the scroll box never clips it. */
+.heatmap-table__tile--active { outline: 1.5px solid currentColor; outline-offset: -1.5px; }
+.heatmap-table__cell:focus-visible .heatmap-table__tile { outline-width: 2px; outline-offset: -2px; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.heatmap-table__tooltip { max-width: none; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .heatmap-table__grid :is(th, td), .heatmap-table__tile { transition: none; } }
+
