@@ -18,7 +18,7 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   mono?: boolean;
   /** Content rendered before the control inside the field, e.g. tokens. */
   leading?: ReactNode;
-  /** Style for the field container (the input itself takes `style`). */
+  /** Style for the field container. The input itself takes `style`, except its widths, which size the container too; this wins over them. */
   containerStyle?: CSSProperties;
   containerRef?: Ref<HTMLLabelElement>;
   /** Field grows with wrapped leading content. */
@@ -26,23 +26,30 @@ export type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
   ref?: Ref<HTMLInputElement>;
 };
 
-export function Input({ size = "md", icon, prepend, append, trailing, leading, mono, wrap, containerStyle, containerRef, className, id, ...rest }: InputProps) {
+/** Splits off the widths, which belong to the visible box, from what styles the text inside it. */
+function splitWidth({ width, minWidth, maxWidth, inlineSize, minInlineSize, maxInlineSize, ...rest }: CSSProperties = {}) {
+  const box = Object.entries({ width, minWidth, maxWidth, inlineSize, minInlineSize, maxInlineSize }).filter(([, v]) => v !== undefined);
+  return [Object.fromEntries(box) as CSSProperties, rest] as const;
+}
+
+export function Input({ size = "md", icon, prepend, append, trailing, leading, mono, wrap, containerStyle, containerRef, className, id, style, ...rest }: InputProps) {
   // Explicit association: without htmlFor the label would control its first labelable descendant,
   // which in a token input is the first token's remove button.
   const generatedId = useId();
   const field = useFieldControl();
   const inputId = id ?? generatedId;
+  const [boxStyle, controlStyle] = splitWidth(style);
   return (
     <label
       ref={containerRef}
-      style={containerStyle}
+      style={{ ...boxStyle, ...containerStyle }}
       htmlFor={inputId}
       className={cx("input", size !== "md" && `input--${size}`, mono && "input--mono", wrap && "input--wrap", className)}
     >
       {prepend && <span className="input__addon input__addon--prepend">{prepend}</span>}
       {icon && <Icon name={icon} className="input__icon" />}
       {leading}
-      <input id={inputId} className="input__control" {...field.aria} {...rest} />
+      <input id={inputId} className="input__control" style={controlStyle} {...field.aria} {...rest} />
       {trailing}
       {append && <span className="input__addon input__addon--append">{append}</span>}
     </label>

@@ -56,6 +56,7 @@ function InputExamples() {
             <Input leading={<Badge color="primary">from:ada</Badge>} defaultValue="invoice" aria-label="Search mail" trailing={<Button size="xs" variant="ghost" icon="x" aria-label="Clear" />} />
           </div>
         </Example>
+        <Example title="Fixed widths, icons and addons included"><div className="stack stack--tight"><Input style={{ width: 120 }} placeholder="1200-195" aria-label="Postcode" /><Input style={{ width: 120 }} icon="search" placeholder="Search" aria-label="Search, 120px" /><Input style={{ width: "100%", maxWidth: 200 }} prepend="$" append="USD" placeholder="0.00" aria-label="Price" /></div></Example>
         <Example title="Disabled and read only">
           <div className="stack stack--tight">
             <Input disabled defaultValue="ada@example.com" aria-label="Email" />
