@@ -80,6 +80,17 @@ Override tokens on `:root` after importing `uizg/tokens.css`. Every token below 
 }
 ```
 
+### Field borders
+
+`--field-border-color` (default `--color-border`) outlines Input, Textarea, Select, Composer, OneTimeCodeInput and everything built on them; `--field-border-color-hover` (default `--color-border-strong`) is its hover. The default is faint on purpose. For the 3:1 that WCAG 1.4.11 asks of field outlines, use a mid gray in both modes:
+
+```css
+:root {
+  --field-border-color: light-dark(hsl(50 6% 54%), hsl(50 6% 46%));
+  --field-border-color-hover: var(--color-text-muted);
+}
+```
+
 ## Changing a component
 
 Edit it here, check it on the docs site, and the consumer picks it up. Bump `version` in package.json when a change is worth noting. If you ever need a copy that doesn't follow this folder, `npm pack` here and install the tarball instead of the path.
@@ -88,6 +99,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 
 ### 0.12.0
 - New `--font-heading`, `--heading-weight` and `--heading-letter-spacing`: a font, weight and tracking for display and title Text and large TextPair titles, apart from the body. They follow `--font-primary`, `--font-weight-bold` and `--letter-spacing-tight` until set.
+- New `--field-border-color` and `--field-border-color-hover`: the outline of Input, Textarea, Select, Composer and OneTimeCodeInput, apart from every other border. They follow `--color-border` and `--color-border-strong` until set; "Field borders" above has a 3:1 value.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

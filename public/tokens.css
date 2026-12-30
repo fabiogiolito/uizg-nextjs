@@ -63,6 +63,9 @@
   --color-surface-hover: hsl(from var(--color-bg) h 12 calc(l - 6));
   --color-border: hsl(from var(--color-bg) h 12 calc(l - 12));
   --color-border-strong: hsl(from var(--color-bg) h 12 calc(l - 22));
+  /* Outline of fields: Input, Textarea, Select, Composer, one-time code. Set it darker (3:1 against the page) to meet WCAG 1.4.11. */
+  --field-border-color: var(--color-border);
+  --field-border-color-hover: var(--color-border-strong);
   --color-text: hsl(from var(--color-bg) h 12 calc(l - 92));
   --color-text-muted: hsl(from var(--color-bg) h 12 calc(l - 65));
   --color-text-subtle: hsl(from var(--color-bg) h 12 calc(l - 40));

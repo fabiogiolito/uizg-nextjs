@@ -382,13 +382,13 @@ body {
   font: inherit;
   color: var(--color-text-muted); /* icon, leading and trailing content; the control sets its own */
   background: var(--color-raised);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--field-border-color);
   border-radius: var(--radius);
   box-shadow: var(--input-shadow);
   overflow: hidden;
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
-.input:hover { border-color: var(--color-border-strong); }
+.input:hover { border-color: var(--field-border-color-hover); }
 .input__addon {
   align-self: stretch;
   display: flex;
@@ -399,8 +399,8 @@ body {
   background: var(--color-surface);
   white-space: nowrap;
 }
-.input__addon--prepend { margin-inline-start: calc(var(--input-pad) * -1); border-inline-end: var(--border-width) solid var(--color-border); border-start-start-radius: inherit; border-end-start-radius: inherit; }
-.input__addon--append { margin-inline-end: calc(var(--input-pad) * -1); border-inline-start: var(--border-width) solid var(--color-border); border-start-end-radius: inherit; border-end-end-radius: inherit; }
+.input__addon--prepend { margin-inline-start: calc(var(--input-pad) * -1); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+.input__addon--append { margin-inline-end: calc(var(--input-pad) * -1); border-inline-start: var(--border-width) solid var(--field-border-color); border-start-end-radius: inherit; border-end-end-radius: inherit; }
 .input__addon + .input__control, .input__addon + .input__icon { margin-inline-start: 0; }
 .input > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--input-pad) - var(--border-width)); }
 /* Buttons inside a field pull into the field padding at either end, so they sit flush with the frame. */
@@ -436,25 +436,25 @@ body {
   line-height: var(--line-height);
   color: var(--color-text);
   background: var(--color-raised);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--field-border-color);
   border-radius: var(--radius);
   box-shadow: var(--input-shadow);
   cursor: pointer;
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out);
 }
-.select__control:hover { border-color: var(--color-border-strong); }
+.select__control:hover { border-color: var(--field-border-color-hover); }
 .select__control:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 .select__control:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .select__control:has(option[value=""]:checked) { color: var(--color-text-subtle); }
 .select__icon, .select__chevron { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
 /* Prepend label sits inside the control's left edge like an Input addon; the control pads by its measured width. */
-.select__prepend { position: absolute; inset-block: var(--border-width); inset-inline-start: var(--border-width); display: flex; align-items: center; padding-inline: var(--input-h-padding); font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border-inline-end: var(--border-width) solid var(--color-border); border-start-start-radius: calc(var(--radius) - var(--border-width)); border-end-start-radius: calc(var(--radius) - var(--border-width)); pointer-events: none; white-space: nowrap; }
+.select__prepend { position: absolute; inset-block: var(--border-width); inset-inline-start: var(--border-width); display: flex; align-items: center; padding-inline: var(--input-h-padding); font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: calc(var(--radius) - var(--border-width)); border-end-start-radius: calc(var(--radius) - var(--border-width)); pointer-events: none; white-space: nowrap; }
 .select:has(.select__prepend) .select__control { padding-inline-start: calc(var(--input-h-padding) + var(--space-2) + var(--select-prepend, 0px)); }
 .select__icon { left: var(--input-h-padding); }
 .select__icon + .select__control { padding-left: calc(var(--input-h-padding) + var(--icon-size) + var(--space-2)); }
 .select__chevron { right: var(--input-h-padding); }
-.select--button .select__control { font-weight: var(--font-weight-medium); padding-inline: var(--button-h-padding) calc(var(--button-h-padding) + var(--icon-size) + var(--space-2)); box-shadow: var(--button-shadow); }
-.select--button .select__control:hover { background: var(--color-surface-hover); }
+.select--button .select__control { border-color: var(--color-border); font-weight: var(--font-weight-medium); padding-inline: var(--button-h-padding) calc(var(--button-h-padding) + var(--icon-size) + var(--space-2)); box-shadow: var(--button-shadow); }
+.select--button .select__control:hover { border-color: var(--color-border-strong); background: var(--color-surface-hover); }
 .select--button .select__control:focus-visible { border-color: var(--color-border); box-shadow: var(--focus-ring); }
 /* Font size on the wrapper so the icon and chevron (sized in em) shrink with the text. */
 .select--sm { font-size: var(--font-size-sm); }
@@ -1706,7 +1706,7 @@ a.citations__title:hover { text-decoration: underline; text-underline-offset: 2p
 .mail-compose--readonly .input__control { cursor: default; }
 /* ---- Composer ----
    A single placeholder line at rest; on focus or with a draft it grows and shows the toolbar. */
-.composer { --composer-radius: min(var(--radius-lg), var(--radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
+.composer { --composer-radius: min(var(--radius-lg), var(--radius) + var(--space-2)); display: flex; flex-direction: column; background: var(--color-raised); border: var(--border-width) solid var(--field-border-color); border-radius: var(--composer-radius); box-shadow: var(--input-shadow); transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out); }
 .composer:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 /* The main chat composer gets a larger shadow so it stands out from the messages. */
 .chat__composer { box-shadow: var(--shadow-lg); }
@@ -3479,12 +3479,12 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
   background: var(--color-raised);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--field-border-color);
   border-radius: var(--radius);
   box-shadow: var(--input-shadow);
   transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
 }
-.otp:not(.otp--disabled):hover .otp__box { border-color: var(--color-border-strong); }
+.otp:not(.otp--disabled):hover .otp__box { border-color: var(--field-border-color-hover); }
 .otp--error .otp__box { border-color: var(--color-danger); }
 .otp:focus-within .otp__box--active { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring); }
 .otp:focus-within .otp__box--active:not(.otp__box--filled)::after { content: ""; width: 1px; height: 1em; background: currentColor; animation: otp-caret 1s steps(1) infinite; }

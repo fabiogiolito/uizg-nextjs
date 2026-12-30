@@ -99,10 +99,10 @@ const CHOICES: Record<string, string[]> = {
   ...Object.fromEntries(["--ease-snap", "--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
 /** Tokens that follow another one until set, shown with the basic tokens rather than behind "derived". */
-const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing"]);
+const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing", "--field-border-color"]);
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [
-  [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--color-/, "Neutrals"],
+  [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--(color|field)-/, "Neutrals"],
   [/heading/, "Headings"], [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
   [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
   [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
@@ -159,7 +159,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   const original = followed ? follow(token.value, allTokens, false) : token.value;
   const now = followed ? follow(value, allTokens, mounted) : value;
   const num = original.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
-  if (/^(hsl|rgb|#|oklch)/.test(token.value) || token.name.startsWith("--color-")) {
+  if (/^(hsl|rgb|#|oklch)/.test(token.value) || /^--color-|-color(-hover)?$/.test(token.name)) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
     // A literal hsl() keeps its exact numbers; anything else (derived, rgb, hex) is read from the resolved color.
     const lit = value.match(/^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*(?:\/\s*([\d.]+)\s*)?\)$/) ?? hexToHsl(hex).match(/([\d.]+) ([\d.]+)% ([\d.]+)%/)!;
