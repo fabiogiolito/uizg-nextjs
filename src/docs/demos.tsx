@@ -34,6 +34,66 @@ export function ModalDemo({ p }: { p: Props }) {
     </>
   );
 }
+/** Nothing closes the dialog while it saves. */
+export function ModalSavingDemo() {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const save = () => {
+    setSaving(true);
+    setTimeout(() => { setSaving(false); setOpen(false); }, 3000);
+  };
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit name</Button>
+      <Modal open={open} onClose={() => setOpen(false)} preventClose={saving} title="Edit name" footer={<Button variant="fill" color="primary" disabled={saving} focusableWhenDisabled onClick={save}>{saving ? "Saving…" : "Save"}</Button>}>
+        <Field label="Name"><Input defaultValue="Ada Lovelace" /></Field>
+      </Modal>
+    </>
+  );
+}
+/** Approving removes the button that opened the dialog, so focus goes to the heading. */
+export function ModalApproveDemo() {
+  const [open, setOpen] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  return (
+    <div className="stack stack--tight">
+      <h3 ref={heading} tabIndex={-1} className="text-pair__title">Order 1042</h3>
+      <div>{approved ? <Badge color="success">Approved</Badge> : <Button onClick={() => setOpen(true)}>Approve</Button>}</div>
+      <Modal open={open} onClose={() => setOpen(false)} returnFocus={heading} size="sm" title="Approve this order?" description="The customer gets an email." footer={<><Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button><Button variant="fill" color="primary" onClick={() => { setApproved(true); setOpen(false); }}>Approve</Button></>} />
+    </div>
+  );
+}
+/** Removing a filter removes its button, so focus goes to the "Add filter" trigger. */
+export function DropdownFocusDemo() {
+  const [filters, setFilters] = useState(["Open", "Assigned to me"]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="row">
+      {filters.map((f) => (
+        <Button key={f} variant="flat" trailingIcon="x" aria-label={`Remove ${f}`} onClick={() => { setFilters((all) => all.filter((x) => x !== f)); trigger.current?.focus(); }}>{f}</Button>
+      ))}
+      <Dropdown label="Add filter" triggerRef={trigger}>
+        {["Open", "Assigned to me", "Overdue"].map((f) => <ListItem key={f} label={f} onClick={() => setFilters((all) => (all.includes(f) ? all : [...all, f]))} />)}
+      </Dropdown>
+    </div>
+  );
+}
+/** "Move up" is disabled once its item reaches the top, and keeps focus. */
+export function MoveUpDemo() {
+  const [items, setItems] = useState(["Soup", "Salad", "Coffee"]);
+  const moveUp = (i: number) => setItems((all) => [...all.slice(0, i - 1), all[i], all[i - 1], ...all.slice(i + 1)]);
+  return (
+    <div className="stack stack--tight" style={{ width: 260 }}>
+      {items.map((item, i) => (
+        <div key={item} className="row">
+          <Text className="grow">{item}</Text>
+          <Button size="sm" icon="arrowUp" disabled={i === 0} focusableWhenDisabled aria-label={`Move ${item} up`} onClick={() => moveUp(i)}>Move up</Button>
+        </div>
+      ))}
+    </div>
+  );
+}
 export function ConfirmDialogDemo({ p }: { p: Props }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState("");
@@ -804,6 +864,15 @@ export const chartRevenue = [
   { month: "Jun", starter: 17300, pro: 41800, enterprise: 58500 },
 ];
 export const chartPlans = [{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }];
+/* Sales by product, with names too long for a chart's side. */
+export const chartProducts = [
+  { product: "Slow-roasted chicken bowl with lemon and herbs", sales: 9480 },
+  { product: "Grilled salmon, sweet potato and green beans", sales: 7260 },
+  { product: "Lentil soup", sales: 5130 },
+  { product: "Oven-baked vegetable lasagne for two people", sales: 4390 },
+  { product: "Fruit salad", sales: 2210 },
+];
+export const chartProductSeries = [{ key: "sales", label: "Sales" }];
 export const chartUsers = [
   { week: "W1", web: 3120, ios: 1840, android: 1210 },
   { week: "W2", web: 3260, ios: 1910, android: 1290 },
@@ -847,6 +916,7 @@ export const scatterAccounts = [
   { name: "Self-serve", points: ([["Fern & Co", 8, 6, 3], ["Lumen", 14, 9, 5], ["Paperboat", 19, 17, 4], ["Northside", 26, 15, 9], ["Kite Labs", 33, 26, 12], ["Marlow", 41, 24, 8], ["Tidepool", 48, 37, 15], ["Ostrich", 57, 34, 11], ["Bright Oak", 66, 48, 19], ["Halfmoon", 78, 45, 16]] as [string, number, number, number][]).map(account) },
   { name: "Sales-led", points: ([["Arbor", 38, 9, 14], ["Quarry", 52, 14, 22], ["Vela", 64, 12, 18], ["Summit", 75, 21, 35], ["Harbor", 88, 19, 28], ["Meridian", 97, 28, 46], ["Atlas", 109, 25, 39], ["Cobalt", 118, 34, 58], ["Juniper", 131, 31, 51], ["Everline", 142, 41, 74]] as [string, number, number, number][]).map(account) },
 ];
+export const usdFull = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
 export const usdCompact = (n: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 }).format(n);
 export const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 // Monthly sales by region, in thousands of dollars.

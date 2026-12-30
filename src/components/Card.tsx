@@ -18,6 +18,8 @@ export type CardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
   title?: ReactNode;
   /** TextPair size for the title; lg by default. */
   titleSize?: TextPairProps["size"];
+  /** Tag used for the title, h3 by default, to fit the page's heading levels. The look stays the same. */
+  titleAs?: TextPairProps["titleAs"];
   /** Shown directly under the title as a text pair. */
   description?: ReactNode;
   /** Content at the end of the header row, e.g. a Button or a Badge. */
@@ -28,7 +30,7 @@ export type CardProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
 };
 
 /** A box with optional header, body and footer. Also the building block inside a Frame. */
-export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sections, title, titleSize = "lg", description, trailing, footer, className, children, ...rest }: CardProps) {
+export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sections, title, titleSize = "lg", titleAs = "h3", description, trailing, footer, className, children, ...rest }: CardProps) {
   return (
     <div
       {...rest}
@@ -46,7 +48,7 @@ export function Card({ variant = "default", size = "md", sizeX, sizeY, grow, sec
     >
       {(title || trailing) && (
         <div className="card__header">
-          {title && <TextPair size={titleSize} titleAs="h3" title={title} description={description} className="card__title" />}
+          {title && <TextPair size={titleSize} titleAs={titleAs} title={title} description={description} className="card__title" />}
           {trailing}
         </div>
       )}

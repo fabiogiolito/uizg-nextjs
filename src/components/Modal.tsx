@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { useLabels } from "./Locale";
@@ -26,8 +26,20 @@ export type ModalProps = {
   hideClose?: boolean;
   /** Accessible name of the close button, "Close" by default. */
   closeLabel?: string;
-  /** Clicking the backdrop closes the modal. */
+  /** Clicking the backdrop closes the modal. false blocks only that: Escape and the close button still work. To block every way out, use preventClose. */
   dismissible?: boolean;
+  /**
+   * While true, Escape, the backdrop, the close button and the phone's back gesture do nothing and onClose isn't called,
+   * e.g. while saving. You can still close it with open={false}. dismissible={false} blocks only the backdrop.
+   */
+  preventClose?: boolean;
+  /**
+   * Where focus goes after closing if it would be lost, e.g. because the button that opened the dialog is gone or disabled.
+   * While the opener still works, focus returns to it. A heading used as the target needs tabIndex={-1}.
+   * The opener has to disappear in the same update that closes the dialog. With server data, put both in one transition:
+   * startTransition(() => { setOpen(false); router.refresh(); }).
+   */
+  returnFocus?: RefObject<HTMLElement | null> | (() => HTMLElement | null);
   /** false: open beside the page instead of over it, with no backdrop, focus trap or scroll lock, e.g. a tool panel. */
   modal?: boolean;
   /** alertdialog: interrupts with something that needs an answer, like a ConfirmDialog. */
@@ -40,6 +52,15 @@ export type ModalProps = {
   edge?: ReactNode;
   children?: ReactNode;
 };
+
+const show = (dialog: HTMLDialogElement, modal: boolean) => (modal ? dialog.showModal() : dialog.show());
+
+/** After closing, focuses the target if focus is nowhere, still inside the closed dialog, or on an opener that was just disabled, which the browser is about to blur. */
+function rescueFocus(dialog: HTMLDialogElement, target: ModalProps["returnFocus"]) {
+  const el = document.activeElement;
+  if (el && el !== document.body && !dialog.contains(el) && !el.matches(":disabled")) return;
+  (typeof target === "function" ? target() : target?.current)?.focus();
+}
 
 /**
  * Built on the native dialog element, so focus trapping, Escape, returning focus to the opener and
@@ -57,6 +78,8 @@ export function Modal({
   hideClose,
   closeLabel,
   dismissible = true,
+  preventClose = false,
+  returnFocus,
   modal = true,
   role,
   "aria-label": ariaLabel,
@@ -69,19 +92,29 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
 
+  const wasOpen = useRef(false);
+  // The latest returnFocus, also for the cleanup on unmount.
+  const target = useRef(returnFocus);
+  useEffect(() => { target.current = returnFocus; });
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
-      if (modal) dialog.showModal();
-      else dialog.show();
-    }
+    if (open && !dialog.open) show(dialog, modal);
     if (!open && dialog.open) dialog.close();
+    // Also after a native close such as Escape, once onClose has turned open off.
+    if (!open && wasOpen.current) rescueFocus(dialog, target.current);
+    wasOpen.current = open;
   }, [open, modal]);
+  useEffect(() => {
+    const dialog = ref.current;
+    // Unmounted while open. Strict Mode also runs this with the dialog still on the page.
+    return () => { if (dialog && !dialog.isConnected && wasOpen.current) rescueFocus(dialog, target.current); };
+  }, []);
 
   // A header row only when there's something to put in it; otherwise the close button floats in the corner.
   const hasHeader = !!(header || title || description);
-  const close = !hideClose && <Button variant="ghost" size="sm" icon="x" aria-label={closeLabel ?? t.close} onClick={onClose} className={cx("modal__close", !hasHeader && "modal__close--floating")} />;
+  const close = !hideClose && <Button variant="ghost" size="sm" icon="x" aria-label={closeLabel ?? t.close} disabled={preventClose} focusableWhenDisabled onClick={onClose} className={cx("modal__close", !hasHeader && "modal__close--floating")} />;
   return (
     <dialog
       ref={ref}
@@ -92,9 +125,18 @@ export function Modal({
       className={cx("modal", size !== "md" && `modal--${size}`, className)}
       style={style}
       // The event arrives a moment after closing; ignore it when the dialog was opened again meanwhile.
-      onClose={(e) => { if (!e.currentTarget.open) onClose(); }}
+      onClose={(e) => {
+        const dialog = e.currentTarget;
+        if (dialog.open) return;
+        // Browsers can force a close on a second Escape.
+        if (open && preventClose) return show(dialog, modal);
+        onClose();
+      }}
+      closedby={preventClose ? "none" : undefined}
+      // For browsers without closedby. The target check leaves out the cancel of a file input inside.
+      onCancel={(e) => { if (preventClose && e.target === e.currentTarget) e.preventDefault(); }}
       onClick={(e) => {
-        if (dismissible && e.target === e.currentTarget) onClose();
+        if (dismissible && !preventClose && e.target === e.currentTarget) onClose();
       }}
     >
       {edge}
