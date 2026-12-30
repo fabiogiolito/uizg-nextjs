@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
 import { useFieldControl } from "./Input";
+import { useLabels } from "./Locale";
 
 export type RatingProps = {
   value?: number;
@@ -31,6 +32,7 @@ export type RatingProps = {
  * and clicking the current value clears it.
  */
 export function Rating({ value: valueProp, defaultValue = 0, onChange, max = 5, half, readOnly, icon = "star", size = "md", label, disabled, "aria-label": ariaLabel, className }: RatingProps) {
+  const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const [hover, setHover] = useState<number | null>(null);
@@ -38,7 +40,7 @@ export function Rating({ value: valueProp, defaultValue = 0, onChange, max = 5, 
   const step = half ? 0.5 : 1;
   const interactive = !readOnly && !disabled;
   const shown = hover ?? value;
-  const text = `${value} out of ${max}`;
+  const text = t.ratingValue(value, max);
 
   const set = (v: number) => {
     const next = Math.min(max, Math.max(0, v));
@@ -67,11 +69,11 @@ export function Rating({ value: valueProp, defaultValue = 0, onChange, max = 5, 
     <div
       className={cx("rating", size !== "md" && `rating--${size}`, interactive && "rating--interactive", disabled && "rating--disabled", hover !== null && "rating--preview", className)}
       {...(readOnly
-        ? { role: "img", "aria-label": `${field.label ?? ariaLabel ?? "Rating"}: ${text}` }
+        ? { role: "img", "aria-label": `${field.label ?? ariaLabel ?? t.rating}: ${text}` }
         : {
             role: "slider",
             tabIndex: disabled ? -1 : 0,
-            "aria-label": field.label ?? ariaLabel ?? "Rating",
+            "aria-label": field.label ?? ariaLabel ?? t.rating,
             "aria-valuemin": 0,
             "aria-valuemax": max,
             "aria-valuenow": value,

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { AnnotationMarkers, Annotations, Axes, ChartFrame, defaultFormat, niceTicks, plotBox, seriesColor, useChart, type AxisProps, type ChartProps } from "./chart";
+import { AnnotationMarkers, Annotations, Axes, ChartFrame, niceTicks, plotBox, seriesColor, useChart, type AxisProps, type ChartProps } from "./chart";
 import { annotatedValues, annotationBox, describeAnnotations, placeAnnotations, type ChartAnnotation } from "./chartAnnotations";
 import { leastSquares } from "./leastSquares";
+import { useLabels, useNumberFormat } from "./Locale";
 
 export type ScatterPoint = { x: number; y: number; label?: string; size?: number };
 export type ScatterSeries = { name: string; points: ScatterPoint[]; color?: string };
@@ -39,7 +40,12 @@ const ticksFor = (values: number[], count: number) => {
 };
 
 /** Points of one or more series on two value axes, with optional bubble sizes and trend lines. Legend items show and hide their series. */
-export function ScatterChart({ series, xLabel, yLabel, sizeLabel = "Size", formatter = defaultFormat, xFormatter = defaultFormat, showTrend, xAxis, yAxis, grid, annotations, ...rest }: ScatterChartProps) {
+export function ScatterChart({ series, xLabel, yLabel, sizeLabel: sizeProp, formatter: yFormatter, xFormatter: ownXFormatter, showTrend, xAxis, yAxis, grid, annotations, ...rest }: ScatterChartProps) {
+  const t = useLabels();
+  const number = useNumberFormat();
+  const formatter = yFormatter ?? number;
+  const xFormatter = ownXFormatter ?? number;
+  const sizeLabel = sizeProp ?? t.size;
   const [hidden, setHidden] = useState<string[]>([]);
   const legendSeries = series.map((s, i) => ({ key: String(i), label: s.name, color: s.color }));
   const colors = legendSeries.map(seriesColor);
@@ -75,13 +81,13 @@ export function ScatterChart({ series, xLabel, yLabel, sizeLabel = "Size", forma
     const ends = [Math.min(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.x))];
     return { slope: fit.slope, ends: ends.map((v) => [v, fit.slope * v + fit.intercept]) };
   });
-  const range = (values: number[], format: (n: number) => string) => `${format(Math.min(...values))} to ${format(Math.max(...values))}`;
-  const notes = describeAnnotations(annotations, (v) => `${xLabel ?? "x"} ${xFormatter(Number(v))}`, (v) => `${yLabel ?? "y"} ${formatter(v)}`);
-  const summary = `Scatter chart. ${[...series.map((s, i) => {
+  const range = (values: number[], format: (n: number) => string) => t.range(format(Math.min(...values)), format(Math.max(...values)));
+  const notes = describeAnnotations(annotations, (v) => `${xLabel ?? "x"} ${xFormatter(Number(v))}`, (v) => `${yLabel ?? "y"} ${formatter(v)}`, t);
+  const summary = `${t.scatterChart}. ${[...series.map((s, i) => {
     const pts = all.filter((p) => p.si === i);
-    if (!pts.length) return `${s.name}: no points`;
-    const t = trends[i];
-    return `${s.name}: ${pts.length} ${pts.length === 1 ? "point" : "points"}, ${xLabel ?? "x"} ${range(pts.map((p) => p.x), xFormatter)}, ${yLabel ?? "y"} ${range(pts.map((p) => p.y), formatter)}${t ? `, trend ${t.slope > 0 ? "up" : t.slope < 0 ? "down" : "flat"}` : ""}`;
+    if (!pts.length) return `${s.name}: ${t.noPoints}`;
+    const fit = trends[i];
+    return `${s.name}: ${t.pointCount(pts.length)}, ${xLabel ?? "x"} ${range(pts.map((p) => p.x), xFormatter)}, ${yLabel ?? "y"} ${range(pts.map((p) => p.y), formatter)}${fit ? `, ${t.trendLine(fit.slope > 0 ? "up" : fit.slope < 0 ? "down" : "flat")}` : ""}`;
   }), ...notes].join(". ")}`;
 
   const a = chart.active ? points[chart.active.i] : undefined;
@@ -91,17 +97,17 @@ export function ScatterChart({ series, xLabel, yLabel, sizeLabel = "Size", forma
     rows: [
       { label: xLabel ?? "x", value: xFormatter(a.x) },
       { label: yLabel ?? "y", value: formatter(a.y) },
-      ...(a.size === undefined ? [] : [{ label: sizeLabel, value: defaultFormat(a.size) }]),
+      ...(a.size === undefined ? [] : [{ label: sizeLabel, value: number(a.size) }]),
     ].map((r) => ({ ...r, color: colors[a.si] })),
   };
 
   return (
-    <ChartFrame chart={chart} name="Scatter chart" summary={summary} tip={tip}
-      props={{ ...rest, data: [], index: "Series", series: legendSeries }}
+    <ChartFrame chart={chart} name={t.scatterChart} summary={summary} tip={tip}
+      props={{ ...rest, data: [], index: t.series, series: legendSeries }}
       hiddenSeries={hidden} onToggleSeries={(key) => setHidden((h) => (h.includes(key) ? h.filter((k) => k !== key) : [...h, key]))}
       tableData={{
-        head: ["Series", "Point", xLabel ?? "x", yLabel ?? "y", ...(bubbles ? [sizeLabel] : [])],
-        rows: all.map((p) => [series[p.si].name, p.label ?? "", xFormatter(p.x), formatter(p.y), ...(bubbles ? [p.size === undefined ? "" : defaultFormat(p.size)] : [])]),
+        head: [t.series, t.point, xLabel ?? "x", yLabel ?? "y", ...(bubbles ? [sizeLabel] : [])],
+        rows: all.map((p) => [series[p.si].name, p.label ?? "", xFormatter(p.x), formatter(p.y), ...(bubbles ? [p.size === undefined ? "" : number(p.size)] : [])]),
       }}
       tipAt={a ? [ax + (ax > width / 2 ? -radius(a) : radius(a)), y(a.y)] : undefined}
       onPoint={(px, py) => {

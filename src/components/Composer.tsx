@@ -7,6 +7,7 @@ import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { DropZone } from "./DropZone";
 import type { IconType } from "./Icon";
+import { useLabels } from "./Locale";
 import { Toolbar, ToolbarGroup } from "./Toolbar";
 import { Tooltip } from "./Tooltip";
 import { useMentions, type Mention } from "./useMentions";
@@ -63,7 +64,8 @@ export type ComposerProps = {
  * A growing textarea in a box with a toolbar. Collapsed to one line at rest; on focus or with
  * content it grows and shows the toolbar with the submit button at the bottom right.
  */
-export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onReorderAttachments, onRetryAttachment, onFiles, accept, allowEmpty, submitLabel = "Send", submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, mentions, ariaLabel = "Message", className }: ComposerProps) {
+export function Composer({ value, onChange, onSubmit, placeholder, leading, onAttach, onDictate, onRecord, tools, actions, attachments, onRemoveAttachment, onReorderAttachments, onRetryAttachment, onFiles, accept, allowEmpty, submitLabel, submitIcon = "arrowUp", submitIconPosition = "leading", expanded, focus, mentions, ariaLabel, className }: ComposerProps) {
+  const t = useLabels();
   const ref = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (focus) ref.current?.focus();
@@ -96,7 +98,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
           onChange={(e) => mention.change(e.target)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
-          aria-label={ariaLabel}
+          aria-label={ariaLabel ?? t.message}
           rows={1}
           {...mention.inputProps}
         />
@@ -108,17 +110,17 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
       )}
       {/* Toolbar buttons keep focus on the textarea (Safari does not focus clicked buttons), so the box stays open. */}
       <div className="composer__toolbar" onMouseDown={(e) => e.preventDefault()}>
-        <Toolbar variant="ghost" block aria-label="Composer tools">
+        <Toolbar variant="ghost" block aria-label={t.composerTools}>
           {(onAttach || dictate || tools) && (
             <ToolbarGroup>
               {onAttach && (
-                <Tooltip content="Attach" side="top">
-                  <Button variant="ghost" size="sm" icon="plus" aria-label="Attach" onClick={onAttach} />
+                <Tooltip content={t.attach} side="top">
+                  <Button variant="ghost" size="sm" icon="plus" aria-label={t.attach} onClick={onAttach} />
                 </Tooltip>
               )}
               {dictate && (
-                <Tooltip content="Dictate" side="top">
-                  <Button variant="ghost" size="sm" icon="mic" aria-label="Dictate" onClick={dictate} />
+                <Tooltip content={t.dictate} side="top">
+                  <Button variant="ghost" size="sm" icon="mic" aria-label={t.dictate} onClick={dictate} />
                 </Tooltip>
               )}
               {tools}
@@ -135,7 +137,7 @@ export function Composer({ value, onChange, onSubmit, placeholder, leading, onAt
               trailingIcon={submitIconPosition === "trailing" ? submitIcon : undefined}
               disabled={!canSubmit}
             >
-              {submitLabel}
+              {submitLabel === undefined ? t.send : submitLabel}
             </Button>
           </ToolbarGroup>
         </Toolbar>

@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { cx } from "./cx";
 import { useFieldControl } from "./Input";
+import { useLabels } from "./Locale";
 
 type Single = number;
 type Range = [number, number];
@@ -62,6 +63,7 @@ export function Slider<V extends Single | Range = Single>({
   className,
   ...rest
 }: SliderProps<V>) {
+  const t = useLabels();
   const field = useFieldControl();
   // A surrounding Field's label names the handles when no aria-label is given.
   const name = rest["aria-label"] ?? field.label;
@@ -222,7 +224,7 @@ export function Slider<V extends Single | Range = Single>({
             aria-valuemax={max}
             aria-valuenow={v}
             aria-valuetext={formatValue(v)}
-            aria-label={name ? (isRange ? `${name} ${i === 0 ? "minimum" : "maximum"}` : name) : undefined}
+            aria-label={name ? (isRange ? i === 0 ? t.sliderMinimum(name) : t.sliderMaximum(name) : name) : undefined}
             aria-describedby={field.aria["aria-describedby"]}
             aria-orientation="horizontal"
             aria-disabled={disabled || undefined}

@@ -8,6 +8,7 @@ import { Button } from "./Button";
 import { EmptyState } from "./EmptyState";
 import { Icon, type IconType } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
+import { useLabels } from "./Locale";
 import { Popover } from "./Popover";
 import { RelativeTime } from "./RelativeTime";
 import { TabPanel, Tabs } from "./Tabs";
@@ -63,7 +64,9 @@ function focusNeighbor(from: HTMLElement) {
  * one Tab stop; arrows, Home and End move between notifications, and Tab reaches the focused
  * notification's actions.
  */
-export function NotificationCenter({ notifications, onSelect, onReadChange, onReadAll, onDismiss, defaultFilter = "all", title = "Notifications", now, align = "end", size, className }: NotificationCenterProps) {
+export function NotificationCenter({ notifications, onSelect, onReadChange, onReadAll, onDismiss, defaultFilter = "all", title: titleProp, now, align = "end", size, className }: NotificationCenterProps) {
+  const labels = useLabels();
+  const title = titleProp ?? labels.notifications;
   const id = useId();
   const [filter, setFilter] = useState(defaultFilter);
   const [active, setActive] = useState<string | null>(null);
@@ -86,20 +89,20 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
         <Text as="h2" weight="bold">{title}</Text>
         {onReadAll && (
           <Button size="sm" variant="ghost" icon="checkCheck" disabled={!unread} onClick={onReadAll}>
-            Mark all as read
+            {labels.markAllRead}
           </Button>
         )}
       </div>
       <Tabs
         id={id}
         size="sm"
-        aria-label="Filter notifications"
+        aria-label={labels.filterNotifications}
         value={filter}
         onChange={(v) => setFilter(v as "all" | "unread")}
         className="notification-center__tabs"
         items={[
-          { value: "all", label: "All" },
-          { value: "unread", label: "Unread", trailing: unread ? <Badge variant="flat" color="primary">{unread}</Badge> : undefined },
+          { value: "all", label: labels.all },
+          { value: "unread", label: labels.unreadFilter, trailing: unread ? <Badge variant="flat" color="primary">{unread}</Badge> : undefined },
         ]}
       />
       <TabPanel tabsId={id} value={filter} tabIndex={-1} className="notification-center__body">
@@ -134,17 +137,17 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
                         <RelativeTime date={n.time} now={now} hideTooltip />
                       </Tooltip>
                     </span>
-                    {!n.read && <span className="notification-center__dot" role="img" aria-label="Unread" />}
+                    {!n.read && <span className="notification-center__dot" role="img" aria-label={labels.unread} />}
                   </button>
                   {(onReadChange || onDismiss) && (
                     <span className="notification-center__actions">
                       {onReadChange && (
-                        <Button size="sm" variant="ghost" icon={n.read ? "mail" : "mailOpen"} aria-label={n.read ? "Mark as unread" : "Mark as read"} title={n.read ? "Mark as unread" : "Mark as read"} tabIndex={current ? 0 : -1} onClick={(e) => {
+                        <Button size="sm" variant="ghost" icon={n.read ? "mail" : "mailOpen"} aria-label={n.read ? labels.markUnread : labels.markRead} title={n.read ? labels.markUnread : labels.markRead} tabIndex={current ? 0 : -1} onClick={(e) => {
                             if (filter === "unread") focusNeighbor(e.currentTarget);
                             onReadChange(n.id, !n.read);
                           }} />
                       )}
-                      {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label="Remove" title="Remove" tabIndex={current ? 0 : -1} onClick={(e) => {
+                      {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label={labels.remove} title={labels.remove} tabIndex={current ? 0 : -1} onClick={(e) => {
                             focusNeighbor(e.currentTarget);
                             onDismiss(n.id);
                           }} />}
@@ -155,7 +158,7 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
             })}
           </ul>
         ) : (
-          <EmptyState size="sm" icon="bellOff" title={filter === "unread" ? "No unread notifications" : "No notifications yet"} description={filter === "unread" ? "You're all caught up." : "Mentions, replies and invites will show up here."} />
+          <EmptyState size="sm" icon="bellOff" title={filter === "unread" ? labels.noUnread : labels.noNotifications} description={filter === "unread" ? labels.noUnreadHint : labels.noNotificationsHint} />
         )}
       </TabPanel>
     </div>
@@ -169,7 +172,7 @@ export function NotificationCenter({ notifications, onSelect, onReadChange, onRe
       content={content}
       trigger={(t) => (
         <span className="notification-center__trigger">
-          <Button {...t} variant="ghost" size={size} icon="bell" aria-label={unread ? `${title}, ${unread} unread` : title} />
+          <Button {...t} variant="ghost" size={size} icon="bell" aria-label={unread ? labels.titleWithUnread(title, unread) : title} />
           {unread > 0 && (
             <span className="notification-center__count" aria-hidden>
               <Badge variant="fill" color="danger">{unread > 99 ? "99+" : unread}</Badge>

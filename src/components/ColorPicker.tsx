@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { NumberInput } from "./NumberInput";
 import { Popover } from "./Popover";
 import { Slider } from "./Slider";
@@ -31,6 +32,7 @@ const CHECKER = "repeating-conic-gradient(var(--color-border) 0 25%, var(--color
 
 /** A Popover with a color preview and H, S, L and alpha sliders, each with a typed NumberInput. */
 export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md", label, align = "left", disabled, className }: ColorPickerProps) {
+  const t = useLabels();
   const [internal, setInternal] = useState<HSLA>(defaultValue ?? { h: 226, s: 100, l: 59, a: 100 });
   const color = value ?? internal;
 
@@ -55,7 +57,7 @@ export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md
     <Popover
       className={cx("color-picker", className)}
       panelClassName="color-picker__panel"
-      panelLabel="Color picker"
+      panelLabel={t.colorPicker}
       width={300}
       align={align === "right" ? "end" : "start"}
       trigger={(props) => (
@@ -96,7 +98,7 @@ export function ColorPicker({ value, defaultValue, onChange, noAlpha, size = "md
                   value={color[c.key]}
                   onValueChange={(v) => set({ [c.key]: v ?? 0 })}
                   unit={c.unit}
-                  aria-label={`${c.label} value`}
+                  aria-label={t.channelValue(c.label)}
                 />
               </div>
             ))}

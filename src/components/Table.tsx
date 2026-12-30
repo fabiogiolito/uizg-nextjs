@@ -7,6 +7,7 @@ import { Checkbox } from "./Checkbox";
 import { ContextMenu } from "./ContextMenu";
 import { Dropdown } from "./Dropdown";
 import { ListDivider, ListItem } from "./List";
+import { useLabels } from "./Locale";
 
 export type Column<Row> = {
   key: string;
@@ -115,6 +116,7 @@ export function Table<Row extends Record<string, unknown>>({
   plain,
   className,
 }: TableProps<Row>) {
+  const t = useLabels();
   const canEdit = (c: Column<Row>) => editable && !!c.editable;
   const [state, setState] = useState<ColumnState[]>(() =>
     columns.map((c) => ({ key: c.key, width: initialWidth(c.width), hidden: false })),
@@ -354,7 +356,7 @@ export function Table<Row extends Record<string, unknown>>({
           <tr>
             {selectable && (
               <th className={selectClass("table__head-cell")} style={selectStyle}>
-                <Checkbox size="sm" checked={allSelected} indeterminate={someSelected} onChange={toggleAll} aria-label="Select all rows" />
+                <Checkbox size="sm" checked={allSelected} indeterminate={someSelected} onChange={toggleAll} aria-label={t.selectAllRows} />
               </th>
             )}
             {ordered.map((c, i) => {
@@ -404,15 +406,15 @@ export function Table<Row extends Record<string, unknown>>({
                     ) : (
                       <span className="table__head-label">{c.label ?? c.header}</span>
                     )}
-                    {sorted && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label="Sorted" onClick={() => setSort(null)} />}
+                    {sorted && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label={t.sorted} onClick={() => setSort(null)} />}
                     {columnMenu && !c.noMenu && !isRenaming && (
-                      <Dropdown size="sm" variant="ghost" icon="moreVertical" hideChevron triggerLabel="Column options" align={c.sticky === "right" ? "right" : "left"} className="table__head-menu">
-                        <ListItem icon="arrowUp" label="Sort ascending" selected={sorted === "asc"} onClick={() => setSort({ key: c.key, dir: "asc" })} />
-                        <ListItem icon="arrowDown" label="Sort descending" selected={sorted === "desc"} onClick={() => setSort({ key: c.key, dir: "desc" })} />
+                      <Dropdown size="sm" variant="ghost" icon="moreVertical" hideChevron triggerLabel={t.columnOptions} align={c.sticky === "right" ? "right" : "left"} className="table__head-menu">
+                        <ListItem icon="arrowUp" label={t.sortAscending} selected={sorted === "asc"} onClick={() => setSort({ key: c.key, dir: "asc" })} />
+                        <ListItem icon="arrowDown" label={t.sortDescending} selected={sorted === "desc"} onClick={() => setSort({ key: c.key, dir: "desc" })} />
                         <ListDivider />
-                        <ListItem icon="edit" label="Rename" onClick={() => setRenaming({ key: c.key, value: typeof (c.label ?? c.header) === "string" ? String(c.label ?? c.header) : "" })} />
-                        <ListItem icon="eyeOff" label="Hide column" onClick={() => hide(c.key)} />
-                        {hiddenCount > 0 && <ListItem icon="eye" label={`Show ${hiddenCount} hidden`} onClick={showAll} />}
+                        <ListItem icon="edit" label={t.rename} onClick={() => setRenaming({ key: c.key, value: typeof (c.label ?? c.header) === "string" ? String(c.label ?? c.header) : "" })} />
+                        <ListItem icon="eyeOff" label={t.hideColumn} onClick={() => hide(c.key)} />
+                        {hiddenCount > 0 && <ListItem icon="eye" label={t.showHidden(hiddenCount)} onClick={showAll} />}
                       </Dropdown>
                     )}
                   </div>
@@ -448,7 +450,7 @@ export function Table<Row extends Record<string, unknown>>({
                     onChange={(e) => toggleRow(viewIndex, (e.nativeEvent as MouseEvent).shiftKey)}
                     // Shift-click would otherwise extend a text selection across the rows.
                     onMouseDown={(e) => e.shiftKey && e.preventDefault()}
-                    aria-label="Select row"
+                    aria-label={t.selectRow}
                   />
                 </td>
               )}

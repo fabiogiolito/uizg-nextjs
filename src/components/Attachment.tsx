@@ -1,7 +1,10 @@
+"use client";
+
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { CircularProgress } from "./CircularProgress";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 
 export type AttachmentData = {
   id: string;
@@ -32,6 +35,7 @@ const baseName = (name: string) => (name.includes(".") ? name.slice(0, name.last
 
 /** Square thumbnail for an image or file. */
 export function Attachment({ attachment, size = "md", onRemove, onClick, onRetry, className }: AttachmentProps) {
+  const t = useLabels();
   const isImage = attachment.type === "image" && attachment.url;
   const Tag = onClick ? "button" : "div";
   const { uploading, error } = attachment;
@@ -44,7 +48,7 @@ export function Attachment({ attachment, size = "md", onRemove, onClick, onRetry
       onClick={onClick}
       aria-busy={isUploading || undefined}
       className={cx("attachment", `attachment--${attachment.type}`, size === "sm" && "attachment--sm", isUploading && "attachment--uploading", error && "attachment--error", className)}
-      title={[attachment.name, attachment.size, isUploading && `uploading${pct !== undefined ? ` ${pct}%` : ""}`, error].filter(Boolean).join(" · ")}
+      title={[attachment.name, attachment.size, isUploading && t.uploading(pct), error].filter(Boolean).join(" · ")}
     >
       {isImage ? (
         // eslint-disable-next-line @next/next/no-img-element
@@ -57,13 +61,13 @@ export function Attachment({ attachment, size = "md", onRemove, onClick, onRetry
       )}
       {isUploading && (
         <span className="attachment__progress">
-          <CircularProgress size="sm" value={pct} label={`Uploading ${attachment.name}`} />
+          <CircularProgress size="sm" value={pct} label={t.uploadingFile(attachment.name)} />
         </span>
       )}
       {error && (
         <span className="attachment__progress">
           {onRetry ? (
-            <Button size="sm" variant="ghost" icon="rotateCw" aria-label={`Retry ${attachment.name}`} title={error} className="attachment__retry" onClick={(e) => { e.stopPropagation(); onRetry(); }} />
+            <Button size="sm" variant="ghost" icon="rotateCw" aria-label={t.retryFile(attachment.name)} title={error} className="attachment__retry" onClick={(e) => { e.stopPropagation(); onRetry(); }} />
           ) : (
             <Icon name="circleAlert" className="attachment__error-icon" />
           )}
@@ -71,7 +75,7 @@ export function Attachment({ attachment, size = "md", onRemove, onClick, onRetry
         </span>
       )}
       {onRemove && (
-        <Button size="sm" variant="ghost" icon="x" aria-label="Remove attachment" className="attachment__remove" onClick={(e) => { e.stopPropagation(); onRemove(); }} />
+        <Button size="sm" variant="ghost" icon="x" aria-label={t.removeAttachment} className="attachment__remove" onClick={(e) => { e.stopPropagation(); onRemove(); }} />
       )}
     </Tag>
   );

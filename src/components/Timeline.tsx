@@ -8,6 +8,7 @@ import { cx } from "./cx";
 import { addDays, dayKey, localeWeekend, localeWeekStart, startOfDay, startOfWeek } from "./dates";
 import { Icon } from "./Icon";
 import { navItems, navTarget } from "./keyboard";
+import { useLabels } from "./Locale";
 import { Segmented } from "./Segmented";
 import { Text } from "./Text";
 import { daysBetween, endOf, shiftDays, shiftDependents, type Schedulable } from "./timelineSchedule";
@@ -70,12 +71,11 @@ export type TimelineProps<T = unknown> = {
 };
 
 /** Days that fit the width, how many of them come before the current week, and how far previous and next go. */
-const VIEWS: Record<TimelineView, { label: string; days: number; lead: number; step: number }> = {
-  week: { label: "Week", days: 7, lead: 0, step: 7 },
-  "3weeks": { label: "3 weeks", days: 21, lead: 7, step: 21 },
-  month: { label: "Month", days: 35, lead: 7, step: 28 },
+const VIEWS: Record<TimelineView, { days: number; lead: number; step: number }> = {
+  week: { days: 7, lead: 0, step: 7 },
+  "3weeks": { days: 21, lead: 7, step: 21 },
+  month: { days: 35, lead: 7, step: 28 },
 };
-const viewItems = Object.entries(VIEWS).map(([value, { label }]) => ({ value, label }));
 const LONG_PRESS = 400;
 const EDGE = 40; // dragging this close to an edge of the frame scrolls it
 const NAMED = ["primary", "success", "warning", "danger"];
@@ -133,7 +133,8 @@ type Layout = { day: number; bar: number; rows: Record<string, { y: number; heig
  * Alt+Arrow and Alt+Shift+Arrow; items that depend on it are pushed along. The rows are one Tab stop.
  * Rendered in the browser only, since what it shows depends on the reader's clock and time zone.
  */
-export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultView = "3weeks", onViewChange, date: dateProp, defaultDate, onDateChange, onChange, onItemClick, title, description, actions, rowHeader = "Item", weekStartsOn, locale: localeProp, label = "Timeline", className }: TimelineProps<T>) {
+export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultView = "3weeks", onViewChange, date: dateProp, defaultDate, onDateChange, onChange, onItemClick, title, description, actions, rowHeader, weekStartsOn, locale: localeProp, label, className }: TimelineProps<T>) {
+  const t = useLabels();
   const [viewState, setViewState] = useState(defaultView);
   const view = viewProp ?? viewState;
   const [dateState, setDateState] = useState(() => defaultDate ?? new Date());
@@ -323,11 +324,11 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
   const span = (item: TimelineItem<T>, f = fullDates) => (lengthOf(item) ? f.formatRange(item.start, lastDay(item)) : f.format(item.start));
   const describe = (item: TimelineItem<T>) => {
     const late = lateBy(item);
-    const after = item.dependsOn?.map((id) => items.find((i) => i.id === id)?.label).filter(Boolean);
+    const after = item.dependsOn?.flatMap((id) => items.find((i) => i.id === id)?.label || []);
     return [
-      item.label, lengthOf(item) ? "" : "milestone", span(item), lengthOf(item) ? inDays(lengthOf(item), "long") : "",
-      item.done ? "done" : item.progress !== undefined ? `${number.format(Math.round(item.progress))}% complete` : "",
-      late === null ? "" : late ? `${inDays(late, "long")} late` : "late", after?.length ? `after ${after.join(" and ")}` : "",
+      item.label, lengthOf(item) ? "" : t.milestone, span(item), lengthOf(item) ? inDays(lengthOf(item), "long") : "",
+      item.done ? t.itemDone : item.progress !== undefined ? t.percentComplete(number.format(Math.round(item.progress))) : "",
+      late === null ? "" : t.late(late ? inDays(late, "long") : undefined), after?.length ? t.after(after) : "",
     ].filter(Boolean).join(", ");
   };
 
@@ -337,7 +338,7 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
     if (!changed.length) return;
     onChange?.(next, changed);
     const pushed = changed.length - 1;
-    setMessage(`${span(changed.find((i) => i.id === change.id)!)}${pushed ? `. ${pushed} dependent ${pushed === 1 ? "item" : "items"} moved` : ""}`);
+    setMessage(`${span(changed.find((i) => i.id === change.id)!)}${pushed ? `. ${t.dependentsMoved(pushed)}` : ""}`);
   };
 
   const pickUp = () => {
@@ -429,7 +430,7 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
     const length = lengthOf(item);
     const late = lateBy(item);
     const outside = isOutside(item);
-    const meta = late !== null ? (late ? `${inDays(late, "narrow")} late` : "Late") : item.done ? <Icon name="check" /> : length ? inDays(length, "narrow") : dates.format(item.start);
+    const meta = late !== null ? t.lateShort(late ? inDays(late, "narrow") : undefined) : item.done ? <Icon name="check" /> : length ? inDays(length, "narrow") : dates.format(item.start);
     const progress = Math.min(100, Math.max(0, item.progress ?? 0));
     return (
       <div key={item.id} role="row" data-row={item.id} className={cx("timeline__row", item.done && "timeline__row--done")}>
@@ -475,8 +476,8 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
           {description && <Text as="div" size="sm" tone="muted">{description}</Text>}
         </div>
         <Segmented
-          aria-label="View"
-          items={viewItems}
+          aria-label={t.view}
+          items={[{ value: "week", label: t.viewWeek }, { value: "3weeks", label: t.view3Weeks }, { value: "month", label: t.viewMonth }]}
           value={view}
           onChange={(v) => {
             // Zooms around the middle of what is in view, which may have been scrolled.
@@ -486,17 +487,17 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
           }}
         />
         <div className="timeline__nav">
-          <Button variant="ghost" icon="chevronLeft" aria-label="Previous dates" onClick={() => setDate(addDays(inView(), -step))} />
-          <Button onClick={() => setDate(startOfDay(new Date()))}>Today</Button>
-          <Button variant="ghost" icon="chevronRight" aria-label="Next dates" onClick={() => setDate(addDays(inView(), step))} />
+          <Button variant="ghost" icon="chevronLeft" aria-label={t.previousDates} onClick={() => setDate(addDays(inView(), -step))} />
+          <Button onClick={() => setDate(startOfDay(new Date()))}>{t.today}</Button>
+          <Button variant="ghost" icon="chevronRight" aria-label={t.nextDates} onClick={() => setDate(addDays(inView(), step))} />
         </div>
         {actions}
       </div>
       <div ref={frameRef} className="timeline__frame">
-        <div role="grid" aria-label={title ? undefined : label} aria-labelledby={title ? titleId : undefined} className="timeline__grid" style={{ "--timeline-fit": fit, "--timeline-count": count } as CSSProperties} onKeyDown={onKeyDown}>
+        <div role="grid" aria-label={title ? undefined : label ?? t.timeline} aria-labelledby={title ? titleId : undefined} className="timeline__grid" style={{ "--timeline-fit": fit, "--timeline-count": count } as CSSProperties} onKeyDown={onKeyDown}>
           <div role="rowgroup" className="timeline__head">
             <div role="row" className="timeline__head-row">
-              <div role="columnheader" className="timeline__corner">{rowHeader}</div>
+              <div role="columnheader" className="timeline__corner">{rowHeader === undefined ? t.timelineItem : rowHeader}</div>
               <div role="columnheader" aria-label={fullDates.formatRange(origin, columns[count - 1])} className="timeline__axis">
                 {Array.from({ length: weeks }, (_, w) => (
                   <div key={dayKey(columns[w * 7])} aria-hidden className="timeline__week">
@@ -528,7 +529,7 @@ export function Timeline<T = unknown>({ items, groups, view: viewProp, defaultVi
                         data-nav={`group:${group.id}`}
                         tabIndex={tabStop === `group:${group.id}` ? 0 : -1}
                         aria-expanded={isOpen(group.id)}
-                        aria-label={`${group.label}, ${list.length} ${list.length === 1 ? "item" : "items"}`}
+                        aria-label={`${group.label}, ${t.itemCount(list.length)}`}
                         className="timeline__toggle"
                         style={{ "--timeline-accent": color } as CSSProperties}
                         onFocus={() => setCurrent(`group:${group.id}`)}

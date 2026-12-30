@@ -2,9 +2,10 @@
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ChartHeader, defaultFormat } from "./chart";
+import { ChartHeader } from "./chart";
 import { cx } from "./cx";
 import { averages, intensity, percentOfSize, shade } from "./intensity";
+import { useLabels, useNumberFormat } from "./Locale";
 import { getPortalRoot } from "./portal";
 
 /** One row. Leave values off the end when it has fewer than there are columns; null skips one. */
@@ -53,7 +54,6 @@ export type HeatmapTableProps = {
 };
 
 const STEPS = 9;
-const percent = (n: number) => `${n.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
 
 type Pos = { r: number; c: number };
 
@@ -63,7 +63,11 @@ type Pos = { r: number; c: number };
  * One tab stop, then arrow keys between cells; hover or focus picks out the cell's row and column and
  * shows a tooltip. Scrolls sideways when it doesn't fit, with the label and size columns in place.
  */
-export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "value", formatter = valueAs === "percentOfSize" ? percent : defaultFormat, color = "var(--chart-1)", scale = "table", highlight, hideSize, showAverage, title, description, trailing, label, className }: HeatmapTableProps) {
+export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "value", formatter: ownFormatter, color = "var(--chart-1)", scale = "table", highlight, hideSize, showAverage, title, description, trailing, label, className }: HeatmapTableProps) {
+  const t = useLabels();
+  const number = useNumberFormat();
+  const oneDecimal = useNumberFormat(1);
+  const formatter = ownFormatter ?? (valueAs === "percentOfSize" ? (n: number) => `${oneDecimal(n)}%` : number);
   const id = useId();
   const anchor = `--heatmap-table-${id.replace(/[^a-zA-Z0-9]/g, "")}`;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -90,7 +94,7 @@ export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "
   const shown = valueAs === "percentOfSize" ? rows.map((row) => ({ ...row, values: percentOfSize(row) })) : rows;
   const count = Math.max(0, typeof columns === "function" ? 0 : columns.length, ...rows.map((row) => row.values.length));
   const names = Array.from({ length: count }, (_, c) => (typeof columns === "function" ? columns(c) : columns[c] ?? String(c + 1)));
-  const all: HeatmapTableRow[] = showAverage ? [...shown, { label: "Average", values: averages(shown) }] : shown;
+  const all: HeatmapTableRow[] = showAverage ? [...shown, { label: t.average, values: averages(shown) }] : shown;
   const valueAt = ({ r, c }: Pos) => all[r]?.values[c] ?? null;
   const peak = (values: (number | null | undefined)[]) => Math.max(0, ...values.map((v) => v ?? 0));
   const tableMax = peak(shown.flatMap((row) => row.values));
@@ -129,7 +133,7 @@ export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "
 
   const describe = ({ r, c }: Pos) => {
     const { label: row, size } = all[r];
-    const of = valueAs === "percentOfSize" && size !== undefined ? ` of ${defaultFormat(size)} = ${defaultFormat(rows[r].values[c]!)}${sizeHeader ? ` ${sizeHeader.toLowerCase()}` : ""}` : "";
+    const of = valueAs === "percentOfSize" && size !== undefined ? ` ${t.shareOfSize(number(size), number(rows[r].values[c]!), sizeHeader)}` : "";
     return `${row} · ${names[c]}: ${formatter(valueAt({ r, c })!)}${of}`;
   };
 
@@ -138,7 +142,7 @@ export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "
       <th scope="row" className={cx("heatmap-table__label", dimRows && !rowOn(r) && "heatmap-table__dim")}>
         <span>{rowColors.has(r) && <span className="heatmap-table__dot" style={{ background: rowColors.get(r) }} />}{row.label}</span>
       </th>
-      {showSize && <td className={cx("heatmap-table__size", dimRows && !rowOn(r) && "heatmap-table__dim")}>{row.size !== undefined && defaultFormat(row.size)}</td>}
+      {showSize && <td className={cx("heatmap-table__size", dimRows && !rowOn(r) && "heatmap-table__dim")}>{row.size !== undefined && number(row.size)}</td>}
       {names.map((_, c) => {
         const v = valueAt({ r, c });
         if (v === null) return <td key={c} />;
@@ -164,11 +168,11 @@ export function HeatmapTable({ rows, columns, rowHeader, sizeHeader, valueAs = "
         {/* A grid, so screen readers pass the arrow keys through; rows, cells and headers keep their table roles. */}
         <table role="grid" aria-readonly="true" className="heatmap-table__grid" onKeyDown={onKeyDown} onPointerLeave={() => setActive(null)} onBlur={() => setActive(null)}
           aria-labelledby={title ? `${id}-title` : undefined} aria-describedby={description ? `${id}-desc` : undefined}
-          aria-label={title ? undefined : label ?? `Heatmap table${rows.length ? `, ${rows[0].label} to ${rows[rows.length - 1].label}` : ""}`}>
+          aria-label={title ? undefined : label ?? t.heatmapTable(rows[0]?.label, rows[rows.length - 1]?.label)}>
           <thead>
             <tr>
               <th ref={labelRef} scope="col" className="heatmap-table__label">{rowHeader}</th>
-              {showSize && <th ref={sizeRef} scope="col" className="heatmap-table__size">{sizeHeader ?? "Size"}</th>}
+              {showSize && <th ref={sizeRef} scope="col" className="heatmap-table__size">{sizeHeader ?? t.size}</th>}
               {names.map((name, c) => <th key={c} scope="col" className={cx(dimCols && (colOn(c) ? "heatmap-table__on" : "heatmap-table__dim"))}>{name}</th>)}
             </tr>
           </thead>

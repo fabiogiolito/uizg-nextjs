@@ -6,6 +6,7 @@ import { Button, type ButtonProps } from "./Button";
 import { Dropdown } from "./Dropdown";
 import type { IconType } from "./Icon";
 import { ListItem } from "./List";
+import { useLabels } from "./Locale";
 import { SubMenu } from "./SubMenu";
 
 export type Action = {
@@ -41,7 +42,9 @@ export type ActionBarProps = {
  * In a flex row the bar grows to take the free space (flex: 1 1 auto), so the width it measures
  * is what is really available, not its own shrunken content.
  */
-export function ActionBar({ actions, size = "md", justify = "start", moreLabel = "More", className }: ActionBarProps) {
+export function ActionBar({ actions, size = "md", justify = "start", moreLabel: moreProp, className }: ActionBarProps) {
+  const t = useLabels();
+  const moreLabel = moreProp ?? t.moreActions;
   const ref = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   // Only auto actions compete for inline space; "always" ones live in the menu regardless.

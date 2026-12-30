@@ -3,6 +3,7 @@
 import { Children, useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type CarouselProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Each child is one slide. */
@@ -31,7 +32,8 @@ const subscribeReduced = (cb: () => void) => { const m = matchMedia(REDUCED); m.
 const useReducedMotion = () => useSyncExternalStore(subscribeReduced, () => matchMedia(REDUCED).matches, () => false);
 
 /** Scrolls a row of any items: native scroll with snap, buttons, dots, mouse drag, arrows, loop and autoplay. */
-export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, hideDots, buttonsPosition = "end", className, style, "aria-label": label = "Carousel", ...rest }: CarouselProps) {
+export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, interval = 5000, index, defaultIndex = 0, onIndexChange, hideDots, buttonsPosition = "end", className, style, "aria-label": label, ...rest }: CarouselProps) {
+  const t = useLabels();
   const items = Children.toArray(children);
   const count = items.length;
   const track = useRef<HTMLDivElement>(null);
@@ -162,16 +164,16 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
   const dotsEl = (
     <div ref={dots} className={cx("carousel__dots", hideDots && "carousel__dots--hidden")} onAnimationEnd={(e) => { if (e.animationName === "carousel-dot-fill") go(current >= max ? 0 : current + 1); }}>
       {Array.from({ length: max + 1 }, (_, i) => (
-        <button key={i} type="button" className="carousel__dot" aria-label={`Go to slide ${i + 1}`} aria-current={i === current || undefined} onClick={() => go(i)} />
+        <button key={i} type="button" className="carousel__dot" aria-label={t.goToSlide(i + 1)} aria-current={i === current || undefined} onClick={() => go(i)} />
       ))}
     </div>
   );
-  const prev = <Button size="sm" className="carousel__step" icon="chevronLeft" aria-label="Previous slide" disabled={!loop && current === 0} onClick={() => go(current - 1)} />;
-  const next = <Button size="sm" className="carousel__step" icon="chevronRight" aria-label="Next slide" disabled={!loop && current === max} onClick={() => go(current + 1)} />;
+  const prev = <Button size="sm" className="carousel__step" icon="chevronLeft" aria-label={t.previousSlide} disabled={!loop && current === 0} onClick={() => go(current - 1)} />;
+  const next = <Button size="sm" className="carousel__step" icon="chevronRight" aria-label={t.nextSlide} disabled={!loop && current === max} onClick={() => go(current + 1)} />;
   return (
     <section
-      aria-roledescription="carousel"
-      aria-label={label}
+      aria-roledescription={t.carouselRole}
+      aria-label={label ?? t.carousel}
       className={cx("carousel", sides && max > 0 && "carousel--sides", autoplaying && "carousel--autoplay", autoplaying && !running && "carousel--paused", className)}
       style={{ "--carousel-per-view": n, "--carousel-interval": `${interval}ms`, ...style } as CSSProperties}
       onPointerEnter={() => setHovered(true)}
@@ -192,7 +194,7 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
         onDragStart={(e) => e.preventDefault()}
       >
         {items.map((child, i) => (
-          <div key={i} className="carousel__slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>{child}</div>
+          <div key={i} className="carousel__slide" role="group" aria-roledescription={t.slide} aria-label={t.countOf(i + 1, count)}>{child}</div>
         ))}
       </div>
       {sides && max > 0 && next}
@@ -200,13 +202,13 @@ export function Carousel({ children, perView = 1, minItemWidth, loop, autoplay, 
       {max > 0 && (!sides || !hideDots || playButton) && (
         <div className="carousel__controls">
           {!hideDots && dotsEl}
-          {playButton && <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} aria-label={playing ? "Stop automatic slide show" : "Start automatic slide show"} onClick={() => setPlaying(!playing)} />}
+          {playButton && <Button size="sm" variant="ghost" icon={playing ? "pause" : "play"} aria-label={playing ? t.stopSlideshow : t.startSlideshow} onClick={() => setPlaying(!playing)} />}
           {!sides && prev}
           {!sides && next}
         </div>
       )}
       <span className="visually-hidden" aria-live={running ? "off" : "polite"} aria-atomic="true">
-        {n > 1 ? `Slides ${current + 1} to ${last} of ${count}` : `Slide ${current + 1} of ${count}`}
+        {t.slidesShown(current + 1, last, count)}
       </span>
     </section>
   );

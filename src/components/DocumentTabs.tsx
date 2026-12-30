@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { scrollIntoNearest } from "./scroll";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
@@ -47,7 +48,9 @@ const name = (label: ReactNode, fallback: string) => (typeof label === "string" 
  * Enter or Space activates, Delete closes and Alt+Arrow moves the focused tab. Tabs scroll
  * sideways when they overflow, with the active one kept in view.
  */
-export function DocumentTabs({ items, value, defaultValue, onChange, onClose, onReorder, onAdd, addLabel = "New tab", id, "aria-label": ariaLabel, className }: DocumentTabsProps) {
+export function DocumentTabs({ items, value, defaultValue, onChange, onClose, onReorder, onAdd, addLabel: addProp, id, "aria-label": ariaLabel, className }: DocumentTabsProps) {
+  const t = useLabels();
+  const addLabel = addProp ?? t.newTab;
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.value);
   const [focused, setFocused] = useState<string | null>(null);
   const active = value ?? internal;
@@ -139,7 +142,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
             >
               {tab.icon && <Icon name={tab.icon} className="document-tabs__icon" />}
               <span className="document-tabs__label">{tab.label}</span>
-              {tab.dirty && <span className="visually-hidden">, unsaved</span>}
+              {tab.dirty && <span className="visually-hidden">, {t.unsaved}</span>}
               {closable ? (
                 <Button
                   variant="ghost"
@@ -148,7 +151,7 @@ export function DocumentTabs({ items, value, defaultValue, onChange, onClose, on
                   leading={<span className="document-tabs__dot" aria-hidden />}
                   tabIndex={-1}
                   className="document-tabs__close"
-                  aria-label={`Close ${label}`}
+                  aria-label={t.closeTab(label)}
                   onClick={(e) => {
                     e.stopPropagation();
                     close(tab);

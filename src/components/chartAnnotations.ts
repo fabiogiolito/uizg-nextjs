@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Labels } from "./labels";
 
 /* Where chart annotations go: the room they need around the plot, their pixel positions and their words. Drawing is in chart.tsx. */
 
@@ -106,13 +107,13 @@ export function placeAnnotations(list: ChartAnnotation[] = [], box: Box, x: (v: 
 }
 
 /** One phrase per annotation for the chart's summary. xName returns null for a position with no category. */
-export function describeAnnotations(list: ChartAnnotation[] = [], xName: (v: number | string) => string | null, yName: (v: number) => string) {
+export function describeAnnotations(list: ChartAnnotation[] = [], xName: (v: number | string) => string | null, yName: (v: number) => string, labels: Pick<Labels, "annotationLine" | "annotationBand">) {
   return list.flatMap((a) => {
     const name = (v: number | string) => (a.x !== undefined ? xName(v) : yName(v as number));
     const first = name((a.x ?? a.y)!);
     const second = a.x2 ?? a.y2;
     const last = second === undefined ? "" : name(second);
     if (first === null || last === null) return [];
-    return [`${second === undefined ? `Line at ${first}` : `Band from ${first} to ${last}`}${a.label ? `: ${a.label}` : ""}`];
+    return [second === undefined ? labels.annotationLine(first, a.label) : labels.annotationBand(first, last, a.label)];
   });
 }

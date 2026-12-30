@@ -71,6 +71,8 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 ## Changes
 
 ### 0.12.0
+- New `LocaleProvider`: sets the `locale` and the built-in texts (`labels`) of every component inside it. A component's own prop wins over the provider, and the provider over the English default; without a provider everything reads as before. `useLabels()` and `useLocale()` read it in your own components, `Labels` types every text and `englishLabels` has the defaults. Labels with values in them are functions, so word order and plurals can change. See [Localization](#localization).
+- Token `removeLabel` and Modal / Drawer `closeLabel` name their × button ("Remove Ada" rather than "Remove").
 - Toast: the screen reader announcement no longer adds a second full stop after a title that ends in one ("Menu saved..").
 
 ### 0.11.0

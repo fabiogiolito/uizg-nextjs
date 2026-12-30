@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
+import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
 
 export type ToastMode = "temporary" | "permanent" | "urgent";
@@ -100,6 +101,7 @@ const isUrgent = (t: ToastData) => t.mode === "urgent" || t.color === "danger";
 const announcedByToaster = (t: ToastData) => !!(t.title || t.description);
 
 function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; style?: CSSProperties; itemRef?: (el: HTMLDivElement | null) => void }) {
+  const labels = useLabels();
   const close = () => dismiss(t.id);
   const color = t.color ?? "default";
   const iconName = t.icon === null ? null : (t.icon ?? defaultIcon[color]);
@@ -121,7 +123,7 @@ function ToastItem({ t, index, style, itemRef }: { t: ToastData; index: number; 
           </div>
         </div>
       )}
-      {t.dismissible && <Button size="sm" variant="ghost" icon="x" aria-label="Dismiss" className="toast__dismiss" onClick={close} />}
+      {t.dismissible && <Button size="sm" variant="ghost" icon="x" aria-label={labels.dismiss} className="toast__dismiss" onClick={close} />}
     </div>
   );
 }
@@ -149,6 +151,7 @@ const MAX_PEEK = 2;
  * live regions that exist before the toast arrives so every screen reader picks them up.
  */
 export function Toaster({ position = "bottom-right", className }: { position?: ToastPosition; className?: string }) {
+  const labels = useLabels();
   const all = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -230,7 +233,7 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
 
   const dismissAllButton = stack.length > 1 && (
     <div className={cx("toaster__bar", expanded && "toaster__bar--visible")}>
-      <Button size="sm" icon="x" onClick={dismissAll}>Dismiss all</Button>
+      <Button size="sm" icon="x" onClick={dismissAll}>{labels.dismissAll}</Button>
     </div>
   );
 
@@ -238,7 +241,7 @@ export function Toaster({ position = "bottom-right", className }: { position?: T
     <div
       ref={rootRef}
       role="region"
-      aria-label="Notifications"
+      aria-label={labels.notifications}
       tabIndex={-1}
       className={cx("toaster", `toaster--${position}`, expanded && "toaster--expanded", className)}
       onPointerEnter={open}

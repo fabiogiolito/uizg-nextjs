@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 
 export type AppShellProps = {
   /** The navigation column, usually a SideNav (which renders the nav landmark). */
@@ -29,7 +30,8 @@ export type AppShellProps = {
  * the layout and opens as a drawer from a menu button at the start of the header; Escape, the
  * backdrop or following a link closes it. On wide layouts the SideNav's own rail collapse applies.
  */
-export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpenChange, menuLabel = "Open navigation", landmarks = true, inset, className }: AppShellProps) {
+export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpenChange, menuLabel, landmarks = true, inset, className }: AppShellProps) {
+  const t = useLabels();
   const [navOpenState, setNavOpenState] = useState(false);
   const navOpen = navOpenProp ?? navOpenState;
   const navId = useId();
@@ -82,7 +84,7 @@ export function AppShell({ nav, header, children, navOpen: navOpenProp, onNavOpe
         </>
       )}
       <Header className="app-shell__header">
-        {nav && <Button id={`${navId}-menu`} variant="ghost" icon="menu" aria-label={menuLabel} aria-expanded={navOpen} aria-controls={navId} className="app-shell__menu" onClick={() => setNavOpen(!navOpen)} />}
+        {nav && <Button id={`${navId}-menu`} variant="ghost" icon="menu" aria-label={menuLabel ?? t.openNavigation} aria-expanded={navOpen} aria-controls={navId} className="app-shell__menu" onClick={() => setNavOpen(!navOpen)} />}
         {header}
       </Header>
       <Main className="app-shell__main">{children}</Main>

@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Icon, type IconType } from "./Icon";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 import { TextPair } from "./TextPair";
 
@@ -57,6 +58,7 @@ export type BoardColumnProps = {
 
 /** A card column with a fixed header and a scrolling body. Collapses to a narrow rail that still accepts drops. */
 export function BoardColumn({ id, title, icon, count, actions, header, collapsible, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, className, children }: BoardColumnProps) {
+  const t = useLabels();
   const { drag, setDrag, onMove, focus } = useContext(BoardContext);
   const hidden = focus !== null && focus !== id;
   // The focused column is the only one on screen; collapsing it would leave nothing.
@@ -95,7 +97,7 @@ export function BoardColumn({ id, title, icon, count, actions, header, collapsib
         data-board-column={id}
         role="button"
         tabIndex={0}
-        aria-label={`Expand ${typeof title === "string" ? title : "column"}`}
+        aria-label={t.expandColumn(typeof title === "string" ? title : undefined)}
         onClick={() => setCollapsed(false)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") setCollapsed(false);
@@ -118,7 +120,7 @@ export function BoardColumn({ id, title, icon, count, actions, header, collapsib
           {count !== undefined && <Text as="span" tone="subtle" numeric>{count}</Text>}
           <div className="board__column-actions">
             {actions}
-            {collapsible && !focused && <Button size="sm" variant="ghost" icon="chevronsLeft" aria-label="Collapse column" onClick={() => setCollapsed(true)} />}
+            {collapsible && !focused && <Button size="sm" variant="ghost" icon="chevronsLeft" aria-label={t.collapseColumn} onClick={() => setCollapsed(true)} />}
           </div>
         </div>
         {header}

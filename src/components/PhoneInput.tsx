@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { comboboxProps, SuggestionMenu } from "./Autocomplete";
 import { Button } from "./Button";
 import { Input, type InputProps } from "./Input";
+import { useLabels } from "./Locale";
 import { Popover } from "./Popover";
 import { countryName, detectCountry, flagEmoji, formatNational, phoneCountries, phoneCountry, phoneDigits, phoneExample, phoneValidity, splitPhone, stripTrunk, type PhoneCountry, type PhoneValidity } from "./phoneCountries";
 import { useSuggestions, type Option } from "./useSuggestions";
@@ -21,6 +22,7 @@ const getOptions = () =>
 
 /** Search field over the country list, the current country first. Mounted with the panel, so every opening starts fresh. */
 function CountryList({ selected, onPick }: { selected: string; onPick: (code: string) => void }) {
+  const t = useLabels();
   // Searching by dial code lists the main country of a shared code first: United Kingdom before Guernsey.
   const [byDial, setByDial] = useState(false);
   const options = useMemo(() => {
@@ -42,10 +44,10 @@ function CountryList({ selected, onPick }: { selected: string; onPick: (code: st
     <>
       <div className="phone-input__search">
         {/* The hint and error of a surrounding Field belong to the number, not to this search. */}
-        <Input size="sm" icon="search" placeholder="Search countries" aria-label="Search countries" autoComplete="off" aria-describedby={undefined} aria-invalid={undefined} {...comboboxProps(id, true, s.active, s.count)} value={s.query} onChange={(e) => { s.setQuery(e.target.value); setByDial(/\d/.test(e.target.value)); }} onKeyDown={onKeyDown} />
+        <Input size="sm" icon="search" placeholder={t.searchCountries} aria-label={t.searchCountries} autoComplete="off" aria-describedby={undefined} aria-invalid={undefined} {...comboboxProps(id, true, s.active, s.count)} value={s.query} onChange={(e) => { s.setQuery(e.target.value); setByDial(/\d/.test(e.target.value)); }} onKeyDown={onKeyDown} />
       </div>
       <div className="phone-input__list">
-        <SuggestionMenu id={id} results={s.results} active={s.active} loading={false} canCreate={false} query={s.query} isSelected={(o) => o.value === selected} onPick={(o) => onPick(o.value)} onHover={s.setActive} emptyText="No country found" />
+        <SuggestionMenu id={id} results={s.results} active={s.active} loading={false} canCreate={false} query={s.query} isSelected={(o) => o.value === selected} onPick={(o) => onPick(o.value)} onHover={s.setActive} emptyText={t.noCountry} />
       </div>
     </>
   );
@@ -76,6 +78,7 @@ export type PhoneInputProps = Omit<InputProps, "value" | "defaultValue" | "onCha
  * E.164; with `name`, that is also what a form submits.
  */
 export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defaultCountry = "US", name, size = "md", disabled, placeholder, className, ...rest }: PhoneInputProps) {
+  const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp ?? valueState;
   const [preferred, setPreferred] = useState(() => phoneCountry(defaultCountry));
@@ -146,7 +149,7 @@ export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defa
       onOpenChange={setOpen}
       className={cx("phone-input", className)}
       panelClassName="phone-input__panel"
-      panelLabel="Choose a country"
+      panelLabel={t.chooseCountry}
       trigger={({ style, ...props }) => (
         <>
           <Input
@@ -163,7 +166,7 @@ export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defa
             value={text}
             onChange={onInput}
             leading={
-              <Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" trailingIcon="chevronDown" disabled={disabled} aria-label={`Country: ${countryName(country.code)}, +${country.dial}`} className="phone-input__country">
+              <Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" trailingIcon="chevronDown" disabled={disabled} aria-label={t.countryButton(countryName(country.code), `+${country.dial}`)} className="phone-input__country">
                 <span className="phone-input__flag">{flagEmoji(country.code)}</span> <bdi>+{country.dial}</bdi>
               </Button>
             }

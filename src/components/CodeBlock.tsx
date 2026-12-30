@@ -2,6 +2,7 @@
 
 import { cx } from "./cx";
 import { CopyButton } from "./CopyButton";
+import { useLabels } from "./Locale";
 
 export type CodeBlockProps = {
   code: string;
@@ -11,12 +12,13 @@ export type CodeBlockProps = {
 
 /** Monospace code with a copy button and light, single-pass highlighting. */
 export function CodeBlock({ code, language = "tsx", className }: CodeBlockProps) {
+  const t = useLabels();
   return (
     <div className={cx("code-block", className)}>
       <pre className="code-block__pre">
         <code className={`code-block__code code-block__code--${language}`} dangerouslySetInnerHTML={{ __html: highlight(code, language) }} />
       </pre>
-      <CopyButton value={code} size="sm" variant="ghost" aria-label="Copy code" className="code-block__copy" />
+      <CopyButton value={code} size="sm" variant="ghost" aria-label={t.copyCode} className="code-block__copy" />
     </div>
   );
 }

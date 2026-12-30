@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { scrollIntoNearest } from "./scroll";
 import { Input, type InputProps } from "./Input";
 import { List, ListItem } from "./List";
@@ -40,7 +41,8 @@ export type SuggestionMenuProps = {
 };
 
 /** The suggestion list shared by Autocomplete and TokenInput. */
-export function SuggestionMenu({ id, results, active, loading, canCreate, query, createLabel, isSelected, onPick, onCreate, onHover, emptyText = "No results" }: SuggestionMenuProps) {
+export function SuggestionMenu({ id, results, active, loading, canCreate, query, createLabel, isSelected, onPick, onCreate, onHover, emptyText }: SuggestionMenuProps) {
+  const t = useLabels();
   // Focus stays in the input, so the active option is scrolled into view by hand.
   useEffect(() => {
     scrollIntoNearest(document.getElementById(suggestionId(id, active)));
@@ -48,10 +50,10 @@ export function SuggestionMenu({ id, results, active, loading, canCreate, query,
   return (
     <List role="listbox" id={id} aria-busy={loading || undefined} className="autocomplete__list">
       {loading && results.length === 0 && (
-        <Text size="sm" tone="subtle" className="autocomplete__status">Loading…</Text>
+        <Text size="sm" tone="subtle" className="autocomplete__status">{t.loadingOptions}</Text>
       )}
       {!loading && results.length === 0 && !canCreate && query && (
-        <Text size="sm" tone="subtle" className="autocomplete__status">{emptyText}</Text>
+        <Text size="sm" tone="subtle" className="autocomplete__status">{emptyText === undefined ? t.noResults : emptyText}</Text>
       )}
       {results.map((o, i) => {
         const selected = isSelected?.(o) ?? false;
@@ -81,7 +83,7 @@ export function SuggestionMenu({ id, results, active, loading, canCreate, query,
           role="option"
           aria-selected={false}
           icon="plus"
-          label={createLabel ? createLabel(query) : `Create “${query}”`}
+          label={createLabel ? createLabel(query) : t.createOption(query)}
           className={cx("autocomplete__option", "autocomplete__option--create", results.length === active && "autocomplete__option--active")}
           onMouseEnter={() => onHover(results.length)}
           onMouseDown={(e) => e.preventDefault()}

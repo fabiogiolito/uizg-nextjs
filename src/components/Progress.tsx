@@ -1,5 +1,8 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 type ProgressColor = "default" | "primary" | "success" | "warning" | "danger";
 
@@ -29,7 +32,8 @@ export type ProgressProps = {
 };
 
 /** Determinate or indeterminate progress as a bar, for uploads, syncs and quotas. */
-export function Progress({ value, max = 100, color = "default", size = "md", showValue, segments, thresholds, hideThresholdLabels, label = "Progress", className }: ProgressProps) {
+export function Progress({ value, max = 100, color = "default", size = "md", showValue, segments, thresholds, hideThresholdLabels, label, className }: ProgressProps) {
+  const t = useLabels();
   const indeterminate = value === undefined;
   const pct = indeterminate ? 0 : Math.round((Math.min(Math.max(value, 0), max) / max) * 100);
   const segs = !indeterminate && segments ? segments : 0;
@@ -59,7 +63,7 @@ export function Progress({ value, max = 100, color = "default", size = "md", sho
   return (
     <div
       role="progressbar"
-      aria-label={label}
+      aria-label={label ?? t.progress}
       aria-valuemin={indeterminate ? undefined : 0}
       aria-valuemax={indeterminate ? undefined : 100}
       aria-valuenow={indeterminate ? undefined : pct}

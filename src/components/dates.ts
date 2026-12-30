@@ -24,6 +24,27 @@ export function localeWeekStart(locale: string) {
   return 0; // ponytail: browsers without Intl week info start on Sunday; pass weekStartsOn to override
 }
 
+/** Regions where people start the week on another day than Intl's data says. */
+const WEEK_START: Record<string, number> = { PT: 1 };
+/** For browsers without Intl week info; every other region starts on Monday. */
+const SUNDAY = "AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN IS JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW";
+const SATURDAY = "AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY";
+
+/** Like localeWeekStart, with a table for what Intl doesn't say or gets wrong. Used when a LocaleProvider sets the locale. */
+export function regionWeekStart(locale: string) {
+  let region = "";
+  let first: number | undefined;
+  try {
+    const l = new Intl.Locale(locale) as WeekLocale;
+    region = l.maximize().region ?? "";
+    // An explicit "-u-fw-" wins over what the region usually does.
+    if (!/-u-.*\bfw-/.test(locale) && region in WEEK_START) return WEEK_START[region];
+    first = (l.getWeekInfo?.() ?? l.weekInfo)?.firstDay;
+  } catch {}
+  if (first) return first % 7;
+  return region === "MV" ? 5 : SATURDAY.includes(region || "-") ? 6 : SUNDAY.includes(region || "-") ? 0 : 1;
+}
+
 /** The locale's weekend as Date.getDay() numbers, e.g. [6, 0]; Saturday and Sunday where Intl doesn't say. */
 export function localeWeekend(locale: string) {
   try {

@@ -6,6 +6,7 @@ import { Button } from "./Button";
 import { useLocale } from "./Calendar";
 import { Input } from "./Input";
 import { List, ListItem } from "./List";
+import { useLabels } from "./Locale";
 import { Popover } from "./Popover";
 
 /** "14:30" → 870 minutes after midnight. */
@@ -41,6 +42,7 @@ export const localeHour12 = (locale: string) => !!new Intl.DateTimeFormat(locale
 
 /** A listbox of times every `step` minutes. One Tab stop on the picked time (or the first); arrows and typeahead move. */
 export function TimeList({ value, step, hour12, onSelect, className }: { value: number | null; step: number; hour12: boolean; onSelect: (min: number) => void; className?: string }) {
+  const labels = useLabels();
   const ref = useRef<HTMLDivElement>(null);
   const times = Array.from({ length: Math.ceil(1440 / step) }, (_, i) => i * step);
   // The closest listed time to the value is the selected one, so a typed 9:10 still lands near 9:15.
@@ -52,7 +54,7 @@ export function TimeList({ value, step, hour12, onSelect, className }: { value: 
     if (list && el) list.scrollTop = el.offsetTop - (list.clientHeight - el.offsetHeight) / 2;
   }, []);
   return (
-    <List ref={ref} role="listbox" navigable aria-label="Times" className={cx("time-list", className)}>
+    <List ref={ref} role="listbox" navigable aria-label={labels.times} className={cx("time-list", className)}>
       {times.map((t) => (
         <ListItem key={t} label={formatTime(t, hour12)} selected={t === selected} aria-selected={t === selected} onClick={() => onSelect(t)} />
       ))}
@@ -84,6 +86,7 @@ export type TimePickerProps = {
  * opens. Typing is read on blur or Enter; Escape reverts it. ArrowDown opens the list.
  */
 export function TimePicker({ value: valueProp, defaultValue = null, onChange, placeholder, step = 15, hour12: hour12Prop, locale: localeProp, size = "md", disabled, block, "aria-label": ariaLabel, className }: TimePickerProps) {
+  const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const [draft, setDraft] = useState<string | null>(null);
@@ -138,7 +141,7 @@ export function TimePicker({ value: valueProp, defaultValue = null, onChange, pl
               setOpen(true);
             }
           }}
-          trailing={<Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" icon="clock" disabled={disabled} aria-label="Choose time" className="time-picker__button" />}
+          trailing={<Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" icon="clock" disabled={disabled} aria-label={t.chooseTime} className="time-picker__button" />}
         />
       )}
       content={(close) => (

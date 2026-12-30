@@ -4,6 +4,7 @@ import { cx } from "./cx";
 import { Badge } from "./Badge";
 import { Collapsible } from "./Collapsible";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 import { Shimmer } from "./Shimmer";
 import { Spinner } from "./Spinner";
 
@@ -68,6 +69,7 @@ function StatusIcon({ status, progress }: { status: TaskStatus | "summary"; prog
 
 /** Collapsed task summary that expands to the full checklist. Hovering the header swaps the status for a chevron. */
 export function TaskList({ title, tasks, defaultOpen = false, open, onOpenChange, className }: TaskListProps) {
+  const labels = useLabels();
   const planning = tasks.length === 0;
   const done = tasks.filter((t) => t.status === "done").length;
   const progress = tasks.length ? done / tasks.length : 0;
@@ -81,13 +83,13 @@ export function TaskList({ title, tasks, defaultOpen = false, open, onOpenChange
       trigger={({ open: isOpen, triggerProps }) => (
         <button type="button" className="task-list__header" {...triggerProps} disabled={planning} aria-disabled={planning || undefined}>
           <span className="task-list__status">
-            {planning ? <Spinner label="Planning" className="task-list__icon" /> : <StatusIcon status="summary" progress={progress} />}
+            {planning ? <Spinner label={labels.planning} className="task-list__icon" /> : <StatusIcon status="summary" progress={progress} />}
             <Icon name="chevronDown" className={cx("task-list__chevron", isOpen && "task-list__chevron--open")} />
           </span>
           <Shimmer active={inProgress} className="task-list__title">{title}</Shimmer>
           {/* Progress counts read "n of m" in a default badge, the same as Questionnaire. */}
           <Badge className="task-list__count">
-            {done} of {tasks.length}
+            {labels.countOf(done, tasks.length)}
           </Badge>
         </button>
       )}

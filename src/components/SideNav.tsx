@@ -3,6 +3,7 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 
 export type SideNavProps = {
   /** Sticky at the top: brand, search, primary actions. The collapse toggle sits at its top right. */
@@ -40,7 +41,8 @@ const COLLAPSED_WIDTH = 48;
  * the middle scrolls. Can collapse to an icon rail (optionally peeking open on hover) and be resized
  * by dragging its right edge.
  */
-export function SideNav({ header, footer, callout, children, collapsible, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, expandOnHover, resizable, width: widthProp, defaultWidth = 240, minWidth = 200, maxWidth = 400, onWidthChange, border = true, "aria-label": ariaLabel = "Main", className }: SideNavProps) {
+export function SideNav({ header, footer, callout, children, collapsible, collapsed: collapsedProp, defaultCollapsed = false, onCollapsedChange, expandOnHover, resizable, width: widthProp, defaultWidth = 240, minWidth = 200, maxWidth = 400, onWidthChange, border = true, "aria-label": ariaLabel, className }: SideNavProps) {
+  const t = useLabels();
   const [collapsedState, setCollapsedState] = useState(defaultCollapsed);
   const [widthState, setWidthState] = useState(defaultWidth);
   const collapsed = collapsedProp ?? collapsedState;
@@ -78,13 +80,13 @@ export function SideNav({ header, footer, callout, children, collapsible, collap
     <nav
       className={cx("side-nav", collapsed && "side-nav--collapsed", collapsed && expandOnHover && "side-nav--peek", !border && "side-nav--borderless", dragging && "side-nav--dragging", className)}
       style={{ "--side-nav-width": `${collapsed ? COLLAPSED_WIDTH : width}px`, "--side-nav-expanded-width": `${width}px` } as CSSProperties}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t.mainNavigation}
     >
       <div className="side-nav__panel">
       <div className="side-nav__header">
         <div className="side-nav__header-content">{header}</div>
         {collapsible && (
-          <Button size="sm" variant="ghost" icon={collapsed ? "panelLeftOpen" : "panelLeftClose"} aria-label={collapsed ? "Expand navigation" : "Collapse navigation"} aria-expanded={!collapsed} className="side-nav__toggle" onClick={() => setCollapsed(!collapsed)} />
+          <Button size="sm" variant="ghost" icon={collapsed ? "panelLeftOpen" : "panelLeftClose"} aria-label={collapsed ? t.expandNavigation : t.collapseNavigation} aria-expanded={!collapsed} className="side-nav__toggle" onClick={() => setCollapsed(!collapsed)} />
         )}
       </div>
       <div className="side-nav__body">{children}</div>

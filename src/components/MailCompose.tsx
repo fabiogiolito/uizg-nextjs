@@ -8,6 +8,7 @@ import { Card } from "./Card";
 import { DropZone } from "./DropZone";
 import { Dropdown } from "./Dropdown";
 import { ListItem } from "./List";
+import { useLabels } from "./Locale";
 import { variableText } from "./mentions";
 import { Textarea } from "./Textarea";
 import { Token } from "./Token";
@@ -81,6 +82,7 @@ const variableMentions = (variables: Option[]): Mention[] =>
 
 /** An email draft in a card: From, To, Cc, Bcc, subject and body as flat rows separated by lines, with attachments and actions under the body. */
 export function MailCompose(props: MailComposeProps) {
+  const t = useLabels();
   const { from, hideCcBcc, recipients, subject, defaultSubject, onSubjectChange, body, defaultBody, onBodyChange, bodyMaxHeight = "var(--mail-compose-body-max-height)", variables, attachments, onRemoveAttachment, onReorderAttachments, onRetryAttachment, onAttach, onFiles, accept, readOnly, prepend, actions, className } = props;
   const id = useId();
   const has = (v?: TokenItem[], d?: TokenItem[]) => !!(v ?? d)?.length;
@@ -126,19 +128,19 @@ export function MailCompose(props: MailComposeProps) {
   const card = (
     <Card sections className={cx("mail-compose", readOnly && "mail-compose--readonly", className)}>
       {prepend && <Card sizeY="sm" className="mail-compose__prepend">{prepend}</Card>}
-      {from && row("from", "From:", <div id={`${id}-from`} className="mail-compose__field mail-compose__from">{from}</div>)}
-      {row("to", "To:", tokens("to", { value: props.to, defaultValue: props.defaultTo, onChange: props.onToChange }),
+      {from && row("from", t.mailFrom, <div id={`${id}-from`} className="mail-compose__field mail-compose__from">{from}</div>)}
+      {row("to", t.mailTo, tokens("to", { value: props.to, defaultValue: props.defaultTo, onChange: props.onToChange }),
         !readOnly && !hideCcBcc && (!showCc || !showBcc) && (
           <span className="mail-compose__cc-buttons">
-            {!showCc && <Button size="sm" variant="ghost" onClick={() => setShowCc(true)}>Cc</Button>}
-            {!showBcc && <Button size="sm" variant="ghost" onClick={() => setShowBcc(true)}>Bcc</Button>}
+            {!showCc && <Button size="sm" variant="ghost" onClick={() => setShowCc(true)}>{t.addCc}</Button>}
+            {!showBcc && <Button size="sm" variant="ghost" onClick={() => setShowBcc(true)}>{t.addBcc}</Button>}
           </span>
         ))}
-      {showCc && row("cc", "Cc:", tokens("cc", { value: props.cc, defaultValue: props.defaultCc, onChange: props.onCcChange }))}
-      {showBcc && row("bcc", "Bcc:", tokens("bcc", { value: props.bcc, defaultValue: props.defaultBcc, onChange: props.onBccChange }))}
-      {row("subject", "Subject:", <input id={`${id}-subject`} className="mail-compose__subject" readOnly={readOnly} value={subject} defaultValue={defaultSubject} onChange={(e) => onSubjectChange?.(e.target.value)} />)}
+      {showCc && row("cc", t.mailCc, tokens("cc", { value: props.cc, defaultValue: props.defaultCc, onChange: props.onCcChange }))}
+      {showBcc && row("bcc", t.mailBcc, tokens("bcc", { value: props.bcc, defaultValue: props.defaultBcc, onChange: props.onBccChange }))}
+      {row("subject", t.mailSubject, <input id={`${id}-subject`} className="mail-compose__subject" readOnly={readOnly} value={subject} defaultValue={defaultSubject} onChange={(e) => onSubjectChange?.(e.target.value)} />)}
       <Card className="mail-compose__main">
-        <Textarea ref={bodyRef} aria-label="Message" className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} onScroll={checkMore} />
+        <Textarea ref={bodyRef} aria-label={t.message} className="mail-compose__field mail-compose__body" readOnly={readOnly} minHeight="8em" maxHeight={bodyMaxHeight} value={body} defaultValue={defaultBody} onValueChange={onBodyChange} mentions={variables && variableMentions(variables)} onFocus={() => { bodyUsed.current = true; }} onScroll={checkMore} />
         {(hasAttachments || hasActions) && (
           <div className={cx("mail-compose__footer", more && "mail-compose__footer--divider")}>
             {hasAttachments && (
@@ -148,12 +150,12 @@ export function MailCompose(props: MailComposeProps) {
               <div className="mail-compose__actions">
                 {actions}
                 {canAttach && (
-                  <Tooltip content="Attach" side="top">
-                    <Button variant="ghost" icon="paperclip" aria-label="Attach" onClick={onAttach} />
+                  <Tooltip content={t.attach} side="top">
+                    <Button variant="ghost" icon="paperclip" aria-label={t.attach} onClick={onAttach} />
                   </Tooltip>
                 )}
                 {canInsert && (
-                  <Dropdown label="Insert variable" icon="braces" variant="ghost">
+                  <Dropdown label={t.insertVariable} icon="braces" variant="ghost">
                     {variables!.map((o) => <ListItem key={o.value} icon={o.icon} label={o.label} description={o.description} trailing={o.trailing} disabled={o.disabled} onClick={() => insertVariable(o)} />)}
                   </Dropdown>
                 )}

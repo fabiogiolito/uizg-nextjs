@@ -10,6 +10,7 @@ import { Choice } from "./Choice";
 import { Reveal } from "./Collapsible";
 import { Composer } from "./Composer";
 import { List, ListItem } from "./List";
+import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
 
 export type Question = {
@@ -36,12 +37,15 @@ export type QuestionnaireProps = {
 };
 
 const OTHER = "__other";
+/** The answers of a boolean question, the same in every language. */
+const YES_NO = ["Yes", "No"];
 
 /**
  * Step-by-step questions with single-choice answers. Picking an option advances; "Other" reveals a
  * text field. A summary of all answers is shown at the end and can be edited before submitting.
  */
-export function Questionnaire({ questions, onSubmit, onCancel, submitLabel = "Send answers", className }: QuestionnaireProps) {
+export function Questionnaire({ questions, onSubmit, onCancel, submitLabel, className }: QuestionnaireProps) {
+  const t = useLabels();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
   const [other, setOther] = useState("");
@@ -69,7 +73,8 @@ export function Questionnaire({ questions, onSubmit, onCancel, submitLabel = "Se
     go(step + 1);
   };
   const back = () => go(Math.max(0, step - 1));
-  const options = q ? (q.type === "boolean" ? ["Yes", "No"] : (q.options ?? [])) : [];
+  const options = q ? (q.type === "boolean" ? YES_NO : (q.options ?? [])) : [];
+  const answerLabel = (item: Question, value: string) => (item.type === "boolean" ? { Yes: t.yes, No: t.no }[value] : undefined) ?? value;
   const current = q ? answers[q.id] : undefined;
   const currentIsOther = current !== undefined && !options.includes(current);
   const list = q?.layout === "list";
@@ -94,36 +99,36 @@ export function Questionnaire({ questions, onSubmit, onCancel, submitLabel = "Se
     <Card
       className={cx("questionnaire", className)}
       style={{ viewTransitionName: `questionnaire-${vt}`, viewTransitionClass: "questionnaire" } as CSSProperties}
-      footer={done ? <Button variant="fill" color="primary" icon="send" onClick={() => onSubmit(answers)}>{submitLabel}</Button> : undefined}
+      footer={done ? <Button variant="fill" color="primary" icon="send" onClick={() => onSubmit(answers)}>{submitLabel ?? t.sendAnswers}</Button> : undefined}
     >
       <div className="questionnaire__body" style={{ viewTransitionName: `questionnaire-body-${vt}`, viewTransitionClass: "questionnaire-body" } as CSSProperties}>
         <div className="questionnaire__header">
           {done ? (
-            <TextPair title="Review your answers" description="Edit anything before sending." className="questionnaire__question" />
+            <TextPair title={t.reviewAnswers} description={t.reviewAnswersHint} className="questionnaire__question" />
           ) : (
             <TextPair title={q.prompt} description={q.description} className="questionnaire__question" />
           )}
           <div className="questionnaire__controls">
             {(step > 0 || done) && (
-              <Button size="sm" variant="ghost" icon="arrowLeft" aria-label="Back" className="questionnaire__back" onClick={back} />
+              <Button size="sm" variant="ghost" icon="arrowLeft" aria-label={t.back} className="questionnaire__back" onClick={back} />
             )}
-            <Badge>{done ? "Review" : `${step + 1} of ${total}`}</Badge>
-            {onCancel && <Button size="sm" variant="ghost" icon="x" aria-label="Dismiss" onClick={onCancel} />}
+            <Badge>{done ? t.review : t.countOf(step + 1, total)}</Badge>
+            {onCancel && <Button size="sm" variant="ghost" icon="x" aria-label={t.dismiss} onClick={onCancel} />}
           </div>
         </div>
 
         {done ? (
           <List bordered>
             {questions.map((item, i) => (
-              <ListItem key={item.id} label={item.prompt} description={answers[item.id] ?? "Skipped"} trailing="Edit" onClick={() => go(i)} />
+              <ListItem key={item.id} label={item.prompt} description={answers[item.id] === undefined ? t.skipped : answerLabel(item, answers[item.id])} trailing={t.edit} onClick={() => go(i)} />
             ))}
           </List>
         ) : (
           <div className="questionnaire__answers">
             <div className={list ? "choice-list" : "row"}>
-              {options.map((o) => choice(o, o, current === o && !otherOpen, () => answer(o)))}
+              {options.map((o) => choice(o, answerLabel(q, o), current === o && !otherOpen, () => answer(o)))}
               {q.allowOther &&
-                choice(OTHER, "Other", otherOpen || currentIsOther, () => {
+                choice(OTHER, t.other, otherOpen || currentIsOther, () => {
                   setOtherOpen(true);
                   if (currentIsOther) setOther(current);
                 })}
@@ -134,13 +139,13 @@ export function Questionnaire({ questions, onSubmit, onCancel, submitLabel = "Se
                   value={other}
                   onChange={setOther}
                   onSubmit={() => answer(other.trim())}
-                  placeholder="Type your answer"
-                  submitLabel="Continue"
+                  placeholder={t.answerPlaceholder}
+                  submitLabel={t.continue}
                   submitIcon="arrowRight"
                   submitIconPosition="trailing"
                   expanded
                   focus={otherOpen}
-                  ariaLabel="Your answer"
+                  ariaLabel={t.yourAnswer}
                 />
               </div>
             </Reveal>

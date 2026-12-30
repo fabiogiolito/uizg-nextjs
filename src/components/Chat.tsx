@@ -7,6 +7,8 @@ import { Button } from "./Button";
 import { Composer, type ComposerMention } from "./Composer";
 import { Divider } from "./Divider";
 import type { FeedbackValue } from "./Feedback";
+import type { Labels } from "./labels";
+import { useLabels } from "./Locale";
 import { Textarea } from "./Textarea";
 import { Message, type MessageAction, type MessageProps } from "./Message";
 
@@ -97,15 +99,16 @@ const senderOf = (m: ChatMessage | ChatRow | undefined) => {
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 // Fixed locale so server and client render the same text, as in Message's time.
-const formatDay = (d: Date) => {
+const formatDay = (d: Date, t: Labels) => {
   const days = Math.round((startOfDay(new Date()).getTime() - startOfDay(d).getTime()) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days === 0) return t.today;
+  if (days === 1) return t.yesterday;
   if (days > 1 && days < 7) return new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(d);
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(d);
 };
 
-export function Chat({ messages, typing, onSend, placeholder = "Message…", maxHeight, onCopy, onEdit, onRetry, onReact, onFeedback, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, mentions, className, grow }: ChatProps) {
+export function Chat({ messages, typing, onSend, placeholder, maxHeight, onCopy, onEdit, onRetry, onReact, onFeedback, onAttach, onDictate, onRecord, panel, groupMessages = true, hideActions, hideTime, hideNames, hideAvatars, hideReactions, dateTitles, namePosition, variant, draftAttachments, onRemoveDraftAttachment, onFiles, mentions, className, grow }: ChatProps) {
+  const t = useLabels();
   const listRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState("");
   // Messages present at mount don't animate; only later arrivals do.
@@ -136,15 +139,15 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
     if (!dateTitles || !time) return undefined;
     // ponytail: slices back per message, O(n²); fine for chat-sized lists, track the last day in a loop if lists get huge.
     const prev = messages.slice(0, i).findLast((m) => m.time)?.time;
-    return prev && startOfDay(prev).getTime() === startOfDay(time).getTime() ? undefined : formatDay(time);
+    return prev && startOfDay(prev).getTime() === startOfDay(time).getTime() ? undefined : formatDay(time, t);
   });
 
   const actionsFor = (m: ChatMessage): ChatAction[] =>
     m.actions ?? [
-      { icon: "copy", label: "Copy", onClick: (e) => (onCopy ? onCopy(m) : navigator.clipboard.writeText(textOf(e.currentTarget))) },
+      { icon: "copy", label: t.copy, onClick: (e) => (onCopy ? onCopy(m) : navigator.clipboard.writeText(textOf(e.currentTarget))) },
       m.direction === "outgoing"
-        ? { icon: "edit", label: "Edit", onClick: (e) => setEditing({ id: m.id, text: typeof m.content === "string" ? m.content : textOf(e.currentTarget) }) }
-        : { icon: "refresh", label: "Retry", onClick: () => onRetry?.(m) },
+        ? { icon: "edit", label: t.edit, onClick: (e) => setEditing({ id: m.id, text: typeof m.content === "string" ? m.content : textOf(e.currentTarget) }) }
+        : { icon: "refresh", label: t.retry, onClick: () => onRetry?.(m) },
     ];
 
   return (
@@ -171,7 +174,7 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
               <form className="message__edit" onSubmit={(e) => { e.preventDefault(); saveEdit({ id, content, ...m }); }}>
                 <Textarea
                   autoFocus
-                  aria-label="Edit message"
+                  aria-label={t.editMessage}
                   value={editing.text}
                   onChange={(e) => setEditing({ id, text: e.target.value })}
                   onKeyDown={(e) => {
@@ -180,8 +183,8 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
                   }}
                 />
                 <div className="message__edit-actions">
-                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
-                  <Button size="sm" variant="fill" color="primary" type="submit" disabled={!editing.text.trim()}>Save</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>{t.cancel}</Button>
+                  <Button size="sm" variant="fill" color="primary" type="submit" disabled={!editing.text.trim()}>{t.save}</Button>
                 </div>
               </form>
             </Message>
@@ -205,7 +208,7 @@ export function Chat({ messages, typing, onSend, placeholder = "Message…", max
           value={draft}
           onChange={setDraft}
           onSubmit={submit}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t.messagePlaceholder}
           className="chat__composer"
           attachments={draftAttachments}
           onRemoveAttachment={onRemoveDraftAttachment}

@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon, type IconType } from "./Icon";
 import { Input, type InputProps } from "./Input";
+import { useLabels } from "./Locale";
 
 export type NumberInputProps = Omit<InputProps, "value" | "defaultValue" | "onChange" | "type" | "min" | "max" | "step" | "prepend" | "append" | "trailing" | "leading" | "icon"> & {
   /** Controlled value; null when empty. */
@@ -39,6 +40,7 @@ const decimals = (n: number) => (String(n).split(".")[1] ?? "").length;
  * The leading label or icon scrubs the value when dragged, as in design-tool inspectors.
  */
 export function NumberInput({ value: valueProp, defaultValue = null, onValueChange, min, max, step = 1, largeStep = step * 10, unit, hideStepper, leading, icon, mixed, size, disabled, placeholder, className, onBlur, onKeyDown, "aria-label": ariaLabel, ...rest }: NumberInputProps) {
+  const t = useLabels();
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp === undefined ? valueState : valueProp;
   const [draft, setDraft] = useState<string | null>(null);
@@ -121,8 +123,8 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
       role="spinbutton"
       aria-label={ariaLabel ?? (typeof leading === "string" ? leading : undefined)}
       aria-valuenow={mixed ? undefined : (value ?? undefined)}
-      aria-valuetext={mixed ? "Mixed" : undefined}
-      placeholder={mixed ? "Mixed" : placeholder}
+      aria-valuetext={mixed ? t.mixed : undefined}
+      placeholder={mixed ? t.mixed : placeholder}
       aria-valuemin={min}
       aria-valuemax={max}
       value={draft ?? (value === null || mixed ? "" : String(value))}
@@ -132,11 +134,11 @@ export function NumberInput({ value: valueProp, defaultValue = null, onValueChan
         if (draft !== null) commit(parse(draft));
         onBlur?.(e);
       }}
-      leading={hideStepper ? scrubEl || undefined : <>{scrubEl}<Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label="Decrease" disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" /></>}
+      leading={hideStepper ? scrubEl || undefined : <>{scrubEl}<Button size={btn} variant="ghost" icon="minus" tabIndex={-1} aria-label={t.decrease} disabled={disabled || atMin} onMouseDown={keepFocus} onClick={() => stepBy(-step)} className="number-input__step" /></>}
       trailing={
         <>
           {unit && <span className="number-input__unit">{unit}</span>}
-          {!hideStepper && <Button size={btn} variant="ghost" icon="plus" tabIndex={-1} aria-label="Increase" disabled={disabled || atMax} onMouseDown={keepFocus} onClick={() => stepBy(step)} className="number-input__step" />}
+          {!hideStepper && <Button size={btn} variant="ghost" icon="plus" tabIndex={-1} aria-label={t.increase} disabled={disabled || atMax} onMouseDown={keepFocus} onClick={() => stepBy(step)} className="number-input__step" />}
         </>
       }
     />

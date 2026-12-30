@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "./Button";
 import { Field, Input } from "./Input";
+import { useLabels } from "./Locale";
 import { Modal } from "./Modal";
 
 export type ConfirmOptions = {
@@ -27,7 +28,8 @@ export type ConfirmDialogProps = ConfirmOptions & {
  * A small Modal that asks before doing something. No form and no global Enter key: Enter only presses
  * the focused button, so it confirms only when focus is on the confirm button.
  */
-export function ConfirmDialog({ open, title, description, confirmLabel = "Confirm", cancelLabel = "Cancel", danger, requireText, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, danger, requireText, onConfirm, onCancel }: ConfirmDialogProps) {
+  const t = useLabels();
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   const [text, setText] = useState("");
@@ -58,13 +60,13 @@ export function ConfirmDialog({ open, title, description, confirmLabel = "Confir
       onClose={() => { if (open) onCancel(); }}
       footer={
         <>
-          <Button ref={cancelRef} variant="ghost" onClick={onCancel}>{cancelLabel}</Button>
-          <Button ref={confirmRef} variant="fill" color={danger ? "danger" : "primary"} disabled={blocked} onClick={onConfirm}>{confirmLabel}</Button>
+          <Button ref={cancelRef} variant="ghost" onClick={onCancel}>{cancelLabel === undefined ? t.cancel : cancelLabel}</Button>
+          <Button ref={confirmRef} variant="fill" color={danger ? "danger" : "primary"} disabled={blocked} onClick={onConfirm}>{confirmLabel === undefined ? t.confirm : confirmLabel}</Button>
         </>
       }
     >
       {requireText && (
-        <Field label={`Type ${requireText} to confirm`}>
+        <Field label={t.typeToConfirm(requireText)}>
           <Input value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
         </Field>
       )}

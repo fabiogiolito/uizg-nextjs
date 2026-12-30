@@ -4,6 +4,7 @@ import { useState } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { EmojiPicker } from "./EmojiPicker";
+import { useLabels } from "./Locale";
 import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
 
@@ -35,6 +36,7 @@ export type ReactionPickerProps = {
 
 /** A small ghost button that opens a pill of quick emojis or a full EmojiPicker in a Popover; picking one calls onReact and closes. */
 export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reactions, mode = "quick", size = "md", className }: ReactionPickerProps) {
+  const t = useLabels();
   const [expanded, setExpanded] = useState(false);
   const full = mode === "full" || expanded;
   const selected = reactions?.filter((r) => r.reacted).map((r) => r.emoji) ?? [];
@@ -42,11 +44,11 @@ export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reacti
     <Popover
       className={className}
       panelClassName={full ? "reactions__picker" : "reactions__quick"}
-      panelLabel="Add reaction"
+      panelLabel={t.addReaction}
       onOpenChange={(open) => !open && setExpanded(false)}
       trigger={(props) => (
-        <Tooltip content="Add reaction" side="bottom">
-          <Button {...props} size={size === "sm" ? "xs" : "sm"} variant="ghost" icon="smilePlus" aria-label="Add reaction" className="reactions__add" />
+        <Tooltip content={t.addReaction} side="bottom">
+          <Button {...props} size={size === "sm" ? "xs" : "sm"} variant="ghost" icon="smilePlus" aria-label={t.addReaction} className="reactions__add" />
         </Tooltip>
       )}
       content={(close) =>
@@ -59,7 +61,7 @@ export function ReactionPicker({ onReact, emojis = defaultReactionEmojis, reacti
                 {emoji}
               </button>
             ))}
-            {mode === "more" && <Button variant="ghost" icon="plus" aria-label="More emojis" className="reactions__more" onClick={() => setExpanded(true)} />}
+            {mode === "more" && <Button variant="ghost" icon="plus" aria-label={t.moreEmoji} className="reactions__more" onClick={() => setExpanded(true)} />}
           </>
         )
       }

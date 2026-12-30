@@ -7,6 +7,7 @@ import { AttachmentList } from "./AttachmentList";
 import { Button } from "./Button";
 import { Citations, type CitationData } from "./Citation";
 import { Feedback, type FeedbackValue } from "./Feedback";
+import { useLabels } from "./Locale";
 import { MentionText } from "./MentionText";
 import { ReactionPicker, Reactions, type ReactionData } from "./Reactions";
 import { TaskList, type Task } from "./TaskList";
@@ -62,6 +63,7 @@ const formatTime = (d: Date) =>
 
 /** One chat message: optional avatar and name, the content as a bubble or plain text, and hover time and actions. */
 export function Message({ direction = "incoming", variant, avatar, name, namePosition = "top", time, actions = [], attachments, citations, tasks, reactions, onReact, feedback, onFeedback, reactionEmojis, mentions, typing, animate, className, children }: MessageProps) {
+  const t = useLabels();
   const style = variant ?? (direction === "outgoing" ? "bubble" : "plain");
   const nameBelow = name && namePosition === "bottom";
   const showMeta = !typing && (time || actions.length > 0 || onReact || onFeedback);
@@ -87,7 +89,7 @@ export function Message({ direction = "incoming", variant, avatar, name, namePos
     </div>
   );
   return (
-    <div className={cx("message", `message--${direction}`, `message--${style}`, animate && "message--new", className)} {...(typing && { "aria-live": "polite" as const, "aria-label": "Typing" })}>
+    <div className={cx("message", `message--${direction}`, `message--${style}`, animate && "message--new", className)} {...(typing && { "aria-live": "polite" as const, "aria-label": t.typing })}>
       {avatar && <div className="message__avatar">{avatar}</div>}
       <div className="message__body">
         {name && !nameBelow && <div className="message__name">{name}</div>}

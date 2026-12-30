@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ChartFrame, defaultFormat, useChart } from "./chart";
+import { ChartFrame, useChart } from "./chart";
 import { cx } from "./cx";
 import { intensity, shade } from "./intensity";
+import { useLabels, useNumberFormat, useProvidedLocale } from "./Locale";
 
 export type HeatmapDatum = { date: string | Date; value: number };
 
@@ -42,7 +43,7 @@ const toDate = (d: string | Date) => {
 };
 
 /** Cells in column order: a column per week from Sunday, padded with null cells before the first and after the last day. */
-function dayCells(data: HeatmapDatum[]): Cell[] {
+function dayCells(data: HeatmapDatum[], locale?: string): Cell[] {
   const sums = new Map<string, number>();
   for (const d of data) sums.set(dayKey(toDate(d.date)), (sums.get(dayKey(toDate(d.date))) ?? 0) + d.value);
   const times = data.map((d) => toDate(d.date).getTime());
@@ -53,7 +54,7 @@ function dayCells(data: HeatmapDatum[]): Cell[] {
     const d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
     if (d > last && d.getDay() === 0) break;
     const inRange = i >= 0 && d <= last;
-    cells.push({ label: d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" }), value: inRange ? sums.get(dayKey(d)) ?? 0 : null });
+    cells.push({ label: d.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric", year: "numeric" }), value: inRange ? sums.get(dayKey(d)) ?? 0 : null });
   }
   return cells;
 }
@@ -62,14 +63,18 @@ function dayCells(data: HeatmapDatum[]): Cell[] {
  * A grid of cells shaded by value, like a contribution graph. One image to assistive tech with a summary and a
  * hidden table; hover or tab to it and use the arrow keys to move between cells, with a tooltip for each.
  */
-export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, columnLabels, formatter = defaultFormat, hideLegend, table = true, title, description, trailing, label, className }: HeatmapProps) {
+export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, columnLabels, formatter: ownFormatter, hideLegend, table = true, title, description, trailing, label, className }: HeatmapProps) {
+  const t = useLabels();
+  const locale = useProvidedLocale();
+  const number = useNumberFormat();
+  const formatter = ownFormatter ?? number;
   const byDate = data.length > 0 && !Array.isArray(data[0]);
   const rows = byDate ? 7 : data.length;
   const grid = data as number[][];
   // Plain grids go column by column too, so arrow keys work the same for both.
-  const cells: Cell[] = byDate ? dayCells(data as HeatmapDatum[]) : Array.from({ length: (grid[0]?.length ?? 0) * rows }, (_, i) => {
+  const cells: Cell[] = byDate ? dayCells(data as HeatmapDatum[], locale) : Array.from({ length: (grid[0]?.length ?? 0) * rows }, (_, i) => {
     const r = i % rows, c = Math.floor(i / rows);
-    return { label: [rowLabels?.[r] ?? `Row ${r + 1}`, columnLabels?.[c] ?? `column ${c + 1}`].join(", "), value: grid[r]?.[c] ?? 0 };
+    return { label: [rowLabels?.[r] ?? t.heatmapRow(r + 1), columnLabels?.[c] ?? t.heatmapColumn(c + 1)].join(", "), value: grid[r]?.[c] ?? 0 };
   });
   const cols = Math.ceil(cells.length / rows) || 0;
   const real = cells.filter((c) => c.value !== null) as { label: string; value: number }[];
@@ -91,14 +96,14 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
 
   const total = real.reduce((s, c) => s + c.value, 0);
   const top = real.reduce<{ label: string; value: number } | undefined>((b, c) => (c.value > (b?.value ?? 0) ? c : b), undefined);
-  const summary = real.length ? `Heatmap, ${real[0].label} to ${real[real.length - 1].label}. Total ${formatter(total)}${top ? `, highest ${formatter(top.value)} on ${top.label}` : ""}.` : "Heatmap with no data.";
-  const name = typeof title === "string" ? title : "Heatmap";
+  const summary = real.length ? t.heatmapSummary({ from: real[0].label, to: real[real.length - 1].label, total: formatter(total), highest: top && { value: formatter(top.value), label: top.label } }) : t.heatmapEmpty;
+  const name = typeof title === "string" ? title : t.heatmap;
   const active = a === undefined ? undefined : cells[a];
 
   return (
     <ChartFrame
       chart={{ ...chart, plotProps: { ...chart.plotProps, onKeyDown } }}
-      props={{ data: real, index: "label", series: [{ key: "value", label: "Value" }], formatter, legend: false, table, label, height: "auto", title, description, trailing }}
+      props={{ data: real, index: "label", series: [{ key: "value", label: t.value }], formatter, legend: false, table, label, height: "auto", title, description, trailing }}
       name={name} summary={summary} className={cx("heatmap", className)}
       tip={active ? { title: active.label, rows: [{ label: "", value: formatter(active.value ?? 0), color: "" }] } : undefined}
       onPoint={(x, y) => {
@@ -109,9 +114,9 @@ export function Heatmap({ data, steps = 5, color = "var(--chart-1)", rowLabels, 
       }}
       footer={!hideLegend && (
         <div className="heatmap__legend" aria-hidden="true">
-          Less
+          {t.less}
           {Array.from({ length: steps }, (_, l) => <span key={l} className="heatmap__cell" style={{ background: shade(l, steps, color) }} />)}
-          More
+          {t.more}
         </div>
       )}>
       <div ref={gridRef} className="heatmap__grid" style={{ gridTemplateRows: `repeat(${rows}, auto)`, gridTemplateColumns: `repeat(${cols}, minmax(0, var(--heatmap-cell-size)))` } as CSSProperties}>

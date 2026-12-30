@@ -3,6 +3,7 @@
 import type { KeyboardEvent } from "react";
 import { cx } from "./cx";
 import { Attachment, type AttachmentData } from "./Attachment";
+import { useLabels } from "./Locale";
 import { useSortable } from "./useSortable";
 
 export type AttachmentListProps = {
@@ -23,7 +24,8 @@ export type AttachmentListProps = {
 };
 
 /** A row of Attachments that can be removed, clicked and reordered. Wraps or scrolls when it runs out of room. */
-export function AttachmentList({ attachments, size = "md", layout = "wrap", onRemove, onClick, onReorder, onRetry, "aria-label": ariaLabel = "Attachments", className }: AttachmentListProps) {
+export function AttachmentList({ attachments, size = "md", layout = "wrap", onRemove, onClick, onReorder, onRetry, "aria-label": ariaLabel, className }: AttachmentListProps) {
+  const t = useLabels();
   // Items are focusable themselves only when nothing inside is (no onClick) but the keyboard can act on them.
   const itemFocusable = !onClick && !!(onReorder || onRemove);
 
@@ -46,7 +48,7 @@ export function AttachmentList({ attachments, size = "md", layout = "wrap", onRe
   };
 
   return (
-    <ul {...containerProps} role="list" aria-label={ariaLabel} className={cx("attachment-list", layout === "scroll" && "attachment-list--scroll", className)} onKeyDown={onKeyDown}>
+    <ul {...containerProps} role="list" aria-label={ariaLabel ?? t.attachments} className={cx("attachment-list", layout === "scroll" && "attachment-list--scroll", className)} onKeyDown={onKeyDown}>
       {attachments.map((a) => {
         const sortable = itemProps(a.id, a.name);
         const shortcuts = [sortable["aria-keyshortcuts"], onRemove && "Delete"].filter(Boolean).join(" ") || undefined;

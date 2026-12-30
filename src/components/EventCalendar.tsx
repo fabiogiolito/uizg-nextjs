@@ -6,6 +6,7 @@ import { Button } from "./Button";
 import { useHydrated, useLocale } from "./Calendar";
 import { cx } from "./cx";
 import { addDays, addMonths, dayKey, eventsOn, isDayLong, isOnDay, layoutDay, localeWeekend, localeWeekStart, minutesOf, monthDays, sameDay, slotRange, startOfDay, weekDays, type Placed, type Slot } from "./dates";
+import { useLabels } from "./Locale";
 import { Popover, type PopoverTriggerProps } from "./Popover";
 import { Segmented } from "./Segmented";
 import { Text } from "./Text";
@@ -79,7 +80,6 @@ const SLOT = 30; // minutes per slot
 const ALL_DAY = -1; // the all-day row, above the first slot
 const PRESS = 300; // ms a finger holds still before it selects instead of scrolling
 const MAX_CHIPS = 3; // what --event-calendar-row-height has room for
-const views = [{ value: "month", label: "Month" }, { value: "week", label: "Week" }, { value: "day", label: "Day" }];
 
 const everyMinute = (tick: () => void) => {
   const timer = setInterval(tick, 5000);
@@ -123,6 +123,7 @@ const lastMoment = (e: CalendarEvent, exclusive = 0) => new Date(Math.max(e.star
  * Rendered in the browser only, since what it shows depends on the reader's clock and time zone.
  */
 export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView = "month", onViewChange, date: dateProp, defaultDate, onDateChange, onEventClick, onSlotClick, onRangeSelect, renderEventPopover, openEventId, onOpenEventChange, renderEvent, weekStartsOn, locale: localeProp, hours = DEFAULT_HOURS, weekends = "show", className }: EventCalendarProps<T>) {
+  const t = useLabels();
   const [viewState, setViewState] = useState(defaultView);
   const view = viewProp ?? viewState;
   const [dateState, setDateState] = useState(() => defaultDate ?? new Date());
@@ -240,7 +241,7 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
   const range = (e: CalendarEvent) => {
     if (e.allDay) {
       const last = lastMoment(e, 1);
-      return sameDay(e.start, last) ? "all day" : `all day, ${dates.formatRange(e.start, last)}`;
+      return sameDay(e.start, last) ? t.allDay : `${t.allDay}, ${dates.formatRange(e.start, last)}`;
     }
     return (sameDay(e.start, e.end) ? time : datesTimes).formatRange(e.start, lastMoment(e));
   };
@@ -249,7 +250,7 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
   const title = month ? format({ month: "long", year: "numeric" }).format(date) : view === "week" ? dates.formatRange(days[0], days[days.length - 1]) : format({ dateStyle: "long" }).format(date);
 
   const selection = selected && slotRange(selected.anchor, selected.head, SLOT);
-  const selectionText = selection && `${selection.allDay ? full.formatRange(selection.start, addDays(selection.end, -1)) : `${full.format(selection.start)}, ${times(selection.start, selection.end)}`} selected`;
+  const selectionText = selection && t.rangeSelected(selection.allDay ? full.formatRange(selection.start, addDays(selection.end, -1)) : `${full.format(selection.start)}, ${times(selection.start, selection.end)}`);
 
   /** The slot nearest to the pointer, so dragging out of the grid stops at its edge. Times stay within their day. */
   const slotAt = (anchor: Slot, x: number, y: number) => {
@@ -383,7 +384,7 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
   };
 
   const eventButton = (event: CalendarEvent<T>, day: Date, { placed, tabbable = true, onOpen }: { placed?: Placed<CalendarEvent<T>>; tabbable?: boolean; onOpen?: () => void } = {}) => {
-    const name = event.title || "(No title)";
+    const name = event.title || t.untitledEvent;
     const label = `${name}, ${range(event)}`;
     const isShort = !!placed && placed.end - placed.start < 60;
     const box = cx("event-calendar__event", event.color && event.color !== "default" && `event-calendar__event--${event.color}`, placed && "event-calendar__event--placed", isShort && "event-calendar__event--short");
@@ -492,7 +493,7 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
               const tabbable = sameDay(day, focusDay);
               return cell(day, ALL_DAY, {
                 className: cx("event-calendar__cell--day", day.getMonth() !== date.getMonth() && "event-calendar__cell--outside"),
-                label: `${full.format(day)}${list.length ? `, ${list.length} ${list.length === 1 ? "event" : "events"}` : ""}`,
+                label: `${full.format(day)}${list.length ? `, ${t.eventCount(list.length)}` : ""}`,
                 children: (
                   <div className="event-calendar__stack">
                     <span aria-hidden className="event-calendar__date">{dayNumber(day)}</span>
@@ -502,8 +503,8 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
                         className="event-calendar__more"
                         panelLabel={full.format(day)}
                         trigger={(props) => (
-                          <button {...props} type="button" tabIndex={tabbable ? undefined : -1} aria-label={`+${more.length} more on ${full.format(day)}`} className="event-calendar__more-button">
-                            +{number.format(more.length)} more
+                          <button {...props} type="button" tabIndex={tabbable ? undefined : -1} aria-label={t.moreEventsOn(more.length, full.format(day))} className="event-calendar__more-button">
+                            {t.moreEvents(number.format(more.length))}
                           </button>
                         )}
                         content={(close) => (
@@ -542,11 +543,11 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
         </thead>
         <tbody>
           <tr>
-            <th scope="row" className="event-calendar__gutter">All day</th>
+            <th scope="row" className="event-calendar__gutter">{t.allDayRow}</th>
             {days.map((day, i) =>
               cell(day, ALL_DAY, {
                 className: "event-calendar__cell--all-day",
-                label: `${full.format(day)}, all day`,
+                label: `${full.format(day)}, ${t.allDay}`,
                 children: layouts[i].rest.length > 0 && <div className="event-calendar__stack">{layouts[i].rest.map((e) => eventButton(e, day, { tabbable: sameDay(day, focusDay) }))}</div>,
               }),
             )}
@@ -583,15 +584,15 @@ export function EventCalendar<T = unknown>({ events, view: viewProp, defaultView
       }}
     >
       <div className="event-calendar__header">
-        <Button onClick={() => setDate(startOfDay(new Date()))}>Today</Button>
+        <Button onClick={() => setDate(startOfDay(new Date()))}>{t.today}</Button>
         <div className="event-calendar__nav">
-          <Button variant="ghost" icon="chevronLeft" aria-label={`Previous ${view}`} className="calendar__nav" onClick={() => setDate(step(date, -1))} />
-          <Button variant="ghost" icon="chevronRight" aria-label={`Next ${view}`} className="calendar__nav" onClick={() => setDate(step(date, 1))} />
+          <Button variant="ghost" icon="chevronLeft" aria-label={t.previousView(view)} className="calendar__nav" onClick={() => setDate(step(date, -1))} />
+          <Button variant="ghost" icon="chevronRight" aria-label={t.nextView(view)} className="calendar__nav" onClick={() => setDate(step(date, 1))} />
         </div>
         <Text as="span" id={titleId} size="lg" weight="medium" aria-live="polite" className="event-calendar__title">{title}</Text>
         <Segmented
-          aria-label="View"
-          items={views}
+          aria-label={t.view}
+          items={[{ value: "month", label: t.viewMonth }, { value: "week", label: t.viewWeek }, { value: "day", label: t.viewDay }]}
           value={view}
           onChange={(v) => {
             setViewState(v as CalendarView);

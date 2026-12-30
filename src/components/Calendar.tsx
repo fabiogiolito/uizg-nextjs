@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useLabels } from "./Locale";
 import { Text } from "./Text";
 import { cx } from "./cx";
 import { Button } from "./Button";
@@ -55,6 +56,7 @@ export const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, (
  * between them. Month and weekday names and the first day of the week come from Intl.
  */
 export function Calendar(props: CalendarProps) {
+  const t = useLabels();
   const { min: minProp, max: maxProp, isDateDisabled, month: monthProp, defaultMonth, onMonthChange, months = 1, locale: localeProp, weekStartsOn, autoFocus, className } = props;
   const range = !!props.range;
   const locale = useLocale(localeProp);
@@ -220,21 +222,21 @@ export function Calendar(props: CalendarProps) {
       >
         <div className="calendar__month">
           <div className="calendar__header">
-            <Button size="sm" variant="ghost" icon="chevronLeft" aria-label={years ? "Previous years" : "Previous year"} className="calendar__nav" disabled={prevOut} onClick={() => (years ? setYearPage(yearPage - 12) : setMonth(addMonths(first, -12)))} />
+            <Button size="sm" variant="ghost" icon="chevronLeft" aria-label={years ? t.previousYears : t.previousYear} className="calendar__nav" disabled={prevOut} onClick={() => (years ? setYearPage(yearPage - 12) : setMonth(addMonths(first, -12)))} />
             {years ? (
               <Text as="span" weight="medium" aria-live="polite" className="calendar__title">
                 {yearName.format(new Date(yearPage, 0, 1))} – {yearName.format(new Date(yearPage + 11, 0, 1))}
               </Text>
             ) : (
               <Text as="span" weight="medium" aria-live="polite" className="calendar__title">
-                <Button size="sm" variant="ghost" aria-label={`${yearName.format(shownMonth)}, choose a year`} className="calendar__title-part" onClick={() => openPicker("years", offset)}>
+                <Button size="sm" variant="ghost" aria-label={t.chooseYear(yearName.format(shownMonth))} className="calendar__title-part" onClick={() => openPicker("years", offset)}>
                   {yearName.format(shownMonth)}
                 </Button>
               </Text>
             )}
-            <Button size="sm" variant="ghost" icon="chevronRight" aria-label={years ? "Next years" : "Next year"} className="calendar__nav" disabled={nextOut} onClick={() => (years ? setYearPage(yearPage + 12) : setMonth(addMonths(first, 12)))} />
+            <Button size="sm" variant="ghost" icon="chevronRight" aria-label={years ? t.nextYears : t.nextYear} className="calendar__nav" disabled={nextOut} onClick={() => (years ? setYearPage(yearPage + 12) : setMonth(addMonths(first, 12)))} />
           </div>
-          <div role="group" aria-label={years ? "Years" : "Months"} className="calendar__options">
+          <div role="group" aria-label={years ? t.years : t.months} className="calendar__options">
             {cells.map((c) => {
               const sel = years ? c === y : c === shownMonth.getMonth();
               const out = years ? yearOut(c) : monthOut(y, c);
@@ -270,11 +272,11 @@ export function Calendar(props: CalendarProps) {
         return (
           <div key={m} className="calendar__month">
             <div className="calendar__header">
-              {m === 0 ? <Button size="sm" variant="ghost" icon="chevronLeft" aria-label="Previous month" className="calendar__nav" disabled={!!min && monthIndex(addMonths(first, -1)) < monthIndex(min)} onClick={() => page(-1)} /> : <span />}
+              {m === 0 ? <Button size="sm" variant="ghost" icon="chevronLeft" aria-label={t.previousMonth} className="calendar__nav" disabled={!!min && monthIndex(addMonths(first, -1)) < monthIndex(min)} onClick={() => page(-1)} /> : <span />}
               <Text as="span" id={titleId} weight="medium" aria-live="polite" className="calendar__title">
                 {title.formatToParts(month).map((part, i) =>
                   part.type === "month" || part.type === "year" ? (
-                    <Button key={i} size="sm" variant="ghost" aria-label={`${part.value}, choose a ${part.type}`} className="calendar__title-part" onClick={() => openPicker(part.type === "month" ? "months" : "years", m)}>
+                    <Button key={i} size="sm" variant="ghost" aria-label={part.type === "month" ? t.chooseMonth(part.value) : t.chooseYear(part.value)} className="calendar__title-part" onClick={() => openPicker(part.type === "month" ? "months" : "years", m)}>
                       {part.value}
                     </Button>
                   ) : (
@@ -282,7 +284,7 @@ export function Calendar(props: CalendarProps) {
                   ),
                 )}
               </Text>
-              {m === months - 1 ? <Button size="sm" variant="ghost" icon="chevronRight" aria-label="Next month" className="calendar__nav" disabled={!!max && monthIndex(addMonths(first, months)) > monthIndex(max)} onClick={() => page(1)} /> : <span />}
+              {m === months - 1 ? <Button size="sm" variant="ghost" icon="chevronRight" aria-label={t.nextMonth} className="calendar__nav" disabled={!!max && monthIndex(addMonths(first, months)) > monthIndex(max)} onClick={() => page(1)} /> : <span />}
             </div>
             <table role="grid" aria-labelledby={titleId} className="calendar__grid">
               <thead>

@@ -1,7 +1,10 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Avatar } from "./Avatar";
 import { Icon, type IconType } from "./Icon";
+import { useLabels } from "./Locale";
 import { RelativeTime } from "./RelativeTime";
 import { Text } from "./Text";
 
@@ -52,7 +55,8 @@ function dayLabel(d: Date, now: Date, locale?: string) {
  * actor + verb + target, a relative timestamp and optional attached content. Events are shown in
  * the order given and can be grouped under a heading per day.
  */
-export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, "aria-label": ariaLabel = "Activity", className }: ActivityFeedProps) {
+export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, "aria-label": ariaLabel, className }: ActivityFeedProps) {
+  const t = useLabels();
   const now = nowProp ?? new Date();
   const groups: { key: string; label: string; events: ActivityEvent[] }[] = [];
   for (const event of events) {
@@ -87,7 +91,7 @@ export function ActivityFeed({ events, groupByDay = true, now: nowProp, locale, 
   );
 
   return (
-    <div role="region" aria-label={ariaLabel} className={cx("activity-feed", className)}>
+    <div role="region" aria-label={ariaLabel ?? t.activity} className={cx("activity-feed", className)}>
       {groupByDay
         ? groups.map((g) => (
             <section key={g.key} className="activity-feed__group">

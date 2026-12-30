@@ -2,6 +2,7 @@
 
 import { cloneElement, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "./Button";
+import { useLabels } from "./Locale";
 import { Tooltip } from "./Tooltip";
 
 export type CopyButtonProps = Omit<ButtonProps, "onClick" | "icon" | "children" | "value"> & {
@@ -19,7 +20,9 @@ export type CopyButtonProps = Omit<ButtonProps, "onClick" | "icon" | "children" 
 };
 
 /** A Button that copies text to the clipboard and briefly confirms it. Icon-only, its tooltip says what it does, then "Copied". */
-export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter = 2000, iconPosition = "leading", onCopied, "aria-label": ariaLabel, ...rest }: CopyButtonProps) {
+export function CopyButton({ value, children, copiedLabel: copiedProp, resetAfter = 2000, iconPosition = "leading", onCopied, "aria-label": ariaLabel, ...rest }: CopyButtonProps) {
+  const t = useLabels();
+  const copiedLabel = copiedProp === undefined ? t.copied : copiedProp;
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -51,7 +54,7 @@ export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter
       icon={iconPosition === "leading" ? (copied ? "check" : "copy") : undefined}
       trailingIcon={iconPosition === "trailing" ? (copied ? "check" : "copy") : undefined}
       color={copied ? "success" : rest.color}
-      aria-label={children ? ariaLabel : copied ? "Copied" : (ariaLabel ?? "Copy")}
+      aria-label={children ? ariaLabel : copied ? t.copied : (ariaLabel ?? t.copy)}
       aria-live="polite"
       onClick={copy}
     >
@@ -60,5 +63,5 @@ export function CopyButton({ value, children, copiedLabel = "Copied", resetAfter
   );
   if (children) return button;
   // The tooltip's wrapper takes the class, so a parent that positions the button (CodeBlock's corner) moves the wrapper too.
-  return <Tooltip content={copied ? copiedLabel : (ariaLabel ?? "Copy")} open={copied} className={rest.className}>{cloneElement(button, { className: undefined })}</Tooltip>;
+  return <Tooltip content={copied ? copiedLabel : (ariaLabel ?? t.copy)} open={copied} className={rest.className}>{cloneElement(button, { className: undefined })}</Tooltip>;
 }
