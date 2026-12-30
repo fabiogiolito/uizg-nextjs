@@ -60,7 +60,7 @@ const carouselSlides = [
 ];
 const carouselLogos = [["hexagon", "Hexa"], ["triangle", "Delta"], ["circle", "Orbit"], ["square", "Blocks"], ["star", "Nova"], ["diamond", "Prism"], ["cloud", "Nimbus"]] as const;
 import { AreaChart, BarChart, DonutChart, FunnelChart, Heatmap, HeatmapTable, LineChart, ScatterChart, type ChartAnnotation, type ChartDatum, type HeatmapTableProps } from "@/components";
-import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTeam, chartTeamSeries, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, regionSales, retention, scatterAccounts, usdCompact } from "./demos";
+import { chartDevices, chartDeviceSeries, chartPlans, chartPlatforms, chartProducts, chartProductSeries, chartRequests, chartRequestSeries, chartRevenue, chartSources, chartTeam, chartTeamSeries, chartTraffic, chartUsers, commits, compact, funnelSignup, heatmapCommits, regionSales, retention, scatterAccounts, usdCompact } from "./demos";
 import { AudioPlayer, VideoPlayer, Waveform } from "@/components";
 
 // Media samples, generated for these docs and served from public/media so the demos work offline.
@@ -250,21 +250,22 @@ const chartHeaderCode = (p: Props) => ({
 });
 // BarChart demo data: revenue by plan or hourly requests, with annotations and the tallest bar for highlight.
 const barDemo = (p: Props) => {
-  const requests = p.data === "requests";
-  const data: ChartDatum[] = requests ? chartRequests : chartRevenue;
-  const series = requests ? chartRequestSeries : chartPlans;
+  const requests = p.data === "requests", products = p.data === "products";
+  const data: ChartDatum[] = requests ? chartRequests : products ? chartProducts : chartRevenue;
+  const series = requests ? chartRequestSeries : products ? chartProductSeries : chartPlans;
+  const index = requests ? "hour" : products ? "product" : "month";
   const format = requests ? compact : usdCompact;
   const totals = data.map((d) => series.reduce((a, s) => a + Number(d[s.key]), 0));
   const total = totals.reduce((a, b) => a + b, 0);
   const avg = Math.round(total / totals.length);
   const best = totals.indexOf(Math.max(...totals));
-  const target = requests ? { y: avg, label: `avg ${format(avg)}` } : { y: 110000, label: "Target" };
-  const [x, x2] = requests ? ["09:00", "17:00"] : ["Mar", "Apr"];
+  const target = requests ? { y: avg, label: `avg ${format(avg)}` } : { y: products ? 6000 : 110000, label: "Target" };
+  const [x, x2] = requests ? ["09:00", "17:00"] : products ? ["Lentil soup", "Fruit salad"] : ["Mar", "Apr"];
   const annotations: ChartAnnotation[] | undefined = p.annotations === "target" ? [target]
     : p.annotations === "event" ? [{ x, x2, label: "Campaign", color: "success" }, { x: x2, label: "Price change", color: "danger", marker: <Icon name="tag" /> }] : undefined;
   const annotationsCode = p.annotations === "target" ? `{[{ y: ${target.y}, label: "${target.label}" }]}`
     : p.annotations === "event" ? `{[\n    { x: "${x}", x2: "${x2}", label: "Campaign", color: "success" },\n    { x: "${x2}", label: "Price change", color: "danger", marker: <Icon name="tag" /> },\n  ]}` : undefined;
-  return { requests, data, series, format, total, annotations, annotationsCode, highlight: { at: String(data[best][requests ? "hour" : "month"]), label: "Best" } };
+  return { requests, products, index, data, series, format, total, annotations, annotationsCode, highlight: { at: String(data[best][index]), label: "Best" } };
 };
 export const registry: DocEntry[] = [
   /* ---------------- Foundations ---------------- */
@@ -1458,24 +1459,24 @@ export const registry: DocEntry[] = [
   },
   {
     slug: "bar-chart", name: "BarChart", group: "Data", description: "Bars per category for one or more series, side by side or stacked, as columns or horizontal bars.",
-    usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first.", "Stack when the total matters as much as the parts.", annotationUsage, "highlight picks out one bar, by position or category, with a small pill above it."],
-    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." }, annotations: { type: "select", options: ["none", "target", "event"], default: "none", tsType: annotationType, doc: annotationDoc }, highlight: { type: "boolean", tsType: "number | string | { at, label? }", doc: "One bar by position or category, with an optional pill above it. Demo: the tallest, labelled Best." }, data: { type: "select", options: ["revenue", "requests"], default: "revenue", doc: "Demo: monthly revenue by plan, or hourly requests for one day." } },
-    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "No header", props: { title: "", description: "" } },
+    usage: [...chartUsage, "Use horizontal for long category names or rankings, sorted largest first. Names longer than a third of the width end in …, with the full name in the tooltip.", "Stack when the total matters as much as the parts.", annotationUsage, "highlight picks out one bar, by position or category, with a small pill above it."],
+    controls: { ...chartHeaderControls("Revenue", "Monthly recurring, by plan"), ...axisControls, orientation: { type: "select", options: ["vertical", "horizontal"], default: "vertical" }, stacked: { type: "boolean", default: true }, fill: { type: "boolean", doc: "Widen the bars to fill each category's space." }, legend: { type: "boolean", default: true, doc: "Defaults to on for two or more series." }, annotations: { type: "select", options: ["none", "target", "event"], default: "none", tsType: annotationType, doc: annotationDoc }, highlight: { type: "boolean", tsType: "number | string | { at, label? }", doc: "One bar by position or category, with an optional pill above it. Demo: the tallest, labelled Best." }, data: { type: "select", options: ["revenue", "requests", "products"], default: "revenue", doc: "Demo: monthly revenue by plan, hourly requests for one day, or sales of products with long names." } },
+    states: [{ name: "Stacked revenue", props: {} }, { name: "Grouped", props: { stacked: false } }, { name: "Horizontal", props: { orientation: "horizontal" } }, { name: "Long names", description: "Names get up to a third of the width, then end in …; the tooltip shows them in full.", props: { data: "products", orientation: "horizontal", title: "Sales by product", description: "This month" } }, { name: "No header", props: { title: "", description: "" } },
       { name: "Target line", description: "A dashed line at a fixed value, labelled at its end.", props: { annotations: "target" } }, { name: "Horizontal annotations", description: "The same annotations on horizontal bars: categories run down the side, so the event crosses sideways.", props: { orientation: "horizontal", annotations: "event" } },
       { name: "Requests today", description: "A dashed line at the average, the busiest hour highlighted and only the first and last hour on the axis.", props: { data: "requests", title: "Requests today", description: "requests", trailing: "caption", stacked: false, fill: true, xAxis: "ends", yAxis: false, grid: false, annotations: "target", highlight: true, height: 140 } }],
     extraProps: chartShared,
     render: (p) => {
-      const { requests, data, series, format, total, annotations, highlight } = barDemo(p);
+      const { requests, index, data, series, format, total, annotations, highlight } = barDemo(p);
       const header = chartHeader(p);
-      return <BarChart data={data} index={requests ? "hour" : "month"} series={series} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={format} {...chartAxes(p)} {...header} {...chartNote(p)}
+      return <BarChart data={data} index={index} series={series} stacked={bool(p.stacked)} fill={bool(p.fill)} orientation={opt(p.orientation, "vertical")} formatter={format} {...chartAxes(p)} {...header} {...chartNote(p)}
         description={requests && header.description ? <><Text as="span" size="title" numeric style={{ color: "var(--color-text)" }}>{total.toLocaleString("en-US")}</Text> {header.description}</> : header.description}
         annotations={annotations} highlight={bool(p.highlight) ? highlight : undefined} />;
     },
     code: (p) => {
-      const { requests, total, annotationsCode, highlight } = barDemo(p);
+      const { requests, products, index, total, annotationsCode, highlight } = barDemo(p);
       return jsx("BarChart", {
-        data: requests ? "{requests}" : "{revenue}", index: q(requests ? "hour" : "month"),
-        series: requests ? '{[{ key: "requests", label: "Requests" }]}' : '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}',
+        data: requests ? "{requests}" : products ? "{products}" : "{revenue}", index: q(index),
+        series: requests ? '{[{ key: "requests", label: "Requests" }]}' : products ? '{[{ key: "sales", label: "Sales" }]}' : '{[{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }]}',
         stacked: bool(p.stacked), fill: bool(p.fill), orientation: p.orientation === "horizontal" ? q("horizontal") : undefined, formatter: requests ? undefined : "{usd}", legend: p.legend === false ? "{false}" : undefined, ...chartAxesCode(p), ...chartHeaderCode(p),
         ...(requests && p.description ? { description: `{<><Text as="span" size="title" style={{ color: "var(--color-text)" }}>${total.toLocaleString("en-US")}</Text> ${str(p.description)}</>}` } : {}),
         annotations: annotationsCode,

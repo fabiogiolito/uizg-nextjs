@@ -2,6 +2,7 @@
 
 import { AnnotationMarkers, Annotations, Axes, BAR_MAX, barPath, ChartFrame, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
 import { annotatedValues, annotationBox, categoryIndex, placeAnnotations } from "./chartAnnotations";
+import { cx } from "./cx";
 import { useLabels, useNumberFormat } from "./Locale";
 
 export type BarChartProps = ChartProps & AxisProps & {
@@ -48,7 +49,7 @@ export function BarChart(props: BarChartProps) {
   const tipAt: [number, number] | undefined = a ? (horizontal ? [x1, mid(a.i)] : [mid(a.i) + (mid(a.i) > chart.width / 2 ? -group / 2 : group / 2), a.y ?? (y0 + y1) / 2]) : undefined;
 
   return (
-    <ChartFrame chart={chart} props={props} name={stacked ? t.stackedBarChart : t.barChart} className={className} tipAt={tipAt}
+    <ChartFrame chart={chart} props={props} name={stacked ? t.stackedBarChart : t.barChart} className={cx(horizontal && "chart--horizontal", className)} tipAt={tipAt}
       onPoint={(x, y) => { const i = Math.floor(((horizontal ? y : x) - bandStart) / band); return i >= 0 && i < data.length ? i : null; }}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
         {a && (horizontal

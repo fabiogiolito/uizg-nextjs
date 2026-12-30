@@ -864,6 +864,15 @@ export const chartRevenue = [
   { month: "Jun", starter: 17300, pro: 41800, enterprise: 58500 },
 ];
 export const chartPlans = [{ key: "starter", label: "Starter" }, { key: "pro", label: "Pro" }, { key: "enterprise", label: "Enterprise" }];
+/* Sales by product, with names too long for a chart's side. */
+export const chartProducts = [
+  { product: "Slow-roasted chicken bowl with lemon and herbs", sales: 9480 },
+  { product: "Grilled salmon, sweet potato and green beans", sales: 7260 },
+  { product: "Lentil soup", sales: 5130 },
+  { product: "Oven-baked vegetable lasagne for two people", sales: 4390 },
+  { product: "Fruit salad", sales: 2210 },
+];
+export const chartProductSeries = [{ key: "sales", label: "Sales" }];
 export const chartUsers = [
   { week: "W1", web: 3120, ios: 1840, android: 1210 },
   { week: "W2", web: 3260, ios: 1910, android: 1290 },

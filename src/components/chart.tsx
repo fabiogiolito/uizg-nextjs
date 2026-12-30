@@ -223,6 +223,9 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
   const ends = xAxis === "ends";
   const endAnchor = (i: number) => (!ends ? "middle" : i === 0 ? "start" : "end");
   const endX = (i: number, x: number) => (!ends ? x : i === 0 ? x0 : x1);
+  // Room for the category labels of a horizontal chart. Half a pixel of slack: x0 is the longest label's width plus PAD, give or take rounding.
+  const side = x0 - PAD;
+  const fits = (l: string) => textWidth(l, font) <= side + 0.5;
   return (
     <g className="chart__axes" aria-hidden="true">
       {ticks.map((t, k) => {
@@ -241,7 +244,9 @@ export function Axes({ box, ticks, scale, format, labels, pos, horizontal, font,
         );
       })}
       {!hideLabels && labels.map((l, i) => (horizontal
-        ? (i % every ? null : <text key={i} className="chart__tick" x={x0 - PAD} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>)
+        ? (i % every ? null : fits(l) ? <text key={i} className="chart__tick" x={side} y={pos(i)} textAnchor="end" dominantBaseline="middle">{l}</text>
+          // The width is an estimate, so the browser decides whether to cut the name.
+          : <foreignObject key={i} x={0} y={pos(i) - font * 0.7} width={Math.max(0, side)} height={font * 1.4}><div dir="auto" className="chart__tick-label" style={{ lineHeight: `${font * 1.4}px` }}>{l}</div></foreignObject>)
         : (ends ? i !== 0 && i !== labels.length - 1 : i % every) ? null
         : <text key={i} className="chart__tick" x={endX(i, pos(i))} y={y1 + PAD} textAnchor={endAnchor(i)} dominantBaseline="hanging">{l}</text>))}
     </g>
