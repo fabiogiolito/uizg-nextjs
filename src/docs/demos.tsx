@@ -34,6 +34,21 @@ export function ModalDemo({ p }: { p: Props }) {
     </>
   );
 }
+/** Removing a filter removes its button, so focus goes to the "Add filter" trigger. */
+export function DropdownFocusDemo() {
+  const [filters, setFilters] = useState(["Open", "Assigned to me"]);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return (
+    <div className="row">
+      {filters.map((f) => (
+        <Button key={f} variant="flat" trailingIcon="x" aria-label={`Remove ${f}`} onClick={() => { setFilters((all) => all.filter((x) => x !== f)); trigger.current?.focus(); }}>{f}</Button>
+      ))}
+      <Dropdown label="Add filter" triggerRef={trigger}>
+        {["Open", "Assigned to me", "Overdue"].map((f) => <ListItem key={f} label={f} onClick={() => setFilters((all) => (all.includes(f) ? all : [...all, f]))} />)}
+      </Dropdown>
+    </div>
+  );
+}
 /** "Move up" is disabled once its item reaches the top, and keeps focus. */
 export function MoveUpDemo() {
   const [items, setItems] = useState(["Soup", "Salad", "Coffee"]);
