@@ -381,7 +381,15 @@
   --shadow-lg: 0 8px 24px hsl(0 0% 0% / 0.12);
   --button-shadow: var(--shadow-sm);
   --input-shadow: var(--shadow-sm);
-  --focus-ring: 0 0 0 3px hsl(from var(--color-focus) h s l / 0.3);
+  /* Keyboard focus: a soft ring touching the element. For a solid one that stands out on any background, set the color
+     to var(--color-primary-text), the width to 2px and the offset to 2px. */
+  --focus-ring-width: 3px;
+  /* Space between the element and the ring, filled with the page background. */
+  --focus-ring-offset: 0px;
+  --focus-ring-color: hsl(from var(--color-focus) h s l / 0.3);
+  --focus-ring: 0 0 0 calc(var(--focus-ring-offset) + var(--focus-ring-width)) var(--focus-ring-color);
+  /* Drawn over the ring to open the offset: box-shadow: var(--focus-ring-gap), var(--focus-ring). */
+  --focus-ring-gap: 0 0 0 var(--focus-ring-offset) var(--color-bg);
   --opacity-disabled: 0.5;
 
   /* ---- Motion ---- */

@@ -18,7 +18,6 @@ Found while building the theme editor (`src/docs/ThemePanel.tsx`). Each one is a
 
 ## Shape and depth
 - **Shadow color and strength**: the shadows hardcode `hsl(0 0% 0% / 0.06 … 0.12)`. Add `--shadow-color` and `--shadow-strength` so one slider controls depth. The Brutal preset has to rewrite all three shadows by hand.
-- **Focus ring width and offset**: `3px` lives inside `--focus-ring`. Add `--focus-ring-width`.
 - **Control radius vs. container radius**: buttons and inputs use `--radius`, cards use `--radius-lg` (×1.67). Some themes want pill buttons with square cards. Add `--control-radius` and `--container-radius` (default to the current values).
 - **Radius scale ratio**: the 0.67 and 1.67 multipliers are fixed. Add `--radius-scale`.
 

@@ -99,12 +99,12 @@ const CHOICES: Record<string, string[]> = {
   ...Object.fromEntries(["--ease-snap", "--ease-out", "--ease-out-spring", "--ease-in-out", "--ease-in-out-spring"].map((t) => [t, CURVES])),
 };
 /** Tokens that follow another one until set, shown with the basic tokens rather than behind "derived". */
-const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing", "--field-border-color"]);
+const FOLLOWERS = new Set(["--heading-weight", "--heading-letter-spacing", "--field-border-color", "--focus-ring-color"]);
 /** Small headings inside a long section, first match wins; anything unmatched goes under "Other". */
 const SUBHEADS: [RegExp, string][] = [
   [/^--color-(primary|focus)/, "Primary"], [/^--color-success/, "Success"], [/^--color-warning/, "Warning"], [/^--color-danger/, "Danger"], [/^--(color|field)-/, "Neutrals"],
   [/heading/, "Headings"], [/^--font-size/, "Size"], [/^--font-weight/, "Weight"], [/^--line-height/, "Line height"], [/^--letter-spacing/, "Letter spacing"], [/^--font-/, "Family"],
-  [/^--z-/, "Layers"], [/shadow|^--focus-ring/, "Shadows"],
+  [/^--z-/, "Layers"], [/^--focus-ring/, "Focus ring"], [/shadow/, "Shadows"],
   [/padding|inset/, "Padding"], [/gap|indent|^--space/, "Spacing"],
 ];
 /** The full static token list, for looking up a token's dependents. */
