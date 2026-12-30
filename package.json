@@ -27,12 +27,15 @@
     ".": "./src/components/index.ts",
     "./locales/pt-PT": "./src/components/locales/pt-PT.ts",
     "./styles.css": "./src/styles/components.css",
+    "./styles/*.css": "./src/styles/components/*.css",
     "./tokens.css": "./public/tokens.css",
     "./package.json": "./package.json"
   },
   "files": [
     "src/components",
     "src/styles/components.css",
+    "src/styles/components",
+    "src/styles/css-files.mjs",
     "public/tokens.css"
   ],
   "peerDependencies": {

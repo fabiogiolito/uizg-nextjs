@@ -1,0 +1,10 @@
+/* ---- Code ---- */
+.code {
+  font-family: var(--font-secondary);
+  font-size: var(--font-size-sm);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-1);
+}
+

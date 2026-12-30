@@ -1,0 +1,44 @@
+/* ---- Avatar ---- */
+.avatar {
+  --avatar-radius: var(--radius-full);
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  font-size: calc(var(--avatar-size) * 0.375);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+.avatar--xs { --avatar-size: var(--avatar-size-xs); font-size: var(--font-size-xs); }
+.avatar--sm { --avatar-size: var(--control-height-sm); }
+.avatar--lg { --avatar-size: var(--control-height-lg); }
+.avatar--xl { --avatar-size: var(--avatar-size-xl); }
+.avatar--2xl { --avatar-size: var(--avatar-size-2xl); }
+.avatar--square { --avatar-radius: var(--radius); }
+.avatar--rounded { --avatar-radius: 30%; }
+.avatar__body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--avatar-radius);
+  color: color-mix(in hsl, hsl(var(--avatar-hue) 50% 45%), var(--color-text) 40%);
+  background: hsl(var(--avatar-hue) 50% 50% / 0.2);
+  user-select: none;
+}
+.avatar__image { width: 100%; height: 100%; object-fit: cover; }
+.avatar__emoji { font-size: calc(var(--avatar-size) * 0.55); line-height: 1; }
+.avatar__icon { display: flex; }
+.avatar__icon > .icon { width: calc(var(--avatar-size) * 0.5); height: calc(var(--avatar-size) * 0.5); }
+
+/* Date tile: weekday or month over the day, on the raised surface with a hairline. */
+.avatar--date .avatar__body { flex-direction: column; gap: calc(var(--avatar-size) * 0.04); color: var(--color-text); background: var(--color-raised); box-shadow: inset 0 0 0 var(--border-width) var(--color-border); }
+.avatar__date-top { font-size: max(8px, calc(var(--avatar-size) * 0.22)); font-weight: var(--font-weight-medium); color: var(--color-primary-text); text-transform: uppercase; }
+.avatar__date-day { font-size: calc(var(--avatar-size) * 0.42); font-weight: var(--font-weight-regular); font-variant-numeric: tabular-nums; }
+.avatar--xs .avatar__date-day { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); }
+

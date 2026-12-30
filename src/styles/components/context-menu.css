@@ -1,0 +1,7 @@
+/* ---- Context menu ---- */
+.context-menu { display: contents; }
+.context-menu__anchor { position: fixed; width: 0; height: 0; pointer-events: none; }
+/* Popover UA styles reset, then anchored to the click point, opening down-right and flipping to fit. */
+.context-menu__menu { margin: 0; inset: auto; padding: 0; position-area: block-end inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+.context-menu__menu:popover-open { display: block; }
+

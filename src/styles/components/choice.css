@@ -1,0 +1,71 @@
+/* ---- Choice (selectable card or tag) ---- */
+.choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--inline-gap);
+  padding: var(--card-padding) var(--card-h-padding);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--container-radius);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
+}
+.choice--surface { background: var(--color-surface); box-shadow: none; }
+/* Plain: no box. Used in a .choice-list where items are separated by dividers. */
+/* Doubled class for specificity, so these win over the generic hover and checked rules below. */
+.choice.choice--plain { padding: var(--space-2) 0; background: transparent; border-color: transparent; border-radius: 0; box-shadow: none; }
+.choice.choice--plain:hover { border-color: transparent; box-shadow: none; }
+.choice.choice--plain:hover .choice__control { border-color: var(--color-text-subtle); }
+.choice.choice--plain:has(.choice__input:checked) { background: transparent; border-color: transparent; box-shadow: none; }
+.choice.choice--plain:has(.choice__input:checked) .choice__title { color: var(--color-primary-text); }
+.choice.choice--plain:has(.choice__input:focus-visible) { box-shadow: none; }
+.choice.choice--plain:has(.choice__input:focus-visible) .choice__control { box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.choice.choice--plain .choice__title { font-weight: var(--font-weight-regular); }
+.choice-list { display: flex; flex-direction: column; }
+.choice-list > .choice + .choice { border-top: var(--border-width) solid var(--color-border); }
+.choice:hover { border-color: var(--color-border-strong); }
+.choice__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.choice__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin-top: calc((1em * var(--line-height) - var(--checkbox-size)) / 2);
+  color: var(--color-primary-contrast);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  transition: background var(--ease-snap-duration) var(--ease-snap), border-color var(--ease-snap-duration) var(--ease-snap);
+}
+.choice--radio .choice__control { border-radius: var(--radius-full); }
+.choice__check { width: calc(var(--checkbox-size) * 0.75); height: calc(var(--checkbox-size) * 0.75); opacity: 0; transform: scale(0.6); transition: opacity var(--ease-snap-duration) var(--ease-snap), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
+.choice__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--ease-snap-duration) var(--ease-snap), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
+.choice__icon { margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--color-text-muted); }
+.choice__text { flex: 1; }
+.choice__title { font-weight: var(--font-weight-medium); }
+.choice__trailing { display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+/* Selected: primary border, soft tint, filled control. */
+.choice:has(.choice__input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 0 0 var(--border-width) var(--color-primary); }
+.choice:has(.choice__input:checked) .choice__control { background: var(--color-primary); border-color: var(--color-primary); }
+.choice:has(.choice__input:checked) .choice__check, .choice:has(.choice__input:checked) .choice__dot { opacity: 1; transform: none; }
+.choice:has(.choice__input:checked) .choice__icon, .choice:has(.choice__input:checked) .choice__trailing { color: var(--color-primary-text); }
+.choice:has(.choice__input:focus-visible) { box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.choice:has(.choice__input:disabled) { opacity: var(--opacity-disabled); cursor: not-allowed; }
+/* Inline: button-sized, for tags and short options. */
+.choice--inline {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--button-h-padding);
+  border-radius: var(--control-radius);
+  --checkbox-size: 14px;
+}
+.choice--inline .choice__control, .choice--inline .choice__icon { margin-top: 0; }
+.choice--inline .choice__trailing { margin-inline-start: var(--space-1); }
+.choice--inline.choice--no-control { padding-inline: var(--button-h-padding); }
+

@@ -1,0 +1,93 @@
+/* ---- Select ----
+   Native <select> with its own appearance removed, dressed as an input or a button. The chevron and
+   optional icon are overlaid, with padding on the control so text never runs under them. */
+.select { position: relative; display: inline-flex; align-items: center; }
+.select--block { display: flex; }
+.select__control {
+  appearance: none;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 calc(var(--input-h-padding) + var(--icon-size) + var(--space-2)) 0 calc(var(--input-h-padding) + var(--select-prepend, 0px));
+  font: inherit;
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--field-border-color);
+  border-radius: var(--control-radius);
+  box-shadow: var(--input-shadow);
+  cursor: pointer;
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out), background var(--ease-out-duration) var(--ease-out);
+}
+.select__control:hover { border-color: var(--field-border-color-hover); }
+.select__control:focus-visible { outline: none; border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
+.select__control:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.select__control:has(option[value=""]:checked) { color: var(--color-text-subtle); }
+.select__icon, .select__chevron { position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none; }
+/* Prepend label sits inside the control's left edge like an Input addon; the control pads by its measured width. */
+.select__prepend { position: absolute; inset-block: var(--border-width); inset-inline-start: var(--border-width); display: flex; align-items: center; padding-inline: var(--input-h-padding); font-size: var(--font-size-sm); color: var(--color-text-muted); background: var(--color-surface); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: calc(var(--control-radius) - var(--border-width)); border-end-start-radius: calc(var(--control-radius) - var(--border-width)); pointer-events: none; white-space: nowrap; }
+.select:has(.select__prepend) .select__control { padding-inline-start: calc(var(--input-h-padding) + var(--space-2) + var(--select-prepend, 0px)); }
+.select__icon { left: var(--input-h-padding); }
+.select__icon + .select__control { padding-left: calc(var(--input-h-padding) + var(--icon-size) + var(--space-2)); }
+.select__chevron { right: var(--input-h-padding); }
+.select--button .select__control { border-color: var(--color-border); font-weight: var(--font-weight-medium); padding-inline: var(--button-h-padding) calc(var(--button-h-padding) + var(--icon-size) + var(--space-2)); box-shadow: var(--button-shadow); }
+.select--button .select__control:hover { border-color: var(--color-border-strong); background: var(--color-surface-hover); }
+.select--button .select__control:focus-visible { border-color: var(--color-border); box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+/* Font size on the wrapper so the icon and chevron (sized in em) shrink with the text. */
+.select--sm { font-size: var(--font-size-sm); }
+.select--xs { font-size: var(--font-size-xs); }
+:is(.select--sm, .select--xs) .select__control { height: var(--control-height-sm); }
+.select--lg .select__control { height: var(--control-height-lg); padding-inline: calc(var(--input-h-padding) * 1.15) calc(var(--input-h-padding) * 1.15 + var(--icon-size) + var(--space-2)); }
+.select--lg .select__chevron { right: calc(var(--input-h-padding) * 1.15); }
+
+/* Customizable select: the picker becomes a styled popover anchored to the control, and options
+   render their icons and descriptions. */
+@supports (appearance: base-select) {
+  .select__control, .select__control::picker(select) { appearance: base-select; }
+  .select__control { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 0; }
+  .select__control::picker-icon { display: none; }
+  .select__button { display: flex; align-items: center; min-width: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; }
+  .select__selected { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
+  /* The button shows only the icon and label of the chosen option. */
+  .select__selected .text-pair__description { display: none; }
+  .select__selected .button__label, .select__selected .text-pair, .select__selected .text-pair__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Options carry ListItem markup; the title follows the select's size instead of the TextPair default. */
+  .select .text-pair__title { font-size: inherit; }
+  .select__control::picker(select) {
+    margin: 0;
+    margin-block: var(--space-1);
+    padding: var(--list-padding);
+    min-width: anchor-size(width);
+    max-height: 320px;
+    color: var(--color-text);
+    background: var(--color-raised);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: calc(var(--menu-item-radius) + var(--list-padding));
+    box-shadow: var(--shadow-lg);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block;
+    animation: float-in var(--ease-out-duration) var(--ease-out);
+  }
+  .select__option {
+    display: flex;
+    align-items: center;
+    gap: var(--inline-gap);
+    min-height: var(--control-height);
+    padding: calc(var(--button-v-padding) / 2) var(--button-h-padding);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height);
+    border-radius: var(--menu-item-radius);
+    cursor: pointer;
+  }
+  .select__option + .select__option { margin-top: var(--list-gap); }
+  .select__option:hover, .select__option:focus-visible { background: var(--color-surface); outline: none; }
+  .select__option:checked { color: var(--color-primary-text); background: var(--color-primary-soft); }
+  .select__option:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+  /* Small selects get small options: the sm font and control height, with matching inset. */
+  :is(.select--sm, .select--xs) .select__option { min-height: var(--control-height-sm); padding-inline: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+  .select--sm .select__option .text-pair__description { font-size: var(--font-size-xs); }
+  /* The checkmark is Lucide's check, drawn as a mask so it matches the other icons. */
+  .select__option::checkmark { content: ""; order: 1; align-self: center; flex: none; width: var(--icon-size); height: var(--icon-size); margin-inline-start: auto; padding-inline-start: var(--space-3); background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") right center / var(--icon-size) no-repeat content-box; }
+  .select__option:checked .text-pair__description { color: color-mix(in srgb, var(--color-primary-text) 70%, var(--color-text-muted)); }
+}
+

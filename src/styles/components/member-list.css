@@ -1,0 +1,21 @@
+/* ---- Member list ----
+   Invite form, then rows of avatar, name and email, role and actions, with pending invites in their own section. */
+.member-list { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
+.member-list__invite-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--inline-gap); }
+.member-list__emails { flex: 1 1 240px; min-width: 0; }
+.member-list__section { display: flex; flex-direction: column; gap: var(--space-2); }
+.member-list__heading { display: flex; align-items: baseline; gap: var(--space-2); }
+.member-list__count { font-weight: var(--font-weight-regular); letter-spacing: normal; font-variant-numeric: tabular-nums; }
+/* Rows share the list's columns through subgrid, so roles and actions line up whatever their width. */
+.member-list__list { display: grid; grid-template-columns: 1fr auto auto; column-gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.member-list__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; min-height: calc(var(--control-height) + var(--space-4)); padding-block: var(--space-2); }
+.member-list__role { justify-self: stretch; }
+.member-list__row > .badge { justify-self: start; }
+.member-list__row + .member-list__row { border-top: var(--border-width) solid var(--color-border); }
+.member-list__who { min-width: 0; }
+.member-list__who .text-pair__title { display: flex; align-items: center; gap: var(--space-2); }
+.member-list__who .text-pair__title, .member-list__who .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.member-list__role--text { padding-inline: var(--input-h-padding); }
+.member-list__row--pending .avatar { opacity: 0.6; }
+.member-list__actions { display: flex; gap: var(--space-1); }
+

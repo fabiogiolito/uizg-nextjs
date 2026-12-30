@@ -1,0 +1,66 @@
+/* ---- Input ---- */
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field__label { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
+.field--error .field__hint { color: var(--color-danger); }
+.field--error .input, .input.input--error { border-color: var(--color-danger); }
+
+.input {
+  display: flex;
+  align-items: center;
+  gap: var(--inline-gap);
+  height: var(--control-height);
+  /* Horizontal padding, and the gap around a button inside the field: the button sits as far from
+     the side it touches as from the top and bottom (field height minus button height, halved). */
+  --input-pad: var(--input-h-padding);
+  --button-height: var(--control-height);
+  --input-button-inset: calc((var(--control-height) - var(--control-height-sm)) / 2 - var(--border-width));
+  padding: 0 var(--input-pad);
+  font: inherit;
+  color: var(--color-text-muted); /* icon, leading and trailing content; the control sets its own */
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--field-border-color);
+  border-radius: var(--control-radius);
+  box-shadow: var(--input-shadow);
+  overflow: hidden;
+  transition: border-color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
+}
+.input:hover { border-color: var(--field-border-color-hover); }
+.input__addon {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--input-h-padding);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  white-space: nowrap;
+}
+.input__addon--prepend { margin-inline-start: calc(var(--input-pad) * -1); border-inline-end: var(--border-width) solid var(--field-border-color); border-start-start-radius: inherit; border-end-start-radius: inherit; }
+.input__addon--append { margin-inline-end: calc(var(--input-pad) * -1); border-inline-start: var(--border-width) solid var(--field-border-color); border-start-end-radius: inherit; border-end-end-radius: inherit; }
+.input__addon + .input__control, .input__addon + .input__icon { margin-inline-start: 0; }
+.input > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--input-pad) - var(--border-width)); }
+/* Buttons inside a field pull into the field padding at either end, so they sit flush with the frame. */
+.input > .button:first-child, .input > .dropdown:first-child { margin-inline-start: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
+.input > .button:last-child, .input > .dropdown:last-child { margin-inline-end: calc(var(--input-pad) * -1 + var(--input-button-inset)); }
+.input:focus-within { border-color: var(--color-focus); box-shadow: var(--input-shadow), var(--focus-ring-gap), var(--focus-ring); }
+.input__control { flex: 1; min-width: 0; font: inherit; color: var(--color-text); background: transparent; border: 0; outline: none; }
+.input__control::placeholder { color: var(--color-text-subtle); }
+/* type="search": the browser's clear button drawn as our x icon (Lucide's, as a mask) in the field's icon color. */
+.input__control::-webkit-search-decoration { appearance: none; }
+.input__control::-webkit-search-cancel-button { appearance: none; width: var(--icon-size); height: var(--icon-size); margin-inline-start: var(--space-1); background: var(--color-text-muted); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / var(--icon-size) no-repeat; cursor: pointer; }
+.input__control::-webkit-search-cancel-button:hover { background: var(--color-text); }
+.input--sm, .input--xs { height: var(--control-height-sm); font-size: var(--font-size-sm); --input-button-inset: 0px; --button-height: var(--control-height-sm); }
+.input--xs { font-size: var(--font-size-xs); }
+/* Multi-line: no fixed height; the textarea sizes to its content between rows and max-height. */
+/* A taller field keeps the corners of a one-line one, so a pill radius doesn't round it further than its padding. */
+.input--multiline, .input--wrap { border-radius: min(var(--control-radius), var(--button-height) / 2); }
+.input--multiline { height: auto; align-items: flex-start; }
+.input--multiline .input__control { field-sizing: content; resize: none; padding-inline: 2px; /* the browser's own, set for the mirror too */ padding-block: calc((var(--control-height) - 1em * var(--line-height-relaxed)) / 2); line-height: var(--line-height-relaxed); overflow-y: auto; }
+.input--multiline:is(.input--sm, .input--xs) .input__control { padding-block: calc((var(--control-height-sm) - 1em * var(--line-height-relaxed)) / 2); }
+.input--multiline.input--lg .input__control { padding-block: calc((var(--control-height-lg) - 1em * var(--line-height-relaxed)) / 2); }
+.input--lg { height: var(--control-height-lg); --button-height: var(--control-height-lg); --input-pad: calc(var(--input-h-padding) * 1.15); --input-button-inset: calc((var(--control-height-lg) - var(--control-height)) / 2 - var(--border-width)); }
+/* Mentions: the mirror's static position is the textarea's own, at the start of the field's content. */
+.input--multiline { position: relative; isolation: isolate; }
+.input--multiline > .mentions__mirror { inset: auto; }
+.input--mono .input__control { font-family: var(--font-secondary); }
+

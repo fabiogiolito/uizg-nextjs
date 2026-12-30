@@ -1,0 +1,4 @@
+/* ---- Infinite scroll ---- */
+.infinite-scroll__status { display: flex; justify-content: center; padding: var(--space-3); }
+.infinite-scroll__status:empty { padding: 0; min-height: 1px; }
+

@@ -1,0 +1,40 @@
+/* ---- Message ----
+   Used by Chat: optional avatar (size sm, so the name line centers on it) beside a body of name, content, extras and a hover meta row. */
+.message { display: flex; align-items: flex-start; gap: var(--space-2); max-width: var(--chat-bubble-max-width); counter-reset: citation; }
+.message--outgoing { align-self: flex-end; flex-direction: row-reverse; }
+.message--incoming { align-self: flex-start; }
+.message--new { animation: chat-in var(--ease-in-out-duration) var(--ease-in-out) both; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
+.message__avatar { flex: none; display: flex; }
+/* Chat groups messages by sender: later avatars keep their space but are hidden. */
+.message__avatar-space { display: flex; visibility: hidden; }
+.message__body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.message--outgoing .message__body { align-items: flex-end; }
+.message__name { font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-muted); line-height: var(--control-height-sm); }
+.message__bubble { line-height: var(--line-height-relaxed); overflow-wrap: anywhere; white-space: pre-wrap; }
+.message--bubble .message__bubble { padding: var(--space-2) calc(var(--space-4) + var(--radius-h-padding)); background: var(--color-surface); border-radius: var(--container-radius); }
+.message--plain .message__bubble { padding: var(--space-1) 0; }
+.message__attachments { padding-block: var(--space-1); }
+.message__meta { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
+.message__time, .message__actions { opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+/* Name below the content: light and always visible, on the bubble's outer edge (order works with the incoming row-reverse too). */
+.message__meta-name { order: 1; }
+.message:is(:hover, :focus-within) :is(.message__time, .message__actions) { opacity: 1; }
+.message--incoming .message__meta { flex-direction: row-reverse; }
+.message__actions { display: flex; gap: var(--space-1); }
+.message__action { color: var(--color-text-subtle); }
+
+/* Inline edit (Chat): the message widens to the max width and the textarea fills it. */
+.message--editing { width: var(--chat-bubble-max-width); }
+.message--editing .message__body { flex: 1; align-items: stretch; }
+.message--editing .message__bubble { white-space: normal; }
+.message__edit { display: flex; flex-direction: column; gap: var(--space-2); }
+.message__edit-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+
+/* Same height as a sm avatar, with or without one, so the row doesn't jump when the reply replaces it. */
+.message__typing.message__bubble { display: flex; gap: var(--space-1); align-items: center; height: var(--control-height-sm); padding-block: 0; }
+.message__typing-dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: var(--color-text-subtle); animation: chat-typing 1.2s var(--ease-in-out) infinite; }
+.message__typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.message__typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes chat-typing { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
+

@@ -1,0 +1,86 @@
+/* ---- Button ----
+   Icon, label and trailing are vertically centered. When the label is a text pair the row
+   switches to top alignment and the icon box is one line tall, so the icon is centered on
+   the first line of the pair. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  --button-height: var(--control-height);
+  --button-pad: var(--button-h-padding);
+  min-height: var(--button-height);
+  padding: 0 var(--button-pad);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--control-radius);
+  box-shadow: var(--button-shadow);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), color var(--ease-out-duration) var(--ease-out), box-shadow var(--ease-out-duration) var(--ease-out);
+}
+.button:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
+.button:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.button:disabled, .button--disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+
+.button__content { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
+.button__content:has(.text-pair) { align-items: flex-start; }
+.button__content:has(.text-pair) > .button__trailing { align-self: center; }
+.button__icon { display: flex; align-items: center; height: calc(1em * var(--line-height)); color: currentColor; }
+.button__leading { display: flex; flex: none; }
+/* An xs avatar stands in for an icon: it centers on the icon's column, spilling evenly into the
+   padding and gap, so its label lines up with icon rows and inputs above and below. */
+.button__leading:has(> :is(.avatar--xs, .avatar-group--xs.avatar-group--stack):only-child) { margin-inline: calc((var(--icon-size) - var(--avatar-size-xs)) / 2); }
+.button__content:has(.text-pair) > .button__leading { align-self: center; }
+.button__label { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; white-space: nowrap; }
+.button__trailing { display: flex; align-items: center; margin-inline-start: auto; padding-inline-start: var(--space-3); font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-subtle); }
+/* A badge inside a button is a compact counter of a fixed height (--badge-in-button-height), centred, so
+   its gap to the button's top and bottom is (button height - badge height) / 2. Its radius is concentric
+   to the button's (the button radius minus that gap), and at the end of the button it sits the same gap
+   from the side edge too. */
+.button, .input { --badge-inset: calc((var(--button-height) - var(--badge-in-button-height)) / 2); }
+.button .badge, .input .badge {
+  height: var(--badge-in-button-height);
+  min-width: var(--badge-in-button-height);
+  justify-content: center;
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-xs);
+  border-radius: max(calc(var(--control-radius) - var(--badge-inset)), 2px);
+}
+/* The side gap counts from the outer edge like the top and bottom ones, so the border is taken off too. */
+.button__label > .badge:last-child, .button__trailing > .badge:last-child { margin-inline-end: calc(var(--badge-inset) - var(--button-pad) - var(--border-width)); }
+
+/* Colors set the accent; variants decide where it goes. --button-tint (primary only) is the readable accent for
+   text, borders and see-through tints, so a very dark primary still shows in dark mode. Without a color, the accent is the text color
+   and --button-accent-set is unset so outline and flat fall back to neutral borders and tints. */
+.button--primary { --button-accent: var(--color-primary); --button-tint: var(--color-primary-text); --button-accent-hover: var(--color-primary-hover); --button-accent-contrast: var(--color-primary-contrast); color: var(--color-primary-text); }
+.button--success { --button-accent: var(--color-success); --button-accent-hover: var(--color-success-hover); --button-accent-contrast: var(--color-success-contrast); color: var(--color-success); }
+.button--warning { --button-accent: var(--color-warning); --button-accent-hover: var(--color-warning-hover); --button-accent-contrast: var(--color-warning-contrast); color: var(--color-warning); }
+.button--danger { --button-accent: var(--color-danger); --button-accent-hover: var(--color-danger-hover); --button-accent-contrast: var(--color-danger-contrast); color: var(--color-danger); }
+
+.button--fill { background: var(--button-accent, var(--color-text)); border-color: var(--button-accent, var(--color-text)); color: var(--button-accent-contrast, var(--color-bg)); }
+.button--fill:hover { background: var(--button-accent-hover, var(--color-text-muted)); border-color: var(--button-accent-hover, var(--color-text-muted)); }
+.button--outline { background: transparent; border-color: var(--button-tint, var(--button-accent, var(--color-border))); box-shadow: none; }
+.button--outline:hover { background: color-mix(in srgb, var(--button-tint, var(--button-accent, var(--color-text))) 8%, transparent); border-color: var(--button-tint, var(--button-accent, var(--color-border-strong))); }
+.button--flat { background: color-mix(in srgb, var(--button-tint, var(--button-accent, var(--color-text))) 10%, transparent); border-color: transparent; box-shadow: none; }
+.button--flat:hover { background: color-mix(in srgb, var(--button-tint, var(--button-accent, var(--color-text))) 16%, transparent); border-color: transparent; }
+.button--ghost { background: transparent; border-color: transparent; box-shadow: none; }
+.button--ghost:hover { background: color-mix(in srgb, var(--button-tint, var(--button-accent, var(--color-text))) 8%, transparent); border-color: transparent; }
+
+.button--sm, .button--xs { --button-height: var(--control-height-sm); --button-pad: calc(var(--button-h-padding) * 0.86); font-size: var(--font-size-sm); }
+/* xs: sm's height with smaller text, for dense panels like an Inspector. */
+.button--xs { font-size: var(--font-size-xs); }
+.button--lg { --button-height: var(--control-height-lg); --button-pad: calc(var(--button-h-padding) * 1.15); }
+.button--icon-only { padding-inline: 0; width: var(--control-height); }
+.button--sm.button--icon-only, .button--xs.button--icon-only { width: var(--control-height-sm); }
+.button--lg.button--icon-only { width: var(--control-height-lg); }
+.button--block { display: flex; width: 100%; justify-content: flex-start; }
+.button--block .button__content { flex: 1; }
+.button--block .button__label { flex: 1; }
+/* A filled block button is a call to action, not a row: its content sits in the middle. */
+.button--fill.button--block .button__content { justify-content: center; }
+.button--fill.button--block .button__label { flex: 0 1 auto; min-width: 0; }
+

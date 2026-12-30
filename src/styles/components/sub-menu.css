@@ -1,0 +1,9 @@
+/* ---- Submenu ----
+   A Dropdown inside a menu, triggered by a list item. The child menu opens beside the item and
+   flips to the other side or vertically when it would leave the viewport. */
+.dropdown--side { display: contents; }
+.dropdown__menu--side { z-index: calc(var(--z-dropdown) + 1); margin: 0; }
+/* Measured placement: inline top/left drive the position, so anchor rules must not apply. */
+.dropdown__menu--measured { position-area: none; position-try-fallbacks: none; margin: 0; }
+.list__item--submenu-open { background: var(--color-surface); }
+

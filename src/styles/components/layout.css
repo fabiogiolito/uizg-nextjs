@@ -1,0 +1,6 @@
+/* ---- Layout helpers ---- */
+.stack { display: flex; flex-direction: column; gap: var(--stack-gap); }
+.stack--tight { gap: var(--space-2); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--inline-gap); }
+/* Fills the remaining space in a row or stack, pushing what follows to the end. */
+.grow { flex: 1; min-width: 0; }

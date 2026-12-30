@@ -1,0 +1,8 @@
+/* ---- Tilt ----
+   The inner box leans toward the cursor; it follows quickly while moving and eases back flat on leave. */
+/* Hugs its content; in a grid or flex row it stretches like any other item. */
+.tilt { display: inline-block; perspective: var(--tilt-perspective); }
+.tilt__inner { transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y)); transition: transform var(--ease-out-duration) var(--ease-out); will-change: transform; }
+.tilt--active > .tilt__inner { transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) { .tilt__inner { transform: none; } }
+

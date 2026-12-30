@@ -1,0 +1,29 @@
+/* ---- Radio ---- */
+.radio { display: inline-flex; align-items: flex-start; gap: var(--inline-gap); cursor: pointer; }
+.radio--bare { vertical-align: middle; }
+.radio__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.radio__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin-top: calc((1em * var(--line-height) - var(--checkbox-size)) / 2);
+  background: var(--color-raised);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition: background var(--ease-snap-duration) var(--ease-snap), border-color var(--ease-snap-duration) var(--ease-snap), box-shadow var(--ease-snap-duration) var(--ease-snap);
+}
+.radio--bare .radio__box { margin-top: 0; }
+.radio--sm { --checkbox-size: 14px; }
+.radio__dot { width: calc(var(--checkbox-size) * 0.4); height: calc(var(--checkbox-size) * 0.4); border-radius: var(--radius-full); background: var(--color-primary-contrast); opacity: 0; transform: scale(0.5); transition: opacity var(--ease-snap-duration) var(--ease-snap), transform var(--ease-out-spring-duration) var(--ease-out-spring); }
+.radio:hover .radio__box { border-color: var(--color-text-subtle); }
+.radio__input:focus-visible + .radio__box { box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.radio__input:checked + .radio__box { background: var(--color-primary); border-color: var(--color-primary); }
+.radio__input:checked + .radio__box .radio__dot { opacity: 1; transform: none; }
+.radio__input:disabled + .radio__box { opacity: var(--opacity-disabled); }
+.radio__input:disabled ~ .radio__text { opacity: var(--opacity-disabled); }
+
+

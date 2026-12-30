@@ -1,0 +1,9 @@
+/* ---- Attachment list ---- */
+.attachment-list { display: flex; flex-wrap: wrap; gap: var(--attachment-list-gap); margin: 0; padding: 0; list-style: none; }
+/* One line that scrolls; the padding keeps focus rings and the remove buttons' shadows from being clipped. */
+.attachment-list--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
+.attachment-list__item { flex-shrink: 0; border-radius: var(--radius); }
+.attachment-list__item--draggable { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.attachment-list__item--dragging { position: relative; z-index: 1; cursor: grabbing; box-shadow: var(--shadow-lg); }
+.attachment-list__item:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+

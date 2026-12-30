@@ -1,0 +1,12 @@
+/* ---- Stat tile ----
+   Label, a large tabular value with the delta beside it, a caption and a sparkline along the bottom. */
+.stat-tile { min-width: 0; }
+.stat-tile > .card__body { display: flex; flex-direction: column; gap: var(--space-1); line-height: var(--line-height); }
+.stat-tile__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.stat-tile__delta { display: inline-flex; align-items: center; gap: 2px; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.stat-tile__delta--good { color: var(--color-success); }
+.stat-tile__delta--bad { color: var(--color-danger); }
+.stat-tile__sparkline { margin-top: var(--space-2); }
+/* Beside the value: pushed to the end of the row; an svg's baseline is its bottom, so it sits on the value's baseline. */
+.stat-tile__sparkline--end { flex: none; width: var(--stat-tile-trend-width); height: var(--stat-tile-trend-height); margin: 0; margin-inline-start: auto; }
+

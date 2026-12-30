@@ -1,0 +1,15 @@
+/* ---- Funnel chart ----
+   A Chart with one tapered bar per step. Labels and figures sit beside the bars (above and below when vertical),
+   never on them, so any step color works. */
+.funnel__bar { transition: opacity var(--ease-out-duration) var(--ease-out); }
+.funnel__bar--dim { opacity: 0.4; }
+.funnel__step { position: absolute; inset-inline: 0; display: flex; align-items: center; justify-content: space-between; direction: ltr; pointer-events: none; }
+.funnel__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.funnel__figures { display: flex; flex-direction: column; align-items: flex-end; margin-inline-start: auto; }
+.funnel__figures span { white-space: nowrap; }
+.funnel__figures--inline { flex-direction: row; align-items: baseline; gap: var(--space-2); }
+.funnel__step--vertical { inset-inline: auto; inset-block: 0; flex-direction: column-reverse; text-align: center; }
+.funnel__step--vertical .funnel__label { max-width: 100%; padding-inline: 2px; }
+.funnel__step--vertical .funnel__figures { align-items: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .funnel__bar { transition: none; } }
+

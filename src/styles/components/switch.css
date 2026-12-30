@@ -1,0 +1,39 @@
+/* ---- Switch ---- */
+.switch { display: inline-flex; align-items: flex-start; gap: var(--inline-gap); cursor: pointer; }
+.switch--bare { vertical-align: middle; }
+.switch--label-first { flex-direction: row-reverse; }
+.switch__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.switch__track {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--switch-width);
+  height: var(--switch-height);
+  margin-top: calc((1em * var(--line-height) - var(--switch-height)) / 2);
+  background: var(--color-border-strong);
+  border-radius: var(--radius-full);
+  transition: background var(--ease-snap-duration) var(--ease-snap), box-shadow var(--ease-snap-duration) var(--ease-snap);
+}
+.switch--bare .switch__track { margin-top: 0; }
+.switch--sm { --switch-height: 16px; --switch-width: 28px; }
+.switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--switch-height) - 4px);
+  height: calc(var(--switch-height) - 4px);
+  background: var(--color-bg);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--ease-out-spring-duration) var(--ease-out-spring), width var(--ease-snap-duration) var(--ease-snap);
+}
+.switch:hover .switch__track { background: var(--color-text-subtle); }
+.switch:active .switch__thumb { width: calc(var(--switch-height) - 4px + var(--space-1)); }
+.switch__input:checked + .switch__track { background: var(--color-primary); }
+.switch__input:checked + .switch__track .switch__thumb { transform: translateX(calc(var(--switch-width) - var(--switch-height))); }
+.switch:active .switch__input:checked + .switch__track .switch__thumb { transform: translateX(calc(var(--switch-width) - var(--switch-height) - var(--space-1))); }
+.switch__input:focus-visible + .switch__track { box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.switch__input:disabled + .switch__track { opacity: var(--opacity-disabled); }
+.switch__input:disabled ~ .switch__text { opacity: var(--opacity-disabled); }
+.switch:has(.switch__input:disabled) { cursor: not-allowed; }
+
+

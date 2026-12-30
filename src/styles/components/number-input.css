@@ -1,0 +1,16 @@
+/* ---- Number input ----
+   An Input with − and + ghost buttons pulled flush into its ends. The value is centered, or set against
+   the unit when there is one. */
+.number-input { width: var(--number-input-width); }
+.number-input .input__control { text-align: center; font-variant-numeric: tabular-nums; }
+.number-input:has(.number-input__unit) .input__control { text-align: end; }
+.number-input__unit { white-space: nowrap; }
+.number-input__step { color: var(--color-text-muted); }
+/* A button reached with Tab shows its own ring, not the field's too. */
+.number-input:has(.number-input__step:focus) { border-color: var(--field-border-color); box-shadow: var(--input-shadow); }
+.number-input__step[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.number-input__step[aria-disabled="true"]:hover { background: transparent; }
+.number-input__scrub { display: flex; align-items: center; gap: var(--space-1); align-self: stretch; margin-inline-start: calc(var(--space-1) * -1); padding-inline: var(--space-1); cursor: ew-resize; user-select: none; touch-action: none; }
+.number-input__scrub:hover { color: var(--color-text); }
+.number-input:has(.number-input__scrub) .input__control { text-align: start; }
+

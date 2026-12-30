@@ -1,0 +1,49 @@
+/* ---- List (also used as dropdown menu) ---- */
+.list { display: flex; flex-direction: column; gap: var(--list-gap); padding: var(--list-padding); margin: 0; }
+/* Bleed: item content (icon, avatar, label) lines up with the surrounding text; the item padding sits in the margin. */
+.list--bleed { --list-bleed: calc(var(--button-h-padding) * 0.86); margin-inline: calc(-1 * (var(--list-padding) + var(--list-bleed) + var(--border-width))); }
+.list--bleed-md { --list-bleed: var(--button-h-padding); }
+.list--bleed-lg { --list-bleed: calc(var(--button-h-padding) * 1.15); }
+/* Bordered: concentric like a Dropdown menu, items capped at --menu-item-radius so a large --radius can't push them past the corners. */
+.list--bordered { border: var(--border-width) solid var(--color-border); border-radius: calc(var(--menu-item-radius) + var(--list-padding)); background: var(--color-raised); }
+.list--bordered .list__item { border-radius: var(--menu-item-radius); }
+.list__item { padding-block: calc(var(--button-v-padding) / 2); }
+.list__item .button__label { white-space: normal; }
+.list__item .text-pair { flex: 1; }
+.list__item--selected { background: var(--color-primary-soft); color: var(--color-primary-text); }
+.list__item--selected:hover { background: var(--color-primary-soft-hover); }
+.list__item--primary { color: var(--color-primary-text); }
+.list__item--primary:hover { background: hsl(from var(--color-primary) h s l / 0.1); }
+.list__item--danger { color: var(--color-danger); }
+.list__item--danger:hover { background: hsl(from var(--color-danger) h s l / 0.1); }
+.list__item--selected .button__trailing { color: currentColor; }
+/* Tree. Layout per child row: [guide][indent][item]. The children block is inset so the guide
+   sits under the center of the parent's icon; each row's guide extends into the row gap so the
+   line is continuous, and turns primary beside a selected item. */
+.list__node { display: flex; flex-direction: column; gap: var(--list-gap); }
+.list__children { --list-guide-width: calc(var(--border-width) * 3); display: flex; flex-direction: column; gap: var(--list-gap); padding-inline-start: calc(var(--button-h-padding) + var(--icon-size) / 2 - var(--list-guide-width) / 2); }
+.list__child { display: flex; align-items: stretch; gap: var(--list-indent); }
+.list__child-content { flex: 1; min-width: 0; }
+.list__guide { flex-shrink: 0; width: var(--list-guide-width); margin-bottom: calc(var(--list-gap) * -1); background: var(--color-border); border-radius: var(--radius-full); }
+.list__child:last-child > .list__guide { margin-bottom: 0; }
+.list__child:has(> .list__child-content > .list__item--selected) > .list__guide,
+.list__child:has(> .list__child-content > .list__node > .list__item--selected) > .list__guide { background: var(--color-primary); }
+.list__toggle { color: var(--color-text-subtle); transition: transform var(--ease-snap-duration) var(--ease-snap); transform: rotate(-90deg); }
+.list__toggle--expanded { transform: none; }
+/* Plain text row, e.g. the account under a "Logged in as" heading. */
+.list__text { padding: var(--space-2) var(--button-h-padding) var(--space-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list__divider.divider { margin-block: var(--space-1); }
+.list__section { display: flex; flex-direction: column; gap: var(--list-gap); }
+.list__section + .list__section { margin-top: var(--space-1); padding-top: var(--space-1); border-top: var(--border-width) solid var(--color-border); }
+.list__heading { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-2) var(--button-h-padding) var(--space-1); }
+
+.list__heading-text { flex: 1; min-width: 0; }
+.list__heading-toggle { display: flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+.list__heading-toggle:hover { color: var(--color-text); }
+.list__heading-toggle:focus-visible { outline: none; border-radius: var(--radius-sm); box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.list__heading-toggle .list__toggle { flex: none; width: 1em; height: 1em; }
+.list__section-items { display: flex; flex-direction: column; gap: var(--list-gap); }
+.list__heading-trailing { text-transform: none; letter-spacing: normal; font-weight: var(--font-weight-regular); }
+/* Bleeds into the padding so its icon lines up with the items' trailing icons. */
+.list__heading-trailing > .button { margin-block: calc(var(--space-2) * -1); margin-inline-end: calc(var(--space-2) * -1); }
+

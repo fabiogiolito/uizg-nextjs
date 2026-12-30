@@ -1,0 +1,24 @@
+/* ---- Toolbar ----
+   Raised bar with an inset; the radius is the control radius plus the inset so corners are
+   concentric. Groups get a separator line between them. */
+.toolbar { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; max-width: 100%; padding: var(--space-1); background: var(--color-raised); border: var(--border-width) solid var(--color-border); border-radius: calc(var(--control-radius) + var(--space-1) + var(--border-width)); box-shadow: var(--shadow-sm); }
+.toolbar--block { display: flex; width: 100%; }
+.toolbar--ghost { padding: 0; background: transparent; border-color: transparent; box-shadow: none; border-radius: 0; }
+/* No automatic separator before a group pushed to the end; add ToolbarSeparator if wanted. */
+.toolbar__group--end::before { display: none; }
+.toolbar__group { display: flex; align-items: center; gap: var(--space-1); }
+.toolbar__group--end { margin-inline-start: auto; }
+/* Separators are shorter than the controls, centered vertically. */
+/* Toolbar gap + this margin on each side puts the line at equal distance from both neighbours. */
+.toolbar__group + .toolbar__group::before { content: ""; width: var(--border-width); height: calc(var(--control-height) - var(--space-3)); margin-inline: var(--space-1); background: var(--color-border); }
+/* Plain text inside a toolbar gets the same horizontal inset as a button label. */
+.toolbar__text { padding-inline: var(--button-h-padding); }
+.toolbar__separator { height: calc(var(--control-height) - var(--space-3)); margin-inline: var(--space-1); }
+/* Toggle choices inside a toolbar look like ghost buttons: no box until checked, then a surface tint. */
+.toolbar .choice--inline { background: transparent; border-color: transparent; box-shadow: none; padding-inline: calc(var(--button-h-padding) * 0.86); min-height: var(--control-height); }
+.toolbar .choice--inline:hover { background: var(--color-surface); border-color: transparent; }
+.toolbar .choice--inline:has(.choice__input:checked) { background: var(--color-surface-hover); border-color: transparent; box-shadow: none; }
+.toolbar .choice--inline:has(.choice__input:checked) .choice__title, .toolbar .choice--inline:has(.choice__input:checked) .choice__icon { color: var(--color-text); }
+.toolbar .choice--inline .choice__icon { margin: 0; }
+.toolbar .choice--inline.choice--no-control:not(:has(.choice__title)) { padding-inline: 0; width: var(--control-height); justify-content: center; }
+

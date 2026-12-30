@@ -1,0 +1,15 @@
+/* ---- Color picker ----
+   A Popover: the trigger is a Button with a small swatch, the panel a Swatch preview and one
+   Slider + NumberInput row per channel. */
+/* Given a width (or flex), the trigger fills it: label stretches, chevron sits at the far end. */
+.color-picker > .button { flex: 1; min-width: 0; }
+.color-picker > .button > .button__content, .color-picker > .button .button__label { flex: 1; }
+.color-picker__label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: start; }
+.color-picker__swatch { display: block; width: var(--icon-size); height: var(--icon-size); border-radius: min(var(--radius-sm), var(--icon-size) * 0.3); background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--color-border) 0 25%, var(--color-bg) 0 50%) 0 0 / 8px 8px; box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.15); }
+.color-picker__panel { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); }
+.color-picker__channels { display: flex; flex-direction: column; gap: var(--space-2); }
+.color-picker__channel { display: grid; grid-template-columns: var(--space-4) 1fr 84px; align-items: center; gap: var(--space-2); }
+.color-picker__channel-label { text-align: center; }
+.color-picker__channel > .number-input { width: auto; min-width: 0; }
+.color-picker__slider .slider__track { box-shadow: inset 0 0 0 var(--border-width) hsl(0 0% 0% / 0.1); }
+

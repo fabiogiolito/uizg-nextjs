@@ -1,0 +1,13 @@
+/* ---- Shimmer ----
+   A light band sweeps across the text. The text color is the gradient's base; the band is
+   the muted color, so it works on any text tone and in dark mode. */
+.shimmer--active {
+  background: linear-gradient(90deg, currentColor 0%, currentColor 35%, var(--color-text-subtle) 50%, currentColor 65%, currentColor 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .shimmer--active { animation: none; } }
+

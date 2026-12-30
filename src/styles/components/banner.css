@@ -1,0 +1,30 @@
+/* ---- Banner ----
+   A Card using the badge color scheme. --banner-accent is set by the color, the variant decides
+   where it goes. The flat tint is the default, as in the mockup. After Card so the variants win. */
+.banner { --banner-accent: var(--color-text-muted); --card-pad-y: var(--space-3); color: var(--color-text); }
+.banner > .card__body { display: flex; align-items: flex-start; gap: var(--inline-gap); line-height: var(--line-height); }
+.banner--primary { --banner-accent: var(--color-primary-text); --banner-accent-contrast: var(--color-primary-contrast); }
+.banner--success { --banner-accent: var(--color-success); --banner-accent-contrast: var(--color-success-contrast); }
+.banner--warning { --banner-accent: var(--color-warning); --banner-accent-contrast: var(--color-warning-contrast); }
+.banner--danger { --banner-accent: var(--color-danger); --banner-accent-contrast: var(--color-danger-contrast); }
+.banner__icon { flex-shrink: 0; margin-top: calc((1em * var(--line-height) - var(--icon-size)) / 2); color: var(--banner-accent); }
+.banner__text { flex: 1; }
+.banner__main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+.banner .text-pair__title { color: color-mix(in srgb, var(--banner-accent) 80%, var(--color-text)); }
+.banner .text-pair__description { color: color-mix(in srgb, var(--banner-accent) 60%, var(--color-text-muted)); font-size: var(--font-size-base); }
+.banner__actions { display: flex; align-items: center; gap: var(--space-1); flex-shrink: 0; }
+.banner__dismiss { flex-shrink: 0; margin-inline-end: calc(var(--space-2) * -1); color: var(--banner-accent); }
+/* End actions and the dismiss button take only the first line's height, centered on it: a one-line
+   banner stays centered and keeps its height, a longer one keeps them at the top. */
+.banner > .card__body > :is(.banner__actions, .banner__dismiss) { margin-block: calc((var(--font-size-base) * var(--line-height) - var(--control-height-sm)) / 2); }
+/* Variants */
+.banner--flat { background: color-mix(in srgb, var(--banner-accent) 12%, var(--color-bg)); border-color: transparent; }
+.banner--fill { background: var(--banner-accent); border-color: transparent; }
+.banner--fill .banner__icon, .banner--fill .text-pair__title, .banner--fill .banner__dismiss { color: var(--banner-accent-contrast, var(--color-bg)); }
+.banner--fill .text-pair__description { color: color-mix(in srgb, var(--banner-accent-contrast, var(--color-bg)) 80%, transparent); }
+.banner--outline { background: transparent; border-color: var(--banner-accent); }
+.banner--ghost { --card-pad-x: 0; background: transparent; border-color: transparent; }
+@supports not (color: contrast-color(red)) {
+  .banner--fill .banner__icon, .banner--fill .text-pair__title, .banner--fill .banner__dismiss { color: var(--color-bg); }
+}
+

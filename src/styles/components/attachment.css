@@ -1,0 +1,51 @@
+/* ---- Attachment ---- */
+.attachment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: var(--attachment-size);
+  height: var(--attachment-size);
+  padding: min(var(--space-1), 4px);
+  font: inherit;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: default;
+}
+.attachment--sm { --attachment-size: var(--attachment-size-sm); }
+/* Files are 2:1 with the format on top and the name below, left aligned. */
+/* The tile has a fixed size, so its padding stops growing past 8px with a large --space-unit. */
+.attachment--file { width: calc(var(--attachment-size) * 2); align-items: flex-start; justify-content: flex-end; gap: 0; padding: min(var(--space-2), 8px); }
+button.attachment { cursor: pointer; }
+button.attachment:hover { border-color: var(--color-border-strong); }
+button.attachment:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.attachment__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.attachment__ext { font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-wide); color: var(--color-text-subtle); }
+.attachment--file .attachment__ext { margin-bottom: auto; font-size: calc(var(--font-size-xs) * 0.9); line-height: 1; }
+/* Name wraps to at most two lines, then clamps. */
+.attachment__name { max-width: 100%; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); line-height: var(--line-height); color: var(--color-text); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+/* Square remove button (doubled selector beats the sized icon-only button rule); solid on hover so the image never shows through. */
+.attachment .attachment__remove { position: absolute; top: var(--space-1); right: var(--space-1); min-height: 0; height: calc(var(--icon-size) + var(--space-1)); width: calc(var(--icon-size) + var(--space-1)); border-radius: var(--radius-full); color: var(--color-text); background: var(--color-raised); box-shadow: var(--shadow-sm); }
+.attachment .attachment__remove:hover { background: var(--color-surface-hover); }
+/* With a mouse the remove button shows on hover or focus; touch screens can't hover, so it stays visible there. */
+@media (hover: hover) and (pointer: fine) {
+  .attachment .attachment__remove { opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+  .attachment:hover .attachment__remove, .attachment:focus-within .attachment__remove, :focus-visible > .attachment .attachment__remove { opacity: 1; }
+}
+/* Uploading: the local preview dims under a progress ring. */
+.attachment--uploading > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.5; }
+.attachment__progress { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+/* Failed: danger outline, dimmed preview, and a retry button (or an alert icon) in the middle. */
+/* An outline drawn inward, so the thicker edge sits over the image without changing the size. */
+.attachment--error { border-color: transparent; outline: 2px solid var(--color-danger); outline-offset: -2px; }
+.attachment--error > :is(.attachment__image, .attachment__ext, .attachment__name) { opacity: 0.4; }
+.attachment .attachment__retry { pointer-events: auto; min-height: 0; height: calc(var(--icon-size) + var(--space-3)); width: calc(var(--icon-size) + var(--space-3)); border-radius: var(--radius-full); color: var(--color-danger); background: var(--color-raised); box-shadow: var(--shadow-sm); }
+.attachment .attachment__retry:hover { background: var(--color-surface-hover); }
+.attachment__error-icon { color: var(--color-danger); }
+.attachment__progress .circular-progress { border-radius: var(--radius-full); background: var(--color-raised); box-shadow: var(--shadow-sm); }
+

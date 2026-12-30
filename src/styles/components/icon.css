@@ -1,0 +1,3 @@
+/* ---- Icon ---- */
+.icon { width: var(--icon-size); height: var(--icon-size); flex-shrink: 0; display: inline-block; vertical-align: middle; }
+

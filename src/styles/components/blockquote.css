@@ -1,0 +1,13 @@
+/* ---- Blockquote ---- */
+.blockquote { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-4); border-inline-start: calc(var(--border-width) * 4) solid var(--color-border); }
+.blockquote__text { margin: 0; font-size: var(--font-size-lg); line-height: var(--line-height-relaxed); color: var(--color-text); }
+.blockquote__text > :first-child { margin-top: 0; }
+.blockquote__text > :last-child { margin-bottom: 0; }
+.blockquote__link { color: inherit; text-decoration: none; }
+.blockquote__link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.blockquote--sm .blockquote__text { font-size: var(--font-size-base); }
+.blockquote--lg .blockquote__text { font-size: var(--font-size-title); font-weight: var(--font-weight-medium); letter-spacing: var(--letter-spacing-tight); line-height: var(--line-height); }
+/* Inside chat bubbles the quote keeps the body size. */
+.message__bubble .blockquote { margin-block: var(--space-2); }
+.message__bubble .blockquote__text { font-size: var(--font-size-base); }
+

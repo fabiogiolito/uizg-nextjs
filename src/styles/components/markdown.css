@@ -1,0 +1,20 @@
+/* ---- Markdown ----
+   Only the rhythm between blocks; the blocks are Text, CodeBlock, Blockquote, Divider and table styles. */
+.markdown { min-width: 0; font-size: var(--font-size-base); line-height: var(--line-height-relaxed); white-space: normal; overflow-wrap: anywhere; }
+.markdown--sm { --markdown-gap: var(--space-2); font-size: var(--font-size-sm); }
+.markdown .blockquote { margin-block: 0; }
+.markdown.markdown > * + *, .markdown :is(li, .markdown__task-content, .blockquote__text) > * + * { margin-block-start: var(--markdown-gap); }
+.markdown.markdown > * + .markdown__heading { margin-block-start: calc(var(--markdown-gap) * 1.5); }
+.markdown.markdown > .markdown__heading + * { margin-block-start: calc(var(--markdown-gap) * 0.5); }
+.markdown__list { margin: 0; padding-inline-start: var(--space-6); }
+.markdown__list > li::marker { color: var(--color-text-muted); }
+.markdown li + li, .markdown li > .text + .markdown__list, .markdown__task-content > .text + .markdown__list { margin-block-start: var(--space-1); }
+/* The checkbox takes the marker's place. It can't be changed, but its state reads at full strength. */
+.markdown__task { display: flex; gap: var(--space-2); margin-inline-start: calc(var(--space-6) * -1); }
+.markdown .markdown__task-content { flex: 1; min-width: 0; margin-block-start: 0; }
+.markdown__task > .checkbox { flex: none; height: calc(1em * var(--line-height-relaxed)); align-items: center; cursor: default; }
+.markdown__task > .checkbox > .checkbox__input:disabled + .checkbox__box { opacity: 1; }
+/* Cells wrap between words; a table that still doesn't fit scrolls sideways. */
+.markdown :is(.table__cell, .table__head-cell) { white-space: normal; overflow-wrap: break-word; user-select: auto; vertical-align: top; }
+.markdown--sm .table { font-size: var(--font-size-sm); }
+

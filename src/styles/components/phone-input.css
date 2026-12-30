@@ -1,0 +1,18 @@
+/* ---- Phone input ----
+   An Input with a country button in its leading slot, which opens a searchable list of countries as wide as the field. */
+.phone-input { display: flex; min-width: 0; }
+.phone-input__field { flex: 1; min-width: 0; }
+.phone-input__field .input__control { font-variant-numeric: tabular-nums; }
+/* Numbers always read left to right, but still start at the field's own start edge. */
+.phone-input__field:dir(rtl) .input__control { text-align: right; }
+.phone-input__country { flex: none; font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.phone-input__flag { color: var(--color-text); }
+/* Never taller than the room left between the field and the screen edge (100% is that area), opening on
+   whichever side has more of it; the list scrolls inside. */
+.popover__panel.phone-input__panel { display: flex; flex-direction: column; width: anchor-size(width); min-width: var(--phone-input-list-width); max-height: min(var(--phone-input-list-max-height), calc(100% - var(--space-2))); padding: 0; overflow: hidden; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); position-try-order: most-height; }
+.phone-input__search { flex: none; padding: var(--list-padding) var(--list-padding) 0; }
+.phone-input__search .input { border-radius: var(--menu-item-radius); }
+.phone-input__list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.phone-input__list .list__item { border-radius: var(--menu-item-radius); }
+.phone-input__list .button__trailing { font-variant-numeric: tabular-nums; }
+

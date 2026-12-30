@@ -1,0 +1,22 @@
+/* ---- Questionnaire ---- */
+/* Stronger border so the box stands out from the chat. */
+.questionnaire { border-color: var(--color-border-strong); padding-top: var(--space-3); }
+.questionnaire__body { display: flex; flex-direction: column; gap: var(--space-4); }
+.questionnaire__header { display: flex; align-items: flex-start; gap: var(--space-3); }
+.questionnaire__question { flex: 1; padding-top: var(--space-1); }
+.questionnaire__controls { display: flex; align-items: center; gap: var(--space-1); }
+.questionnaire__back { color: var(--color-text-subtle); }
+.questionnaire__answers { display: flex; flex-direction: column; }
+.questionnaire__other { padding-top: var(--space-3); }
+.questionnaire .card__body { line-height: var(--line-height); }
+/* Step changes run as a view transition (see Questionnaire.tsx): the card group morphs size,
+   the body slides and fades in the direction of travel. */
+::view-transition-group(.questionnaire), ::view-transition-group(.questionnaire-body) { animation-duration: var(--ease-in-out-duration); animation-timing-function: var(--ease-in-out); }
+::view-transition-old(.questionnaire-body), ::view-transition-new(.questionnaire-body) { animation: var(--ease-out-duration) var(--ease-out) both; height: auto; }
+::view-transition-old(.questionnaire-body) { animation-name: questionnaire-out; }
+::view-transition-new(.questionnaire-body) { animation-name: questionnaire-in; animation-delay: calc(var(--ease-out-duration) / 2); }
+/* Going back flips the direction of travel. */
+:root[data-questionnaire-dir="back"] { --questionnaire-flip: -1; }
+@keyframes questionnaire-out { to { opacity: 0; translate: calc(var(--space-3) * -1 * var(--questionnaire-flip, 1)) 0; } }
+@keyframes questionnaire-in { from { opacity: 0; translate: calc(var(--space-3) * var(--questionnaire-flip, 1)) 0; } }
+

@@ -1,0 +1,30 @@
+/* ---- Text pair (title + description, tighter than stack spacing) ---- */
+.text-pair { display: flex; flex-direction: column; gap: var(--text-pair-gap); min-width: 0; }
+.text-pair__title { margin: 0; font-size: var(--font-size-base); font-weight: var(--font-weight-medium); line-height: var(--line-height); }
+.text-pair__description { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
+.text-pair--sm .text-pair__title { font-size: var(--font-size-sm); }
+.text-pair--lg { gap: var(--text-pair-gap-lg); }
+.text-pair--lg .text-pair__title { font-family: var(--font-heading); font-size: var(--font-size-lg); font-weight: var(--heading-weight); }
+.text-pair--lg .text-pair__description { font-size: var(--font-size-base); }
+.text-pair--title { gap: var(--text-pair-gap-lg); }
+.text-pair--title .text-pair__title { font-family: var(--font-heading); font-size: var(--font-size-title); font-weight: var(--heading-weight); letter-spacing: var(--heading-letter-spacing); }
+.text-pair--title .text-pair__description { font-size: var(--font-size-base); }
+.text-pair--center { align-items: center; text-align: center; }
+/* TextPair with leading: an Avatar (or icon) beside the text, as tall as the two lines so they balance.
+   --text-pair-height (tokens.css) is the title line + gap + description line at each size. */
+/* A badge in the title (e.g. "You") fits inside the title's line, so it doesn't make the pair taller. */
+.text-pair__title .badge { height: calc(var(--font-size-xs) * var(--line-height) + var(--space-1)); padding-inline: calc(var(--badge-h-padding) * 0.75); font-size: var(--font-size-xs); vertical-align: middle; }
+/* Top-aligned: the leading box is at least one title line tall with its content centered, so an icon or small
+   avatar sits on the title's line, and an avatar as tall as both lines lines up with the pair. */
+.text-pair-row { --text-pair-line: calc(var(--font-size-base) * var(--line-height)); display: flex; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.text-pair-row--sm { --text-pair-height: var(--text-pair-height-sm); --text-pair-line: calc(var(--font-size-sm) * var(--line-height)); gap: var(--inline-gap); }
+.text-pair-row--lg { --text-pair-height: calc(var(--font-size-lg) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); --text-pair-line: calc(var(--font-size-lg) * var(--line-height)); }
+.text-pair-row--title { --text-pair-height: calc(var(--font-size-title) * var(--line-height) + var(--text-pair-gap-lg) + var(--font-size-base) * var(--line-height-relaxed)); --text-pair-line: calc(var(--font-size-title) * var(--line-height)); gap: var(--space-4); }
+/* Title only: the avatar matches that one line, but never smaller than the xs avatar; the two center on each other. */
+.text-pair-row--single { --text-pair-height: max(var(--avatar-size-xs), 1em * var(--line-height)); align-items: center; }
+.text-pair-row > .text-pair { flex: 1; }
+.text-pair-row__leading { display: flex; flex: none; align-items: center; justify-content: center; min-height: var(--text-pair-line); }
+.text-pair-row__leading > .avatar { --avatar-size: round(var(--text-pair-height), 1px); }
+/* Same in a ListItem with a description: its avatar matches the sm TextPair beside it. */
+.button__leading:has(> .avatar:only-child):has(+ .button__label .text-pair__description) > .avatar { --avatar-size: round(var(--text-pair-height-sm), 1px); }
+

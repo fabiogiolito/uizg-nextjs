@@ -1,0 +1,11 @@
+/* ---- Pagination ----
+   Page numbers are square ghost buttons; the current one is raised. Numbers use tabular figures so the
+   row does not shift as you page. */
+.pagination { display: flex; align-items: center; gap: var(--space-1); }
+.pagination__pages { display: flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.pagination__page { min-width: var(--control-height); padding-inline: var(--space-2); font-variant-numeric: tabular-nums; }
+.pagination__page.button--sm { min-width: var(--control-height-sm); }
+.pagination__gap { min-width: var(--control-height-sm); text-align: center; color: var(--color-text-subtle); }
+.pagination__label { padding-inline: var(--space-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:dir(rtl) .pagination__step .icon { scale: -1 1; }
+

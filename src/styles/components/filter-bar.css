@@ -1,0 +1,14 @@
+/* ---- Filter bar ----
+   A wrapping row: search, one joined chip per filter (edit + remove), the add-filter menu, the count
+   and clear all. The chip shows the field muted and its values in full text color. */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.filter-bar__search { flex: 0 1 240px; min-width: 160px; }
+.filter-bar__chip { max-width: 100%; }
+.filter-bar__chip .popover { min-width: 0; }
+.filter-bar__chip .popover > .button { max-width: 100%; }
+.filter-bar__chip .button__label { display: inline-flex; gap: var(--space-1); min-width: 0; }
+.filter-bar__field { color: var(--color-text-muted); }
+.filter-bar__summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+.popover__panel.filter-bar__menu { padding: 0; }
+.filter-bar__trailing { display: flex; align-items: center; gap: var(--inline-gap); margin-inline-start: auto; }
+

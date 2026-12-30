@@ -1,0 +1,49 @@
+/* ---- Board ----
+   Columns side by side, each a sectioned Card with a fixed header and a scrolling body. Items are
+   draggable rows; a column being dragged over gets a tint. Collapsed columns are a narrow rail
+   with the title rotated, and still accept drops. */
+/* Bottom padding with a matching negative margin: the horizontal scrollbar gets room without moving the columns. */
+.board { display: flex; align-items: stretch; gap: var(--layout-gap); height: 100%; min-height: 0; padding-bottom: var(--space-4); margin-bottom: calc(var(--space-4) * -1); overflow-x: auto; transition: gap var(--ease-in-out-duration) var(--ease-in-out); }
+.board__column { flex: 1 0 var(--board-column-min-width, 280px); min-width: var(--board-column-min-width, 280px); transition: background var(--ease-out-duration) var(--ease-out), border-color var(--ease-out-duration) var(--ease-out), flex-basis var(--ease-in-out-duration) var(--ease-in-out), min-width var(--ease-in-out-duration) var(--ease-in-out), margin var(--ease-in-out-duration) var(--ease-in-out), opacity var(--ease-out-duration) var(--ease-out); }
+/* Focused board: every other column shrinks to nothing and fades, pulling the focused one into place. */
+.board__column--over { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.board__column-header { --card-pad-y: var(--space-2); gap: var(--space-2); }
+.board__column-row { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height-sm); }
+.board__column-icon { flex: none; color: var(--color-text); }
+/* Actions appear on hover or focus, pushed to the end of the row. */
+.board__column-actions { display: flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; opacity: 0; transition: opacity var(--ease-snap-duration) var(--ease-snap); }
+.board__column:hover .board__column-actions, .board__column:focus-within .board__column-actions, .board__column-actions:has([aria-expanded="true"]) { opacity: 1; }
+/* Body inset minus the item padding, so avatars and labels sit 16px from the edge, on the header's keyline. */
+.board__column-body { padding: var(--space-2) calc(var(--card-pad-x) - var(--space-2)); }
+/* The body Card wraps children in .card__body, so these are descendant selectors. */
+/* The body itself spaces its children, so bare BoardItems, a List, or ListSections all get the same 4px. */
+.board__column-body > .card__body { display: flex; flex-direction: column; gap: var(--space-1); }
+.board__column-body .list { --list-gap: var(--space-1); padding: 0; }
+/* Collapsed rail. */
+.board__column--collapsed { flex: none; width: auto; min-width: auto; padding: var(--space-4) var(--space-3); background: transparent; cursor: pointer; }
+/* The card body holds the rail content: icon and count stacked at the top, the rotated title pushed to the bottom. */
+.board__column--collapsed > .card__body { display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--space-2); min-height: 0; }
+.board__column-title--vertical { margin-top: auto; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+/* Focused board: every other column shrinks to nothing and fades, collapsed or not, and the gap goes
+   with them, so the focused column is pulled into place with no stray space. After the collapsed rules
+   so hidden always wins. focusWidth (--board-focus-width) caps the focused column, centered in the space. */
+.board--focused { gap: 0; justify-content: center; overflow-x: hidden; padding-bottom: 0; margin-bottom: 0; }
+.board--focused > .board__column:not(.board__column--hidden) { flex: 0 1 var(--board-focus-width, 100%); }
+.board__column--hidden, .board__column--hidden.board__column--collapsed { flex: 0 0 0px; min-width: 0; width: 0; padding: 0; border-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+/* Items: one padded block covering the row and the note, so hover, selection and the accent bar span all of it. */
+.board__item { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius); transition: background var(--ease-out-duration) var(--ease-out); }
+.board__item--clickable { cursor: pointer; }
+.board__item--draggable:active { cursor: grabbing; }
+.board__item:hover { background: var(--color-surface-hover); }
+.board__item--selected { background: var(--color-primary-soft); }
+.board__item--selected:hover { background: var(--color-primary-soft-hover); }
+.board__item--clickable:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.board__item--dragging { opacity: 0.4; }
+.board__item--accent::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--space-1) * -1); width: 2px; border-radius: var(--radius-full); background: var(--color-primary); }
+.board__item-row { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
+.board__item-text { flex: 1; min-width: 0; }
+/* Both lines truncate; the note below may wrap. */
+.board__item-text .text-pair__title, .board__item-text .text-pair__description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board__item-trailing { flex: none; display: flex; align-items: center; color: var(--color-text-subtle); font-size: var(--font-size-sm); }
+.board__note { font-style: italic; line-height: var(--line-height); }
+

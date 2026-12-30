@@ -1,0 +1,19 @@
+/* ---- Inspector ----
+   A properties panel: sections with a small header, then a DataList of label and control rows with a
+   fixed label column. Everything uses the small control size. */
+.inspector { display: flex; flex-direction: column; font-size: var(--font-size-sm); background: var(--color-surface); }
+.inspector__section { padding-block: var(--space-1) var(--space-3); }
+.inspector__section + .inspector__section { border-top: var(--border-width) solid var(--color-border); }
+.inspector__header { display: flex; align-items: center; gap: var(--space-1); min-height: var(--control-height-sm); padding-inline: var(--space-2); }
+.inspector__title { flex: 1; min-width: 0; padding-inline: var(--space-1); }
+.inspector__header:has(.inspector__toggle) .inspector__title { padding: 0; }
+.inspector__toggle { font-weight: inherit; }
+.inspector__toggle .button__icon { color: var(--color-text-subtle); transition: transform var(--ease-snap-duration) var(--ease-snap); }
+.inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(-90deg); }
+:dir(rtl) .inspector__toggle[aria-expanded="false"] .button__icon { transform: rotate(90deg); }
+.inspector__actions { display: flex; align-items: center; gap: var(--list-gap); color: var(--color-text-muted); }
+.inspector__body { row-gap: var(--space-2); padding: var(--space-1) var(--space-3) 0; }
+/* Rows are a DataList with a fixed label column; labels stay one line and truncate. */
+.inspector .data-list__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inspector .data-list__content > :is(.input, .number-input, .select, .segmented, .color-picker, .dropdown) { width: 100%; min-width: 0; }
+

@@ -1,0 +1,14 @@
+/* ---- Command palette ----
+   A modal near the top of the viewport (so it does not jump as results filter) holding a borderless
+   search field and a scrolling list. The highlighted row follows the keyboard and the pointer. */
+.command-palette, .command-palette:modal { width: min(var(--command-palette-width), calc(100vw - var(--page-padding) * 2)); margin: 12vh auto auto; border-radius: calc(var(--menu-item-radius) + var(--list-padding)); }
+/* A Modal whose body is the search field and list, edge to edge. */
+.command-palette .modal__body { display: flex; flex-direction: column; padding: 0; overflow: visible; color: inherit; line-height: inherit; }
+.command-palette__search { height: var(--control-height-lg); padding-inline: calc(var(--card-padding) + var(--radius-h-padding)); background: transparent; border: 0; border-bottom: var(--border-width) solid var(--color-border); border-radius: 0; box-shadow: none; }
+.command-palette__search:hover { border-color: var(--color-border); }
+.command-palette__search:focus-within { border-color: var(--color-border); box-shadow: none; }
+.command-palette__list { max-height: var(--command-palette-max-height); overflow-y: auto; scroll-padding-block: var(--list-padding); }
+.command-palette__item:hover { background: transparent; }
+.command-palette__item--active, .command-palette__item--active:hover { background: var(--color-surface-hover); }
+.command-palette__empty { padding: var(--space-6) var(--button-h-padding); text-align: center; }
+

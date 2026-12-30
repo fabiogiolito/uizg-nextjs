@@ -1,0 +1,42 @@
+/* ---- Carousel ----
+   A native scroll row with snap: each slide is 1/n of the width minus the gaps. Controls sit below:
+   dots at the start, the buttons at the end. --carousel-dot-active (0 to 1) is set from the scroll
+   position, so the active dot widens and takes the accent color in step with the scroll. With
+   autoplay the active dot fills over the interval like a story bar; the fill's end advances the slide. */
+.carousel { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.carousel__track {
+  display: flex; gap: var(--carousel-gap); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--carousel-radius);
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+.carousel__track:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.carousel__track--dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.carousel__slide { flex: 0 0 calc((100% - (var(--carousel-per-view) - 1) * var(--carousel-gap)) / var(--carousel-per-view)); min-width: 0; scroll-snap-align: start; }
+.carousel__controls { display: flex; align-items: center; gap: var(--space-1); }
+.carousel__dots { display: flex; flex-wrap: wrap; align-items: center; flex: 1; min-width: 0; }
+.carousel__dot {
+  --carousel-dot-active: 0; --carousel-dot-off: var(--color-border-strong); --carousel-dot-on: var(--color-primary);
+  display: grid; place-items: center; padding: var(--space-1); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer;
+}
+.carousel__dot[aria-current] { --carousel-dot-active: 1; }
+.carousel__dot::before {
+  content: ""; width: calc(var(--carousel-dot-size) * (1 + 1.5 * var(--carousel-dot-active))); height: var(--carousel-dot-size); border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--carousel-dot-on) calc(var(--carousel-dot-active) * 100%), var(--carousel-dot-off));
+}
+.carousel__dot:hover { --carousel-dot-off: var(--color-text-subtle); }
+.carousel__dot:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
+.carousel--autoplay .carousel__dot { --carousel-dot-on: var(--carousel-dot-off); }
+.carousel--autoplay .carousel__dot[aria-current]::before {
+  background-image: linear-gradient(var(--color-primary) 0 0); background-repeat: no-repeat; background-position: left;
+  animation: carousel-dot-fill var(--carousel-interval) linear forwards;
+}
+.carousel--paused .carousel__dot[aria-current]::before { animation-play-state: paused; }
+@keyframes carousel-dot-fill { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+:dir(rtl) .carousel__dot::before { background-position: right; }
+:dir(rtl) .carousel__step .icon { scale: -1 1; }
+.carousel__dots--hidden { position: absolute; visibility: hidden; pointer-events: none; }
+/* Buttons on either side of the slides, dots centred below. */
+.carousel--sides { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-2); }
+.carousel--sides > .carousel__step { align-self: center; }
+.carousel--sides > .carousel__controls { grid-column: 2; justify-content: center; }
+.carousel--sides .carousel__dots { flex: none; justify-content: center; }
