@@ -46,7 +46,7 @@ const steps: { title: string; note: string; code: string | string[]; language: "
   },
   {
     title: "7. Turn on touch mode (optional)",
-    note: "One attribute on <html>. On touch screens, controls grow to 44px, and small and icon-only buttons keep their look but get a 44px hit area. With a mouse nothing changes. The size is --touch-target.",
+    note: "One attribute on <html>. On touch screens, controls grow to 44px, and small and icon-only buttons keep their look but get a 44px hit area. Text in fields is at least 16px, so iOS Safari doesn't zoom in on focus. With a mouse nothing changes. The size is --touch-target.",
     code: `<html lang="en" data-touch="auto">`,
     language: "tsx",
   },

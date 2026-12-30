@@ -145,6 +145,7 @@ It only applies on touch screens (`@media (pointer: coarse)`), so a laptop with 
 
 - Default-size controls are 44px tall (`--control-height`, or your own value if it's larger), and `lg` ones 51px. Calendar days grow too, as far as the screen allows, and so do the rows of menus, lists and trees.
 - `size="sm"`, `size="xs"` and icon-only buttons (close, remove, calendar arrows, reaction chips) keep their look and get an invisible hit area of 44px. Next to another control the area only grows up and down, so taps don't land on the neighbour. Small Inputs do the same; so do small Selects where the browser supports styling them (`appearance: base-select`). Where it doesn't, a small Select stays as tall as it looks.
+- Text inside fields is at least 16px at every size, so iOS Safari doesn't zoom the page when one gets focus. The rest of the theme keeps its font size.
 - A Toast's close button is always visible, since there is no hover.
 
 `--touch-target` (44px) changes the size. Leave about 16px between stacked rows of small buttons so their areas don't overlap. Checkbox, Radio, Switch and Slider keep their size; give them a label, which is part of the target.
@@ -165,6 +166,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - New `--shadow-color` and `--shadow-strength`: tint or deepen `--shadow-sm`, `--shadow` and `--shadow-lg` together. Same shadows by default.
 - Docs theme editor: warns about color pairs under 4.5:1, in a list at the top and beside the token that causes them. Self-check: `node src/docs/contrast.check.mjs`.
 - New touch mode, off by default: `<html data-touch="auto">` makes controls 44px tall on touch screens and gives small and icon-only buttons a 44px hit area without changing their look. `--touch-target` sets the size. See "Touch mode" above.
+- Touch mode also keeps the text in fields at 16px or more, so iOS Safari doesn't zoom in on focus; `--font-size-base` no longer has to be raised for that.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.

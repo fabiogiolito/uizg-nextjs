@@ -3573,6 +3573,10 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
   :root[data-touch="auto"] :is(.select--sm, .select--xs) .select__control { position: relative; }
   :root[data-touch="auto"] :is(.select--sm, .select--xs) .select__control::before { content: ""; position: absolute; inset: min(0px, (100% - var(--touch-target)) / 2) 0; }
 
+  /* iOS Safari zooms the page when a field with text under 16px gets focus, whatever its size. The mentions mirror
+     shares its field's class, so the two still line up; a DatePicker matches the fields around it. */
+  :root[data-touch="auto"] :is(.input__control, .select__control, .composer__input, .mail-compose__subject, .table__editor, .otp__control, .date-picker__value) { font-size: max(16px, 1em); }
+
   /* Shown on hover elsewhere, which a finger can't do. */
   :root[data-touch="auto"] .toast .toast__dismiss { opacity: 1; }
 }
