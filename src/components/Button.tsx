@@ -1,4 +1,4 @@
-import { Children, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
+import { Children, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type MouseEvent, type ReactNode, type Ref } from "react";
 import Link from "next/link";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
@@ -28,6 +28,8 @@ type ButtonBaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & 
   trailing?: ReactNode;
   /** Stretch to the container width. Content is left-aligned, or centered on `fill` buttons. */
   block?: boolean;
+  /** With disabled, the button keeps focus and stays in the tab order (aria-disabled), but does nothing. For a button that becomes disabled while in use, like "Move up" at the top. */
+  focusableWhenDisabled?: boolean;
   children?: ReactNode;
 };
 
@@ -45,6 +47,7 @@ export function Button({
   trailingIcon,
   trailing,
   block,
+  focusableWhenDisabled,
   href,
   active,
   className,
@@ -54,6 +57,7 @@ export function Button({
   // Children.toArray drops null, undefined and booleans, so `{maybeLabel}{maybeTrailing}` counts as empty.
   const hasChildren = Children.toArray(children).length > 0;
   const iconOnly = !hasChildren && (icon || trailingIcon);
+  const inert = !!(rest.disabled && focusableWhenDisabled);
   const classes = cx(
     "button",
     variant !== "default" && `button--${variant}`,
@@ -62,6 +66,7 @@ export function Button({
     iconOnly && "button--icon-only",
     block && "button--block",
     active && "button--active",
+    inert && "button--disabled",
     className,
   );
   const content = (
@@ -99,8 +104,10 @@ export function Button({
       </Link>
     );
   }
+  // Only in this state, so other Buttons still render in Server Components. Stopping the click also stops a submit.
+  const inertProps = inert ? { disabled: undefined, "aria-disabled": true, onClick: (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); } } : undefined;
   return (
-    <button type="button" className={classes} aria-current={active || undefined} {...rest}>
+    <button type="button" className={classes} aria-current={active || undefined} {...rest} {...inertProps}>
       {content}
     </button>
   );

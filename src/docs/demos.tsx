@@ -34,6 +34,21 @@ export function ModalDemo({ p }: { p: Props }) {
     </>
   );
 }
+/** "Move up" is disabled once its item reaches the top, and keeps focus. */
+export function MoveUpDemo() {
+  const [items, setItems] = useState(["Soup", "Salad", "Coffee"]);
+  const moveUp = (i: number) => setItems((all) => [...all.slice(0, i - 1), all[i], all[i - 1], ...all.slice(i + 1)]);
+  return (
+    <div className="stack stack--tight" style={{ width: 260 }}>
+      {items.map((item, i) => (
+        <div key={item} className="row">
+          <Text className="grow">{item}</Text>
+          <Button size="sm" icon="arrowUp" disabled={i === 0} focusableWhenDisabled aria-label={`Move ${item} up`} onClick={() => moveUp(i)}>Move up</Button>
+        </div>
+      ))}
+    </div>
+  );
+}
 export function ConfirmDialogDemo({ p }: { p: Props }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState("");
