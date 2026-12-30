@@ -345,10 +345,12 @@ export const inputs: Examples = {
           <div className="row">
             <Checkbox size="sm" aria-label="Bare small" />
             <Checkbox aria-label="Bare" defaultChecked />
+            <Checkbox size="lg" aria-label="Bare large" defaultChecked />
           </div>
         </div>
       </Example>
       <Example title="Disabled and checked"><div className="stack stack--tight"><Checkbox label="Required by your plan" defaultChecked disabled /><Checkbox size="sm" label="Small, with a label" defaultChecked /></div></Example>
+      <Example title="Checklist, struck when checked"><Card title="Closing the shop" titleSize="md"><div className="stack stack--tight"><Checkbox size="lg" strikeWhenChecked defaultChecked label="Wipe down the grinder" description="Hopper too." /><Checkbox size="lg" strikeWhenChecked label="Restock cups and lids" description="Both sizes, and enough lids for the morning rush before the delivery arrives." /><Checkbox size="lg" strikeWhenChecked defaultChecked indeterminate label="Count the till" /><Checkbox strikeWhenChecked defaultChecked label="Lock the back door" /><Checkbox size="sm" strikeWhenChecked defaultChecked label="Lights off" /></div></Card></Example>
       <Example title="Permissions"><Card title="API key" titleSize="md" description="What this key may do."><div className="stack stack--tight"><Checkbox label="Read" description="Fetch any record." defaultChecked /><Checkbox label="Write" description="Create and edit records." /><Checkbox label="Delete" description="Admins only." disabled /></div></Card></Example>
     </Grid>
   ),
