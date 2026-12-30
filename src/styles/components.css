@@ -187,7 +187,7 @@ body {
 }
 .button:hover { background: var(--color-surface-hover); border-color: var(--color-border-strong); }
 .button:focus-visible { outline: none; box-shadow: var(--focus-ring-gap), var(--focus-ring); }
-.button:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
+.button:disabled, .button--disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .button__content { display: flex; align-items: center; gap: var(--inline-gap); min-width: 0; }
 .button__content:has(.text-pair) { align-items: flex-start; }
@@ -3109,6 +3109,8 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 /* Plots keep left-to-right axes in RTL; without this, text-anchor flips and tick labels land inside the plot. */
 .chart__plot > svg { position: absolute; inset: 0; overflow: visible; direction: ltr; }
 .chart__tick { fill: var(--color-text-muted); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
+/* A long name on a horizontal chart, cut with "…". */
+.chart__tick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--color-text-muted); font-size: var(--font-size-xs); }
 .chart__grid { stroke: var(--chart-grid-color); stroke-width: 1px; shape-rendering: crispEdges; }
 .chart__band { fill: var(--color-text); opacity: 0.05; }
 .chart__crosshair { stroke: var(--color-border-strong); stroke-width: 1px; shape-rendering: crispEdges; }
@@ -3148,6 +3150,9 @@ span.document-tabs__close { display: grid; place-items: center; width: var(--con
 .chart__tooltip-row { display: flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
 .chart__tooltip-row strong { font-weight: var(--font-weight-bold); }
 .chart__tooltip-row span:last-child { opacity: 0.7; }
+/* Horizontal bars may have long names: the tooltip shows them in full, so it wraps to stay on a phone. */
+.chart--horizontal .chart__tooltip:has(> .chart__tooltip-title) { max-width: 80%; white-space: normal; overflow-wrap: break-word; }
+.chart--horizontal .chart__tooltip-row strong { white-space: nowrap; }
 .chart__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; text-align: center; }
 .chart__center-value { font-size: var(--font-size-title); font-weight: var(--font-weight-bold); letter-spacing: var(--letter-spacing-tight); color: var(--color-text); }
 .chart__center-label { color: var(--color-text-muted); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "./cx";
 import { Button, type ButtonProps } from "./Button";
@@ -51,6 +51,16 @@ export function focusHoveredItem(e: { target: EventTarget }) {
   if (item && item !== document.activeElement && !item.matches(":disabled")) item.focus({ preventScroll: true });
 }
 
+/** Sets an object or function ref, and returns what clears it: the function's own cleanup when it has one. */
+function attachRef<T>(ref: Ref<T> | undefined, el: T | null) {
+  if (typeof ref !== "function") {
+    if (ref) ref.current = el;
+    return () => { if (ref) ref.current = null; };
+  }
+  const cleanup = ref(el);
+  return () => { if (typeof cleanup === "function") cleanup(); else ref(null); };
+}
+
 /** Renders a custom trigger; a component so the trigger props (including the ref) arrive as props. */
 function TriggerSlot({ render, props, open }: { render: NonNullable<DropdownProps["trigger"]>; props: DropdownTriggerProps; open: boolean }) {
   return <>{render(props, open)}</>;
@@ -86,6 +96,8 @@ export type DropdownProps = {
   triggerLabel?: string;
   /** Render your own trigger (e.g. a ListItem) with the props spread onto it. */
   trigger?: (props: DropdownTriggerProps, open: boolean) => ReactNode;
+  /** Points at the trigger button, the built-in one or your own `trigger`, e.g. to return focus to it. */
+  triggerRef?: Ref<HTMLButtonElement>;
   /** Class for the wrapper around the trigger. */
   className?: string;
   /** Class for the portaled menu, which the wrapper's className does not reach. */
@@ -117,6 +129,7 @@ export function Dropdown({
   openOnHover,
   triggerLabel,
   trigger,
+  triggerRef: ownTriggerRef,
   className,
   menuClassName,
   menuSize,
@@ -138,6 +151,15 @@ export function Dropdown({
   // the menu itself when opened with the pointer, so arrow keys work right away either way.
   const initialFocus = useRef<"first" | "last" | "menu" | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Sets both refs. Only changes with the prop, so a function ref that sets state can't loop.
+  const setTrigger = useCallback((el: HTMLButtonElement | null) => {
+    triggerRef.current = el;
+    const detach = attachRef(ownTriggerRef, el);
+    return () => {
+      triggerRef.current = null;
+      detach();
+    };
+  }, [ownTriggerRef]);
   // Nested menus are always placed by measurement: anchor positioning inside another fixed,
   // animated menu is not reliable across browsers.
   const measured = !supportsAnchor || side === "right";
@@ -225,7 +247,7 @@ export function Dropdown({
   };
 
   const triggerProps: DropdownTriggerProps = {
-    ref: triggerRef,
+    ref: setTrigger,
     id: triggerId,
     style: { anchorName } as CSSProperties,
     onClick: (e) => {
