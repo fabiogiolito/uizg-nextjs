@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "./Button";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { Waveform } from "./Waveform";
 
 export type AudioPlayerProps = {
@@ -37,7 +38,8 @@ let playing: HTMLMediaElement | null = null;
  * Play/pause, a Waveform to seek, the time and optional speed and download, on a native audio element.
  * Compact enough for a voice message in a chat. Starting one player pauses any other on the page.
  */
-export function AudioPlayer({ src, peaks, bars = 40, speed, download, size = "md", label = "Audio", className }: AudioPlayerProps) {
+export function AudioPlayer({ src, peaks, bars = 40, speed, download, size = "md", label, className }: AudioPlayerProps) {
+  const t = useLabels();
   const audio = useRef<HTMLAudioElement>(null);
   const [paused, setPaused] = useState(true);
   const [time, setTime] = useState(0);
@@ -79,7 +81,7 @@ export function AudioPlayer({ src, peaks, bars = 40, speed, download, size = "md
 
   const btn = size === "lg" ? "md" : "sm";
   return (
-    <div role="group" aria-label={label} className={cx("audio-player", size !== "md" && `audio-player--${size}`, className)} onKeyDown={onKeyDown}>
+    <div role="group" aria-label={label ?? t.audio} className={cx("audio-player", size !== "md" && `audio-player--${size}`, className)} onKeyDown={onKeyDown}>
       <audio
         ref={audio}
         src={src}
@@ -96,7 +98,7 @@ export function AudioPlayer({ src, peaks, bars = 40, speed, download, size = "md
         // Back to the start, ready to play again, like a voice message.
         onEnded={() => seek(0)}
       />
-      <Button className="audio-player__play" variant="fill" color="primary" size={btn} icon={paused ? "play" : "pause"} aria-label={paused ? "Play" : "Pause"} onClick={toggle} />
+      <Button className="audio-player__play" variant="fill" color="primary" size={btn} icon={paused ? "play" : "pause"} aria-label={paused ? t.play : t.pause} onClick={toggle} />
       <Waveform
         className="audio-player__waveform"
         peaks={peaks}
@@ -107,17 +109,17 @@ export function AudioPlayer({ src, peaks, bars = 40, speed, download, size = "md
         max={duration || 1}
         step={5}
         onChange={seek}
-        formatValue={(t) => `${formatTime(t)} of ${formatTime(duration)}`}
+        formatValue={(at) => t.countOf(formatTime(at), formatTime(duration))}
       />
       <span className="audio-player__time">{formatTime(time)} / {formatTime(duration)}</span>
       {speed && (
-        <Button className="audio-player__speed" variant="ghost" size={btn} aria-label={`Playback speed ${rate}×`} onClick={() => {
+        <Button className="audio-player__speed" variant="ghost" size={btn} aria-label={t.playbackSpeed(rate)} onClick={() => {
           const next = SPEEDS[(SPEEDS.indexOf(rate) + 1) % SPEEDS.length];
           audio.current!.playbackRate = next;
           setRate(next);
         }}>{rate}×</Button>
       )}
-      {download && <Button variant="ghost" size={btn} icon="download" aria-label="Download" onClick={() => {
+      {download && <Button variant="ghost" size={btn} icon="download" aria-label={t.download} onClick={() => {
         // A temporary link with the download attribute; cross-origin files without CORS open instead.
         const a = Object.assign(document.createElement("a"), { href: src, download: typeof download === "string" ? download : "" });
         a.click();

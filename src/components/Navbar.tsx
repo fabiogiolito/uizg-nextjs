@@ -1,5 +1,6 @@
 import type { ElementType, ReactNode } from "react";
 import { cx } from "./cx";
+import { Labelled } from "./Locale";
 
 export type NavbarProps = {
   /** Logo or product name, at the start. */
@@ -15,11 +16,11 @@ export type NavbarProps = {
 };
 
 /** Top navigation bar: brand, links and actions in one row. */
-export function Navbar({ brand, actions, sticky, "aria-label": label = "Main", className, children }: NavbarProps) {
+export function Navbar({ brand, actions, sticky, "aria-label": label, className, children }: NavbarProps) {
   return (
     <header className={cx("navbar", sticky && "navbar--sticky", className)}>
       {brand && <div className="navbar__brand">{brand}</div>}
-      <nav className="navbar__links" aria-label={label}>{children}</nav>
+      <Labelled as="nav" className="navbar__links" labelKey="mainNavigation" aria-label={label}>{children}</Labelled>
       {actions && <div className="navbar__actions">{actions}</div>}
     </header>
   );

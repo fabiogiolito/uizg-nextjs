@@ -5,6 +5,7 @@ import { cx } from "./cx";
 import { Button } from "./Button";
 import { Collapsible } from "./Collapsible";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 import { Tooltip } from "./Tooltip";
 
 export type CitationData = {
@@ -19,7 +20,8 @@ export type CitationData = {
  * message, so the numbers follow reading order and match the list below.
  */
 export function Cite({ title, url, className }: { title: string; url?: string; className?: string }) {
-  const marker = <span className={cx("cite", className)} aria-label={`Citation: ${title}`} />;
+  const t = useLabels();
+  const marker = <span className={cx("cite", className)} aria-label={t.citation(title)} />;
   return (
     <Tooltip content={title} side="top">
       {url ? (
@@ -43,6 +45,7 @@ export type CitationsProps = {
 
 /** Collapsible numbered list of sources, shown below a message. */
 export function Citations({ items, defaultOpen = false, trailing, className }: CitationsProps) {
+  const t = useLabels();
   if (!items.length) return null;
   return (
     <Collapsible
@@ -51,7 +54,7 @@ export function Citations({ items, defaultOpen = false, trailing, className }: C
       trigger={({ open, triggerProps }) => (
         <div className="citations__row">
           <Button size="sm" variant="ghost" className="citations__toggle" {...triggerProps}>
-            {items.length} {items.length === 1 ? "citation" : "citations"}
+            {t.citationCount(items.length)}
             <Icon name="chevronDown" className={cx("citations__chevron", open && "citations__chevron--open")} />
           </Button>
           {trailing}

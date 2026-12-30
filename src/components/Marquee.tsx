@@ -2,6 +2,7 @@
 
 import { Children, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type MarqueeProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Each child is one item in the row or column. */
@@ -24,7 +25,8 @@ export type MarqueeProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
  * A seamless, continuously moving row or column (e.g. logos, photos). Pauses on hover and focus, and stands still under
  * reduced motion. Autoplay videos are muted, and every video stops while it is off screen or the marquee is paused.
  */
-export function Marquee({ children, speed = 50, orientation = "horizontal", direction, gap, paused = false, fade, className, style, "aria-label": label = "Marquee", ...rest }: MarqueeProps) {
+export function Marquee({ children, speed = 50, orientation = "horizontal", direction, gap, paused = false, fade, className, style, "aria-label": label, ...rest }: MarqueeProps) {
+  const t = useLabels();
   const items = Children.toArray(children);
   const viewport = useRef<HTMLDivElement>(null);
   const vertical = orientation === "vertical";
@@ -80,7 +82,7 @@ export function Marquee({ children, speed = 50, orientation = "horizontal", dire
   };
 
   return (
-    <section role="marquee" aria-label={label} className={cx("marquee", vertical && "marquee--vertical", (direction === "right" || direction === "down") && "marquee--reverse", paused && "marquee--paused", className)} style={gap === undefined ? style : { "--marquee-gap": typeof gap === "number" ? `${gap}px` : gap, ...style } as CSSProperties} {...rest}>
+    <section role="marquee" aria-label={label ?? t.marquee} className={cx("marquee", vertical && "marquee--vertical", (direction === "right" || direction === "down") && "marquee--reverse", paused && "marquee--paused", className)} style={gap === undefined ? style : { "--marquee-gap": typeof gap === "number" ? `${gap}px` : gap, ...style } as CSSProperties} {...rest}>
       <div ref={viewport} className={cx("marquee__viewport", (fade ?? !vertical) && "marquee__viewport--fade")} onBlur={resetScroll}>
         <div className="marquee__track" style={{ "--marquee-shift": `${size}px`, "--marquee-duration": `${size / speed}s` } as CSSProperties}>
           {Array.from({ length: copies }, (_, c) => (

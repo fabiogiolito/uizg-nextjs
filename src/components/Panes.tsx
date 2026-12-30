@@ -2,6 +2,7 @@
 
 import { Children, Fragment, isValidElement, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactElement, type ReactNode } from "react";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type PaneProps = {
   /** Stable id, used for the stored sizes and to link the separator to the pane. */
@@ -65,6 +66,7 @@ const initialSizes = (panes: PaneProps[]) => {
  * limits, Enter collapses and restores a collapsible neighbor.
  */
 export function Panes({ direction = "horizontal", storageKey, className, children }: PanesProps) {
+  const t = useLabels();
   const uid = useId();
   const ref = useRef<HTMLDivElement>(null);
   const panes = Children.toArray(children).filter(isValidElement) as ReactElement<PaneProps>[];
@@ -217,7 +219,7 @@ export function Panes({ direction = "horizontal", storageKey, className, childre
                 tabIndex={0}
                 aria-orientation={horizontal ? "vertical" : "horizontal"}
                 aria-controls={paneId(i - 1)}
-                aria-label={props[i - 1].label ? `Resize ${props[i - 1].label}` : undefined}
+                aria-label={props[i - 1].label ? t.resizePane(props[i - 1].label!) : undefined}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(collapsed[i - 1] ? 0 : (sizes[i - 1] / total) * 100)}

@@ -68,8 +68,11 @@ export const phoneCountry = (code: string) => phoneCountries.find((c) => c.code 
 /** The country's flag as an emoji: its two letters as regional indicators. */
 export const flagEmoji = (code: string) => String.fromCodePoint(...[...code].map((c) => c.charCodeAt(0) + 0x1f1a5));
 
-let names: Intl.DisplayNames | undefined;
-export const countryName = (code: string) => (names ??= new Intl.DisplayNames("en", { type: "region" })).of(code) ?? code;
+const names = new Map<string, Intl.DisplayNames>();
+export function countryName(code: string, locale = "en") {
+  if (!names.has(locale)) names.set(locale, new Intl.DisplayNames(locale, { type: "region" }));
+  return names.get(locale)!.of(code) ?? code;
+}
 
 export const phoneDigits = (text: string) => text.replace(/\D/g, "");
 

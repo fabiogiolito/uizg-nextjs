@@ -4,6 +4,7 @@ import { Checkbox } from "./Checkbox";
 import { CodeBlock, type CodeBlockProps } from "./CodeBlock";
 import { cx } from "./cx";
 import { Divider } from "./Divider";
+import { Labelled } from "./Locale";
 import { MentionText } from "./MentionText";
 import { parseMarkdown, plainText, type Block, type Inline, type ListEntry } from "./parseMarkdown";
 import { Text, type TextProps } from "./Text";
@@ -47,7 +48,7 @@ function item(entry: ListEntry, key: number, ctx: Context) {
   const first = entry.children[0];
   return (
     <li key={key} className="markdown__task">
-      <Checkbox size={ctx.size} checked={entry.checked} disabled aria-label={first?.type === "paragraph" ? plainText(first.children) : "Task"} />
+      <Labelled as={Checkbox} size={ctx.size} checked={entry.checked} disabled labelKey="task" aria-label={first?.type === "paragraph" ? plainText(first.children) : undefined} />
       <div className="markdown__task-content">{blocks(entry.children, ctx)}</div>
     </li>
   );

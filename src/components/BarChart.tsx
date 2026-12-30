@@ -1,7 +1,8 @@
 "use client";
 
-import { AnnotationMarkers, Annotations, Axes, BAR_MAX, barPath, ChartFrame, defaultFormat, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
+import { AnnotationMarkers, Annotations, Axes, BAR_MAX, barPath, ChartFrame, GAP, highlighted, HighlightPill, niceTicks, pillRoom, plotBox, seriesColor, useChart, value, type AxisProps, type ChartProps } from "./chart";
 import { annotatedValues, annotationBox, categoryIndex, placeAnnotations } from "./chartAnnotations";
+import { useLabels, useNumberFormat } from "./Locale";
 
 export type BarChartProps = ChartProps & AxisProps & {
   /** vertical: columns rising from the bottom. horizontal: bars from the left, categories down the side. */
@@ -14,7 +15,9 @@ export type BarChartProps = ChartProps & AxisProps & {
 
 /** Bars per category for one or more series, side by side or stacked, vertical or horizontal. Plain SVG that fills its container's width. */
 export function BarChart(props: BarChartProps) {
-  const { data, index, series, formatter = defaultFormat, orientation = "vertical", stacked, fill, className } = props;
+  const t = useLabels();
+  const number = useNumberFormat();
+  const { data, index, series, formatter = number, orientation = "vertical", stacked, fill, className } = props;
   const horizontal = orientation === "horizontal";
   const chart = useChart(data.length);
   const tops = data.map((d) => (stacked ? series.reduce((a, s) => a + value(d, s.key), 0) : Math.max(0, ...series.map((s) => value(d, s.key)))));
@@ -45,7 +48,7 @@ export function BarChart(props: BarChartProps) {
   const tipAt: [number, number] | undefined = a ? (horizontal ? [x1, mid(a.i)] : [mid(a.i) + (mid(a.i) > chart.width / 2 ? -group / 2 : group / 2), a.y ?? (y0 + y1) / 2]) : undefined;
 
   return (
-    <ChartFrame chart={chart} props={props} name={`${stacked ? "Stacked bar" : "Bar"} chart`} className={className} tipAt={tipAt}
+    <ChartFrame chart={chart} props={props} name={stacked ? t.stackedBarChart : t.barChart} className={className} tipAt={tipAt}
       onPoint={(x, y) => { const i = Math.floor(((horizontal ? y : x) - bandStart) / band); return i >= 0 && i < data.length ? i : null; }}>
       <svg width={chart.width} height={chart.height} aria-hidden="true">
         {a && (horizontal

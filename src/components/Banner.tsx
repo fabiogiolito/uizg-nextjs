@@ -1,8 +1,11 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import { Icon, type IconType } from "./Icon";
+import { useLabels } from "./Locale";
 import { TextPair } from "./TextPair";
 
 export type BannerProps = {
@@ -31,6 +34,7 @@ const defaultIcon: Record<NonNullable<BannerProps["color"]>, IconType> = {
 
 /** A card-like message with an icon, title, optional description and actions, colored like a badge. */
 export function Banner({ variant = "flat", color = "default", title, description, icon, actions, actionsPosition = "end", onDismiss, className }: BannerProps) {
+  const t = useLabels();
   const iconName = icon === null ? null : (icon ?? defaultIcon[color]);
   return (
     <Card
@@ -49,7 +53,7 @@ export function Banner({ variant = "flat", color = "default", title, description
           {actions && <div className="banner__actions">{actions}</div>}
         </>
       )}
-      {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label="Dismiss" className="banner__dismiss" onClick={onDismiss} />}
+      {onDismiss && <Button size="sm" variant="ghost" icon="x" aria-label={t.dismiss} className="banner__dismiss" onClick={onDismiss} />}
     </Card>
   );
 }

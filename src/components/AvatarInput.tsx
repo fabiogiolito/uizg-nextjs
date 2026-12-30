@@ -8,6 +8,7 @@ import { cropImage, type CropArea } from "./crop";
 import { EmojiPicker } from "./EmojiPicker";
 import { Icon, type IconType } from "./Icon";
 import { ImageCropper } from "./ImageCropper";
+import { useLabels } from "./Locale";
 import { Modal } from "./Modal";
 import { Popover } from "./Popover";
 import { Text } from "./Text";
@@ -36,7 +37,9 @@ export type AvatarInputProps = Shared & {
 };
 
 /** An avatar with a + at its bottom right. Clicking opens the file picker; the picked image shows right away and onChange gets the file to upload. */
-export function AvatarInput({ value, defaultValue, onChange, accept = "image/*", crop, name = "Photo", size = "xl", shape, placeholderIcon = "user", disabled, className }: AvatarInputProps) {
+export function AvatarInput({ value, defaultValue, onChange, accept = "image/*", crop, name: nameProp, size = "xl", shape, placeholderIcon = "user", disabled, className }: AvatarInputProps) {
+  const t = useLabels();
+  const name = nameProp ?? t.photo;
   const [own, setOwn] = useState(defaultValue);
   const input = useRef<HTMLInputElement>(null);
   const preview = useRef<string>(null);
@@ -54,7 +57,7 @@ export function AvatarInput({ value, defaultValue, onChange, accept = "image/*",
   };
   return (
     <span className={cx("avatar-input", className)}>
-      <button type="button" className="avatar-input__button" disabled={disabled} aria-label={src ? `Change ${name.toLowerCase()}` : `Upload ${name.toLowerCase()}`} onClick={() => input.current?.click()}>
+      <button type="button" className="avatar-input__button" disabled={disabled} aria-label={src ? t.changePicture(name) : t.uploadPicture(name)} onClick={() => input.current?.click()}>
         <Avatar name={name} src={src} icon={placeholderIcon} size={size} shape={shape} badge={<span className={cx("avatar-input__add", src && "avatar-input__add--edit")} aria-hidden><Icon name={src ? "pencil" : "plus"} /></span>} />
       </button>
       <input
@@ -79,6 +82,7 @@ type Picked = { file: File; url: string };
 
 // Stays mounted while closed, so the browser returns focus to the avatar.
 function CropDialog({ picked, name, round, onClose, onSave }: { picked: Picked | null; name: string; round: boolean; onClose: () => void; onSave: (file: File) => void }) {
+  const t = useLabels();
   const [area, setArea] = useState<CropArea | null>(null);
   const [status, setStatus] = useState<"saving" | "failed" | null>(null);
   const close = () => {
@@ -105,16 +109,16 @@ function CropDialog({ picked, name, round, onClose, onSave }: { picked: Picked |
       open={!!picked}
       onClose={close}
       dismissible={false}
-      title={`Crop ${name.toLowerCase()}`}
+      title={t.cropPicture(name)}
       footer={
         <>
-          <Button variant="ghost" onClick={close}>Cancel</Button>
-          <Button variant="fill" color="primary" disabled={!area || status === "saving"} onClick={save}>Save</Button>
+          <Button variant="ghost" onClick={close}>{t.cancel}</Button>
+          <Button variant="fill" color="primary" disabled={!area || status === "saving"} onClick={save}>{t.save}</Button>
         </>
       }
     >
       {picked && <ImageCropper src={picked.url} shape={round ? "round" : "rect"} rotatable onChange={setArea} />}
-      {status === "failed" && <Text size="sm" role="alert">The image could not be cropped. Try another one.</Text>}
+      {status === "failed" && <Text size="sm" role="alert">{t.cropFailed}</Text>}
     </Modal>
   );
 }
@@ -126,16 +130,18 @@ export type EmojiInputProps = Shared & {
 };
 
 /** Like AvatarInput, but the + opens an EmojiPicker, e.g. for a project or workspace icon. */
-export function EmojiInput({ value, defaultValue, onChange, name = "Icon", size = "xl", shape, placeholderIcon = "smilePlus", disabled, className }: EmojiInputProps) {
+export function EmojiInput({ value, defaultValue, onChange, name: nameProp, size = "xl", shape, placeholderIcon = "smilePlus", disabled, className }: EmojiInputProps) {
+  const t = useLabels();
+  const name = nameProp ?? t.icon;
   const [own, setOwn] = useState(defaultValue);
   const emoji = value ?? own;
   return (
     <Popover
       className={cx("avatar-input", className)}
       panelClassName="reactions__picker"
-      panelLabel={`Choose ${name.toLowerCase()}`}
+      panelLabel={t.choosePicture(name)}
       trigger={(props) => (
-        <button {...props} type="button" className="avatar-input__button" disabled={disabled} aria-label={emoji ? `Change ${name.toLowerCase()}` : `Choose ${name.toLowerCase()}`}>
+        <button {...props} type="button" className="avatar-input__button" disabled={disabled} aria-label={emoji ? t.changePicture(name) : t.choosePicture(name)}>
           <Avatar name={name} emoji={emoji} icon={placeholderIcon} size={size} shape={shape} badge={<span className={cx("avatar-input__add", emoji && "avatar-input__add--edit")} aria-hidden><Icon name={emoji ? "pencil" : "plus"} /></span>} />
         </button>
       )}

@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { cx } from "./cx";
 import { Button } from "./Button";
+import { useLabels } from "./Locale";
 
 export type ImageViewerImage = {
   src: string;
@@ -48,6 +49,7 @@ function thumbFrame(img: HTMLElement, thumb: HTMLElement | null | undefined): Ke
  * thumbnail of the image last shown.
  */
 export function ImageViewer({ images, size = "md", aspect = "square", className, style }: ImageViewerProps) {
+  const t = useLabels();
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -142,7 +144,7 @@ export function ImageViewer({ images, size = "md", aspect = "square", className,
       <dialog
         ref={dialog}
         className="image-viewer__dialog"
-        aria-label="Image viewer"
+        aria-label={t.imageViewer}
         onCancel={(e) => {
           e.preventDefault();
           close();
@@ -192,14 +194,14 @@ export function ImageViewer({ images, size = "md", aspect = "square", className,
               {current.caption && <figcaption className="image-viewer__caption image-viewer__chrome">{current.caption}</figcaption>}
             </figure>
             <div className="image-viewer__chrome">
-              <Button icon="x" aria-label="Close" className="image-viewer__close" onClick={close} />
+              <Button icon="x" aria-label={t.close} className="image-viewer__close" onClick={close} />
               {many && (
                 <>
                   <span className="image-viewer__counter" aria-live="polite">
                     {index + 1} / {images.length}
                   </span>
-                  <Button icon="chevronLeft" aria-label="Previous image" className="image-viewer__prev" onClick={() => go(-1)} />
-                  <Button icon="chevronRight" aria-label="Next image" className="image-viewer__next" onClick={() => go(1)} />
+                  <Button icon="chevronLeft" aria-label={t.previousImage} className="image-viewer__prev" onClick={() => go(-1)} />
+                  <Button icon="chevronRight" aria-label={t.nextImage} className="image-viewer__next" onClick={() => go(1)} />
                 </>
               )}
             </div>

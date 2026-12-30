@@ -5,29 +5,36 @@ import { cx } from "./cx";
 import { comboboxProps, SuggestionMenu } from "./Autocomplete";
 import { Button } from "./Button";
 import { Input, type InputProps } from "./Input";
+import { useLabels, useProvidedLocale } from "./Locale";
 import { Popover } from "./Popover";
 import { countryName, detectCountry, flagEmoji, formatNational, phoneCountries, phoneCountry, phoneDigits, phoneExample, phoneValidity, splitPhone, stripTrunk, type PhoneCountry, type PhoneValidity } from "./phoneCountries";
 import { useSuggestions, type Option } from "./useSuggestions";
 
-let countryOptions: Option[] | undefined;
+const countryOptions = new Map<string, Option[]>();
 /** Every country by name, matched by name (with or without accents), code and dial code. */
-const getOptions = () =>
-  (countryOptions ??= phoneCountries
+function getOptions(locale: string) {
+  const cached = countryOptions.get(locale);
+  if (cached) return cached;
+  const options = phoneCountries
     .map(({ code, dial }) => {
-      const label = countryName(code);
+      const label = countryName(code, locale);
       return { value: code, label, icon: <span>{flagEmoji(code)}</span>, trailing: `+${dial}`, keywords: `${label.normalize("NFD").replace(/\p{M}/gu, "")} ${code} +${dial}` };
     })
-    .sort((a, b) => a.label.localeCompare(b.label, "en")));
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
+  countryOptions.set(locale, options);
+  return options;
+}
 
 /** Search field over the country list, the current country first. Mounted with the panel, so every opening starts fresh. */
-function CountryList({ selected, onPick }: { selected: string; onPick: (code: string) => void }) {
+function CountryList({ selected, locale, onPick }: { selected: string; locale: string; onPick: (code: string) => void }) {
+  const t = useLabels();
   // Searching by dial code lists the main country of a shared code first: United Kingdom before Guernsey.
   const [byDial, setByDial] = useState(false);
   const options = useMemo(() => {
-    const names = getOptions();
+    const names = getOptions(locale);
     const all = byDial ? phoneCountries.map((c) => names.find((o) => o.value === c.code)!) : names;
     return [...all.filter((o) => o.value === selected), ...all.filter((o) => o.value !== selected)];
-  }, [selected, byDial]);
+  }, [selected, byDial, locale]);
   const s = useSuggestions({ options });
   const id = useId();
   const onKeyDown = (e: KeyboardEvent) => {
@@ -42,10 +49,10 @@ function CountryList({ selected, onPick }: { selected: string; onPick: (code: st
     <>
       <div className="phone-input__search">
         {/* The hint and error of a surrounding Field belong to the number, not to this search. */}
-        <Input size="sm" icon="search" placeholder="Search countries" aria-label="Search countries" autoComplete="off" aria-describedby={undefined} aria-invalid={undefined} {...comboboxProps(id, true, s.active, s.count)} value={s.query} onChange={(e) => { s.setQuery(e.target.value); setByDial(/\d/.test(e.target.value)); }} onKeyDown={onKeyDown} />
+        <Input size="sm" icon="search" placeholder={t.searchCountries} aria-label={t.searchCountries} autoComplete="off" aria-describedby={undefined} aria-invalid={undefined} {...comboboxProps(id, true, s.active, s.count)} value={s.query} onChange={(e) => { s.setQuery(e.target.value); setByDial(/\d/.test(e.target.value)); }} onKeyDown={onKeyDown} />
       </div>
       <div className="phone-input__list">
-        <SuggestionMenu id={id} results={s.results} active={s.active} loading={false} canCreate={false} query={s.query} isSelected={(o) => o.value === selected} onPick={(o) => onPick(o.value)} onHover={s.setActive} emptyText="No country found" />
+        <SuggestionMenu id={id} results={s.results} active={s.active} loading={false} canCreate={false} query={s.query} isSelected={(o) => o.value === selected} onPick={(o) => onPick(o.value)} onHover={s.setActive} emptyText={t.noCountry} />
       </div>
     </>
   );
@@ -76,6 +83,8 @@ export type PhoneInputProps = Omit<InputProps, "value" | "defaultValue" | "onCha
  * E.164; with `name`, that is also what a form submits.
  */
 export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defaultCountry = "US", name, size = "md", disabled, placeholder, className, ...rest }: PhoneInputProps) {
+  const t = useLabels();
+  const locale = useProvidedLocale() ?? "en";
   const [valueState, setValueState] = useState(defaultValue);
   const value = valueProp ?? valueState;
   const [preferred, setPreferred] = useState(() => phoneCountry(defaultCountry));
@@ -146,7 +155,7 @@ export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defa
       onOpenChange={setOpen}
       className={cx("phone-input", className)}
       panelClassName="phone-input__panel"
-      panelLabel="Choose a country"
+      panelLabel={t.chooseCountry}
       trigger={({ style, ...props }) => (
         <>
           <Input
@@ -163,7 +172,7 @@ export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defa
             value={text}
             onChange={onInput}
             leading={
-              <Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" trailingIcon="chevronDown" disabled={disabled} aria-label={`Country: ${countryName(country.code)}, +${country.dial}`} className="phone-input__country">
+              <Button {...props} size={size === "lg" ? "md" : size === "md" ? "sm" : size} variant="ghost" trailingIcon="chevronDown" disabled={disabled} aria-label={t.countryButton(countryName(country.code, locale), `+${country.dial}`)} className="phone-input__country">
                 <span className="phone-input__flag">{flagEmoji(country.code)}</span> <bdi>+{country.dial}</bdi>
               </Button>
             }
@@ -171,7 +180,7 @@ export function PhoneInput({ value: valueProp, defaultValue = "", onChange, defa
           {name && <input type="hidden" name={name} value={value} disabled={disabled} />}
         </>
       )}
-      content={(close) => <CountryList selected={country.code} onPick={(code) => pick(code, close)} />}
+      content={(close) => <CountryList locale={locale} selected={country.code} onPick={(code) => pick(code, close)} />}
     />
   );
 }

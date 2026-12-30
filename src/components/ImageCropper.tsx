@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, ty
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
+import { useLabels } from "./Locale";
 import { Slider } from "./Slider";
 import { Text } from "./Text";
 import { clamp, clampCenter, cropArea, fitFrame, resizeFrame, turnPoint, turnSize, type CropArea, type CropFrame, type CropPoint, type CropRotation, type CropSize } from "./crop";
@@ -53,7 +54,8 @@ export function ImageCropper(props: ImageCropperProps) {
   return <Cropper key={props.src} {...props} />;
 }
 
-function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom = 1, onZoomChange, position: positionProp, defaultPosition = CENTER, onPositionChange, minZoom = 1, maxZoom = 3, onChange, rotatable, hideZoom, "aria-label": label = "Crop image", className, style }: ImageCropperProps) {
+function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom = 1, onZoomChange, position: positionProp, defaultPosition = CENTER, onPositionChange, minZoom = 1, maxZoom = 3, onChange, rotatable, hideZoom, "aria-label": label, className, style }: ImageCropperProps) {
+  const t = useLabels();
   const id = useId();
   const stage = useRef<HTMLDivElement>(null);
   const [source, setSource] = useState<CropSize | "failed" | null>(null);
@@ -123,7 +125,7 @@ function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom 
   useEffect(() => () => clearTimeout(timer.current), []);
   const announceZoom = () => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setAnnouncement(`Zoom ${percent(live.current.zoom)}`), 400);
+    timer.current = setTimeout(() => setAnnouncement(t.zoomedTo(percent(live.current.zoom))), 400);
   };
 
   const onWheel = useEffectEvent((e: WheelEvent) => {
@@ -191,7 +193,7 @@ function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom 
   const rotate = () => {
     setRotation(((rotation + 90) % 360) as CropRotation);
     if (freeFrame) setFreeFrame({ x: -freeFrame.y, y: freeFrame.x, width: freeFrame.height, height: freeFrame.width });
-    setAnnouncement(`Rotated to ${(rotation + 90) % 360}°`);
+    setAnnouncement(t.rotatedTo((rotation + 90) % 360));
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -228,7 +230,7 @@ function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom 
         // Arrow keys have to reach the cropper instead of moving a screen reader's cursor.
         role="application"
         tabIndex={0}
-        aria-label={label}
+        aria-label={label ?? t.cropImage}
         aria-describedby={`${id}-help`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -283,22 +285,22 @@ function Cropper({ src, aspect = 1, shape = "rect", zoom: zoomProp, defaultZoom 
               ))}
           </div>
         )}
-        {source === "failed" && <Text size="sm" role="alert" className="image-cropper__error">This image can’t be shown. Try a JPEG, PNG or WebP.</Text>}
+        {source === "failed" && <Text size="sm" role="alert" className="image-cropper__error">{t.cropImageFailed}</Text>}
       </div>
       {(showZoom || rotatable) && (
         <div className="image-cropper__controls">
           {showZoom && (
             <>
               <Icon name="zoomOut" />
-              <Slider aria-label="Zoom" min={min} max={max} step={0.01} value={Number(zoom.toFixed(2))} onChange={(z) => commit(z, center)} formatValue={percent} />
+              <Slider aria-label={t.zoom} min={min} max={max} step={0.01} value={Number(zoom.toFixed(2))} onChange={(z) => commit(z, center)} formatValue={percent} />
               <Icon name="zoomIn" />
             </>
           )}
-          {rotatable && <Button size="sm" variant="ghost" icon="rotateCwSquare" aria-label="Rotate 90°" title="Rotate 90°" disabled={!size} onClick={rotate} className="image-cropper__rotate" />}
+          {rotatable && <Button size="sm" variant="ghost" icon="rotateCwSquare" aria-label={t.rotate} title={t.rotate} disabled={!size} onClick={rotate} className="image-cropper__rotate" />}
         </div>
       )}
       <span id={`${id}-help`} hidden>
-        Arrow keys move the image, plus and minus zoom.{free && " Shift with the arrow keys resizes the frame."}
+        {t.cropHelp}{free && ` ${t.cropResizeHelp}`}
       </span>
       <div className="visually-hidden" aria-live="polite">{announcement}</div>
     </div>

@@ -4,7 +4,9 @@ import { useId, useLayoutEffect, useState, type CSSProperties, type FocusEvent, 
 import { cx } from "./cx";
 import { Badge } from "./Badge";
 import { annotatedValues, annotationBox, annotationColor, categoryIndex, describeAnnotations, placeAnnotations, textWidth, type ChartAnnotation, type MarkerSize, type PlacedAnnotation } from "./chartAnnotations";
-import { describeTrend } from "./Sparkline";
+import { describeTrend } from "./describeTrend";
+import type { Labels } from "./labels";
+import { useLabels, useNumberFormat } from "./Locale";
 import { Text } from "./Text";
 
 /* Shared pieces of BarChart, LineChart, AreaChart, DonutChart, FunnelChart and ScatterChart: props, scales, axes, the frame with legend, tooltip and data table. */
@@ -57,7 +59,6 @@ export const BAR_MAX = 24;
 export const GAP = 2;
 const PAD = 8;
 
-export const defaultFormat = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 /** Series color: its own, else the next palette token. Past the 8 palette slots it falls back to a neutral rather than repeating a hue. */
 export const seriesColor = (s: ChartSeries, i: number) => s.color ?? `var(--chart-${i + 1}, var(--color-text-subtle))`;
 export const value = (d: ChartDatum, key: string) => {
@@ -287,15 +288,15 @@ export type ChartState = ReturnType<typeof useChart>;
 type TipRow = { label: string; value: string; color: string };
 
 /** One sentence per series for the accessible name, e.g. "Revenue: up from $12K to $30K, low $11K, high $30K". */
-export function summarize(name: string, props: ChartProps & AxisProps) {
-  const { data, index, series, formatter = defaultFormat } = props;
-  const range = data.length ? `, ${data[0][index]} to ${data[data.length - 1][index]}` : "";
+function summarize(name: string, props: ChartProps & AxisProps, formatter: (n: number) => string, t: Labels) {
+  const { data, index, series } = props;
+  const range = data.length ? `, ${t.range(String(data[0][index]), String(data[data.length - 1][index]))}` : "";
   const h = highlighted(props);
   const names = data.map((d) => String(d[index]));
   // Positions between two categories, or past the ends, read as the nearest one.
   const xName = (x: number | string) => names[Math.max(0, Math.min(names.length - 1, Math.round(categoryIndex(names, x))))] ?? null;
-  const extra = [...describeAnnotations(props.annotations, xName, formatter), ...(h ? [`Highlighted ${data[h.i][index]}${h.label ? `: ${h.label}` : ""}`] : [])];
-  return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}${extra.map((e) => `. ${e}`).join("")}`;
+  const extra = [...describeAnnotations(props.annotations, xName, formatter, t), ...(h ? [t.highlighted(String(data[h.i][index]), h.label)] : [])];
+  return `${name}${range}. ${series.map((s) => `${s.label}: ${describeTrend(data.map((d) => value(d, s.key)), formatter, t).replace(/^\w/, (c) => c.toLowerCase())}`).join(". ")}${extra.map((e) => `. ${e}`).join("")}`;
 }
 
 /** Title and description with the trailing slot at the end. Their ids are `${id}-title` and `${id}-desc`, to name the chart with. */
@@ -338,7 +339,9 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
   className?: string;
   children: ReactNode;
 }) {
-  const { data, index, series, formatter = defaultFormat, legend = series.length > 1, table = true, label, height, title, description, trailing } = props;
+  const t = useLabels();
+  const number = useNumberFormat();
+  const { data, index, series, formatter = number, legend = series.length > 1, table = true, label, height, title, description, trailing } = props;
   const id = useId();
   const { setPlot, plotProps, setActive, active, width, height: plotHeight, focused } = chart;
   const d = active ? data[active.i] : undefined;
@@ -351,7 +354,7 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
   };
   const left = tipAt ? tipAt[0] > width / 2 : false;
   const cells = tableData ?? { head: [index, ...series.map((s) => s.label)], rows: data.map((row) => [String(row[index] ?? ""), ...series.map((s) => formatter(value(row, s.key)))]) };
-  const summaryText = summary ?? summarize(name, props);
+  const summaryText = summary ?? summarize(name, props, formatter, t);
   // With a title, the title names the plot and the description and series summary describe it.
   const a11y = title
     ? { "aria-labelledby": `${id}-title`, "aria-describedby": cx(!!description && `${id}-desc`, `${id}-summary`) }
@@ -398,7 +401,8 @@ export function ChartFrame({ chart, props, name, tipAt, tip, summary, onPoint, l
 
 /** Shared body of LineChart and AreaChart: one point per category on a shared x axis, with a crosshair on hover. */
 export function TrendChart({ props, name, area, stacked, curved, points }: { props: ChartProps & AxisProps; name: string; area?: boolean; stacked?: boolean; curved?: boolean; points?: boolean }) {
-  const { data, index, series, formatter = defaultFormat, className } = props;
+  const number = useNumberFormat();
+  const { data, index, series, formatter = number, className } = props;
   const chart = useChart(data.length);
   // Stacked areas sit on the running total of the series below them.
   const base = data.map(() => 0);

@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { ButtonProps } from "./Button";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 import { useSortable } from "./useSortable";
 
 export type SortableItemState = {
@@ -28,6 +29,7 @@ export type SortableListProps<T> = {
 
 /** A vertical list you reorder by dragging, or with Alt+Up / Alt+Down. You render the items. */
 export function SortableList<T>({ items, getId, getLabel = getId, renderItem, onReorder, handle, "aria-label": ariaLabel, className }: SortableListProps<T>) {
+  const t = useLabels();
   const [message, setMessage] = useState("");
   // The browser doesn't update :hover during a native drag, so a grip that moved away from the pointer stays lit
   // until the mouse moves after the drop. Grip hover is off from drag start until then.
@@ -38,7 +40,7 @@ export function SortableList<T>({ items, getId, getLabel = getId, renderItem, on
     onReorder: (ids, moved) => {
       const byId = new Map(items.map((item) => [getId(item), item]));
       onReorder(ids.map((id) => byId.get(id)!));
-      setMessage(`Moved ${getLabel(byId.get(moved)!)} to position ${ids.indexOf(moved) + 1} of ${ids.length}`);
+      setMessage(t.movedTo(getLabel(byId.get(moved)!), ids.indexOf(moved) + 1, ids.length));
     },
     // Moved from a control inside the item: focus stays on that control.
     focusTarget: (item) => (item.contains(document.activeElement) ? (document.activeElement as HTMLElement) : handle ? item.querySelector<HTMLElement>(".sortable-list__handle") : item),
@@ -65,7 +67,7 @@ export function SortableList<T>({ items, getId, getLabel = getId, renderItem, on
                 size: "sm",
                 icon: "gripVertical",
                 className: "sortable-list__handle",
-                "aria-label": `Reorder ${label}`,
+                "aria-label": t.reorder(label),
                 onDragStart: (e) => {
                   // Drag a picture of the whole item, not just the grip.
                   const li = e.currentTarget.closest("li")!;

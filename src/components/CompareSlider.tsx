@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { cx } from "./cx";
+import { useLabels } from "./Locale";
 
 export type CompareSliderProps = {
   /** Shown on the left of the divider, usually an image. */
@@ -22,7 +23,8 @@ export type CompareSliderProps = {
 };
 
 /** Two versions of the same thing, one over the other, with a divider to drag between them. A native range input does the dragging and keys. */
-export function CompareSlider({ before, after, beforeLabel, afterLabel, value, defaultValue = 50, onValueChange, "aria-label": label = "Comparison position", className }: CompareSliderProps) {
+export function CompareSlider({ before, after, beforeLabel, afterLabel, value, defaultValue = 50, onValueChange, "aria-label": label, className }: CompareSliderProps) {
+  const t = useLabels();
   const [own, setOwn] = useState(defaultValue);
   const v = value ?? own;
   return (
@@ -44,7 +46,7 @@ export function CompareSlider({ before, after, beforeLabel, afterLabel, value, d
         max={100}
         step={1}
         value={v}
-        aria-label={label}
+        aria-label={label ?? t.comparisonPosition}
         aria-valuetext={`${v}%`}
         className="compare-slider__input"
         onChange={(e) => { const n = Number(e.target.value); setOwn(n); onValueChange?.(n); }}
