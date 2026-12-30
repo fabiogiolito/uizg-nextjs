@@ -8,7 +8,7 @@ import { Chat, Cite, Markdown, type ChatMessage, type ComposerMention, type Reac
 import { InfiniteScroll, MailCompose } from "@/components";
 import { AppShell, Calendar, Progress, FilterBar, StatTile, Switch, type Filter, type FilterField } from "@/components";
 import type { Props } from "./types";
-import { Icon, PhoneInput, phoneValidity, SortableList, EventCalendar, ToggleButton, AvatarGroup, DatePicker, DateRangePicker, dateRangePresets, type PartialDateRange, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
+import { Icon, PhoneInput, phoneValidity, SortableList, QuantityStepper, EventCalendar, ToggleButton, AvatarGroup, DatePicker, DateRangePicker, dateRangePresets, type PartialDateRange, Toaster, type IconName, type CalendarEvent, type CalendarEventInfo, type CalendarRange, type CalendarView } from "@/components";
 import { Marquee } from "@/components";
 import { cropImage, DropZone, ImageCropper, type CropArea } from "@/components";
 import { Timeline, type TimelineGroup, type TimelineItem, type TimelineView } from "@/components";
@@ -276,11 +276,13 @@ export function SortableListDemo({ p }: { p: Props }) {
       getLabel={(s) => s.title}
       onReorder={setItems}
       handle={bool(p.handle)}
-      renderItem={(s, { handleProps }) => {
+      moveButtons={bool(p.moveButtons)}
+      renderItem={(s, { handleProps, moveButtons }) => {
         const row = (
           <div className="row" style={{ flexWrap: "nowrap", gap: "var(--space-1)" }}>
             {bool(p.handle) && <Button {...handleProps} />}
-            {cards ? <TextPair title={s.title} description={s.description} leading={<Icon name={s.icon} />} /> : <ListItem icon={s.icon} label={s.title} description={s.description} />}
+            {cards ? <TextPair title={s.title} description={s.description} leading={<Icon name={s.icon} />} className="grow" /> : <ListItem icon={s.icon} label={s.title} description={s.description} />}
+            {moveButtons}
           </div>
         );
         return cards ? <Card size="sm">{row}</Card> : row;
@@ -408,6 +410,76 @@ export function SplitDemo({ p }: { p: Props }) {
         </List>
       </div>
     </Split>
+  );
+}
+
+/** The product card recipe, with the code beside it: change both together. */
+export function ProductCardDemo() {
+  const [qty, setQty] = useState(0);
+  return (
+    <Card
+      style={{ width: "100%", maxWidth: 320 }}
+      footer={
+        <div className="row grow">
+          <Text as="span" weight="bold" numeric className="grow">€9.50</Text>
+          <QuantityStepper itemLabel="Strawberry jam" value={qty} onValueChange={setQty} max={12} />
+        </div>
+      }
+    >
+      <div className="stack stack--tight">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/strawberries.jpg" alt="Rows of ripe strawberries" style={{ display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--radius)" }} />
+        <TextPair title="Strawberry jam" description="Whole berries, half the sugar. 340 g." />
+        <div className="row"><Badge color="success">In season</Badge><Badge>Vegan</Badge></div>
+      </div>
+    </Card>
+  );
+}
+export const productCardCode = `"use client";
+
+import { useState } from "react";
+import { Badge, Card, QuantityStepper, Text, TextPair } from "uizg";
+
+export function ProductCard() {
+  const [qty, setQty] = useState(0);
+  return (
+    <Card
+      footer={
+        <div className="row grow">
+          <Text as="span" weight="bold" numeric className="grow">€9.50</Text>
+          <QuantityStepper itemLabel="Strawberry jam" value={qty} onValueChange={setQty} max={12} />
+        </div>
+      }
+    >
+      <div className="stack stack--tight">
+        <img
+          src="/images/strawberries.jpg"
+          alt="Rows of ripe strawberries"
+          style={{ display: "block", width: "100%", aspectRatio: "3 / 2", objectFit: "cover", borderRadius: "var(--radius)" }}
+        />
+        <TextPair title="Strawberry jam" description="Whole berries, half the sugar. 340 g." />
+        <div className="row">
+          <Badge color="success">In season</Badge>
+          <Badge>Vegan</Badge>
+        </div>
+      </div>
+    </Card>
+  );
+}`;
+
+/** A toast from the page, or from inside an open Drawer. */
+export function ToastDemo({ p }: { p: Props }) {
+  const [open, setOpen] = useState(false);
+  const show = () => toast({ title: str(p.title), description: str(p.description) || undefined, color: opt(p.color, "default") as never, icon: opt(p.icon, undefined) as never, mode: opt(p.mode, "temporary") as never, dismissible: bool(p.dismissible) });
+  return (
+    <div className="row" style={{ justifyContent: "center" }}>
+      {bool(p.drawer) ? <Button onClick={() => setOpen(true)}>Open drawer</Button> : <Button onClick={show}>Show toast</Button>}
+      <Button variant="ghost" onClick={() => toast.clear()}>Clear all</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} size="sm" title="Delivery address" footer={<><Button onClick={show}>Save</Button><Button variant="fill" color="primary" onClick={() => { setOpen(false); show(); }}>Save and close</Button></>}>
+        <div className="stack"><Field label="Street"><Input defaultValue="418 Alder Street" /></Field><Field label="City"><Input defaultValue="Portland" /></Field></div>
+      </Drawer>
+      <Toaster position={opt(p.position, "bottom-center") as never} />
+    </div>
   );
 }
 
