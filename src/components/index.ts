@@ -58,7 +58,7 @@ export { Spinner } from "./Spinner";
 export { SubMenu } from "./SubMenu";
 export { Swatch } from "./Swatch";
 export { Switch } from "./Switch";
-export { Table, type Column } from "./Table";
+export { Table, type Column, type TableSort } from "./Table";
 export { TabPanel, Tabs } from "./Tabs";
 export { TaskList, type Task, type TaskStatus } from "./TaskList";
 export { Text } from "./Text";

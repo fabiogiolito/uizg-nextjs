@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   ActivityFeed, Attachment, Avatar, AvatarGroup, Badge, Button, Card, DataList, DataListItem, DateAvatar, Dropdown, EmptyState, Icon, List, ListDivider,
-  ListItem, RelativeTime, Segmented, Select, Table, Text, Timeline, Token, TokenInput, Toolbar, ToolbarGroup, toast, type Column, type Option,
+  ListItem, RelativeTime, Segmented, Select, Table, Text, Timeline, Token, TokenInput, Toolbar, ToolbarGroup, toast, type Column, type Option, type TableSort,
 } from "@/components";
 import { timelineGroups, timelineItems } from "@/docs/demos";
 import { Example, Grid, States, type Examples } from "./lib";
@@ -156,6 +156,7 @@ function TableExamples() {
       />
       <Example title="Plain and spacious, fills the width"><Invoices /></Example>
       <Example title="Browser-sized columns" note="read only, text wraps"><Beans /></Example>
+      <Example title="Sorted by the app" note="click a header"><SortedBeans /></Example>
       <Example title="Empty"><Card size="sm"><EmptyState size="sm" icon="search" title="No people match “cobol”" description="Try another name or clear the filters." actions={<Button size="sm">Clear filters</Button>} /></Card></Example>
       <Example title="Row anchors" note="hover a name"><States slug="table" skip more={{ "Read only": { rowAnchors: true, editable: false, selectable: false, fill: true } }} min={2000} /></Example>
       <Example title="The same classes on a hand-written table">
@@ -221,6 +222,13 @@ const beanColumns: Column<(typeof beans)[number]>[] = [
 ];
 function Beans() {
   return <Table layout="auto" columns={beanColumns} rows={beans} rowKey={(b) => b.name} />;
+}
+
+/** The app sorts, as a server would: the table only shows the order and reports clicks. */
+function SortedBeans() {
+  const [sort, setSort] = useState<TableSort | null>({ key: "price", dir: "desc" });
+  const rows = sort ? beans.toSorted((a, b) => (sort.key === "price" ? a.price - b.price : a.name.localeCompare(b.name)) * (sort.dir === "asc" ? 1 : -1)) : beans;
+  return <Table layout="auto" columns={beanColumns.map((c) => ({ ...c, sortable: c.key === "name" || c.key === "price" }))} rows={rows} rowKey={(b) => b.name} sort={sort} onSortChange={setSort} />;
 }
 
 function TimelineExample() {

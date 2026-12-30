@@ -1,13 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { cx } from "./cx";
 import { Button } from "./Button";
 import { Checkbox } from "./Checkbox";
 import { ContextMenu } from "./ContextMenu";
 import { Dropdown } from "./Dropdown";
+import { Icon } from "./Icon";
 import { ListDivider, ListItem } from "./List";
 import { useLabels, useProvidedLocale } from "./Locale";
+import { nextSort, type TableSort } from "./tableSort";
+
+export type { TableSort };
 
 export type Column<Row> = {
   key: string;
@@ -36,6 +41,8 @@ export type Column<Row> = {
   render?: (row: Row, rowIndex: number, ctx: { anchor?: string }) => ReactNode;
   /** Value used for sorting. Defaults to the row value at `key`. */
   sortValue?: (row: Row) => string | number;
+  /** false: no sort controls in this column's header or menu. Default true. */
+  sortable?: boolean;
   /** Hide the header menu for this column. */
   noMenu?: boolean;
   /** Right-click menu for cells in this column. `edit` opens the inline editor when the column is editable. */
@@ -66,6 +73,18 @@ export type TableProps<Row> = {
   rowAnchors?: boolean;
   /** Show the hover "more" menu on headers with sort, hide and rename. */
   columnMenu?: boolean;
+  /**
+   * Controlled sort, null for none. The app owns the order: rows show as given, with the arrow on this column.
+   * Leave it out and the table sorts the rows itself.
+   */
+  sort?: TableSort | null;
+  /** Called on every sort change. Makes the header labels buttons: ascending, descending, then no sort. */
+  onSortChange?: (sort: TableSort | null) => void;
+  /**
+   * URL of a sort. Makes the header labels and the menu's sort items links: ascending, then descending, then ascending.
+   * Wins over `onSortChange`. A function, so a server component can't pass it: wrap the Table in a client component.
+   */
+  sortHref?: (key: string, dir: "asc" | "desc") => string;
   /** Footer cells by column key, rendered in a sticky tfoot. */
   footer?: Partial<Record<string, ReactNode>>;
   /** Enables vertical scrolling with a sticky header and footer. Any CSS length. */
@@ -99,7 +118,9 @@ type ColumnState = { key: string; width: number; hidden: boolean; label?: string
 /** Auto columns start at 0 and get their measured width from the layout effect. */
 const initialWidth = (width: Column<unknown>["width"]) => (width === "auto" ? 0 : width ?? DEFAULT_WIDTH);
 type Editing = { row: number; key: string; value: unknown } | null;
-type Sort = { key: string; dir: "asc" | "desc" } | null;
+/** Sort links stay where they are on the page, and don't load every column's order ahead. */
+const sortLink = { scroll: false, prefetch: false };
+const isEmpty = (node: ReactNode) => node === undefined || node === null || node === "" || typeof node === "boolean";
 
 export function Table<Row extends Record<string, unknown>>({
   columns,
@@ -114,6 +135,9 @@ export function Table<Row extends Record<string, unknown>>({
   fill,
   rowAnchors,
   columnMenu,
+  sort: controlledSort,
+  onSortChange,
+  sortHref,
   footer,
   maxHeight,
   selectable,
@@ -140,7 +164,13 @@ export function Table<Row extends Record<string, unknown>>({
     editingRef.current = editing;
   }, [editing]);
   const [renaming, setRenaming] = useState<{ key: string; value: string } | null>(null);
-  const [sort, setSort] = useState<Sort>(null);
+  const [internalSort, setInternalSort] = useState<TableSort | null>(null);
+  const appSorts = controlledSort !== undefined;
+  const sort = appSorts ? controlledSort : internalSort;
+  const changeSort = (next: TableSort | null) => {
+    if (!appSorts) setInternalSort(next);
+    onSortChange?.(next);
+  };
   const [drag, setDrag] = useState<{ from: number; over: number | null } | null>(null);
   const [internalSelected, setInternalSelected] = useState<string[]>(defaultSelected ?? []);
   const selectedKeys = useMemo(() => new Set(selected ?? internalSelected), [selected, internalSelected]);
@@ -201,7 +231,7 @@ export function Table<Row extends Record<string, unknown>>({
   /* Sorted view keeps the original index so edits map back to `rows`. */
   const view = useMemo(() => {
     const indexed = rows.map((row, index) => ({ row, index }));
-    if (!sort) return indexed;
+    if (!sort || appSorts) return indexed;
     const col = byKey[sort.key];
     const value = (r: Row) => col?.sortValue?.(r) ?? (r[sort.key] as string | number | undefined) ?? "";
     const dir = sort.dir === "asc" ? 1 : -1;
@@ -210,7 +240,7 @@ export function Table<Row extends Record<string, unknown>>({
       const vb = value(b.row);
       return (typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb), locale)) * dir;
     });
-  }, [rows, sort, byKey, locale]);
+  }, [rows, sort, appSorts, byKey, locale]);
 
   /* ---- Selection ---- */
   const setSelection = (keys: Set<string>) => {
@@ -379,6 +409,12 @@ export function Table<Row extends Record<string, unknown>>({
             {ordered.map((c, i) => {
               const isRenaming = renaming?.key === c.key;
               const sorted = sort?.key === c.key ? sort.dir : null;
+              // A sort only the app can change needs a way to tell it.
+              const canSort = c.sortable !== false && (!appSorts || !!onSortChange || !!sortHref);
+              const label = c.label ?? c.header;
+              const sortControl = canSort && (!!onSortChange || !!sortHref) && !isEmpty(label);
+              const sortIcon = sorted && <Icon name={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__sort-icon" />;
+              const sortItem = (dir: "asc" | "desc") => (sortHref ? { href: sortHref(c.key, dir), ...sortLink } : { onClick: () => changeSort({ key: c.key, dir }) });
               return (
                 <th
                   key={c.key}
@@ -420,15 +456,30 @@ export function Table<Row extends Record<string, unknown>>({
                           if (e.key === "Escape") setRenaming(null);
                         }}
                       />
+                    ) : sortControl && sortHref ? (
+                      <Link href={sortHref(c.key, nextSort(sort, c.key, false)!.dir)} {...sortLink} draggable={false} className="table__sort">
+                        <span className="table__head-label">{label}</span>
+                        {sortIcon}
+                      </Link>
+                    ) : sortControl ? (
+                      <button type="button" className="table__sort" onClick={() => changeSort(nextSort(sort, c.key, true))}>
+                        <span className="table__head-label">{label}</span>
+                        {sortIcon}
+                      </button>
                     ) : (
-                      <span className="table__head-label">{c.label ?? c.header}</span>
+                      <span className="table__head-label">{label}</span>
                     )}
-                    {sorted && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label={t.sorted} onClick={() => setSort(null)} />}
+                    {!sortControl && (!canSort || sortHref) && sortIcon}
+                    {sorted && !sortControl && canSort && !sortHref && <Button size="sm" variant="ghost" icon={sorted === "asc" ? "arrowUp" : "arrowDown"} className="table__head-sort" aria-label={t.sorted} onClick={() => changeSort(null)} />}
                     {columnMenu && !c.noMenu && !isRenaming && (
                       <Dropdown size="sm" variant="ghost" icon="moreVertical" hideChevron triggerLabel={t.columnOptions} align={c.sticky === "right" ? "right" : "left"} className="table__head-menu">
-                        <ListItem icon="arrowUp" label={t.sortAscending} selected={sorted === "asc"} onClick={() => setSort({ key: c.key, dir: "asc" })} />
-                        <ListItem icon="arrowDown" label={t.sortDescending} selected={sorted === "desc"} onClick={() => setSort({ key: c.key, dir: "desc" })} />
-                        <ListDivider />
+                        {canSort && (
+                          <>
+                            <ListItem icon="arrowUp" label={t.sortAscending} selected={sorted === "asc"} {...sortItem("asc")} />
+                            <ListItem icon="arrowDown" label={t.sortDescending} selected={sorted === "desc"} {...sortItem("desc")} />
+                            <ListDivider />
+                          </>
+                        )}
                         <ListItem icon="edit" label={t.rename} onClick={() => setRenaming({ key: c.key, value: typeof (c.label ?? c.header) === "string" ? String(c.label ?? c.header) : "" })} />
                         <ListItem icon="eyeOff" label={t.hideColumn} onClick={() => hide(c.key)} />
                         {hiddenCount > 0 && <ListItem icon="eye" label={t.showHidden(hiddenCount)} onClick={showAll} />}

@@ -2470,6 +2470,38 @@ html:has(.tour:modal), body:has(.tour:modal) { overflow: hidden; }
 /* The editor asks for the width of its text, so the column doesn't jump when editing starts. */
 .table--auto .table__editor { field-sizing: content; }
 
+/* A header label that sorts: a button or link as tall as the cell. The focus ring is inset because header cells clip what sticks out. */
+.table__sort {
+  --sort-padding: var(--table-cell-v-padding);
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: calc(var(--sort-padding) * -1) calc(var(--space-1) * -1);
+  padding: var(--sort-padding) var(--space-1);
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.table--compact .table__sort { --sort-padding: var(--space-1); }
+.table--spacious .table__sort { --sort-padding: var(--space-3); }
+.table--plain tr > :first-child .table__sort { margin-inline-start: 0; padding-inline-start: 0; }
+.table--plain tr > :last-child .table__sort { margin-inline-end: 0; padding-inline-end: 0; }
+.table__sort:hover { color: var(--color-text); }
+.table__sort:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-focus); }
+.table__sort-icon { flex-shrink: 0; }
+@media (pointer: coarse) {
+  :root[data-touch="auto"] .table__sort { min-height: var(--touch-target); }
+  /* The menu button beside it only grows up and down, so its hit area doesn't cover the label. */
+  :root[data-touch="auto"] .table__sort + .table__head-menu > .button::after { width: 100%; }
+}
+
 /* Fixed columns */
 .table__cell--sticky { position: sticky; z-index: 2; }
 .table__head-cell--sticky, .table__foot-cell--sticky,
