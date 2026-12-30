@@ -12,9 +12,10 @@ import { Input } from "@/components/Input";
 import { Select } from "@/components/Select";
 import { Slider } from "@/components/Slider";
 import { hexToHsl } from "@/components/color";
+import { contrastIssues, formatRatio, MIN_CONTRAST, type ContrastIssue } from "./contrast";
 import type { TokenInfo } from "./css";
 import { activeTheme, builtInThemes, createTheme, deleteTheme, exportCss, importTheme, renameTheme, selectTheme, useThemes } from "./themes";
-import { currentTheme, getOverride, isDerived, resetToken, resolveToken, setTheme, setToken, useMounted, useTokenVersion } from "./tokens";
+import { currentTheme, getOverride, isDerived, resetToken, resolveLength, resolveToken, setTheme, setToken, useMounted, useTokenVersion } from "./tokens";
 
 /*
   The editor is built from UIZG components but always in the stock dark theme: .tp-theme redeclares
@@ -109,7 +110,27 @@ const SUBHEADS: [RegExp, string][] = [
 ];
 /** The full static token list, for looking up a token's dependents. */
 const TokensContext = createContext<TokenInfo[]>([]);
+/** Color pairs of the edited theme that are hard to read in the current mode. */
+const ContrastContext = createContext<ContrastIssue[]>([]);
 const subhead = (name: string) => SUBHEADS.find(([re]) => re.test(name))?.[1] ?? "Other";
+
+/** The failing pairs, each drawn in its own colors. */
+function ContrastCheck({ issues, mode }: { issues: ContrastIssue[]; mode: string }) {
+  if (!issues.length) return <p className="tp__hint">Text and accent colors all reach {MIN_CONTRAST}:1 in {mode} mode.</p>;
+  return (
+    <Collapsible variant="panel" icon="triangleAlert" title={`${issues.length} color ${issues.length === 1 ? "pair" : "pairs"} under ${MIN_CONTRAST}:1 in ${mode} mode`}>
+      <ul className="tp__contrast">
+        {issues.map((i) => (
+          <li key={i.label}>
+            <span className="tp__contrast-sample" style={{ color: i.fgHex, background: i.bgHex }} aria-hidden>Aa</span>
+            <span className="tp__grow">{i.label}<span className="tp__hint"> on {i.bg.replace("--color-", "")}</span></span>
+            <span>{formatRatio(i.ratio)}</span>
+          </li>
+        ))}
+      </ul>
+    </Collapsible>
+  );
+}
 
 /** Lists tokens, under small headings when the list is long enough to need them. */
 function TokenList({ tokens, dark }: { tokens: TokenInfo[]; dark: string[] }) {
@@ -127,6 +148,12 @@ function follow(value: string, all: TokenInfo[], live: boolean): string {
   const ref = value.match(/^var\((--[\w-]+)\)$/)?.[1];
   const next = ref && ((live && getOverride(ref)) || all.find((t) => t.name === ref)?.value);
   return next ? follow(next, all, live) : value;
+}
+
+/** What a follower currently comes to. A calculated length (--radius-lg) is measured. */
+function behind(value: string, all: TokenInfo[], live: boolean) {
+  const v = follow(value, all, live);
+  return v.startsWith("round(") ? resolveLength(value.slice(4, -1)) : v;
 }
 
 /** Slider bounds come from the token's original value so they stay put while dragging. */
@@ -149,6 +176,7 @@ function range(name: string, original: number, unit: string) {
 function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   useTokenVersion();
   const allTokens = useContext(TokensContext);
+  const issues = useContext(ContrastContext).filter((i) => i.token === token.name);
   const mounted = useMounted();
   const value = (mounted && getOverride(token.name)) || token.value;
   const changed = mounted && getOverride(token.name) !== null;
@@ -157,8 +185,8 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
   let control;
   // A follower gets the control its target would have, set to the value it currently follows.
   const followed = FOLLOWERS.has(token.name);
-  const original = followed ? follow(token.value, allTokens, false) : token.value;
-  const now = followed ? follow(value, allTokens, mounted) : value;
+  const original = followed ? behind(token.value, allTokens, false) : token.value;
+  const now = followed && !changed ? behind(value, allTokens, mounted) : value;
   const num = original.match(/^(-?[\d.]+)(px|ms|em|%)?$/);
   if (/^(hsl|rgb|#|oklch)/.test(token.value) || /^--color-|-color(-hover)?$/.test(token.name)) {
     const hex = (mounted && resolveToken(token.name).hex?.slice(0, 7)) || "#000000";
@@ -179,7 +207,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
     control = (
       <div className="tp__inline">
         <Slider size="sm" className="tp__grow" min={r.min} max={r.max} step={r.step} value={Number.isNaN(current) ? r.min : Math.min(r.max, Math.max(r.min, current))} onChange={(v) => set(`${v}${unit}`)} aria-label={label} />
-        <Input size="sm" mono className="tp__short" value={value} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
+        <Input size="sm" mono className="tp__short" value={now} onChange={(e) => set(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
       </div>
     );
   } else {
@@ -193,6 +221,7 @@ function TokenControl({ token, dark }: { token: TokenInfo; dark?: boolean }) {
       </div>
       {control}
       {dark && <p className="tp__hint">Light mode only; dark mode has its own value</p>}
+      {issues.map((i) => <p key={i.label} className="tp__hint tp__hint--warn">{i.label} is {formatRatio(i.ratio)} on {i.bg.slice(2)}, under {MIN_CONTRAST}:1</p>)}
       {mounted && pinned(token.name, allTokens).map((n) => (
         <p key={n} className="tp__hint tp__hint--warn">
           {n.slice(2)} is set to its own value, so this doesn&apos;t change it. <Button variant="ghost" color="primary" size="sm" onClick={() => resetToken(n)}>Reset {n.slice(2)}</Button>
@@ -281,6 +310,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
 
   if (!open) return null;
 
+  const issues = mounted ? contrastIssues((t) => resolveToken(t).hex?.slice(0, 7) ?? null) : [];
   const current = [...SECTIONS, ...COMPONENTS].find((s) => s.id === section);
   const inSection = current ? tokens.filter((t) => sectionOf(t) === current) : [];
   // Collapsed: base tokens plus any derived one already edited, so a change never hides.
@@ -336,6 +366,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
 
   return (
     <TokensContext.Provider value={tokens}>
+    <ContrastContext.Provider value={issues}>
     <Drawer
       open
       modal={false}
@@ -393,6 +424,8 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
               {Object.keys(theme.tokens).length > 0 && <p className="tp__hint">{Object.keys(theme.tokens).length} tokens changed from tokens.css</p>}
             </div>
 
+            {mounted && <ContrastCheck issues={issues} mode={mode} />}
+
             <h3 className="tp__heading">Essentials</h3>
             {ESSENTIALS.map((n) => base.find((t) => t.name === n)).filter((t): t is TokenInfo => !!t).map((t) => <TokenControl key={t.name} token={t} dark={dark.includes(t.name)} />)}
 
@@ -405,6 +438,7 @@ export function ThemePanel({ tokens, dark }: { tokens: TokenInfo[]; dark: string
         )}
       </div>
     </Drawer>
+    </ContrastContext.Provider>
     </TokensContext.Provider>
   );
 }

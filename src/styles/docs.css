@@ -133,6 +133,9 @@
 .tp__hint { margin: 0; font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .tp__hint--warn { color: var(--color-warning); }
 .tp__hint .button { vertical-align: middle; }
+.tp__contrast { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--font-size-sm); font-variant-numeric: tabular-nums; }
+.tp__contrast > li { display: flex; align-items: center; gap: var(--space-2); }
+.tp__contrast-sample { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font-weight: var(--font-weight-medium); }
 .tp__field { display: flex; flex-direction: column; gap: var(--space-1); }
 .tp__label { display: flex; align-items: center; gap: var(--space-1); min-height: 24px; font-family: var(--font-secondary); font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .tp__reset { margin-block: -4px; }
@@ -140,6 +143,9 @@
 .tp__grow { flex: 1; min-width: 0; }
 .tp__short { flex: 0 0 80px; min-width: 0; }
 .tp__color { width: 100%; }
+/* Long formulas in a control are cut off instead of widening the section. */
+.tp .reveal { grid-template-columns: minmax(0, 1fr); }
+.tp__label ~ .tp__color, .tp__color .button__content, .tp__color .button__label { min-width: 0; }
 
 .tp__count { margin-inline-start: var(--space-1); font-size: var(--font-size-sm); color: var(--color-primary); }
 .tp__acc-body { display: flex; flex-direction: column; gap: var(--space-3); }
