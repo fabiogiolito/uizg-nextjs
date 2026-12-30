@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cx } from "./cx";
 import { Icon, type IconType } from "./Icon";
 
-export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
+type ButtonBaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color"> & {
   ref?: Ref<HTMLButtonElement>;
   /** Render as a link. Uses next/link for in-app routes. */
   href?: string;
@@ -30,6 +30,11 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "color">
   block?: boolean;
   children?: ReactNode;
 };
+
+/** With href, the link's own attributes too. One type rather than a button and an anchor one, so inline handlers keep the type of their event. */
+export type ButtonProps =
+  | ButtonBaseProps
+  | (ButtonBaseProps & { href: string | undefined } & Pick<AnchorHTMLAttributes<HTMLAnchorElement>, "target" | "rel" | "download">);
 
 export function Button({
   variant = "default",

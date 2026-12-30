@@ -211,6 +211,7 @@ Edit it here, check it on the docs site, and the consumer picks it up. Bump `ver
 - `Marquee` measures its items to a fraction of a pixel, so the loop no longer shifts slightly each time it starts again.
 - `Carousel` `paused`: holds autoplay from outside, like its stop button does.
 - `Carousel` `loop="seamless"`: next on the last slide keeps moving forward into the first, and previous the other way, with buttons, keys, dots, drag, swipe and autoplay. `loop` (true) still scrolls all the way back.
+- `Button` with `href` accepts `target`, `rel` and `download` in its types; they already reached the link.
 
 ### 0.11.0
 - New `ImageCropper`: crop a photo before uploading it. The image pans and zooms (drag, wheel, pinch, slider, keys) under a frame it always fills; `aspect` takes a ratio or "free" for a frame with handles, `shape="round"` is for avatars, `rotatable` adds a 90° button. `onChange` gives the crop in source-image pixels, and the new `cropImage(src, area, { type, quality, size })` turns it into a Blob. AvatarInput `crop` adds it as a step after picking a file. Tokens: `--image-cropper-height`, `-padding`, `-bg`, `-overlay`, `-line`. Self-check: `node src/docs/crop.check.mjs`.
